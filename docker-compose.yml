@@ -1,0 +1,47 @@
+name: glo4002
+services:
+  inn:
+    image: glo4002-inn:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+          APP: "inn"
+    container_name: inn_container
+    environment:
+        JAVA_OPTS: "-Dpersistence=memory" # ou sqlite
+    ports:
+      - "9091:9091"
+    networks:
+      - inn_network
+  consulate:
+    image: glo4002-consulate:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+          APP: "consulate"
+    container_name: consulate_container
+    environment:
+        JAVA_OPTS: "-Dpersistence=memory" # ou sqlite
+    ports:
+      - "9092:9092"
+    networks:
+      - inn_network
+  frontend:
+    image: glo4002-frontend:latest
+    build:
+      context: web
+      dockerfile: Dockerfile
+    container_name: frontend_container
+    environment:
+      INN_URL: http://inn:9091
+      CONSULATE_URL: http://consulate:9092
+    ports:
+      - "9090:9090"
+    networks:
+      - inn_network
+
+networks:
+    inn_network:
+        driver: bridge
