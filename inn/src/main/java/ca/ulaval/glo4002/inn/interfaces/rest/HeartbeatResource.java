@@ -15,7 +15,6 @@ public class HeartbeatResource {
     @GET
     public HeartbeatResponse heartbeat(@QueryParam("token") @NotNull String token) {
         logger.info("Received heartbeat : " + token);
-        logger.info("test");
         return new HeartbeatResponse(token);
     }
 }
