@@ -1,0 +1,22 @@
+default:
+    image: maven:latest
+
+stages:
+  - checkstyle
+  - build
+  - test
+
+checkstyle:
+    stage: checkstyle
+    script:
+        - mvn checkstyle:check
+
+build:
+  stage: build
+  script:
+      - mvn compile
+
+test:
+    stage: test
+    script:
+        - mvn test
