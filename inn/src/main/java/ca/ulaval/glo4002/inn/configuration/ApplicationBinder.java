@@ -1,10 +1,11 @@
 package ca.ulaval.glo4002.inn.configuration;
 
+import org.glassfish.hk2.utilities.binding.AbstractBinder;
+
 import ca.ulaval.glo4002.inn.application.InnService;
 import ca.ulaval.glo4002.inn.domain.InnRepository;
 import ca.ulaval.glo4002.inn.infrastructure.InnRepositoryInMemory;
 import jakarta.inject.Singleton;
-import org.glassfish.hk2.utilities.binding.AbstractBinder;
 
 public class ApplicationBinder extends AbstractBinder {
     @Override

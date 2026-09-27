@@ -1,6 +1,5 @@
 package ca.ulaval.glo4002.inn;
 
-import ca.ulaval.glo4002.inn.configuration.ApplicationBinder;
 import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
 import org.eclipse.jetty.ee10.servlet.ServletHolder;
 import org.eclipse.jetty.server.Server;
@@ -9,6 +8,8 @@ import org.glassfish.jersey.server.ResourceConfig;
 import org.glassfish.jersey.servlet.ServletContainer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import ca.ulaval.glo4002.inn.configuration.ApplicationBinder;
 
 public class ApplicationServer implements Runnable {
     private static final int PORT = 9091;

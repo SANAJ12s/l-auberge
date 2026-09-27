@@ -1,8 +1,9 @@
 package ca.ulaval.glo4002.inn.interfaces.rest;
 
-import ca.ulaval.glo4002.inn.application.InnService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import ca.ulaval.glo4002.inn.application.InnService;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
