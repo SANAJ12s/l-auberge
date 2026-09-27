@@ -14,6 +14,7 @@ import jakarta.ws.rs.ext.Provider;
 
 @Provider
 public class ConstraintValidationExceptionMapper implements ExceptionMapper<ConstraintViolationException> {
+
     private final Logger logger = LoggerFactory.getLogger(ConstraintValidationExceptionMapper.class);
 
     @Override
@@ -22,10 +23,7 @@ public class ConstraintValidationExceptionMapper implements ExceptionMapper<Cons
 
         logger.error(response.message + " : " + String.join(", ", response.validations));
 
-        return Response.status(Status.BAD_REQUEST)
-            .entity(response)
-            .type(MediaType.APPLICATION_JSON_TYPE)
-            .build();
+        return Response.status(Status.BAD_REQUEST).entity(response).type(MediaType.APPLICATION_JSON_TYPE).build();
     }
 
     private ConstraintValidationResponse createResponse(ConstraintViolationException exception) {

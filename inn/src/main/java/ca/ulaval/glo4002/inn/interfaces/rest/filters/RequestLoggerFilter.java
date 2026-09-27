@@ -10,6 +10,7 @@ import jakarta.ws.rs.ext.Provider;
 
 @Provider
 public class RequestLoggerFilter implements ContainerResponseFilter {
+
     private final Logger logger = LoggerFactory.getLogger(RequestLoggerFilter.class);
 
     @Override

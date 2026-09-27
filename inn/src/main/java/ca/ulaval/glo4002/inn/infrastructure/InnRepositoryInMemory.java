@@ -4,6 +4,7 @@ import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.InnRepository;
 
 public class InnRepositoryInMemory implements InnRepository {
+
     private Inn inn = new Inn();
 
     public InnRepositoryInMemory() {

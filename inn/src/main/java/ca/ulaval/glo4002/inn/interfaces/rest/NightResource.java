@@ -12,6 +12,7 @@ import jakarta.ws.rs.core.MediaType;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class NightResource {
+
     private final InnService innService;
 
     @Inject
