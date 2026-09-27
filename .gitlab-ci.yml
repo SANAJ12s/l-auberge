@@ -9,15 +9,15 @@ stages:
 checkstyle:
   stage: checkstyle
   script:
-    - mvn spotless:check
-    - mvn checkstyle:check
+    - mvn -q spotless:check
+    - mvn -q checkstyle:check
 
 build:
   stage: build
   script:
-    - mvn compile
+    - mvn -q --batch-mode compile
 
 test:
   stage: test
   script:
-    - mvn test
+    - mvn -q --batch-mode test
