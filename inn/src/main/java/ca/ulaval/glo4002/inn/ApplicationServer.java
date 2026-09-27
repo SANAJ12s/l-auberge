@@ -1,5 +1,6 @@
 package ca.ulaval.glo4002.inn;
 
+import ca.ulaval.glo4002.inn.configuration.ApplicationBinder;
 import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
 import org.eclipse.jetty.ee10.servlet.ServletHolder;
 import org.eclipse.jetty.server.Server;
@@ -23,8 +24,9 @@ public class ApplicationServer implements Runnable {
         ServletContextHandler contextHandler = new ServletContextHandler("/");
         server.setHandler(contextHandler);
         ResourceConfig packageConfig = new ResourceConfig()
-            .packages("ca.ulaval.glo4002.inn")
-            .register(JacksonFeature.withoutExceptionMappers());
+                .packages("ca.ulaval.glo4002.inn")
+                .register(new ApplicationBinder())
+                .register(JacksonFeature.withoutExceptionMappers());
         ServletContainer container = new ServletContainer(packageConfig);
         ServletHolder servletHolder = new ServletHolder(container);
 
