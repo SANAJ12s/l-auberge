@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 class NightResourceTest {
     private InnService service;
@@ -18,6 +19,8 @@ class NightResourceTest {
 
     @Test
     void whenExecuteNight_thenIncrementsNightByOne() {
+        resource.executeNight();
 
+        verify(service).executeNight();
     }
 }

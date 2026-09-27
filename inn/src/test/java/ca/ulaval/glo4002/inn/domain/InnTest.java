@@ -15,7 +15,9 @@ class InnTest {
 
     @Test
     void givenNewInn_whenGetNight_thenNightNumber0() {
-        //hmmmmm pas de getters
+        Inn newInn = new Inn();
+
+        Assertions.assertEquals(0, newInn.getCurrentNight());
     }
 
     @Test
