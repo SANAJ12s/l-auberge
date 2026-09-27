@@ -25,5 +25,4 @@ public class NightResource {
         return new NightResponse(currentNight);
     }
 
-
 }

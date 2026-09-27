@@ -1,9 +1,10 @@
 package ca.ulaval.glo4002.inn.domain;
 
 public class Inn {
-    private int currentNight = 0;
+    private int currentNight;
 
     public Inn() {
+        this.currentNight = 0;
     }
 
     public int getCurrentNight() {
