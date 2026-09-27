@@ -1,6 +1,7 @@
 package ca.ulaval.glo4002.inn.interfaces.rest;
 
 import ca.ulaval.glo4002.inn.application.InnService;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.NightResponse;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
@@ -21,8 +22,8 @@ public class NightResource {
 
     @POST
     public NightResponse executeNight() {
-        int currentNight = innService.executeNight();
-        return new NightResponse(currentNight);
+        int newNight = innService.executeNight();
+        return new NightResponse(newNight);
     }
 
 

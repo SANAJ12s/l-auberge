@@ -1,19 +1,19 @@
 package ca.ulaval.glo4002.inn.domain;
 
 public class Inn {
-    private int currentNight = 0;
+    private NightNumber currentNight = NightNumber.first();
 
     public Inn() {
     }
 
-    public int getCurrentNight() {
+    public NightNumber getCurrentNight() {
         return currentNight;
     }
 
-    public int executeNight() {
+    public NightNumber executeNight() {
         // autre action
         // Les conséquences de la nuit 🧛
-        currentNight++;
+        currentNight = currentNight.next();
         return currentNight;
     }
 }

@@ -1,6 +1,7 @@
 package ca.ulaval.glo4002.inn.infrastructure;
 
 import ca.ulaval.glo4002.inn.domain.Inn;
+import ca.ulaval.glo4002.inn.domain.NightNumber;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,6 +22,6 @@ class InnRepositoryInMemoryTest {
     void givenInnToSave_whenSave_thenInnIsSaved() {
         Inn innToSave = new Inn();
         repository.save(innToSave);
-        Assertions.assertEquals(0, repository.findInn().getCurrentNight());
+        Assertions.assertEquals(NightNumber.first(), repository.findInn().getCurrentNight());
     }
 }

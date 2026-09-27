@@ -1,5 +1,6 @@
 package ca.ulaval.glo4002.inn.interfaces.rest;
 
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.HeartbeatResponse;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
