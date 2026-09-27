@@ -1,10 +1,11 @@
 package ca.ulaval.glo4002.inn.infrastructure;
 
-import ca.ulaval.glo4002.inn.domain.Inn;
-import ca.ulaval.glo4002.inn.domain.NightNumber;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import ca.ulaval.glo4002.inn.domain.Inn;
+import ca.ulaval.glo4002.inn.domain.NightNumber;
 
 import static org.mockito.Mockito.mock;
 

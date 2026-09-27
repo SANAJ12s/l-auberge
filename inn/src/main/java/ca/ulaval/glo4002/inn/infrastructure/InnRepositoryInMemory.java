@@ -7,7 +7,6 @@ public class InnRepositoryInMemory implements InnRepository {
     private Inn inn = new Inn();
 
     public InnRepositoryInMemory() {
-
     }
 
     @Override
