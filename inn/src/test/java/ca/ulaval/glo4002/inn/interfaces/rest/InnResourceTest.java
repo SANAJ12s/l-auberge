@@ -12,6 +12,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class InnResourceTest {
+
     private static final int A_NIGHT = 5;
 
     private InnService service;

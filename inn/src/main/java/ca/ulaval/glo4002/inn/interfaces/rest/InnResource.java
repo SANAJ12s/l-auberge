@@ -12,6 +12,7 @@ import jakarta.ws.rs.core.MediaType;
 @Path("/inn")
 @Produces(MediaType.APPLICATION_JSON)
 public class InnResource {
+
     private final InnService innService;
 
     @Inject

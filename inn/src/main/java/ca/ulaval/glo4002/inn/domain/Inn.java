@@ -1,6 +1,7 @@
 package ca.ulaval.glo4002.inn.domain;
 
 public class Inn {
+
     private NightNumber currentNight;
 
     public Inn() {

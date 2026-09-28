@@ -1,6 +1,7 @@
 package ca.ulaval.glo4002.inn.domain;
 
 public record NightNumber(int value) {
+
     private static final int FIRST_NIGHT = 0;
 
     public NightNumber {
