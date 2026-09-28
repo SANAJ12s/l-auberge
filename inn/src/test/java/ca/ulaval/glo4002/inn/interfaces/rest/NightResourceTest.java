@@ -9,6 +9,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 class NightResourceTest {
+
     private InnService service;
     private NightResource resource;
 

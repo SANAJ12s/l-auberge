@@ -9,6 +9,7 @@ import ca.ulaval.glo4002.inn.domain.Inn;
 import static org.mockito.Mockito.mock;
 
 class InnRepositoryInMemoryTest {
+
     private InnRepositoryInMemory repository;
     private Inn inn;
 

@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import ca.ulaval.glo4002.inn.configuration.ApplicationBinder;
 
 public class ApplicationServer implements Runnable {
+
     private static final int PORT = 9091;
 
     private final Logger logger = LoggerFactory.getLogger(ApplicationServer.class);
@@ -24,8 +25,7 @@ public class ApplicationServer implements Runnable {
         Server server = new Server(PORT);
         ServletContextHandler contextHandler = new ServletContextHandler("/");
         server.setHandler(contextHandler);
-        ResourceConfig packageConfig = new ResourceConfig()
-                .packages("ca.ulaval.glo4002.inn")
+        ResourceConfig packageConfig = new ResourceConfig().packages("ca.ulaval.glo4002.inn")
                 .register(new ApplicationBinder())
                 .register(JacksonFeature.withoutExceptionMappers());
         ServletContainer container = new ServletContainer(packageConfig);

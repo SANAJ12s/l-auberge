@@ -5,6 +5,7 @@ import ca.ulaval.glo4002.inn.domain.InnRepository;
 import jakarta.inject.Inject;
 
 public class InnService {
+
     private InnRepository repository;
 
     @Inject

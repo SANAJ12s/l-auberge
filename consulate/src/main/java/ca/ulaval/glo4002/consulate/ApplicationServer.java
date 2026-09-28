@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class ApplicationServer implements Runnable {
+
     private static final int PORT = 9092;
 
     private final Logger logger = LoggerFactory.getLogger(ApplicationServer.class);
@@ -22,9 +23,8 @@ public class ApplicationServer implements Runnable {
         Server server = new Server(PORT);
         ServletContextHandler contextHandler = new ServletContextHandler("/");
         server.setHandler(contextHandler);
-        ResourceConfig packageConfig = new ResourceConfig()
-            .packages("ca.ulaval.glo4002.consulate")
-            .register(JacksonFeature.withoutExceptionMappers());
+        ResourceConfig packageConfig = new ResourceConfig().packages("ca.ulaval.glo4002.consulate")
+                .register(JacksonFeature.withoutExceptionMappers());
         ServletContainer container = new ServletContainer(packageConfig);
         ServletHolder servletHolder = new ServletHolder(container);
 

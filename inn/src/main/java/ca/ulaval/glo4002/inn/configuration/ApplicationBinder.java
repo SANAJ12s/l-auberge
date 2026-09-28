@@ -8,14 +8,11 @@ import ca.ulaval.glo4002.inn.infrastructure.InnRepositoryInMemory;
 import jakarta.inject.Singleton;
 
 public class ApplicationBinder extends AbstractBinder {
+
     @Override
     protected void configure() {
-        bind(InnRepositoryInMemory.class)
-                .to(InnRepository.class)
-                .in(Singleton.class);
+        bind(InnRepositoryInMemory.class).to(InnRepository.class).in(Singleton.class);
 
-        bind(InnService.class)
-                .to(InnService.class)
-                .in(Singleton.class);
+        bind(InnService.class).to(InnService.class).in(Singleton.class);
     }
 }

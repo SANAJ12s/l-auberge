@@ -5,6 +5,7 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonCreator;
 
 public class ConstraintValidationResponse {
+
     public final String message;
     public final List<String> validations;
 
