@@ -1,4 +1,4 @@
-package ca.ulaval.glo4002.inn.interfaces.rest;
+package ca.ulaval.glo4002.inn.interfaces.rest.dto;
 
 import java.time.OffsetDateTime;
 

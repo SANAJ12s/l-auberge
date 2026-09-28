@@ -17,15 +17,15 @@ class InnTest {
     void givenNewInn_whenGetNight_thenNightNumber0() {
         Inn newInn = new Inn();
 
-        Assertions.assertEquals(0, newInn.getCurrentNight());
+        Assertions.assertEquals(NightNumber.first(), newInn.getCurrentNight());
     }
 
     @Test
     void whenExecuteNight_thenNightNumberIncrements() {
-        int night1 = inn.executeNight();
-        int night2 = inn.executeNight();
+        NightNumber night1 = inn.executeNight();
+        NightNumber night2 = inn.executeNight();
 
-        Assertions.assertEquals(1, night1);
-        Assertions.assertEquals(2, night2);
+        Assertions.assertEquals(new NightNumber(1), night1);
+        Assertions.assertEquals(new NightNumber(2), night2);
     }
 }
