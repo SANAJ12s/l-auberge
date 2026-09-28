@@ -1,5 +1,5 @@
 default:
-    image: maven:latest
+  image: maven:latest
 
 stages:
   - checkstyle
@@ -7,16 +7,17 @@ stages:
   - test
 
 checkstyle:
-    stage: checkstyle
-    script:
-        - mvn checkstyle:check
+  stage: checkstyle
+  script:
+    - mvn -q spotless:check
+    - mvn -q checkstyle:check
 
 build:
   stage: build
   script:
-      - mvn compile
+    - mvn -q --batch-mode compile
 
 test:
-    stage: test
-    script:
-        - mvn test
+  stage: test
+  script:
+    - mvn -q --batch-mode test
