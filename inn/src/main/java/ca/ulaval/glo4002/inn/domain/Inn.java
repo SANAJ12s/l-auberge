@@ -44,4 +44,8 @@ public class Inn {
     public List<ProcessedOrder> getOrders() {
         return this.pantry.getOrders();
     }
+
+    public Pantry getPantry() {
+        return pantry;
+    }
 }

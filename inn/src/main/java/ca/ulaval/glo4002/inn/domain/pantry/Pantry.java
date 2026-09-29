@@ -6,8 +6,10 @@ import java.util.List;
 public class Pantry {
 
     private List<ProcessedOrder> orders;
+    private List<FoodReserve> foodReserves;
 
     public Pantry() {
+
         this.orders = new ArrayList<>();
     }
 
