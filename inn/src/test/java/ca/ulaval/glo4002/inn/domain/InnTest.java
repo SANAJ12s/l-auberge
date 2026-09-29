@@ -1,31 +1,94 @@
 package ca.ulaval.glo4002.inn.domain;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
+import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
+import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.pantry.PlacedOrder;
+import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
 class InnTest {
 
-    private Inn inn;
+    private static final int FIRST_NIGHT = 0;
+    private static final int A_NUMBER = 67;
+    private static final FoodType A_FOOD_TYPE = FoodType.PLANT;
+    private static final int A_QUANTITY = 7;
+    private static final int A_DELIVERY_DELAY = 3;
+    private static final PlacedOrder A_PLACED_ORDER = new PlacedOrder(A_FOOD_TYPE, A_QUANTITY, A_DELIVERY_DELAY);
+    private static final ProcessedOrder A_PROCESSED_ORDER = new ProcessedOrder(A_FOOD_TYPE, A_QUANTITY,
+            A_NUMBER, A_NUMBER + A_DELIVERY_DELAY);
+    private static final List<ProcessedOrder> A_PROCESSED_ORDER_LIST = List.of(A_PROCESSED_ORDER, A_PROCESSED_ORDER);
+
+    @Mock
+    private Pantry pantry;
+    @InjectMocks
+    private Inn innFirstNight;
+    @InjectMocks
+    private Inn innLaterNight;
 
     @BeforeEach
     void setUp() {
-        inn = new Inn();
+        innFirstNight = new Inn(FIRST_NIGHT, pantry);
+        innLaterNight = new Inn(A_NUMBER, pantry);
     }
 
     @Test
     void givenNewInn_whenGetNight_thenNightNumber0() {
         Inn newInn = new Inn();
 
-        Assertions.assertEquals(NightNumber.first(), newInn.getCurrentNight());
+        Assertions.assertEquals(FIRST_NIGHT, newInn.getCurrentNight());
     }
 
     @Test
     void whenExecuteNight_thenNightNumberIncrements() {
-        NightNumber night1 = inn.executeNight();
-        NightNumber night2 = inn.executeNight();
+        int night1 = innFirstNight.executeNight();
+        int night2 = innFirstNight.executeNight();
 
-        Assertions.assertEquals(new NightNumber(1), night1);
-        Assertions.assertEquals(new NightNumber(2), night2);
+        Assertions.assertEquals(1, night1);
+        Assertions.assertEquals(2, night2);
+    }
+
+    @Test
+    void whenOrderIsPlaced_thenOrderIsProcessed() {
+        ProcessedOrder processedOrder = innLaterNight.processOrder(A_PLACED_ORDER);
+
+        assertEquals(A_PROCESSED_ORDER, processedOrder);
+    }
+
+    @Test
+    void whenOrderIsProcessed_thenAddsDeliveryDelayToDeliveryNight() {
+        ProcessedOrder processedOrder = innLaterNight.processOrder(A_PLACED_ORDER);
+
+        assertEquals(
+                innLaterNight.getCurrentNight() + A_PLACED_ORDER.deliveryDelay(),
+                processedOrder.deliveryNight());
+    }
+
+    @Test
+    void whenGetOrders_thenDelegateToPantry() {
+        innFirstNight.getOrders();
+
+        verify(pantry).getOrders();
+    }
+
+    @Test
+    void whenGetOrders_thenProcessedOrdersAreReturned() {
+        when(pantry.getOrders()).thenReturn(A_PROCESSED_ORDER_LIST);
+        List<ProcessedOrder> orders = innFirstNight.getOrders();
+
+        assertEquals(A_PROCESSED_ORDER_LIST, orders);
     }
 }

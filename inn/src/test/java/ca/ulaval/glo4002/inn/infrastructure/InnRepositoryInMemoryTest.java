@@ -1,29 +1,26 @@
 package ca.ulaval.glo4002.inn.infrastructure;
 
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.Inn;
-import ca.ulaval.glo4002.inn.domain.NightNumber;
 
-import static org.mockito.Mockito.mock;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
+@ExtendWith(MockitoExtension.class)
 class InnRepositoryInMemoryTest {
 
-    private InnRepositoryInMemory repository;
-    private Inn inn;
+    private static final int FIRST_NIGHT = 0;
 
-    @BeforeEach
-    void setUp() {
-        inn = mock(Inn.class);
-        repository = new InnRepositoryInMemory();
-    }
+    private InnRepositoryInMemory repository = new InnRepositoryInMemory();
 
     @Test
-    void givenInnToSave_whenSave_thenInnIsSaved() {
+    void whenSave_thenInnIsSaved() {
         Inn innToSave = new Inn();
+
         repository.save(innToSave);
-        Assertions.assertEquals(NightNumber.first(), repository.findInn().getCurrentNight());
+
+        assertEquals(FIRST_NIGHT, repository.getInn().getCurrentNight());
     }
 }

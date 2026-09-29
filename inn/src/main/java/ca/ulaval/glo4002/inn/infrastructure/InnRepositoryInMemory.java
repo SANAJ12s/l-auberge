@@ -11,7 +11,7 @@ public class InnRepositoryInMemory implements InnRepository {
     }
 
     @Override
-    public Inn findInn() {
+    public Inn getInn() {
         return inn;
     }
 

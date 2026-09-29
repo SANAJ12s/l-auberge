@@ -2,7 +2,7 @@ package ca.ulaval.glo4002.inn.domain;
 
 public interface InnRepository {
 
-    Inn findInn();
+    Inn getInn();
 
     void save(Inn inn);
 }
