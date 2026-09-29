@@ -1,7 +1,6 @@
 package ca.ulaval.glo4002.inn.interfaces.rest;
 
 import ca.ulaval.glo4002.inn.application.InnService;
-import ca.ulaval.glo4002.inn.application.dto.InnStateDto;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.InnStateResponse;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
@@ -22,7 +21,7 @@ public class InnResource {
 
     @GET
     public InnStateResponse getInnState() {
-        InnStateDto innState = innService.getInnState();
-        return new InnStateResponse(innState.currentNight());
+        int innState = innService.getInnState();
+        return new InnStateResponse(innState);
     }
 }

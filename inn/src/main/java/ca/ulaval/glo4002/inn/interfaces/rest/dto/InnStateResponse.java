@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class InnStateResponse {
 
-    public int currentNight;
+    public final int currentNight;
 
     @JsonCreator
     public InnStateResponse(@JsonProperty(value = "currentNight", required = true) int currentNight) {

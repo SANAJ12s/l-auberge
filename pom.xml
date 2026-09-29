@@ -210,7 +210,7 @@
                         </eclipse>
 
                         <importOrder>
-                            <order>java|javax|org|com,ca|jakarta,\#</order>
+                            <order>java|javax,org|com,ca|jakarta,\#</order>
                         </importOrder>
 
                         <removeUnusedImports/>

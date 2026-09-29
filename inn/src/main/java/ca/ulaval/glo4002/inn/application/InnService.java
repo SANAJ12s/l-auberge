@@ -1,8 +1,11 @@
 package ca.ulaval.glo4002.inn.application;
 
-import ca.ulaval.glo4002.inn.application.dto.InnStateDto;
+import java.util.List;
+
 import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.InnRepository;
+import ca.ulaval.glo4002.inn.domain.pantry.PlacedOrder;
+import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import jakarta.inject.Inject;
 
 public class InnService {
@@ -15,15 +18,29 @@ public class InnService {
     }
 
     public int executeNight() {
-        Inn inn = repository.findInn();
-        int newNight = inn.executeNight().value();
+        Inn inn = repository.getInn();
+        int newNight = inn.executeNight();
         repository.save(inn);
 
         return newNight;
     }
 
-    public InnStateDto getInnState() {
-        Inn inn = repository.findInn();
-        return new InnStateDto(inn.getCurrentNight().value());
+    public int getInnState() {
+        Inn inn = repository.getInn();
+        return inn.getCurrentNight();
     }
+
+    public ProcessedOrder processOrder(PlacedOrder order) {
+        Inn inn = repository.getInn();
+
+        ProcessedOrder processedOrder = inn.processOrder(order);
+        repository.save(inn);
+
+        return processedOrder;
+    }
+
+    public List<ProcessedOrder> getOrders() {
+        return repository.getInn().getOrders();
+    }
+
 }

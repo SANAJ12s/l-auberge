@@ -1,4 +1,4 @@
-package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
+package ca.ulaval.glo4002.inn.interfaces.rest.mappers.exceptions;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

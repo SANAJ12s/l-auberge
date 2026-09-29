@@ -1,21 +1,47 @@
 package ca.ulaval.glo4002.inn.domain;
 
+import java.util.List;
+
+import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.pantry.PlacedOrder;
+import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
+
 public class Inn {
 
-    private NightNumber currentNight;
+    private int currentNight;
+    private Pantry pantry;
+
+    public Inn(int currentNight, Pantry pantry) {
+        this.currentNight = currentNight;
+        this.pantry = pantry;
+    }
 
     public Inn() {
-        this.currentNight = NightNumber.first();
+        this.currentNight = 0;
+        this.pantry = new Pantry();
     }
 
-    public NightNumber getCurrentNight() {
+    public int getCurrentNight() {
         return currentNight;
     }
 
-    public NightNumber executeNight() {
+    public int executeNight() {
         // autre action
         // Les conséquences de la nuit 🧛
-        currentNight = currentNight.next();
-        return currentNight;
+        return ++currentNight;
+    }
+
+    public ProcessedOrder processOrder(PlacedOrder order) {
+        ProcessedOrder processedOrder = new ProcessedOrder(
+                order.foodType(),
+                order.quantity(),
+                currentNight,
+                currentNight + order.deliveryDelay());
+        this.pantry.addOrder(processedOrder);
+        return processedOrder;
+    }
+
+    public List<ProcessedOrder> getOrders() {
+        return this.pantry.getOrders();
     }
 }

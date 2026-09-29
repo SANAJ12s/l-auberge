@@ -1,0 +1,8 @@
+package ca.ulaval.glo4002.inn.domain.pantry;
+
+public record ProcessedOrder(
+        FoodType foodType,
+        int quantity,
+        int orderedAtNight,
+        int deliveryNight) {
+}

@@ -1,32 +1,30 @@
 package ca.ulaval.glo4002.inn.interfaces.rest;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.application.InnService;
-import ca.ulaval.glo4002.inn.application.dto.InnStateDto;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.InnStateResponse;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 class InnResourceTest {
 
     private static final int A_NIGHT = 5;
 
+    @Mock
     private InnService service;
+    @InjectMocks
     private InnResource resource;
-
-    @BeforeEach
-    void setUp() {
-        service = mock(InnService.class);
-        resource = new InnResource(service);
-    }
 
     @Test
     void whenGetInnState_thenReturnsCurrentNight() {
-        when(service.getInnState()).thenReturn(new InnStateDto(A_NIGHT));
+        when(service.getInnState()).thenReturn(A_NIGHT);
 
         InnStateResponse response = resource.getInnState();
 

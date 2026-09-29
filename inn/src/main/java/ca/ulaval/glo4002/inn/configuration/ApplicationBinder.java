@@ -12,7 +12,6 @@ public class ApplicationBinder extends AbstractBinder {
     @Override
     protected void configure() {
         bind(InnRepositoryInMemory.class).to(InnRepository.class).in(Singleton.class);
-
         bind(InnService.class).to(InnService.class).in(Singleton.class);
     }
 }
