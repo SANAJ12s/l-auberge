@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import vue from '@vitejs/plugin-vue'
 
 // Overridable so the container can reach the APIs by their compose service name
 const INN_URL = process.env.INN_URL ?? 'http://localhost:9091'
@@ -12,7 +12,7 @@ const proxyTo = (prefix, target) => ({
 })
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [vue()],
   server: {
     port: 9090,
     strictPort: true,

@@ -1,0 +1,18 @@
+import { HttpInnGateway } from './http/HttpInnGateway.js'
+import { HttpConsulateGateway } from './http/HttpConsulateGateway.js'
+import { HeartbeatService } from '../application/HeartbeatService.js'
+import { InnStateService } from '../application/InnStateService.js'
+import { OrderService } from '../application/OrderService.js'
+import { NightService } from '../application/NightService.js'
+
+// Composition root: the only place that wires concrete adapters to the application layer.
+const innGateway = new HttpInnGateway('/api/inn')
+const consulateGateway = new HttpConsulateGateway('/api/consulate')
+
+export const heartbeatService = new HeartbeatService([
+  { name: 'inn', gateway: innGateway },
+  { name: 'consulate', gateway: consulateGateway },
+])
+export const innStateService = new InnStateService(innGateway)
+export const orderService = new OrderService(innGateway)
+export const nightService = new NightService(innGateway)
