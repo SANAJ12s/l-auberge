@@ -31,20 +31,18 @@ public class InnService {
         return inn.getCurrentNight();
     }
 
-    public ProcessedOrder processOrder(PlacedOrder order) {
+    public void processOrder(PlacedOrder order) {
         Inn inn = repository.getInn();
 
-        ProcessedOrder processedOrder = inn.processOrder(order);
+        inn.processOrder(order);
         repository.save(inn);
-
-        return processedOrder;
     }
 
     public List<ProcessedOrder> getOrders() {
         return repository.getInn().getOrders();
     }
 
-    public Pantry getPantry(){
+    public Pantry getPantry() {
         Inn inn = repository.getInn();
         return inn.getPantry();
     }

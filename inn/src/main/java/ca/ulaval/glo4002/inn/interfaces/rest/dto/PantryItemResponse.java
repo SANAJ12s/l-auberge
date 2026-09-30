@@ -1,10 +1,11 @@
 package ca.ulaval.glo4002.inn.interfaces.rest.dto;
 
-import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import java.util.List;
+import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 
 public class PantryItemResponse {
 

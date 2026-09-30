@@ -1,9 +1,9 @@
 package ca.ulaval.glo4002.inn.interfaces.rest.dto;
 
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-
-import java.util.List;
 
 public class PantryResponse {
 
@@ -12,6 +12,6 @@ public class PantryResponse {
     @JsonCreator
     public PantryResponse(
             @JsonProperty(value = "reserves", required = true) List<PantryItemResponse> reserves) {
-       this.reserves = reserves;
+        this.reserves = reserves;
     }
 }

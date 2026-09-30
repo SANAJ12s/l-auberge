@@ -16,6 +16,9 @@ import ca.ulaval.glo4002.inn.domain.pantry.PlacedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -24,12 +27,13 @@ class InnTest {
 
     private static final int FIRST_NIGHT = 0;
     private static final int A_NUMBER = 67;
+    private static final int A_NEXT_NUMBER = A_NUMBER + 1;
     private static final FoodType A_FOOD_TYPE = FoodType.PLANT;
     private static final int A_QUANTITY = 7;
     private static final int A_DELIVERY_DELAY = 3;
     private static final PlacedOrder A_PLACED_ORDER = new PlacedOrder(A_FOOD_TYPE, A_QUANTITY, A_DELIVERY_DELAY);
     private static final ProcessedOrder A_PROCESSED_ORDER = new ProcessedOrder(A_FOOD_TYPE, A_QUANTITY,
-            A_NUMBER, A_NUMBER + A_DELIVERY_DELAY);
+            A_NEXT_NUMBER, A_NEXT_NUMBER + A_DELIVERY_DELAY);
     private static final List<ProcessedOrder> A_PROCESSED_ORDER_LIST = List.of(A_PROCESSED_ORDER, A_PROCESSED_ORDER);
 
     @Mock
@@ -62,19 +66,36 @@ class InnTest {
     }
 
     @Test
-    void whenOrderIsPlaced_thenOrderIsProcessed() {
-        ProcessedOrder processedOrder = innLaterNight.processOrder(A_PLACED_ORDER);
+    void whenOrderIsPlaced_thenOrderIsNotAddedToPantryBeforeNight() {
+        innLaterNight.processOrder(A_PLACED_ORDER);
 
-        assertEquals(A_PROCESSED_ORDER, processedOrder);
+        verify(pantry, never()).addOrder(any());
     }
 
     @Test
-    void whenOrderIsProcessed_thenAddsDeliveryDelayToDeliveryNight() {
-        ProcessedOrder processedOrder = innLaterNight.processOrder(A_PLACED_ORDER);
+    void givenPlacedOrder_whenExecuteNight_thenOrderIsAddedToPantryAtThatNight() {
+        innLaterNight.processOrder(A_PLACED_ORDER);
 
-        assertEquals(
-                innLaterNight.getCurrentNight() + A_PLACED_ORDER.deliveryDelay(),
-                processedOrder.deliveryNight());
+        innLaterNight.executeNight();
+
+        verify(pantry).addOrder(A_PROCESSED_ORDER);
+    }
+
+    @Test
+    void givenPlacedOrder_whenExecuteNightTwice_thenOrderIsExecutedOnce() {
+        innLaterNight.processOrder(A_PLACED_ORDER);
+
+        innLaterNight.executeNight();
+        innLaterNight.executeNight();
+
+        verify(pantry, times(1)).addOrder(any());
+    }
+
+    @Test
+    void whenExecuteNight_thenPantryProcessesNewNight() {
+        innLaterNight.executeNight();
+
+        verify(pantry).processNight(A_NEXT_NUMBER);
     }
 
     @Test
