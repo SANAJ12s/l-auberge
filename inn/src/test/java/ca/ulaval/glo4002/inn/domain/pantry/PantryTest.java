@@ -65,10 +65,10 @@ public class PantryTest {
     }
 
     @Test
-    void givenDeliveryNight_WhenProcessingNight_OrderIsStockedInItsReserve() {
+    void givenDeliveryNight_WhenStockingDeliveries_OrderIsStockedInItsReserve() {
         pantry.addOrder(PROCESSED_ORDER);
 
-        pantry.processNight(A_DELIVERY_NIGHT);
+        pantry.stockDeliveries(A_DELIVERY_NIGHT);
 
         Shipment shipment = pantry.getFoodReserves().get(MEAT_RESERVE).getShipments().getFirst();
         Assertions.assertEquals(A_QUANTITY, shipment.getQuantity());
@@ -76,34 +76,35 @@ public class PantryTest {
     }
 
     @Test
-    void givenDeliveryNight_WhenProcessingNight_OrderIsNoLongerOnTheWay() {
+    void givenDeliveryNight_WhenStockingDeliveries_OrderIsNoLongerOnTheWay() {
         pantry.addOrder(PROCESSED_ORDER);
 
-        pantry.processNight(A_DELIVERY_NIGHT);
+        pantry.stockDeliveries(A_DELIVERY_NIGHT);
 
         Assertions.assertTrue(pantry.getOrders().isEmpty());
     }
 
     @Test
-    void givenNightBeforeDelivery_WhenProcessingNight_OrderIsStillOnTheWay() {
+    void givenNightBeforeDelivery_WhenStockingDeliveries_OrderIsStillOnTheWay() {
         pantry.addOrder(PROCESSED_ORDER);
 
-        pantry.processNight(A_NIGHT_BEFORE_DELIVERY);
+        pantry.stockDeliveries(A_NIGHT_BEFORE_DELIVERY);
 
         Assertions.assertEquals(List.of(PROCESSED_ORDER), pantry.getOrders());
         Assertions.assertEquals(0, pantry.getFoodReserves().get(MEAT_RESERVE).stockedQuantity());
     }
 
     @Test
-    void givenReserveFullOfExpiringPortions_WhenProcessingNight_DeliveryIsStockedBeforeDiscarding() {
+    void givenReserveFullOfExpiringPortions_WhenStockingThenDiscarding_DeliveryOverflowsAndPortionsAreDiscarded() {
         int stockedNight = 1;
         int expirationNight = stockedNight + FoodType.PLANT.getShelfLifeInNights();
         int lateQuantity = 10;
         pantry.addOrder(new ProcessedOrder(FoodType.PLANT, PLANT_MAX_CAPACITY, stockedNight, stockedNight));
         pantry.addOrder(new ProcessedOrder(FoodType.PLANT, lateQuantity, stockedNight, expirationNight));
-        pantry.processNight(stockedNight);
+        pantry.stockDeliveries(stockedNight);
 
-        pantry.processNight(expirationNight);
+        pantry.stockDeliveries(expirationNight);
+        pantry.discardExpired(expirationNight);
 
         FoodReserve plantReserve = pantry.getFoodReserves().get(PLANT_RESERVE);
         Assertions.assertEquals(lateQuantity, plantReserve.getTotalOverflowed());

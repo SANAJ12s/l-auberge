@@ -25,12 +25,7 @@ public class Pantry {
         this.orders.add(order);
     }
 
-    public void processNight(int night) {
-        stockDeliveries(night);
-        discardExpired(night);
-    }
-
-    private void stockDeliveries(int night) {
+    public void stockDeliveries(int night) {
         for (ProcessedOrder order : orders) {
             if (order.deliveryNight() == night) {
                 reserveFor(order.foodType()).stock(order.quantity(), night);
@@ -39,7 +34,7 @@ public class Pantry {
         orders.removeIf(order -> order.deliveryNight() == night);
     }
 
-    private void discardExpired(int night) {
+    public void discardExpired(int night) {
         for (FoodReserve reserve : foodReserves) {
             reserve.discardExpired(night);
         }

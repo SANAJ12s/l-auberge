@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -17,6 +18,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -92,10 +94,12 @@ class InnTest {
     }
 
     @Test
-    void whenExecuteNight_thenPantryProcessesNewNight() {
+    void whenExecuteNight_thenStocksDeliveriesBeforeDiscardingExpired() {
         innLaterNight.executeNight();
 
-        verify(pantry).processNight(A_NEXT_NUMBER);
+        InOrder inOrder = inOrder(pantry);
+        inOrder.verify(pantry).stockDeliveries(A_NEXT_NUMBER);
+        inOrder.verify(pantry).discardExpired(A_NEXT_NUMBER);
     }
 
     @Test

@@ -36,8 +36,13 @@ public class Inn {
             action.execute(context);
         }
         pendingActions.clear();
-        pantry.processNight(currentNight);
+        processConsequences();
         return currentNight;
+    }
+
+    private void processConsequences() {
+        pantry.stockDeliveries(currentNight);
+        pantry.discardExpired(currentNight);
     }
 
     public void processOrder(PlacedOrder order) {
