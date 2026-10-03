@@ -20,7 +20,6 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class PantryResourceTest {
 
-    private static final Pantry A_PANTRY = new Pantry();
     private static final PantryResponse A_PANTRY_RESPONSE = new PantryResponse(List.of());
     private static final Response OK_RESPONSE = Response.ok(A_PANTRY_RESPONSE).build();
 
@@ -28,13 +27,15 @@ class PantryResourceTest {
     private InnService service;
     @Mock
     private PantryMapper mapper;
+    @Mock
+    private Pantry pantry;
     @InjectMocks
     private PantryResource resource;
 
     @Test
     void whenGetPantry_thenReturnsPantry() {
-        when(service.getPantry()).thenReturn(A_PANTRY);
-        when(mapper.toResponse(A_PANTRY)).thenReturn(A_PANTRY_RESPONSE);
+        when(service.getPantry()).thenReturn(pantry);
+        when(mapper.toResponse(pantry)).thenReturn(A_PANTRY_RESPONSE);
 
         Response response = resource.getPantry();
 

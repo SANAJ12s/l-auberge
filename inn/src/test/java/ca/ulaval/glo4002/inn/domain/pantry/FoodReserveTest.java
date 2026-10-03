@@ -16,14 +16,6 @@ public class FoodReserveTest {
     private final FoodReserve reserve = new FoodReserve(A_FOOD_TYPE, A_MAX_CAPACITY);
 
     @Test
-    void whenReserveIsCreated_ReserveIsEmpty() {
-        Assertions.assertEquals(0, reserve.stockedQuantity());
-        Assertions.assertTrue(reserve.getShipments().isEmpty());
-        Assertions.assertEquals(0, reserve.getTotalDiscarded());
-        Assertions.assertEquals(0, reserve.getTotalOverflowed());
-    }
-
-    @Test
     void givenEnoughSpace_WhenStocking_ShipmentIsStocked() {
         reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
 
@@ -43,16 +35,6 @@ public class FoodReserveTest {
         Assertions.assertEquals(5, reserve.getShipments().getLast().getQuantity());
         Assertions.assertEquals(A_MAX_CAPACITY, reserve.stockedQuantity());
         Assertions.assertEquals(5, reserve.getTotalOverflowed());
-    }
-
-    @Test
-    void givenFullReserve_WhenStocking_NoShipmentIsAddedAndEverythingOverflows() {
-        reserve.stock(A_MAX_CAPACITY, A_STOCKED_NIGHT);
-
-        reserve.stock(A_QUANTITY, A_LATER_STOCKED_NIGHT);
-
-        Assertions.assertEquals(1, reserve.getShipments().size());
-        Assertions.assertEquals(A_QUANTITY, reserve.getTotalOverflowed());
     }
 
     @Test

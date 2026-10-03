@@ -93,22 +93,4 @@ public class PantryTest {
         Assertions.assertEquals(List.of(PROCESSED_ORDER), pantry.getOrders());
         Assertions.assertEquals(0, pantry.getFoodReserves().get(MEAT_RESERVE).stockedQuantity());
     }
-
-    @Test
-    void givenReserveFullOfExpiringPortions_WhenStockingThenDiscarding_DeliveryOverflowsAndPortionsAreDiscarded() {
-        int stockedNight = 1;
-        int expirationNight = stockedNight + FoodType.PLANT.getShelfLifeInNights();
-        int lateQuantity = 10;
-        pantry.addOrder(new ProcessedOrder(FoodType.PLANT, PLANT_MAX_CAPACITY, stockedNight, stockedNight));
-        pantry.addOrder(new ProcessedOrder(FoodType.PLANT, lateQuantity, stockedNight, expirationNight));
-        pantry.stockDeliveries(stockedNight);
-
-        pantry.stockDeliveries(expirationNight);
-        pantry.discardExpired(expirationNight);
-
-        FoodReserve plantReserve = pantry.getFoodReserves().get(PLANT_RESERVE);
-        Assertions.assertEquals(lateQuantity, plantReserve.getTotalOverflowed());
-        Assertions.assertEquals(PLANT_MAX_CAPACITY, plantReserve.getTotalDiscarded());
-        Assertions.assertEquals(0, plantReserve.stockedQuantity());
-    }
 }

@@ -29,14 +29,16 @@ class InnTest {
 
     private static final int FIRST_NIGHT = 0;
     private static final int A_NUMBER = 67;
-    private static final int A_NEXT_NUMBER = A_NUMBER + 1;
     private static final FoodType A_FOOD_TYPE = FoodType.PLANT;
     private static final int A_QUANTITY = 7;
     private static final int A_DELIVERY_DELAY = 3;
     private static final PlacedOrder A_PLACED_ORDER = new PlacedOrder(A_FOOD_TYPE, A_QUANTITY, A_DELIVERY_DELAY);
     private static final ProcessedOrder A_PROCESSED_ORDER = new ProcessedOrder(A_FOOD_TYPE, A_QUANTITY,
-            A_NEXT_NUMBER, A_NEXT_NUMBER + A_DELIVERY_DELAY);
+            A_NUMBER, A_NUMBER + A_DELIVERY_DELAY);
     private static final List<ProcessedOrder> A_PROCESSED_ORDER_LIST = List.of(A_PROCESSED_ORDER, A_PROCESSED_ORDER);
+    private static final int A_NEXT_NUMBER = A_NUMBER + 1;
+    private static final ProcessedOrder AN_EXECUTED_ORDER = new ProcessedOrder(A_FOOD_TYPE, A_QUANTITY,
+            A_NEXT_NUMBER, A_NEXT_NUMBER + A_DELIVERY_DELAY);
 
     @Mock
     private Pantry pantry;
@@ -80,7 +82,7 @@ class InnTest {
 
         innLaterNight.executeNight();
 
-        verify(pantry).addOrder(A_PROCESSED_ORDER);
+        verify(pantry).addOrder(AN_EXECUTED_ORDER);
     }
 
     @Test
