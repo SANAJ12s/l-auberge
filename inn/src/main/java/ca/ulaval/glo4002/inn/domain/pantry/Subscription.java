@@ -6,8 +6,8 @@ public class Subscription {
     private final FoodType foodType;
     private final int quantity;
     private final int period;
-    private final int nextDeliveryNight;
-    private final SubscriptionStatus status;
+    private Integer nextDeliveryNight;
+    private SubscriptionStatus status;
 
     public Subscription(
             String name,
@@ -23,11 +23,21 @@ public class Subscription {
         this.status = SubscriptionStatus.ACTIVE;
     }
 
-    public int getNextDeliveryNight() {
+    public Integer getNextDeliveryNight() {
         return nextDeliveryNight;
     }
 
     public SubscriptionStatus getStatus() {
         return status;
+    }
+
+    public void cancel() {
+        status = SubscriptionStatus.CANCELLED;
+        nextDeliveryNight = null;
+    }
+
+    public void processDelivery() {
+        nextDeliveryNight += period;
+
     }
 }

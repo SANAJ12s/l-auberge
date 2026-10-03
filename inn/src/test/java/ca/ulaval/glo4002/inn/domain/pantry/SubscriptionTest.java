@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class SubscriptionTest {
 
@@ -34,5 +35,28 @@ class SubscriptionTest {
     @Test
     void whenSubscriptionIsCreated_thenStatusIsActive() {
         assertEquals(SubscriptionStatus.ACTIVE, subscription.getStatus());
+    }
+
+    @Test
+    void whenSubscriptionIsCancelled_thenStatusIsCancelled() {
+        subscription.cancel();
+
+        assertEquals(SubscriptionStatus.CANCELLED, subscription.getStatus());
+    }
+
+    @Test
+    void whenSubscriptionIsCancelled_thenNextDeliveryNightIsNull() {
+        subscription.cancel();
+
+        assertNull(subscription.getNextDeliveryNight());
+
+    }
+
+    @Test
+    void givenDeliveryNight_whenDeliveryIsProcessed_thenNextDeliveryIsOnePeriodLater() {
+        subscription.processDelivery();
+
+        assertEquals(9, subscription.getNextDeliveryNight());
+
     }
 }
