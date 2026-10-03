@@ -2,12 +2,15 @@ package ca.ulaval.glo4002.inn.application;
 
 import java.util.List;
 
+import org.jvnet.hk2.annotations.Service;
+
 import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.InnRepository;
 import ca.ulaval.glo4002.inn.domain.pantry.PlacedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import jakarta.inject.Inject;
 
+@Service
 public class InnService {
 
     private InnRepository repository;
