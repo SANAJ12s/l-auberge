@@ -13,7 +13,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 public class SQLiteInnRepository implements InnRepository {
 
     private static final int INN_ID = 1;
-    /// a voir etat initiale car -1 posssible prem aubege
+
     private static final String SELECT_CURRENT_NIGHT_SQL = "SELECT current_night FROM inn WHERE id = ?";
     private static final String SAVE_CURRENT_NIGHT_SQL = """
             INSERT INTO inn (id, current_night)
