@@ -49,7 +49,6 @@ class SubscriptionTest {
         subscription.cancel();
 
         assertNull(subscription.getNextDeliveryNight());
-
     }
 
     @Test
@@ -57,6 +56,5 @@ class SubscriptionTest {
         subscription.processDelivery();
 
         assertEquals(9, subscription.getNextDeliveryNight());
-
     }
 }

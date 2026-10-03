@@ -38,6 +38,5 @@ public class Subscription {
 
     public void processDelivery() {
         nextDeliveryNight += period;
-
     }
 }
