@@ -5,11 +5,17 @@ import java.util.List;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.PlacedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
+import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
+
+import static ca.ulaval.glo4002.inn.domain.pantry.SubscriptionStatus.*;
 
 public class Inn {
 
     private int currentNight;
     private Pantry pantry;
+    private List<Subscription> subscriptions;
+    private Integer lastSubscriptionDelivery;
+    private Integer nextSubscrptionDelivery;
 
     public Inn(int currentNight, Pantry pantry) {
         this.currentNight = currentNight;
@@ -44,4 +50,9 @@ public class Inn {
     public List<ProcessedOrder> getOrders() {
         return this.pantry.getOrders();
     }
+
+    public void addSubscription(Subscription subscription) {
+        subscriptions.add(subscription);
+    }
+
 }

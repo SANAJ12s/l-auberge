@@ -23,8 +23,7 @@ class SubscriptionTest {
                 A_SUBSCRIPTION_NAME,
                 A_FOOD_TYPE,
                 A_QUANTITY,
-                A_PERIOD,
-                AN_EXECUTION_NIGHT);
+                A_PERIOD);
     }
 
     @Test

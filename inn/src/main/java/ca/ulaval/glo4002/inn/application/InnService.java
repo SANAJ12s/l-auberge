@@ -4,9 +4,13 @@ import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.InnRepository;
+import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.PlacedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
+import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import jakarta.inject.Inject;
+
+import static ca.ulaval.glo4002.inn.domain.pantry.SubscriptionStatus.ACTIVE;
 
 public class InnService {
 
@@ -43,4 +47,9 @@ public class InnService {
         return repository.getInn().getOrders();
     }
 
+    public void createSubscription(String subscriptionName, FoodType foodType, int quantity, int period) {
+        Inn inn = repository.getInn();
+        inn.addSubscription( new Subscription(subscriptionName, foodType, quantity, period));
+        repository.save(inn);
+    }
 }

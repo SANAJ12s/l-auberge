@@ -6,20 +6,18 @@ public class Subscription {
     private final FoodType foodType;
     private final int quantity;
     private final int period;
-    private Integer nextDeliveryNight;
     private SubscriptionStatus status;
+    private Integer nextDeliveryNight;
 
     public Subscription(
             String name,
             FoodType foodType,
             int quantity,
-            int period,
-            int executionNight) {
+            int period) {
         this.name = name;
         this.foodType = foodType;
         this.quantity = quantity;
         this.period = period;
-        this.nextDeliveryNight = executionNight + period;
         this.status = SubscriptionStatus.ACTIVE;
     }
 
