@@ -10,8 +10,6 @@ import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import jakarta.inject.Inject;
 
-import static ca.ulaval.glo4002.inn.domain.pantry.SubscriptionStatus.ACTIVE;
-
 public class InnService {
 
     private InnRepository repository;
@@ -49,7 +47,7 @@ public class InnService {
 
     public void createSubscription(String subscriptionName, FoodType foodType, int quantity, int period) {
         Inn inn = repository.getInn();
-        inn.addSubscription( new Subscription(subscriptionName, foodType, quantity, period));
+        inn.addSubscription(new Subscription(subscriptionName, foodType, quantity, period));
         repository.save(inn);
     }
 }
