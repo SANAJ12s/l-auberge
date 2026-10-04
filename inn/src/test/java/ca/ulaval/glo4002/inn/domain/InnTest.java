@@ -10,12 +10,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
-import ca.ulaval.glo4002.inn.domain.pantry.PlacedOrder;
-import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
+import ca.ulaval.glo4002.inn.domain.pantry.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -90,5 +87,69 @@ class InnTest {
         List<ProcessedOrder> orders = innFirstNight.getOrders();
 
         assertEquals(A_PROCESSED_ORDER_LIST, orders);
+    }
+
+    @Test
+    void givenActiveSubscription_whenCancellingSubscription_thenSubscriptionIsCancelled() {
+        Inn inn = new Inn();
+        Subscription subscription = new Subscription(
+                "Boucherie",
+                FoodType.MEAT,
+                10,
+                4,
+                1);
+        inn.addSubscription(subscription);
+
+        inn.cancelSubscription("Boucherie");
+
+        assertEquals(SubscriptionStatus.CANCELLED, subscription.getStatus());
+    }
+
+    @Test
+    void givenCancellationIsPending_whenExecutingNight_thenSubscriptionIsCancelled() {
+        Inn inn = new Inn();
+        Subscription subscription = new Subscription(
+                "Boucherie",
+                FoodType.MEAT,
+                10,
+                4,
+                1);
+        inn.addSubscription(subscription);
+
+        inn.addSubscriptionCancellation("Boucherie");
+
+        assertEquals(SubscriptionStatus.ACTIVE, subscription.getStatus());
+
+        inn.executeNight();
+
+        assertEquals(SubscriptionStatus.CANCELLED, subscription.getStatus());
+    }
+
+    @Test
+    void givenNonexistingSubscription_whenCancellationIsExecuted_thenNothingHappens() {
+        Inn inn = new Inn();
+
+        inn.addSubscriptionCancellation("Inexistante");
+
+        assertDoesNotThrow(inn::executeNight);
+    }
+
+    @Test
+    void givenCancelledSubscription_whenCancellationIsExecuted_thenSubscriptionIsCancelled() {
+        Inn inn = new Inn();
+        Subscription subscription = new Subscription(
+                "Boucherie",
+                FoodType.MEAT,
+                10,
+                4,
+                1);
+        inn.addSubscription(subscription);
+        subscription.cancel();
+
+        inn.addSubscriptionCancellation("Boucherie");
+        inn.executeNight();
+
+        assertEquals(SubscriptionStatus.CANCELLED, subscription.getStatus());
+        assertNull(subscription.getNextDeliveryNight());
     }
 }

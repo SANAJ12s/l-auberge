@@ -32,19 +32,13 @@ public class SubscriptionResource {
         return Response.created(location).build();
     }
 
-    /*
-     * @DELETE
-     *
-     * @Path("/{subscriptionName}") public Response
-     * cancelSubscription(@PathParam("subscriptionName") String subscriptionName) {
-     *
-     * }
-     *
-     * @GET
-     *
-     * @Produces(MediaType.APPLICATION_JSON) public Response getSubscriptions() {
-     *
-     * }
-     */
+    @DELETE
+    @Path("/{subscriptionName}")
+    public Response cancelSubscription(
+            @PathParam("subscriptionName") String subscriptionName) {
+        innService.cancelSubscription(subscriptionName);
+
+        return Response.accepted().build();
+    }
 
 }

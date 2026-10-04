@@ -13,12 +13,14 @@ public class Subscription {
             String name,
             FoodType foodType,
             int quantity,
-            int period) {
+            int period,
+            int executionNight) {
         this.name = name;
         this.foodType = foodType;
         this.quantity = quantity;
         this.period = period;
         this.status = SubscriptionStatus.ACTIVE;
+        this.nextDeliveryNight = executionNight + period;
     }
 
     public Integer getNextDeliveryNight() {
@@ -27,6 +29,10 @@ public class Subscription {
 
     public SubscriptionStatus getStatus() {
         return status;
+    }
+
+    public String getName() {
+        return name;
     }
 
     public void cancel() {

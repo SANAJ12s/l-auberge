@@ -1,30 +1,29 @@
 package ca.ulaval.glo4002.inn.domain;
 
+import java.util.ArrayList;
 import java.util.List;
 
-import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
-import ca.ulaval.glo4002.inn.domain.pantry.PlacedOrder;
-import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
-import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
-
-import static ca.ulaval.glo4002.inn.domain.pantry.SubscriptionStatus.*;
+import ca.ulaval.glo4002.inn.domain.pantry.*;
 
 public class Inn {
 
     private int currentNight;
     private Pantry pantry;
     private List<Subscription> subscriptions;
-    private Integer lastSubscriptionDelivery;
-    private Integer nextSubscrptionDelivery;
+    private List<Action> pendingActions;
 
     public Inn(int currentNight, Pantry pantry) {
         this.currentNight = currentNight;
         this.pantry = pantry;
+        this.subscriptions = new ArrayList<>();
+        this.pendingActions = new ArrayList<>();
     }
 
     public Inn() {
         this.currentNight = 0;
         this.pantry = new Pantry();
+        this.subscriptions = new ArrayList<>();
+        this.pendingActions = new ArrayList<>();
     }
 
     public int getCurrentNight() {
@@ -34,7 +33,15 @@ public class Inn {
     public int executeNight() {
         // autre action
         // Les conséquences de la nuit 🧛
-        return ++currentNight;
+        currentNight++;
+
+        for (Action action : pendingActions) {
+            action.execute(this);
+        }
+
+        pendingActions.clear();
+
+        return currentNight;
     }
 
     public ProcessedOrder processOrder(PlacedOrder order) {
@@ -53,6 +60,19 @@ public class Inn {
 
     public void addSubscription(Subscription subscription) {
         subscriptions.add(subscription);
+    }
+
+    public void cancelSubscription(String subscriptionName) {
+        for (Subscription subscription : subscriptions) {
+            if (subscription.getName().equals(subscriptionName)) {
+                subscription.cancel();
+                return;
+            }
+        }
+    }
+
+    public void addSubscriptionCancellation(String subscriptionName) {
+        pendingActions.add(new CancelSubscriptionAction(subscriptionName));
     }
 
 }

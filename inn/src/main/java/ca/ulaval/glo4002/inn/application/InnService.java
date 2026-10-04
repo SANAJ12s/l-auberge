@@ -47,7 +47,14 @@ public class InnService {
 
     public void createSubscription(String subscriptionName, FoodType foodType, int quantity, int period) {
         Inn inn = repository.getInn();
-        inn.addSubscription(new Subscription(subscriptionName, foodType, quantity, period));
+        inn.addSubscription(new Subscription(subscriptionName, foodType, quantity, period, inn.getCurrentNight()));
+        repository.save(inn);
+    }
+
+    public void cancelSubscription(String subscriptionName) {
+        Inn inn = repository.getInn();
+
+        inn.addSubscriptionCancellation(subscriptionName);
         repository.save(inn);
     }
 }
