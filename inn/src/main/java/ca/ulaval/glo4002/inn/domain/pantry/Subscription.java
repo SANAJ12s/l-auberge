@@ -7,6 +7,7 @@ public class Subscription {
     private final int quantity;
     private final int period;
     private SubscriptionStatus status;
+    private String refusalReason;
     private Integer nextDeliveryNight;
 
     public Subscription(
@@ -20,6 +21,7 @@ public class Subscription {
         this.quantity = quantity;
         this.period = period;
         this.status = SubscriptionStatus.ACTIVE;
+        this.refusalReason = null;
         this.nextDeliveryNight = executionNight + period;
     }
 
@@ -47,8 +49,18 @@ public class Subscription {
         return period;
     }
 
+    public String getRefusalReason() {
+        return refusalReason;
+    }
+
     public void cancel() {
         status = SubscriptionStatus.CANCELLED;
+        nextDeliveryNight = null;
+    }
+
+    public void refuse() {
+        status = SubscriptionStatus.REFUSED;
+        refusalReason = "SUBSCRIPTION_NAME_ALREADY_USED";
         nextDeliveryNight = null;
     }
 

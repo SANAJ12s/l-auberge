@@ -58,8 +58,13 @@ public class Inn {
         return this.pantry.getOrders();
     }
 
-    public void addSubscription(Subscription subscription) {
-        subscriptions.add(subscription);
+    public void addSubscription(Subscription newSubscription) {
+        for (Subscription subscription : subscriptions) {
+            if (subscription.getName().equals(newSubscription.getName())) {
+                newSubscription.refuse();
+            }
+        }
+        subscriptions.add(newSubscription);
     }
 
     public List<Subscription> getSubscriptions() {

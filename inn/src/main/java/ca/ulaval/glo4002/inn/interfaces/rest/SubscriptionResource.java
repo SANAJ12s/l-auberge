@@ -34,7 +34,7 @@ public class SubscriptionResource {
                 request.subscriptionName, FoodType.valueOf(request.foodType), request.quantity, request.period);
 
         URI location = uriInfo.getAbsolutePathBuilder().path(request.subscriptionName).build();
-        return Response.created(location).build();
+        return Response.accepted().build();
     }
 
     @GET

@@ -18,7 +18,7 @@ public class SubscriptionMapper {
                 subscription.getQuantity(),
                 subscription.getPeriod(),
                 subscription.getStatus().toString(),
-                null,
+                subscription.getRefusalReason(),
                 subscription.getNextDeliveryNight());
     }
 }
