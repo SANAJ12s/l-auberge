@@ -20,9 +20,17 @@ public class SQLiteDatabaseInitializer {
     public void initialize() {
         try (Connection connection = connectionFactory.openConnection();
                 Statement statement = connection.createStatement()) {
-            statement.execute(loadSchema());
+            executeQueries(statement, loadSchema());
+
         } catch (SQLException exception) {
             throw new IllegalStateException("Unable to initialize SQLite database", exception);
+        }
+    }
+
+    private void executeQueries(Statement statement, String queries) throws SQLException {
+        for (String query : queries.split(";")) {
+            String queryTrim = query.trim();
+            statement.execute(queryTrim);
         }
     }
 
