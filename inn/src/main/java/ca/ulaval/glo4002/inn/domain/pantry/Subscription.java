@@ -2,6 +2,8 @@ package ca.ulaval.glo4002.inn.domain.pantry;
 
 public class Subscription {
 
+    public static final String NAME_ALREADY_USED = "SUBSCRIPTION_NAME_ALREADY_USED";
+
     private final String name;
     private final FoodType foodType;
     private final int quantity;
@@ -58,9 +60,9 @@ public class Subscription {
         nextDeliveryNight = null;
     }
 
-    public void refuse() {
+    public void refuse(String reason) {
         status = SubscriptionStatus.REFUSED;
-        refusalReason = "SUBSCRIPTION_NAME_ALREADY_USED";
+        refusalReason = reason;
         nextDeliveryNight = null;
     }
 

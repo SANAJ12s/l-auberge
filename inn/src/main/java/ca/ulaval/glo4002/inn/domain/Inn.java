@@ -61,7 +61,8 @@ public class Inn {
     public void addSubscription(Subscription newSubscription) {
         for (Subscription subscription : subscriptions) {
             if (subscription.getName().equals(newSubscription.getName())) {
-                newSubscription.refuse();
+                newSubscription.refuse(Subscription.NAME_ALREADY_USED);
+                break;
             }
         }
         subscriptions.add(newSubscription);

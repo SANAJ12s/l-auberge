@@ -24,10 +24,22 @@ class InnTest {
     private static final FoodType A_FOOD_TYPE = FoodType.PLANT;
     private static final int A_QUANTITY = 7;
     private static final int A_DELIVERY_DELAY = 3;
+    private static final String A_SUBSCRIPTION_NAME = "Boucherie";
+    private static final int A_PERIOD = 4;
+    private static final int AN_EXECUTION_NIGHT = 1;
     private static final PlacedOrder A_PLACED_ORDER = new PlacedOrder(A_FOOD_TYPE, A_QUANTITY, A_DELIVERY_DELAY);
     private static final ProcessedOrder A_PROCESSED_ORDER = new ProcessedOrder(A_FOOD_TYPE, A_QUANTITY,
             A_NUMBER, A_NUMBER + A_DELIVERY_DELAY);
     private static final List<ProcessedOrder> A_PROCESSED_ORDER_LIST = List.of(A_PROCESSED_ORDER, A_PROCESSED_ORDER);
+
+    private static Subscription createSubscription() {
+        return new Subscription(
+                A_SUBSCRIPTION_NAME,
+                A_FOOD_TYPE,
+                A_QUANTITY,
+                A_PERIOD,
+                AN_EXECUTION_NIGHT);
+    }
 
     @Mock
     private Pantry pantry;
@@ -102,6 +114,20 @@ class InnTest {
         List<Subscription> subscriptions = innFirstNight.getSubscriptions();
 
         assertEquals(List.of(subscription), subscriptions);
+    }
+
+    @Test
+    void givenSubscriptionNameAlreadyExists_whenAddSubscription_thenSubscriptionIsRefused() {
+        Inn inn = new Inn();
+        Subscription subscription = createSubscription();
+        Subscription sameNameSubscription = createSubscription();
+        inn.addSubscription(subscription);
+
+        inn.addSubscription(sameNameSubscription);
+
+        assertEquals(2, inn.getSubscriptions().size());
+        assertEquals(SubscriptionStatus.ACTIVE, subscription.getStatus());
+        assertEquals(SubscriptionStatus.REFUSED, sameNameSubscription.getStatus());
     }
 
     @Test
