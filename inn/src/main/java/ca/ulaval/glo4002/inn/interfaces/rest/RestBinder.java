@@ -3,6 +3,7 @@ package ca.ulaval.glo4002.inn.interfaces.rest;
 import org.glassfish.hk2.utilities.binding.AbstractBinder;
 
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.OrderMapper;
+import ca.ulaval.glo4002.inn.interfaces.rest.mappers.PantryMapper;
 
 public class RestBinder extends AbstractBinder {
 
@@ -12,5 +13,7 @@ public class RestBinder extends AbstractBinder {
         bindAsContract(InnResource.class);
         bindAsContract(OrderResource.class);
         bindAsContract(OrderMapper.class);
+        bindAsContract(PantryResource.class);
+        bindAsContract(PantryMapper.class);
     }
 }

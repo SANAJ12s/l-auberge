@@ -4,6 +4,7 @@ import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.InnRepository;
+import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.PlacedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import jakarta.inject.Inject;
@@ -19,10 +20,10 @@ public class InnService {
 
     public int executeNight() {
         Inn inn = repository.getInn();
-        int newNight = inn.executeNight();
+        int newCurrentNight = inn.executeNight();
         repository.save(inn);
 
-        return newNight;
+        return newCurrentNight;
     }
 
     public int getInnState() {
@@ -30,17 +31,19 @@ public class InnService {
         return inn.getCurrentNight();
     }
 
-    public ProcessedOrder processOrder(PlacedOrder order) {
+    public void processOrder(PlacedOrder order) {
         Inn inn = repository.getInn();
 
-        ProcessedOrder processedOrder = inn.processOrder(order);
+        inn.processOrder(order);
         repository.save(inn);
-
-        return processedOrder;
     }
 
     public List<ProcessedOrder> getOrders() {
         return repository.getInn().getOrders();
     }
 
+    public Pantry getPantry() {
+        Inn inn = repository.getInn();
+        return inn.getPantry();
+    }
 }

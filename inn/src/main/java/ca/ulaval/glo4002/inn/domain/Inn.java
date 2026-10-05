@@ -1,5 +1,6 @@
 package ca.ulaval.glo4002.inn.domain;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
@@ -10,15 +11,18 @@ public class Inn {
 
     private int currentNight;
     private Pantry pantry;
+    private final List<Action> pendingActions;
 
     public Inn(int currentNight, Pantry pantry) {
         this.currentNight = currentNight;
         this.pantry = pantry;
+        this.pendingActions = new ArrayList<>();
     }
 
     public Inn() {
         this.currentNight = 0;
         this.pantry = new Pantry();
+        this.pendingActions = new ArrayList<>();
     }
 
     public int getCurrentNight() {
@@ -26,22 +30,30 @@ public class Inn {
     }
 
     public int executeNight() {
-        // autre action
-        // Les conséquences de la nuit 🧛
-        return ++currentNight;
+        currentNight++;
+        ActionContext context = new ActionContext(currentNight, pantry);
+        for (Action action : pendingActions) {
+            action.execute(context);
+        }
+        pendingActions.clear();
+        processConsequences();
+        return currentNight;
     }
 
-    public ProcessedOrder processOrder(PlacedOrder order) {
-        ProcessedOrder processedOrder = new ProcessedOrder(
-                order.foodType(),
-                order.quantity(),
-                currentNight,
-                currentNight + order.deliveryDelay());
-        this.pantry.addOrder(processedOrder);
-        return processedOrder;
+    private void processConsequences() {
+        pantry.stockDeliveries(currentNight);
+        pantry.discardExpired(currentNight);
+    }
+
+    public void processOrder(PlacedOrder order) {
+        pendingActions.add(order);
     }
 
     public List<ProcessedOrder> getOrders() {
         return this.pantry.getOrders();
+    }
+
+    public Pantry getPantry() {
+        return pantry;
     }
 }

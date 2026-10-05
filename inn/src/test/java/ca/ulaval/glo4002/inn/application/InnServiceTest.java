@@ -84,12 +84,10 @@ class InnServiceTest {
     }
 
     @Test
-    void whenOrderProcessed_thenReturnsProcessedOrder() {
-        when(inn.processOrder(A_PLACED_ORDER)).thenReturn(A_PROCESSED_ORDER);
+    void whenOrderPlaced_thenSavesInn() {
+        service.processOrder(A_PLACED_ORDER);
 
-        ProcessedOrder processedOrder = service.processOrder(A_PLACED_ORDER);
-
-        assertEquals(A_PROCESSED_ORDER, processedOrder);
+        verify(repository).save(inn);
     }
 
     @Test
