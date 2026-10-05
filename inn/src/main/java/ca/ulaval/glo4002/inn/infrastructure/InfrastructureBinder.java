@@ -7,7 +7,6 @@ import org.glassfish.hk2.utilities.binding.AbstractBinder;
 
 import ca.ulaval.glo4002.inn.domain.InnRepository;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteInnRepository;
-import jakarta.inject.Singleton;
 
 public class InfrastructureBinder extends AbstractBinder {
 
