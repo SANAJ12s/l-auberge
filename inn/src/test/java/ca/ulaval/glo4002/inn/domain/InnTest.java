@@ -2,12 +2,10 @@ package ca.ulaval.glo4002.inn.domain;
 
 import java.util.List;
 
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InOrder;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -42,62 +40,60 @@ class InnTest {
 
     @Mock
     private Pantry pantry;
-    @InjectMocks
-    private Inn innFirstNight;
-    @InjectMocks
-    private Inn innLaterNight;
+    private Inn inn;
 
     @BeforeEach
     void setUp() {
-        innFirstNight = new Inn(FIRST_NIGHT, pantry);
-        innLaterNight = new Inn(A_NUMBER, pantry);
+        inn = new Inn(A_NUMBER, pantry);
     }
 
     @Test
     void givenNewInn_whenGetNight_thenNightNumber0() {
         Inn newInn = new Inn();
 
-        Assertions.assertEquals(FIRST_NIGHT, newInn.getCurrentNight());
+        assertEquals(FIRST_NIGHT, newInn.getCurrentNight());
     }
 
     @Test
     void whenExecuteNight_thenNightNumberIncrements() {
+        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry);
+
         int night1 = innFirstNight.executeNight();
         int night2 = innFirstNight.executeNight();
 
-        Assertions.assertEquals(1, night1);
-        Assertions.assertEquals(2, night2);
+        assertEquals(1, night1);
+        assertEquals(2, night2);
     }
 
     @Test
     void whenOrderIsPlaced_thenOrderIsNotAddedToPantryBeforeNight() {
-        innLaterNight.processOrder(A_PLACED_ORDER);
+        inn.processOrder(A_PLACED_ORDER);
 
         verify(pantry, never()).addOrder(any());
     }
 
     @Test
     void givenPlacedOrder_whenExecuteNight_thenOrderIsAddedToPantryAtThatNight() {
-        innLaterNight.processOrder(A_PLACED_ORDER);
+        inn.processOrder(A_PLACED_ORDER);
 
-        innLaterNight.executeNight();
+        inn.executeNight();
 
         verify(pantry).addOrder(AN_EXECUTED_ORDER);
     }
 
     @Test
     void givenPlacedOrder_whenExecuteNightTwice_thenOrderIsExecutedOnce() {
-        innLaterNight.processOrder(A_PLACED_ORDER);
+        inn.processOrder(A_PLACED_ORDER);
 
-        innLaterNight.executeNight();
-        innLaterNight.executeNight();
+        inn.executeNight();
+        inn.executeNight();
 
         verify(pantry, times(1)).addOrder(any());
     }
 
     @Test
     void whenExecuteNight_thenStocksDeliveriesBeforeDiscardingExpired() {
-        innLaterNight.executeNight();
+        inn.executeNight();
 
         InOrder inOrder = inOrder(pantry);
         inOrder.verify(pantry).stockDeliveries(A_NEXT_NUMBER);
@@ -106,7 +102,7 @@ class InnTest {
 
     @Test
     void whenGetOrders_thenDelegateToPantry() {
-        innFirstNight.getOrders();
+        inn.getOrders();
 
         verify(pantry).getOrders();
     }
@@ -114,7 +110,7 @@ class InnTest {
     @Test
     void whenGetOrders_thenProcessedOrdersAreReturned() {
         when(pantry.getOrders()).thenReturn(A_PROCESSED_ORDER_LIST);
-        List<ProcessedOrder> orders = innFirstNight.getOrders();
+        List<ProcessedOrder> orders = inn.getOrders();
 
         assertEquals(A_PROCESSED_ORDER_LIST, orders);
     }

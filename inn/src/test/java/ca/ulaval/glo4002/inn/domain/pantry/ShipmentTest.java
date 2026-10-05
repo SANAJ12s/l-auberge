@@ -1,7 +1,8 @@
 package ca.ulaval.glo4002.inn.domain.pantry;
 
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class ShipmentTest {
 
@@ -16,6 +17,6 @@ public class ShipmentTest {
     void givenDiscardedShipment_WhenCheckingExpiration_ShipmentIsNotExpiredAgain() {
         shipment.discard(EXPIRATION_NIGHT);
 
-        Assertions.assertFalse(shipment.isExpiredAt(EXPIRATION_NIGHT, A_FOOD_TYPE));
+        assertFalse(shipment.isExpiredAt(EXPIRATION_NIGHT, A_FOOD_TYPE));
     }
 }

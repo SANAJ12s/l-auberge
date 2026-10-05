@@ -20,10 +20,10 @@ public class InnService {
 
     public int executeNight() {
         Inn inn = repository.getInn();
-        int newNight = inn.executeNight();
+        int newCurrentNight = inn.executeNight();
         repository.save(inn);
 
-        return newNight;
+        return newCurrentNight;
     }
 
     public int getInnState() {

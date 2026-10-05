@@ -24,8 +24,8 @@ public class NightResource {
 
     @POST
     public Response executeNight() {
-        int newNight = innService.executeNight();
-        return Response.ok(new NightResponse(newNight)).build();
+        int newCurrentNight = innService.executeNight();
+        return Response.ok(new NightResponse(newCurrentNight)).build();
     }
 
 }

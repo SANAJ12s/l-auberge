@@ -1,8 +1,11 @@
 package ca.ulaval.glo4002.inn.domain.pantry;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 public class Pantry {
 
@@ -11,14 +14,18 @@ public class Pantry {
     private static final int MINERAL_MAX_CAPACITY = 100;
 
     private List<ProcessedOrder> orders;
-    private List<FoodReserve> foodReserves;
+    private Map<FoodType, FoodReserve> foodReserves;
+
+    public Pantry(Map<FoodType, FoodReserve> foodReserves) {
+        this.orders = new ArrayList<>();
+        this.foodReserves = new EnumMap<>(foodReserves);
+    }
 
     public Pantry() {
-        this.orders = new ArrayList<>();
-        this.foodReserves = List.of(
-                new FoodReserve(FoodType.PLANT, PLANT_MAX_CAPACITY),
-                new FoodReserve(FoodType.MEAT, MEAT_MAX_CAPACITY),
-                new FoodReserve(FoodType.MINERAL, MINERAL_MAX_CAPACITY));
+        this(Map.of(
+                FoodType.PLANT, new FoodReserve(FoodType.PLANT, PLANT_MAX_CAPACITY),
+                FoodType.MEAT, new FoodReserve(FoodType.MEAT, MEAT_MAX_CAPACITY),
+                FoodType.MINERAL, new FoodReserve(FoodType.MINERAL, MINERAL_MAX_CAPACITY)));
     }
 
     public void addOrder(ProcessedOrder order) {
@@ -28,23 +35,16 @@ public class Pantry {
     public void stockDeliveries(int night) {
         for (ProcessedOrder order : orders) {
             if (order.deliveryNight() == night) {
-                reserveFor(order.foodType()).stock(order.quantity(), night);
+                foodReserves.get(order.foodType()).stock(order.quantity(), night);
             }
         }
         orders.removeIf(order -> order.deliveryNight() == night);
     }
 
     public void discardExpired(int night) {
-        for (FoodReserve reserve : foodReserves) {
+        for (FoodReserve reserve : foodReserves.values()) {
             reserve.discardExpired(night);
         }
-    }
-
-    private FoodReserve reserveFor(FoodType foodType) {
-        return foodReserves.stream()
-                .filter(reserve -> reserve.getFoodType() == foodType)
-                .findFirst()
-                .orElseThrow();
     }
 
     public List<ProcessedOrder> getOrders() {
@@ -53,7 +53,7 @@ public class Pantry {
                 .toList();
     }
 
-    public List<FoodReserve> getFoodReserves() {
-        return foodReserves;
+    public Map<FoodType, FoodReserve> getFoodReserves() {
+        return Collections.unmodifiableMap(foodReserves);
     }
 }

@@ -1,7 +1,8 @@
 package ca.ulaval.glo4002.inn.domain.pantry;
 
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class FoodReserveTest {
 
@@ -10,31 +11,47 @@ public class FoodReserveTest {
     private static final int A_QUANTITY = 12;
     private static final int A_STOCKED_NIGHT = 1;
     private static final int A_LATER_STOCKED_NIGHT = 2;
+    private static final int A_SPACE_LEFT = 5;
+    private static final int A_DELIVERY_LARGER_THAN_SPACE_LEFT = 10;
     private static final int LAST_SERVING_NIGHT = A_STOCKED_NIGHT + A_FOOD_TYPE.getShelfLifeInNights() - 1;
     private static final int EXPIRATION_NIGHT = A_STOCKED_NIGHT + A_FOOD_TYPE.getShelfLifeInNights();
 
     private final FoodReserve reserve = new FoodReserve(A_FOOD_TYPE, A_MAX_CAPACITY);
 
     @Test
-    void givenEnoughSpace_WhenStocking_ShipmentIsStocked() {
+    void givenEnoughSpace_WhenStocking_ShipmentIsCreatedWithQuantityAndNight() {
         reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
 
         Shipment shipment = reserve.getShipments().getFirst();
-        Assertions.assertEquals(A_QUANTITY, shipment.getQuantity());
-        Assertions.assertEquals(A_STOCKED_NIGHT, shipment.getStockedAtNight());
-        Assertions.assertEquals(A_QUANTITY, reserve.stockedQuantity());
-        Assertions.assertEquals(0, reserve.getTotalOverflowed());
+        assertEquals(A_QUANTITY, shipment.getQuantity());
+        assertEquals(A_STOCKED_NIGHT, shipment.getStockedAtNight());
     }
 
     @Test
-    void givenNotEnoughSpace_WhenStocking_OnlyWhatFitsIsStockedAndRestOverflows() {
-        reserve.stock(A_MAX_CAPACITY - 5, A_STOCKED_NIGHT);
+    void givenEnoughSpace_WhenStocking_StockedQuantityIncreasesWithoutOverflow() {
+        reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
 
-        reserve.stock(10, A_LATER_STOCKED_NIGHT);
+        assertEquals(A_QUANTITY, reserve.getStockedQuantity());
+        assertEquals(0, reserve.getTotalOverflowed());
+    }
 
-        Assertions.assertEquals(5, reserve.getShipments().getLast().getQuantity());
-        Assertions.assertEquals(A_MAX_CAPACITY, reserve.stockedQuantity());
-        Assertions.assertEquals(5, reserve.getTotalOverflowed());
+    @Test
+    void givenNotEnoughSpace_WhenStocking_OnlyWhatFitsIsStocked() {
+        reserve.stock(A_MAX_CAPACITY - A_SPACE_LEFT, A_STOCKED_NIGHT);
+
+        reserve.stock(A_DELIVERY_LARGER_THAN_SPACE_LEFT, A_LATER_STOCKED_NIGHT);
+
+        assertEquals(A_SPACE_LEFT, reserve.getShipments().getLast().getQuantity());
+        assertEquals(A_MAX_CAPACITY, reserve.getStockedQuantity());
+    }
+
+    @Test
+    void givenNotEnoughSpace_WhenStocking_RestIsCountedAsOverflowed() {
+        reserve.stock(A_MAX_CAPACITY - A_SPACE_LEFT, A_STOCKED_NIGHT);
+
+        reserve.stock(A_DELIVERY_LARGER_THAN_SPACE_LEFT, A_LATER_STOCKED_NIGHT);
+
+        assertEquals(A_DELIVERY_LARGER_THAN_SPACE_LEFT - A_SPACE_LEFT, reserve.getTotalOverflowed());
     }
 
     @Test
@@ -43,19 +60,37 @@ public class FoodReserveTest {
 
         reserve.discardExpired(LAST_SERVING_NIGHT);
 
-        Assertions.assertEquals(A_QUANTITY, reserve.stockedQuantity());
-        Assertions.assertEquals(0, reserve.getTotalDiscarded());
+        assertEquals(A_QUANTITY, reserve.getStockedQuantity());
+        assertEquals(0, reserve.getTotalDiscarded());
     }
 
     @Test
-    void givenExpirationNight_WhenDiscardingExpired_ShipmentIsDiscarded() {
+    void givenExpirationNight_WhenDiscardingExpired_StockDecreasesAndLossIsCounted() {
         reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
 
         reserve.discardExpired(EXPIRATION_NIGHT);
 
-        Assertions.assertEquals(0, reserve.stockedQuantity());
-        Assertions.assertEquals(A_QUANTITY, reserve.getTotalDiscarded());
-        Assertions.assertEquals(EXPIRATION_NIGHT, reserve.getShipments().getFirst().getDiscardedAtNight());
+        assertEquals(0, reserve.getStockedQuantity());
+        assertEquals(A_QUANTITY, reserve.getTotalDiscarded());
+    }
+
+    @Test
+    void givenExpirationNight_WhenDiscardingExpired_ShipmentRecordsItsDiscardNight() {
+        reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
+
+        reserve.discardExpired(EXPIRATION_NIGHT);
+
+        assertEquals(EXPIRATION_NIGHT, reserve.getShipments().getFirst().getDiscardedAtNight());
+    }
+
+    @Test
+    void givenDiscardedShipment_WhenStocking_FreedSpaceCanBeReused() {
+        reserve.stock(A_MAX_CAPACITY, A_STOCKED_NIGHT);
+        reserve.discardExpired(EXPIRATION_NIGHT);
+
+        reserve.stock(A_QUANTITY, EXPIRATION_NIGHT + 1);
+
+        assertEquals(0, reserve.getTotalOverflowed());
     }
 
     @Test
@@ -65,19 +100,16 @@ public class FoodReserveTest {
 
         reserve.discardExpired(EXPIRATION_NIGHT);
 
-        Assertions.assertEquals(A_QUANTITY, reserve.stockedQuantity());
-        Assertions.assertEquals(A_QUANTITY, reserve.getTotalDiscarded());
+        assertEquals(A_QUANTITY, reserve.getStockedQuantity());
+        assertEquals(A_QUANTITY, reserve.getTotalDiscarded());
     }
 
     @Test
-    void givenReserveFullOfExpiringShipments_WhenStockingThenDiscarding_DeliveryOverflowsAndStockIsDiscarded() {
+    void givenReserveFullOfPortionsExpiringTonight_WhenStocking_DeliveryOverflows() {
         reserve.stock(A_MAX_CAPACITY, A_STOCKED_NIGHT);
 
-        reserve.stock(10, EXPIRATION_NIGHT);
-        reserve.discardExpired(EXPIRATION_NIGHT);
+        reserve.stock(A_QUANTITY, EXPIRATION_NIGHT);
 
-        Assertions.assertEquals(10, reserve.getTotalOverflowed());
-        Assertions.assertEquals(A_MAX_CAPACITY, reserve.getTotalDiscarded());
-        Assertions.assertEquals(0, reserve.stockedQuantity());
+        assertEquals(A_QUANTITY, reserve.getTotalOverflowed());
     }
 }

@@ -13,6 +13,7 @@ public class PantryMapper {
 
     public PantryResponse toResponse(Pantry pantry) {
         List<PantryItemResponse> reserves = pantry.getFoodReserves()
+                .values()
                 .stream()
                 .map(PantryMapper::toResponse)
                 .toList();
@@ -27,7 +28,7 @@ public class PantryMapper {
         return new PantryItemResponse(
                 reserve.getFoodType(),
                 reserve.getMaxCapacity(),
-                reserve.stockedQuantity(),
+                reserve.getStockedQuantity(),
                 shipments,
                 reserve.getTotalDiscarded(),
                 reserve.getTotalOverflowed());
