@@ -62,6 +62,10 @@ public class Inn {
         subscriptions.add(subscription);
     }
 
+    public List<Subscription> getSubscriptions() {
+        return subscriptions;
+    }
+
     public void cancelSubscription(String subscriptionName) {
         for (Subscription subscription : subscriptions) {
             if (subscription.getName().equals(subscriptionName)) {

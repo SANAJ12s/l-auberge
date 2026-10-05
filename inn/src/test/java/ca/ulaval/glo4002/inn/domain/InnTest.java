@@ -90,6 +90,21 @@ class InnTest {
     }
 
     @Test
+    void givenSubscription_whenGetSubscriptions_thenSubscriptionIsReturned() {
+        Subscription subscription = new Subscription(
+                "Boucherie",
+                FoodType.MEAT,
+                10,
+                4,
+                1);
+        innFirstNight.addSubscription(subscription);
+
+        List<Subscription> subscriptions = innFirstNight.getSubscriptions();
+
+        assertEquals(List.of(subscription), subscriptions);
+    }
+
+    @Test
     void givenActiveSubscription_whenCancellingSubscription_thenSubscriptionIsCancelled() {
         Inn inn = new Inn();
         Subscription subscription = new Subscription(

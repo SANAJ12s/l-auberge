@@ -14,6 +14,7 @@ import ca.ulaval.glo4002.inn.domain.InnRepository;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.PlacedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
+import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
@@ -27,10 +28,16 @@ class InnServiceTest {
     private static final int A_DELIVERY_DELAY = 3;
     private static final int A_ORDERED_AT_NIGHT = 34000;
     private static final int A_DELIVERY_NIGHT = 67;
+    private static final String A_SUBSCRIPTION_NAME = "Boucherie";
+    private static final int A_PERIOD = 4;
+    private static final int AN_EXECUTION_NIGHT = 1;
     private static final PlacedOrder A_PLACED_ORDER = new PlacedOrder(A_FOOD_TYPE, A_QUANTITY, A_DELIVERY_DELAY);
     private static final ProcessedOrder A_PROCESSED_ORDER = new ProcessedOrder(A_FOOD_TYPE, A_QUANTITY,
             A_ORDERED_AT_NIGHT, A_DELIVERY_NIGHT);
     private static final List<ProcessedOrder> A_PROCESSED_ORDER_LIST = List.of(A_PROCESSED_ORDER, A_PROCESSED_ORDER);
+    private static final Subscription A_SUBSCRIPTION = new Subscription(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY,
+            A_PERIOD, AN_EXECUTION_NIGHT);
+    private static final List<Subscription> A_SUBSCRIPTION_LIST = List.of(A_SUBSCRIPTION);
 
     @Mock
     private InnRepository repository;
@@ -105,5 +112,20 @@ class InnServiceTest {
         List<ProcessedOrder> orders = service.getOrders();
 
         assertEquals(A_PROCESSED_ORDER_LIST, orders);
+    }
+
+    @Test
+    void whenGetSubscriptions_thenDelegateToInn() {
+        service.getSubscriptions();
+
+        verify(inn).getSubscriptions();
+    }
+
+    @Test
+    void whenGetSubscriptions_thenReturnsSubscriptionList() {
+        when(inn.getSubscriptions()).thenReturn(A_SUBSCRIPTION_LIST);
+        List<Subscription> subscriptions = service.getSubscriptions();
+
+        assertEquals(A_SUBSCRIPTION_LIST, subscriptions);
     }
 }

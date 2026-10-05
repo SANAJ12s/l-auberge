@@ -35,6 +35,18 @@ public class Subscription {
         return name;
     }
 
+    public FoodType getFoodType() {
+        return foodType;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public int getPeriod() {
+        return period;
+    }
+
     public void cancel() {
         status = SubscriptionStatus.CANCELLED;
         nextDeliveryNight = null;

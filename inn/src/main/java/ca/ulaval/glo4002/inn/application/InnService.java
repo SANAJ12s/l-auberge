@@ -51,6 +51,10 @@ public class InnService {
         repository.save(inn);
     }
 
+    public List<Subscription> getSubscriptions() {
+        return repository.getInn().getSubscriptions();
+    }
+
     public void cancelSubscription(String subscriptionName) {
         Inn inn = repository.getInn();
 

@@ -7,5 +7,5 @@ public record SubscriptionResponse(
         int period,
         String status,
         String refusalReason,
-        int nextDeliveryNight) {
+        Integer nextDeliveryNight) {
 }
