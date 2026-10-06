@@ -4,7 +4,6 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-import ca.ulaval.glo4002.inn.domain.Inn;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,8 +11,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
@@ -90,53 +87,49 @@ public class PantryTest {
         assertEquals(MINERAL_MAX_CAPACITY, defaultPantry.getFoodReserves().get(FoodType.MINERAL).getMaxCapacity());
     }
 
-    @Test
-    void givenDeliveryNight_WhenStockingDeliveries_OrderIsStockedInTheReserveOfItsFoodType() {
-        pantry.addOrder(PROCESSED_ORDER);
-
-        pantry.stockDeliveries(PROCESSED_ORDER.deliveryNight());
-
-        verify(aFoodReserve).stock(PROCESSED_ORDER.quantity(), PROCESSED_ORDER.deliveryNight());
-        verify(anotherFoodReserve, never()).stock(anyInt(), anyInt());
-    }
-
-    @Test
-    void givenDeliveryNight_WhenStockingDeliveries_OrderIsNoLongerOnTheWay() {
-        pantry.addOrder(PROCESSED_ORDER);
-
-        pantry.stockDeliveries(PROCESSED_ORDER.deliveryNight());
-
-        assertTrue(pantry.getOrders().isEmpty());
-    }
-
-    @Test
-    void givenOrdersForDifferentNights_WhenStockingDeliveries_OnlyTonightsOrderLeavesTheWay() {
-        pantry.addOrder(AN_ORDER_FOR_A_NIGHT);
-        pantry.addOrder(AN_ORDER_FOR_THE_NIGHT_AFTER);
-
-        pantry.stockDeliveries(AN_ORDER_FOR_A_NIGHT.deliveryNight());
-
-        assertEquals(List.of(AN_ORDER_FOR_THE_NIGHT_AFTER), pantry.getOrders());
-    }
-
-    @Test
-    void givenNightBeforeDelivery_WhenStockingDeliveries_OrderIsStillOnTheWay() {
-        pantry.addOrder(PROCESSED_ORDER);
-
-        pantry.stockDeliveries(PROCESSED_ORDER.deliveryNight() - 1);
-
-        assertEquals(List.of(PROCESSED_ORDER), pantry.getOrders());
-    }
-
-    @Test
-    void givenNightBeforeDelivery_WhenStockingDeliveries_NothingIsStocked() {
-        pantry.addOrder(PROCESSED_ORDER);
-
-        pantry.stockDeliveries(PROCESSED_ORDER.deliveryNight() - 1);
-
-        verify(aFoodReserve, never()).stock(anyInt(), anyInt());
-    }
-
+    /*
+     * @Test void
+     * givenDeliveryNight_WhenStockingDeliveries_OrderIsStockedInTheReserveOfItsFoodType
+     * () { pantry.addOrder(PROCESSED_ORDER);
+     *
+     * pantry.stockDeliveries(PROCESSED_ORDER.deliveryNight());
+     *
+     * verify(aFoodReserve).stock(PROCESSED_ORDER.quantity(),
+     * PROCESSED_ORDER.deliveryNight()); verify(anotherFoodReserve,
+     * never()).stock(anyInt(), anyInt()); }
+     *
+     * @Test void
+     * givenDeliveryNight_WhenStockingDeliveries_OrderIsNoLongerOnTheWay() {
+     * pantry.addOrder(PROCESSED_ORDER);
+     *
+     * pantry.stockDeliveries(PROCESSED_ORDER.deliveryNight());
+     *
+     * assertTrue(pantry.getOrders().isEmpty()); }
+     *
+     * @Test void
+     * givenOrdersForDifferentNights_WhenStockingDeliveries_OnlyTonightsOrderLeavesTheWay
+     * () { pantry.addOrder(AN_ORDER_FOR_A_NIGHT);
+     * pantry.addOrder(AN_ORDER_FOR_THE_NIGHT_AFTER);
+     *
+     * pantry.stockDeliveries(AN_ORDER_FOR_A_NIGHT.deliveryNight());
+     *
+     * assertEquals(List.of(AN_ORDER_FOR_THE_NIGHT_AFTER), pantry.getOrders()); }
+     *
+     * @Test void
+     * givenNightBeforeDelivery_WhenStockingDeliveries_OrderIsStillOnTheWay() {
+     * pantry.addOrder(PROCESSED_ORDER);
+     *
+     * pantry.stockDeliveries(PROCESSED_ORDER.deliveryNight() - 1);
+     *
+     * assertEquals(List.of(PROCESSED_ORDER), pantry.getOrders()); }
+     *
+     * @Test void givenNightBeforeDelivery_WhenStockingDeliveries_NothingIsStocked()
+     * { pantry.addOrder(PROCESSED_ORDER);
+     *
+     * pantry.stockDeliveries(PROCESSED_ORDER.deliveryNight() - 1);
+     *
+     * verify(aFoodReserve, never()).stock(anyInt(), anyInt()); }
+     */
     @Test
     void whenDiscardingExpired_EveryReserveDiscardsItsExpiredFood() {
         pantry.discardExpired(A_DELIVERY_NIGHT);

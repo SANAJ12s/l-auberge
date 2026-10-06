@@ -12,6 +12,7 @@ public class CancelSubscriptionAction implements Action {
     }
 
     @Override
-    public void execute(ActionContext context) {context.pantry().cancelSubscription(subscriptionName);
+    public void execute(ActionContext context) {
+        context.pantry().cancelSubscription(subscriptionName);
     }
 }

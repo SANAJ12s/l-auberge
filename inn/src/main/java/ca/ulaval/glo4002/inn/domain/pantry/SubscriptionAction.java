@@ -20,9 +20,8 @@ public record SubscriptionAction(
                 foodType,
                 quantity,
                 period,
-                context.night()
-        );
-        if(context.pantry().subscriptionExists(subscriptionName)) {
+                context.night());
+        if (context.pantry().subscriptionExists(subscriptionName)) {
             newSubscription.refuse(Subscription.NAME_ALREADY_USED);
         }
         context.pantry().addSubscription(newSubscription);
