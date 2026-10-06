@@ -1,7 +1,7 @@
 package ca.ulaval.glo4002.inn.domain.pantry;
 
 import ca.ulaval.glo4002.inn.domain.Action;
-import ca.ulaval.glo4002.inn.domain.Inn;
+import ca.ulaval.glo4002.inn.domain.ActionContext;
 
 public class CancelSubscriptionAction implements Action {
 
@@ -12,7 +12,6 @@ public class CancelSubscriptionAction implements Action {
     }
 
     @Override
-    public void execute(Inn inn) {
-        inn.cancelSubscription(subscriptionName);
+    public void execute(ActionContext context) {context.pantry().cancelSubscription(subscriptionName);
     }
 }

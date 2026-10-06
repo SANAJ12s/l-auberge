@@ -4,10 +4,7 @@ import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.InnRepository;
-import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.pantry.PlacedOrder;
-import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
-import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
+import ca.ulaval.glo4002.inn.domain.pantry.*;
 import jakarta.inject.Inject;
 
 public class InnService {
@@ -21,10 +18,10 @@ public class InnService {
 
     public int executeNight() {
         Inn inn = repository.getInn();
-        int newNight = inn.executeNight();
+        int newCurrentNight = inn.executeNight();
         repository.save(inn);
 
-        return newNight;
+        return newCurrentNight;
     }
 
     public int getInnState() {
@@ -32,22 +29,25 @@ public class InnService {
         return inn.getCurrentNight();
     }
 
-    public ProcessedOrder processOrder(PlacedOrder order) {
+    public void processOrder(PlacedOrder order) {
         Inn inn = repository.getInn();
 
-        ProcessedOrder processedOrder = inn.processOrder(order);
+        inn.placedOrder(order);
         repository.save(inn);
-
-        return processedOrder;
     }
 
     public List<ProcessedOrder> getOrders() {
         return repository.getInn().getOrders();
     }
 
+    public Pantry getPantry() {
+        Inn inn = repository.getInn();
+        return inn.getPantry();
+    }
+
     public void createSubscription(String subscriptionName, FoodType foodType, int quantity, int period) {
         Inn inn = repository.getInn();
-        inn.addSubscription(new Subscription(subscriptionName, foodType, quantity, period, inn.getCurrentNight()));
+        inn.addSubscriptionAction(new SubscriptionAction(subscriptionName, foodType, quantity, period));
         repository.save(inn);
     }
 

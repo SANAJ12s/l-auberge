@@ -1,21 +1,92 @@
 package ca.ulaval.glo4002.inn.domain.pantry;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 public class Pantry {
 
+    private static final int PLANT_MAX_CAPACITY = 40;
+    private static final int MEAT_MAX_CAPACITY = 30;
+    private static final int MINERAL_MAX_CAPACITY = 100;
+
     private List<ProcessedOrder> orders;
+    private List<Subscription> subscriptions;
+    private Map<FoodType, FoodReserve> foodReserves;
+
+    public Pantry(Map<FoodType, FoodReserve> foodReserves) {
+        this.orders = new ArrayList<>();
+        this.foodReserves = new EnumMap<>(foodReserves);
+    }
 
     public Pantry() {
-        this.orders = new ArrayList<>();
+        this(Map.of(
+                FoodType.PLANT, new FoodReserve(FoodType.PLANT, PLANT_MAX_CAPACITY),
+                FoodType.MEAT, new FoodReserve(FoodType.MEAT, MEAT_MAX_CAPACITY),
+                FoodType.MINERAL, new FoodReserve(FoodType.MINERAL, MINERAL_MAX_CAPACITY)));
+        this.subscriptions = new ArrayList<>();
     }
 
     public void addOrder(ProcessedOrder order) {
         this.orders.add(order);
     }
 
+    public void stockDeliveries(int night) {
+        for (ProcessedOrder order : orders) {
+            if (order.deliveryNight() == night) {
+                foodReserves.get(order.foodType()).stock(order.quantity(), night);
+            }
+        }
+        for (Subscription subscription : subscriptions) {
+            if (subscription.getNextDeliveryNight() == night) {
+                foodReserves.get(subscription.getFoodType()).stock(subscription.getQuantity(), night);
+            }
+        }
+        orders.removeIf(order -> order.deliveryNight() == night);
+    }
+
+    public void discardExpired(int night) {
+        for (FoodReserve reserve : foodReserves.values()) {
+            reserve.discardExpired(night);
+        }
+    }
+
     public List<ProcessedOrder> getOrders() {
-        return orders;
+        return orders.stream()
+                .sorted(Comparator.comparingInt(ProcessedOrder::deliveryNight))
+                .toList();
+    }
+
+    public Map<FoodType, FoodReserve> getFoodReserves() {
+        return Collections.unmodifiableMap(foodReserves);
+    }
+
+    public void cancelSubscription(String subscriptionName) {
+        for (Subscription subscription : subscriptions) {
+            if (subscription.getName().equals(subscriptionName)) {
+                subscription.cancel();
+                return;
+            }
+        }
+    }
+
+    public List<Subscription> getSubscriptions() {
+        return subscriptions;
+    }
+
+    public void addSubscription(Subscription newSubscription) {
+        subscriptions.add(newSubscription);
+    }
+
+    boolean subscriptionExists(String subscriptionName) {
+        for (Subscription subscription : subscriptions) {
+            if (subscription.getName().equals(subscriptionName)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

@@ -9,20 +9,17 @@ public class Inn {
 
     private int currentNight;
     private Pantry pantry;
-    private List<Subscription> subscriptions;
     private List<Action> pendingActions;
 
     public Inn(int currentNight, Pantry pantry) {
         this.currentNight = currentNight;
         this.pantry = pantry;
-        this.subscriptions = new ArrayList<>();
         this.pendingActions = new ArrayList<>();
     }
 
     public Inn() {
         this.currentNight = 0;
         this.pantry = new Pantry();
-        this.subscriptions = new ArrayList<>();
         this.pendingActions = new ArrayList<>();
     }
 
@@ -31,54 +28,43 @@ public class Inn {
     }
 
     public int executeNight() {
-        // autre action
-        // Les conséquences de la nuit 🧛
         currentNight++;
-
+        ActionContext context = new ActionContext(currentNight, pantry);
         for (Action action : pendingActions) {
-            action.execute(this);
+            action.execute(context);
         }
-
         pendingActions.clear();
-
+        processConsequences();
         return currentNight;
     }
 
-    public ProcessedOrder processOrder(PlacedOrder order) {
-        ProcessedOrder processedOrder = new ProcessedOrder(
-                order.foodType(),
-                order.quantity(),
-                currentNight,
-                currentNight + order.deliveryDelay());
-        this.pantry.addOrder(processedOrder);
-        return processedOrder;
+    private void processConsequences() {
+        pantry.stockDeliveries(currentNight);
+        pantry.discardExpired(currentNight);
+    }
+
+    public void placedOrder(PlacedOrder order) {
+        pendingActions.add(order);
     }
 
     public List<ProcessedOrder> getOrders() {
         return this.pantry.getOrders();
     }
 
-    public void addSubscription(Subscription newSubscription) {
-        for (Subscription subscription : subscriptions) {
-            if (subscription.getName().equals(newSubscription.getName())) {
-                newSubscription.refuse(Subscription.NAME_ALREADY_USED);
-                break;
-            }
-        }
-        subscriptions.add(newSubscription);
+    public Pantry getPantry() {
+        return pantry;
+    }
+
+    public void addSubscriptionAction(SubscriptionAction subscription) {
+        pendingActions.add(subscription);
     }
 
     public List<Subscription> getSubscriptions() {
-        return subscriptions;
+        return pantry.getSubscriptions();
     }
 
-    public void cancelSubscription(String subscriptionName) {
-        for (Subscription subscription : subscriptions) {
-            if (subscription.getName().equals(subscriptionName)) {
-                subscription.cancel();
-                return;
-            }
-        }
+    public void cancelSubscription(CancelSubscriptionAction subscriptionCancellation) {
+        pendingActions.add(subscriptionCancellation);
     }
 
     public void addSubscriptionCancellation(String subscriptionName) {
