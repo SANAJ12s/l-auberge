@@ -17,6 +17,14 @@ public class Inn {
     private final Rooms rooms;
     private final List<Action> pendingActions;
 
+
+    public Inn(int currentNight, Pantry pantry, Rooms rooms, List<Action> pendingActions) {
+        this.currentNight = currentNight;
+        this.pantry = pantry;
+        this.rooms = rooms;
+        this.pendingActions = pendingActions;
+    }
+
     public Inn(int currentNight, Pantry pantry, Rooms rooms) {
         this.currentNight = currentNight;
         this.pantry = pantry;

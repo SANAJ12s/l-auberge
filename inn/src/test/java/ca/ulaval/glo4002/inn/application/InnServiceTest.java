@@ -2,6 +2,17 @@ package ca.ulaval.glo4002.inn.application;
 
 import java.util.List;
 
+import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.rooms.Room;
+import ca.ulaval.glo4002.inn.domain.rooms.RoomCapacity;
+import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
+import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
+import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
+import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,6 +42,17 @@ class InnServiceTest {
     private static final ProcessedOrder A_PROCESSED_ORDER = new ProcessedOrder(A_FOOD_TYPE, A_QUANTITY,
             A_ORDERED_AT_NIGHT, A_DELIVERY_NIGHT);
     private static final List<ProcessedOrder> A_PROCESSED_ORDER_LIST = List.of(A_PROCESSED_ORDER, A_PROCESSED_ORDER);
+    private static final Pantry A_PANTRY = new Pantry();
+    private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(A_NUMBER);
+    private static final Atmosphere AN_ATMOSPHERE = Atmosphere.HUMID;
+    private static final Gravity A_GRAVITY = Gravity.HEAVY;
+    private static final Temperature A_TEMPERATURE = Temperature.COLD;
+    private static final Ambiance AN_AMBIANCE = new Ambiance(AN_ATMOSPHERE, A_GRAVITY, A_TEMPERATURE);
+    private static final RoomCapacity A_ROOM_CAPACITY = new RoomCapacity(A_NUMBER);
+    private static final Room A_ROOM = new Room(A_ROOM_NUMBER, AN_AMBIANCE, A_ROOM_CAPACITY);
+    private static final RoomConfiguration A_ROOM_COMFIGURATION = new RoomConfiguration(A_ROOM);
+    private static final RoomReconfiguration A_ROOM_RECOMFIGURATION = new RoomReconfiguration(A_ROOM);
+    private static final Rooms ROOMS = new Rooms();
 
     @Mock
     private InnRepository repository;
@@ -103,5 +125,51 @@ class InnServiceTest {
         List<ProcessedOrder> orders = service.getOrders();
 
         assertEquals(A_PROCESSED_ORDER_LIST, orders);
+    }
+
+    @Test
+    void whengetPantry_thenDelegateToInn() {
+        service.getPantry();
+
+        verify(inn).getPantry();
+    }
+
+    @Test
+    void whengetPantry_thenReturnPantry() {
+        when(inn.getPantry()).thenReturn(A_PANTRY);
+
+        Pantry pantry = service.getPantry();
+
+        assertEquals(A_PANTRY, pantry);
+    }
+
+    @Test
+    void whenAddRoom_thenDelegateToInn() {
+        service.addRoom(A_ROOM_COMFIGURATION);
+
+        verify(inn).addRoom(A_ROOM_COMFIGURATION);
+    }
+
+    @Test
+    void whenReconfigureRoom_thenDelegateToInn() {
+        service.reconfigureRoom(A_ROOM_RECOMFIGURATION);
+
+        verify(inn).reconfigureRoom(A_ROOM_RECOMFIGURATION);
+    }
+
+    @Test
+    void whengetRooms_thenDelegateToInn() {
+        service.getRooms();
+
+        verify(inn).getRooms();
+    }
+
+    @Test
+    void whengetRooms_thenReturnRooms() {
+        when(inn.getRooms()).thenReturn(ROOMS);
+
+        Rooms rooms = service.getRooms();
+
+        assertEquals(ROOMS, rooms);
     }
 }
