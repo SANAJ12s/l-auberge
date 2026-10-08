@@ -13,6 +13,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.PlacedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
+import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -37,6 +38,7 @@ class InnTest {
     private static final int A_NEXT_NUMBER = A_NUMBER + 1;
     private static final ProcessedOrder AN_EXECUTED_ORDER = new ProcessedOrder(A_FOOD_TYPE, A_QUANTITY,
             A_NEXT_NUMBER, A_NEXT_NUMBER + A_DELIVERY_DELAY);
+    private static final Rooms ANY_ROOMS = new Rooms();
 
     @Mock
     private Pantry pantry;
@@ -44,7 +46,7 @@ class InnTest {
 
     @BeforeEach
     void setUp() {
-        inn = new Inn(A_NUMBER, pantry);
+        inn = new Inn(A_NUMBER, pantry, ANY_ROOMS);
     }
 
     @Test
@@ -56,7 +58,7 @@ class InnTest {
 
     @Test
     void whenExecuteNight_thenNightNumberIncrements() {
-        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry);
+        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, ANY_ROOMS);
 
         int night1 = innFirstNight.executeNight();
         int night2 = innFirstNight.executeNight();

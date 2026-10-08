@@ -1,0 +1,43 @@
+package ca.ulaval.glo4002.inn.interfaces.rest;
+
+import ca.ulaval.glo4002.inn.application.InnService;
+import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
+import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.RoomReconfigurationRequest;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.RoomRequest;
+import ca.ulaval.glo4002.inn.interfaces.rest.mappers.RoomMapper;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+
+@Path("/rooms")
+public class RoomResource {
+
+    private final InnService innService;
+    private final RoomMapper mapper;
+
+    @Inject
+    public RoomResource(InnService innService, RoomMapper mapper) {
+        this.innService = innService;
+        this.mapper = mapper;
+    }
+
+    @POST
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response configureRoom(RoomRequest request) {
+        RoomConfiguration roomConfig = mapper.toDomain(request);
+        innService.addRoom(roomConfig);
+        return Response.accepted().build();
+    }
+
+    @PUT
+    @Path("/{roomNumber}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response reconfigureRoom(@PathParam("roomNumber") int roomNumber,
+            RoomReconfigurationRequest request) {
+        RoomReconfiguration roomReconfig = mapper.toDomain(roomNumber, request);
+        innService.reconfigureRoom(roomReconfig);
+        return Response.accepted().build();
+    }
+}

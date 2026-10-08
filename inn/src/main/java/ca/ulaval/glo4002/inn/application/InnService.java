@@ -7,6 +7,8 @@ import ca.ulaval.glo4002.inn.domain.InnRepository;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.PlacedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
+import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
+import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
 import jakarta.inject.Inject;
 
 public class InnService {
@@ -45,5 +47,15 @@ public class InnService {
     public Pantry getPantry() {
         Inn inn = repository.getInn();
         return inn.getPantry();
+    }
+
+    public void addRoom(RoomConfiguration roomConfig) {
+        Inn inn = repository.getInn();
+        inn.addRoom(roomConfig);
+    }
+
+    public void reconfigureRoom(RoomReconfiguration roomReconfig) {
+        Inn inn = repository.getInn();
+        inn.reconfigureRoom(roomReconfig);
     }
 }
