@@ -7,7 +7,9 @@ defineProps({
 })
 const emit = defineEmits(['submit'])
 
-const foodType = ref('')
+const FOOD_TYPES = ['PLANT', 'MEAT', 'MINERAL']
+
+const foodType = ref(FOOD_TYPES[0])
 const quantity = ref('')
 const deliveryDelay = ref('')
 
@@ -26,7 +28,9 @@ function onSubmit() {
     <form novalidate @submit.prevent="onSubmit">
       <label>
         Food type
-        <input v-model="foodType" type="text" placeholder="PLANT, MEAT, MINERAL..." />
+        <select v-model="foodType">
+          <option v-for="type in FOOD_TYPES" :key="type" :value="type">{{ type }}</option>
+        </select>
       </label>
       <label>
         Quantity
