@@ -16,6 +16,10 @@ export class InnGateway {
     throw new Error('not implemented')
   }
 
+  async getPantry() {
+    throw new Error('not implemented')
+  }
+
   async executeNight() {
     throw new Error('not implemented')
   }

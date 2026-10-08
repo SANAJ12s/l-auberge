@@ -7,13 +7,15 @@ defineProps({
   isExecuting: { type: Boolean, default: false },
   nightError: { type: String, default: null },
 })
-defineEmits(['view-orders', 'order-food', 'next-night'])
+defineEmits(['view-orders', 'order-food', 'next-night', 'pantry'])
 
 const ordersMenuOpen = ref(false)
 </script>
 
 <template>
   <div class="inn-menu">
+    <button class="pantry-arrow" title="Pantry" aria-label="Open pantry" @click="$emit('pantry')">&larr;</button>
+
     <p class="night-no">
       <span v-if="innStateError" role="alert">{{ innStateError }}</span>
       <span v-else>Night No: {{ currentNight }}</span>
@@ -38,9 +40,25 @@ const ordersMenuOpen = ref(false)
 
 <style scoped>
 .inn-menu {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-height: 70vh;
+}
+.pantry-arrow {
+  position: absolute;
+  left: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
 }
 .night-no {
   align-self: flex-end;

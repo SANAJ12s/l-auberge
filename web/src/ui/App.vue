@@ -4,11 +4,13 @@ import { useHeartbeat } from './composables/useHeartbeat.js'
 import { useInnState } from './composables/useInnState.js'
 import { useOrders } from './composables/useOrders.js'
 import { useNight } from './composables/useNight.js'
+import { usePantry } from './composables/usePantry.js'
 import HeartbeatPanel from './components/HeartbeatPanel.vue'
 import InnInterior from './components/InnInterior.vue'
 import InnMenu from './components/InnMenu.vue'
 import OrderForm from './components/OrderForm.vue'
 import OrdersTable from './components/OrdersTable.vue'
+import PantryTable from './components/PantryTable.vue'
 import nightBg from '../assets/night bg1.png'
 
 const { statuses, isLoading: isCheckingHeartbeat, check: checkHeartbeat } = useHeartbeat()
@@ -21,6 +23,7 @@ const {
   submit: submitOrder,
 } = useOrders()
 const { error: nightError, isExecuting, executeNight } = useNight()
+const { items: pantryItems, error: pantryError, isLoading: isPantryLoading, refresh: refreshPantry } = usePantry()
 
 const screen = ref('landing')
 const isTransitioningNight = ref(false)
@@ -43,6 +46,11 @@ function goToOrderFood() {
   screen.value = 'order-food'
 }
 
+function goToPantry() {
+  screen.value = 'pantry'
+  refreshPantry()
+}
+
 async function onPlaceOrder(orderInput) {
   const placed = await submitOrder(orderInput)
   if (placed) {
@@ -57,6 +65,7 @@ async function onExecuteNight() {
     if (newNight !== null) {
       await refreshInnState()
       await refreshOrders()
+      await refreshPantry()
     }
   } finally {
     isTransitioningNight.value = false
@@ -89,6 +98,7 @@ onMounted(checkHeartbeat)
         @view-orders="goToViewOrders"
         @order-food="goToOrderFood"
         @next-night="onExecuteNight"
+        @pantry="goToPantry"
       />
     </template>
 
@@ -101,6 +111,11 @@ onMounted(checkHeartbeat)
     <template v-else-if="screen === 'order-food'">
       <button @click="backToInnMenu">&larr; Back</button>
       <OrderForm :is-submitting="isSubmitting" :error="ordersError" @submit="onPlaceOrder" />
+    </template>
+
+    <template v-else-if="screen === 'pantry'">
+      <button @click="backToInnMenu">&larr; Back</button>
+      <PantryTable :items="pantryItems" :is-loading="isPantryLoading" :error="pantryError" />
     </template>
   </main>
 </template>

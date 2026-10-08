@@ -1,5 +1,7 @@
 import { InnGateway } from '../../domain/ports/InnGateway.js'
 import { ProcessedOrder } from '../../domain/models/ProcessedOrder.js'
+import { PantryItem } from '../../domain/models/PantryItem.js'
+import { Shipment } from '../../domain/models/Shipment.js'
 
 export class HttpInnGateway extends InnGateway {
   constructor(baseUrl) {
@@ -49,6 +51,25 @@ export class HttpInnGateway extends InnGateway {
     return body.map(
       (order) =>
         new ProcessedOrder(order.foodType, order.quantity, order.orderedAtNight, order.deliveryNight),
+    )
+  }
+
+  async getPantry() {
+    const response = await fetch(`${this.baseUrl}/pantry`)
+    if (!response.ok) {
+      throw new Error('Failed to fetch pantry')
+    }
+    const body = await response.json()
+    return body.reserves.map(
+      (item) =>
+        new PantryItem(
+          item.foodType,
+          item.maxCapacity,
+          item.stockedQuantity,
+          item.shipments.map((s) => new Shipment(s.quantity, s.stockedAtNight, s.discardedAtNight)),
+          item.totalDiscarded,
+          item.totalOverflowed,
+        ),
     )
   }
 
