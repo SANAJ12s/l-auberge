@@ -8,6 +8,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.application.InnService;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.InnStateResponse;
+import jakarta.ws.rs.core.Response;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
@@ -26,8 +27,15 @@ class InnResourceTest {
     void whenGetInnState_thenReturnsCurrentNight() {
         when(service.getInnState()).thenReturn(A_NIGHT);
 
-        InnStateResponse response = resource.getInnState();
+        Response response = resource.getInnState();
 
-        assertEquals(A_NIGHT, response.currentNight);
+        assertEquals(A_NIGHT, ((InnStateResponse) response.getEntity()).currentNight);
+    }
+
+    @Test
+    void whenGetInnState_thenReturnsOkStatus() {
+        Response response = resource.getInnState();
+
+        assertEquals(Response.Status.OK.getStatusCode(), response.getStatus());
     }
 }

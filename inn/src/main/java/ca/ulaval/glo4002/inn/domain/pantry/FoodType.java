@@ -2,10 +2,20 @@ package ca.ulaval.glo4002.inn.domain.pantry;
 
 public enum FoodType {
 
-    PLANT,
-    MEAT,
-    MINERAL,
-    INVALID;
+    PLANT(3),
+    MEAT(4),
+    MINERAL(20),
+    INVALID(0);
+
+    private final int shelfLifeInNights;
+
+    FoodType(int shelfLifeInNights) {
+        this.shelfLifeInNights = shelfLifeInNights;
+    }
+
+    public int getShelfLifeInNights() {
+        return shelfLifeInNights;
+    }
 
     public static FoodType fromString(String value) {
         for (FoodType foodType : FoodType.values()) {

@@ -7,7 +7,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.application.InnService;
+import jakarta.ws.rs.core.Response;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
@@ -23,5 +25,12 @@ class NightResourceTest {
         resource.executeNight();
 
         verify(service).executeNight();
+    }
+
+    @Test
+    void whenExecuteNight_thenReturnsOkStatus() {
+        Response response = resource.executeNight();
+
+        assertEquals(Response.Status.OK.getStatusCode(), response.getStatus());
     }
 }
