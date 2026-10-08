@@ -1,6 +1,7 @@
 package ca.ulaval.glo4002.inn.interfaces.rest;
 
 import ca.ulaval.glo4002.inn.application.InnService;
+import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.RoomReconfigurationRequest;
@@ -10,6 +11,8 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+
+import java.util.List;
 
 @Path("/rooms")
 public class RoomResource {
@@ -39,5 +42,11 @@ public class RoomResource {
         RoomReconfiguration roomReconfig = mapper.toDomain(roomNumber, request);
         innService.reconfigureRoom(roomReconfig);
         return Response.accepted().build();
+    }
+
+    @GET
+    public Response showRooms() {
+        Rooms rooms = innService.getRooms();
+        return Response.ok(mapper.toResponse(rooms)).build();
     }
 }

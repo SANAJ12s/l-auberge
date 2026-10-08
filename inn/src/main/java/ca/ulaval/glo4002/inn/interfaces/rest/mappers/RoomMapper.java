@@ -7,8 +7,13 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.OccupantResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.RoomReconfigurationRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.RoomRequest;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.RoomsResponse;
+
+import java.util.Comparator;
+import java.util.List;
 
 public class RoomMapper {
 
@@ -44,5 +49,36 @@ public class RoomMapper {
                 Temperature.fromString(temperature));
 
         return new Room(new RoomNumber(roomNumber), ambiance, new RoomCapacity(capacity));
+    }
+
+    public List<RoomsResponse> toResponse(Rooms rooms) {
+        List<Room> roomList = rooms.values()
+                .stream()
+                .sorted(Comparator.comparing(Room -> Room.getRoomNumber().roomNumber()))
+                .toList();
+        return roomList.stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    private RoomsResponse toResponse(Room room) {
+        List<OccupantResponse> occupants = room.getOccupants()
+                .stream()
+                .sorted(Comparator.comparing(Occupant -> Occupant.getExistanceNumber().existnaceNumber()))
+                .map(occupant -> new OccupantResponse(
+                        occupant.getExistanceNumber().existnaceNumber(),
+                        occupant.getTravellerName().travellerName()
+                ))
+                .toList();
+
+        return new RoomsResponse(
+                room.getRoomNumber().roomNumber(),
+                room.getAmbiance().atmosphere().toString(),
+                room.getAmbiance().gravity().toString(),
+                room.getAmbiance().temperature().toString(),
+                room.getRoomCapacity().capacity(),
+                room.getRoomFreeSpaces().roomFreeSpaces(),
+                occupants
+        );
     }
 }

@@ -1,5 +1,6 @@
 package ca.ulaval.glo4002.inn.application;
 
+import java.util.Comparator;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.Inn;
@@ -7,6 +8,8 @@ import ca.ulaval.glo4002.inn.domain.InnRepository;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.PlacedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
+import ca.ulaval.glo4002.inn.domain.rooms.Room;
+import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
 import jakarta.inject.Inject;
@@ -57,5 +60,10 @@ public class InnService {
     public void reconfigureRoom(RoomReconfiguration roomReconfig) {
         Inn inn = repository.getInn();
         inn.reconfigureRoom(roomReconfig);
+    }
+
+    public Rooms getRooms() {
+        Inn inn = repository.getInn();
+        return inn.getRooms();
     }
 }
