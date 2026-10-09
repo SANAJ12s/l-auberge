@@ -26,16 +26,11 @@ class RoomsTest {
     @BeforeEach
     void setUp() {
         rooms = new Rooms();
+        when(room.getRoomNumber()).thenReturn(roomNumber);
     }
 
     @Test
     void givenNonExistingRoom_whenGettingRejectionReason_thenReturnRoomNotFound() {
-        Rooms rooms = new Rooms();
-        Room room = mock(Room.class);
-        RoomNumber roomNumber = mock(RoomNumber.class);
-
-        when(room.getRoomNumber()).thenReturn(roomNumber);
-
         Reason reason = rooms.rejectionReason(room);
 
         assertEquals(Reason.ROOM_NOT_FOUND, reason);
@@ -43,7 +38,6 @@ class RoomsTest {
 
     @Test
     void givenExistingRoom_whenCheckingReconfiguration_thenIsNotRejectable() {
-        when(room.getRoomNumber()).thenReturn(roomNumber);
         rooms.configure(room);
 
         boolean isRejectable = rooms.reconfigIsRejectable(room);
@@ -52,9 +46,7 @@ class RoomsTest {
     }
 
     @Test
-    void givenExistingRoom_whenCheckingReconfiguration_thenIsRejectable() {
-        when(room.getRoomNumber()).thenReturn(roomNumber);
-
+    void givenNonExistingRoom_whenCheckingReconfiguration_thenIsRejectable() {
         boolean isRejectable = rooms.reconfigIsRejectable(room);
 
         assertTrue(isRejectable);
@@ -62,8 +54,6 @@ class RoomsTest {
 
     @Test
     void givenUnusedRoomNumber_whenCheckingConfiguration_thenIsNotRejectable() {
-        when(room.getRoomNumber()).thenReturn(roomNumber);
-
         boolean isRejectable = rooms.configIsRejectable(room);
 
         assertFalse(isRejectable);
@@ -71,7 +61,6 @@ class RoomsTest {
 
     @Test
     void givenExistingRoomNumber_whenCheckingConfiguration_thenIsRejectable() {
-        when(room.getRoomNumber()).thenReturn(roomNumber);
         rooms.configure(room);
 
         boolean isRejectable = rooms.configIsRejectable(room);
@@ -82,8 +71,6 @@ class RoomsTest {
     @Test
     void givenConfiguredRoom_whenReconfiguring_thenRoomIsReplaced() {
         Room newRoom = mock(Room.class);
-
-        when(room.getRoomNumber()).thenReturn(roomNumber);
         when(newRoom.getRoomNumber()).thenReturn(roomNumber);
 
         rooms.configure(room);

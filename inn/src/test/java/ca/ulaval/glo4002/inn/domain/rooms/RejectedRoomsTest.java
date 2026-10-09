@@ -68,7 +68,7 @@ class RejectedRoomsTest {
                 Reason.ROOM_NOT_EMPTY);
 
         assertEquals(2, rejectedRooms.size());
-        assertEquals(3, rejectedRooms.get(0).rejectedNight());
-        assertEquals(4, rejectedRooms.get(1).rejectedNight());
+        assertEquals(Operation.SETUP, rejectedRooms.get(0).operation());
+        assertEquals(Operation.RECONFIGURE, rejectedRooms.get(1).operation());
     }
 }
