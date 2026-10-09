@@ -63,9 +63,9 @@ public class RoomMapper {
     private RoomsResponse toResponse(Room room) {
         List<OccupantResponse> occupants = room.getOccupants()
                 .stream()
-                .sorted(Comparator.comparing(Occupant -> Occupant.getExistanceNumber().existnaceNumber()))
+                .sorted(Comparator.comparing(Occupant -> Occupant.getExistanceNumber().existanceNumber()))
                 .map(occupant -> new OccupantResponse(
-                        occupant.getExistanceNumber().existnaceNumber(),
+                        occupant.getExistanceNumber().existanceNumber(),
                         occupant.getTravellerName().travellerName()))
                 .toList();
 
