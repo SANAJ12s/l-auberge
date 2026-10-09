@@ -1,18 +1,7 @@
 package ca.ulaval.glo4002.inn.domain;
 
-import java.util.ArrayList;
 import java.util.List;
 
-import ca.ulaval.glo4002.inn.domain.rooms.Room;
-import ca.ulaval.glo4002.inn.domain.rooms.RoomCapacity;
-import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
-import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
-import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
-import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,13 +13,22 @@ import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.PlacedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
+import ca.ulaval.glo4002.inn.domain.rooms.Room;
+import ca.ulaval.glo4002.inn.domain.rooms.RoomCapacity;
+import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
+import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
+import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -61,7 +59,6 @@ class InnTest {
     private static final RoomConfiguration A_ROOM_COMFIGURATION = new RoomConfiguration(A_ROOM);
     private static final RoomReconfiguration A_ROOM_RECOMFIGURATION = new RoomReconfiguration(A_ROOM);
     private static final RejectedRooms ANY_REJECTED_ROOMS = new RejectedRooms();
-
 
     @Mock
     private Pantry pantry;
@@ -157,6 +154,5 @@ class InnTest {
 
         verify(pendingActions).add(A_ROOM_RECOMFIGURATION);
     }
-
 
 }

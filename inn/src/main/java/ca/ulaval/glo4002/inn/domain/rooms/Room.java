@@ -1,12 +1,11 @@
 package ca.ulaval.glo4002.inn.domain.rooms;
 
+import java.util.List;
+
 import ca.ulaval.glo4002.inn.domain.ActionContext;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
 import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
-
-import java.util.Arrays;
-import java.util.List;
 
 public class Room {
 
@@ -37,27 +36,27 @@ public class Room {
     }
 
     public RoomFreeSpaces getRoomFreeSpaces() {
-        return new RoomFreeSpaces(1); //TODO implementer free spaces -> max - occupants
+        return new RoomFreeSpaces(1); // TODO implementer free spaces -> max - occupants
     }
 
     public List<Occupant> getOccupants() {
         List<Occupant> emptyList = List.of();
-        return emptyList; //TODO TRAVELLERS AND STAYS
+        return emptyList; // TODO TRAVELLERS AND STAYS
     }
 
     public boolean reconfigIsRejectable(ActionContext context) {
-        return !context.rooms().exists(this);//TODO VERIFY ROOM EMPTY
+        return !context.rooms().exists(this);// TODO VERIFY ROOM EMPTY
     }
 
     public boolean configIsRejectable(ActionContext context) {
-        return context.rooms().exists(this);//TODO VERIFY ROOM EMPTY
+        return context.rooms().exists(this);// TODO VERIFY ROOM EMPTY
     }
 
     public Reason rejectionReason(ActionContext context) {
-        if (!context.rooms().exists(this)){
+        if (!context.rooms().exists(this)) {
             return Reason.ROOM_NOT_FOUND;
         }
-        //TODO REASON WHEN ROOM EMPTY
+        // TODO REASON WHEN ROOM EMPTY
         return null;
     }
 

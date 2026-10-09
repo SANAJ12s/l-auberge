@@ -8,4 +8,5 @@ public record RejectedRoom(
         Reason reason,
         int rejectedNight
 
-) {}
+) {
+}

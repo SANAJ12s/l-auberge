@@ -1,15 +1,12 @@
 package ca.ulaval.glo4002.inn.interfaces.rest.dto;
 
-import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import java.util.List;
-
 public class RoomsResponse {
+
     public int roomNumber;
     public String atmosphere;
     public String gravity;

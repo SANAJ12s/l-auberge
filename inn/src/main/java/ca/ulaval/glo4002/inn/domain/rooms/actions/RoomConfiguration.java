@@ -13,8 +13,7 @@ public record RoomConfiguration(
     public void execute(ActionContext context) {
         if (!isValid(context)) {
             return;
-        }
-        else if (configIsRejectable(context)) {
+        } else if (configIsRejectable(context)) {
             context.rejectedRooms().reject(room, context.night(), Operation.SETUP, Reason.ROOM_NUMBER_ALREADY_USED);
             return;
         }

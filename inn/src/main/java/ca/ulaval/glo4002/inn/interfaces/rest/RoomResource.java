@@ -13,8 +13,6 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
-import java.util.List;
-
 @Path("/rooms")
 public class RoomResource {
 
@@ -53,7 +51,7 @@ public class RoomResource {
 
     @GET
     @Path("/rejections")
-    public Response showRejectedRooms(){
+    public Response showRejectedRooms() {
         RejectedRooms rejectedRooms = innService.getRejectedRooms();
         return Response.ok(mapper.toResponse(rejectedRooms)).build();
     }

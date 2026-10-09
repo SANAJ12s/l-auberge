@@ -19,7 +19,6 @@ public class Inn {
     private final RejectedRooms rejectedRooms;
     private final List<Action> pendingActions;
 
-
     public Inn(int currentNight, Pantry pantry, Rooms rooms, RejectedRooms rejectedRooms, List<Action> pendingActions) {
         this.currentNight = currentNight;
         this.pantry = pantry;

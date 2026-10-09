@@ -1,5 +1,8 @@
 package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 
+import java.util.Comparator;
+import java.util.List;
+
 import ca.ulaval.glo4002.inn.domain.rooms.*;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
@@ -10,9 +13,6 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.*;
-
-import java.util.Comparator;
-import java.util.List;
 
 public class RoomMapper {
 
@@ -66,8 +66,7 @@ public class RoomMapper {
                 .sorted(Comparator.comparing(Occupant -> Occupant.getExistanceNumber().existnaceNumber()))
                 .map(occupant -> new OccupantResponse(
                         occupant.getExistanceNumber().existnaceNumber(),
-                        occupant.getTravellerName().travellerName()
-                ))
+                        occupant.getTravellerName().travellerName()))
                 .toList();
 
         return new RoomsResponse(
@@ -77,10 +76,8 @@ public class RoomMapper {
                 room.getAmbiance().temperature().toString(),
                 room.getRoomCapacity().capacity(),
                 room.getRoomFreeSpaces().roomFreeSpaces(),
-                occupants
-        );
+                occupants);
     }
-
 
     public List<RejectedRoomsResponse> toResponse(RejectedRooms rejectedRooms) {
         return rejectedRooms.stream()
