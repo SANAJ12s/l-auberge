@@ -19,7 +19,7 @@ public class Rooms extends HashMap<RoomNumber, Room> {
     }
 
     public Reason rejectionReason(Room room) {
-        if (exists(room)) {
+        if (!exists(room)) {
             return Reason.ROOM_NOT_FOUND;
         }
         // TODO REASON WHEN ROOM EMPTY

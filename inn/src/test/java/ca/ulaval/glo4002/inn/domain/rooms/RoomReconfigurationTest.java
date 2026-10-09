@@ -90,6 +90,24 @@ class RoomReconfigurationTest {
         verify(rooms, never()).reconfigure(any());
     }
 
+    @Test
+    void givenNonExistingRoom_whenExecute_thenRejectedWithRoomNotFound() {
+        givenValidRoom();
+
+        when(rooms.reconfigIsRejectable(room)).thenReturn(true);
+        when(rooms.rejectionReason(room)).thenReturn(Reason.ROOM_NOT_FOUND);
+        when(context.rejectedRooms()).thenReturn(rejectedRooms);
+        when(context.night()).thenReturn(A_NIGHT);
+
+        reconfiguration.execute(context);
+
+        verify(rejectedRooms).reject(
+                room,
+                A_NIGHT,
+                Operation.RECONFIGURE,
+                Reason.ROOM_NOT_FOUND);
+    }
+
     private void givenValidRoom() {
         when(room.isValidRoom()).thenReturn(true);
         when(context.rooms()).thenReturn(rooms);
