@@ -1,4 +1,5 @@
 package ca.ulaval.glo4002.inn.domain.rooms.rejections;
+
 import java.util.ArrayList;
 
 import ca.ulaval.glo4002.inn.domain.rooms.Room;

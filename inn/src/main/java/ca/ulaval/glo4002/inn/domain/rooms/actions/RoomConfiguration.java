@@ -11,20 +11,25 @@ public record RoomConfiguration(
 
     @Override
     public void execute(ActionContext context) {
-        if (!isValid(context)) {
-            return;
-        } else if (configIsRejectable(context)) {
-            context.rejectedRooms().reject(room, context.night(), Operation.SETUP, Reason.ROOM_NUMBER_ALREADY_USED);
+        if (!isValid()) {
             return;
         }
-        context.rooms().configure(room);
+        if (configIsRejectable(context)) {
+            rejectRoom(context);
+        } else {
+            context.rooms().configure(room);
+        }
     }
 
-    private boolean isValid(ActionContext context) {
+    private boolean isValid() {
         return room.isValidRoom();
     }
 
     private boolean configIsRejectable(ActionContext context) {
-        return room.configIsRejectable(context);
+        return context.rooms().configIsRejectable(room);
+    }
+
+    private void rejectRoom(ActionContext context) {
+        context.rejectedRooms().reject(room, context.night(), Operation.SETUP, Reason.ROOM_NUMBER_ALREADY_USED);
     }
 }

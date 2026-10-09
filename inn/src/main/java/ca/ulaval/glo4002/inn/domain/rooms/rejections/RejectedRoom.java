@@ -6,7 +6,5 @@ public record RejectedRoom(
         RoomNumber roomNumber,
         Operation operation,
         Reason reason,
-        int rejectedNight
-
-) {
+        int rejectedNight) {
 }

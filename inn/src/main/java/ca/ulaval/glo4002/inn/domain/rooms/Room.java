@@ -2,8 +2,6 @@ package ca.ulaval.glo4002.inn.domain.rooms;
 
 import java.util.List;
 
-import ca.ulaval.glo4002.inn.domain.ActionContext;
-import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
 import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
 
@@ -42,22 +40,6 @@ public class Room {
     public List<Occupant> getOccupants() {
         List<Occupant> emptyList = List.of();
         return emptyList; // TODO TRAVELLERS AND STAYS
-    }
-
-    public boolean reconfigIsRejectable(ActionContext context) {
-        return !context.rooms().exists(this);// TODO VERIFY ROOM EMPTY
-    }
-
-    public boolean configIsRejectable(ActionContext context) {
-        return context.rooms().exists(this);// TODO VERIFY ROOM EMPTY
-    }
-
-    public Reason rejectionReason(ActionContext context) {
-        if (!context.rooms().exists(this)) {
-            return Reason.ROOM_NOT_FOUND;
-        }
-        // TODO REASON WHEN ROOM EMPTY
-        return null;
     }
 
 }

@@ -10,20 +10,27 @@ public record RoomReconfiguration(
 
     @Override
     public void execute(ActionContext context) {
-        if (!isValid(context)) {
-            return;
-        } else if (isRejectable(context)) {
-            context.rejectedRooms().reject(room, context.night(), Operation.RECONFIGURE, room.rejectionReason(context));
+        if (!isValid()) {
             return;
         }
-        context.rooms().reconfigure(room);
+        if (isRejectable(context)) {
+            rejectRoom(context);
+
+        } else {
+            context.rooms().reconfigure(room);
+        }
     }
 
-    private boolean isValid(ActionContext context) {
+    private void rejectRoom(ActionContext context) {
+        context.rejectedRooms()
+                .reject(room, context.night(), Operation.RECONFIGURE, context.rooms().rejectionReason(room));
+    }
+
+    private boolean isValid() {
         return room.isValidRoom();
     }
 
     private boolean isRejectable(ActionContext context) {
-        return room.reconfigIsRejectable(context);
+        return context.rooms().reconfigIsRejectable(room);
     }
 }

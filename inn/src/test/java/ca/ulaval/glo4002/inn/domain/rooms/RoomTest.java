@@ -102,4 +102,5 @@ class RoomTest {
 
         assertFalse(isValid);
     }
+
 }
