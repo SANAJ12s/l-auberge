@@ -4,6 +4,7 @@ import ca.ulaval.glo4002.inn.application.InnService;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.RoomReconfigurationRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.RoomRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.RoomMapper;
@@ -48,5 +49,12 @@ public class RoomResource {
     public Response showRooms() {
         Rooms rooms = innService.getRooms();
         return Response.ok(mapper.toResponse(rooms)).build();
+    }
+
+    @GET
+    @Path("/rejections")
+    public Response showRejectedRooms(){
+        RejectedRooms rejectedRooms = innService.getRejectedRooms();
+        return Response.ok(mapper.toResponse(rejectedRooms)).build();
     }
 }

@@ -1,5 +1,7 @@
 package ca.ulaval.glo4002.inn.domain.rooms;
 
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
+
 import java.util.HashMap;
 
 public class Rooms extends HashMap<RoomNumber, Room> {

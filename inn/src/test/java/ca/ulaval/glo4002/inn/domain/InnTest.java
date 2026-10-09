@@ -1,5 +1,6 @@
 package ca.ulaval.glo4002.inn.domain;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
@@ -7,6 +8,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.RoomCapacity;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
@@ -28,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -57,7 +60,8 @@ class InnTest {
     private static final Room A_ROOM = new Room(A_ROOM_NUMBER, AN_AMBIANCE, A_ROOM_CAPACITY);
     private static final RoomConfiguration A_ROOM_COMFIGURATION = new RoomConfiguration(A_ROOM);
     private static final RoomReconfiguration A_ROOM_RECOMFIGURATION = new RoomReconfiguration(A_ROOM);
-    private static final Rooms ROOMS = new Rooms();
+    private static final RejectedRooms ANY_REJECTED_ROOMS = new RejectedRooms();
+
 
     @Mock
     private Pantry pantry;
@@ -67,7 +71,7 @@ class InnTest {
 
     @BeforeEach
     void setUp() {
-        inn = new Inn(A_NUMBER, pantry, ANY_ROOMS, pendingActions);
+        inn = new Inn(A_NUMBER, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS);
     }
 
     @Test
@@ -79,7 +83,7 @@ class InnTest {
 
     @Test
     void whenExecuteNight_thenNightNumberIncrements() {
-        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, ANY_ROOMS);
+        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS);
 
         int night1 = innFirstNight.executeNight();
         int night2 = innFirstNight.executeNight();
@@ -140,14 +144,16 @@ class InnTest {
 
     @Test
     void whenAddRoom_thenDelegateToPendingAction() {
-        inn.addRoom(A_ROOM_COMFIGURATION);
+        Inn newInn = new Inn(A_NUMBER, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, pendingActions);
+        newInn.addRoom(A_ROOM_COMFIGURATION);
 
         verify(pendingActions).add(A_ROOM_COMFIGURATION);
     }
 
     @Test
     void whenReconfigureRoom_thenDelegateToPendingAction() {
-        inn.reconfigureRoom(A_ROOM_RECOMFIGURATION);
+        Inn newInn = new Inn(A_NUMBER, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, pendingActions);
+        newInn.reconfigureRoom(A_ROOM_RECOMFIGURATION);
 
         verify(pendingActions).add(A_ROOM_RECOMFIGURATION);
     }

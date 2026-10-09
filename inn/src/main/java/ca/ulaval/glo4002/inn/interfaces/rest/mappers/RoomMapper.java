@@ -3,14 +3,13 @@ package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 import ca.ulaval.glo4002.inn.domain.rooms.*;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRoom;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.OccupantResponse;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.RoomReconfigurationRequest;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.RoomRequest;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.RoomsResponse;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.*;
 
 import java.util.Comparator;
 import java.util.List;
@@ -79,6 +78,23 @@ public class RoomMapper {
                 room.getRoomCapacity().capacity(),
                 room.getRoomFreeSpaces().roomFreeSpaces(),
                 occupants
+        );
+    }
+
+
+    public List<RejectedRoomsResponse> toResponse(RejectedRooms rejectedRooms) {
+        return rejectedRooms.stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    private RejectedRoomsResponse toResponse(RejectedRoom rejectedRoom) {
+        return new RejectedRoomsResponse(
+                rejectedRoom.roomNumber().roomNumber(),
+                rejectedRoom.operation().toString(),
+                rejectedRoom.rejectedNight(),
+                rejectedRoom.reason().toString()
+
         );
     }
 }

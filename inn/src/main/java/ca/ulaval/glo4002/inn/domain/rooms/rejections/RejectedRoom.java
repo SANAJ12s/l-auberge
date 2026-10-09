@@ -1,4 +1,11 @@
 package ca.ulaval.glo4002.inn.domain.rooms.rejections;
 
-public class RejectedRoom {
-}
+import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
+
+public record RejectedRoom(
+        RoomNumber roomNumber,
+        Operation operation,
+        Reason reason,
+        int rejectedNight
+
+) {}

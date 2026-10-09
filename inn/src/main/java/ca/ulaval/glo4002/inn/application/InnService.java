@@ -12,6 +12,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import jakarta.inject.Inject;
 
 public class InnService {
@@ -65,5 +66,10 @@ public class InnService {
     public Rooms getRooms() {
         Inn inn = repository.getInn();
         return inn.getRooms();
+    }
+
+    public RejectedRooms getRejectedRooms() {
+        Inn inn = repository.getInn();
+        return inn.getRejectedRooms();
     }
 }
