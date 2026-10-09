@@ -10,7 +10,7 @@ public enum RoomPackage {
 
     private final Piece piecesPerNight;
 
-    RoomPackage(double amount) {
+    RoomPackage(float amount) {
         this.piecesPerNight = new Piece(amount);
     }
 

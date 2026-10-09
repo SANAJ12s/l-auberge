@@ -2,18 +2,18 @@ package ca.ulaval.glo4002.inn.domain;
 
 public class Piece {
 
-    private final double amount;
+    private final float amount;
 
-    public Piece(double amount) {
+    public Piece(float amount) {
         validateAmount(amount);
-        this.amount = (double) Math.round(amount * 100) / 100;
+        this.amount = (float) Math.round(amount * 100) / 100;
     }
 
     public double getAmount() {
         return amount;
     }
 
-    private void validateAmount(double amount) {
+    private void validateAmount(float amount) {
         if (amount < 0) {
             throw new IllegalArgumentException();
         }

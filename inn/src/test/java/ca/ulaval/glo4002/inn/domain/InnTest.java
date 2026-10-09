@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.inn.domain;
 
 import java.util.List;
 
+import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -59,6 +60,7 @@ class InnTest {
     private static final RoomConfiguration A_ROOM_COMFIGURATION = new RoomConfiguration(A_ROOM);
     private static final RoomReconfiguration A_ROOM_RECOMFIGURATION = new RoomReconfiguration(A_ROOM);
     private static final RejectedRooms ANY_REJECTED_ROOMS = new RejectedRooms();
+    private static final Travellers ANY_TRAVELLERS = new Travellers();
 
     @Mock
     private Pantry pantry;
@@ -68,7 +70,7 @@ class InnTest {
 
     @BeforeEach
     void setUp() {
-        inn = new Inn(A_NUMBER, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS);
+        inn = new Inn(A_NUMBER, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, ANY_TRAVELLERS);
     }
 
     @Test
@@ -80,7 +82,7 @@ class InnTest {
 
     @Test
     void whenExecuteNight_thenNightNumberIncrements() {
-        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS);
+        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, ANY_TRAVELLERS);
 
         int night1 = innFirstNight.executeNight();
         int night2 = innFirstNight.executeNight();
@@ -141,7 +143,7 @@ class InnTest {
 
     @Test
     void whenAddRoom_thenDelegateToPendingAction() {
-        Inn newInn = new Inn(A_NUMBER, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, pendingActions);
+        Inn newInn = new Inn(A_NUMBER, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, ANY_TRAVELLERS, pendingActions);
         newInn.addRoom(A_ROOM_COMFIGURATION);
 
         verify(pendingActions).add(A_ROOM_COMFIGURATION);
@@ -149,7 +151,7 @@ class InnTest {
 
     @Test
     void whenReconfigureRoom_thenDelegateToPendingAction() {
-        Inn newInn = new Inn(A_NUMBER, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, pendingActions);
+        Inn newInn = new Inn(A_NUMBER, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, ANY_TRAVELLERS,pendingActions);
         newInn.reconfigureRoom(A_ROOM_RECOMFIGURATION);
 
         verify(pendingActions).add(A_ROOM_RECOMFIGURATION);

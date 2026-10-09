@@ -1,10 +1,7 @@
 package ca.ulaval.glo4002.inn.interfaces.rest;
 
+import ca.ulaval.glo4002.inn.interfaces.rest.mappers.*;
 import org.glassfish.hk2.utilities.binding.AbstractBinder;
-
-import ca.ulaval.glo4002.inn.interfaces.rest.mappers.OrderMapper;
-import ca.ulaval.glo4002.inn.interfaces.rest.mappers.PantryMapper;
-import ca.ulaval.glo4002.inn.interfaces.rest.mappers.RoomMapper;
 
 public class RestBinder extends AbstractBinder {
 
@@ -20,11 +17,14 @@ public class RestBinder extends AbstractBinder {
         bindAsContract(OrderResource.class);
         bindAsContract(PantryResource.class);
         bindAsContract(RoomResource.class);
+        bindAsContract(StayResource.class);
     }
 
     private void bindMappers() {
         bindAsContract(OrderMapper.class);
         bindAsContract(PantryMapper.class);
         bindAsContract(RoomMapper.class);
+        bindAsContract(StayMapper.class);
+        bindAsContract(TravellerMapper.class);
     }
 }

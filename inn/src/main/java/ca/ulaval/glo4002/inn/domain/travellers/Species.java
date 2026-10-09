@@ -4,7 +4,16 @@ public enum Species {
     QUIDAM,
     PYROPHORE,
     PLANTAGENET,
-    ONDIN,
+    MERFOLK,
     MENHIR,
-    INVALID
+    INVALID;
+
+    public static Species fromString(String value) {
+        for (Species species : Species.values()) {
+            if (species.toString().equalsIgnoreCase(value)) {
+                return species;
+            }
+        }
+        return Species.INVALID;
+    }
 }

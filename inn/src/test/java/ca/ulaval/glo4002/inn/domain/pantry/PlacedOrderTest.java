@@ -1,5 +1,6 @@
 package ca.ulaval.glo4002.inn.domain.pantry;
 
+import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,7 +33,7 @@ public class PlacedOrderTest {
 
     @BeforeEach
     void setUp() {
-        context = new ActionContext(A_NIGHT, pantry, new Rooms(), new RejectedRooms());
+        context = new ActionContext(A_NIGHT, pantry, new Rooms(), new RejectedRooms(), new Travellers());
     }
 
     @Test

@@ -4,8 +4,17 @@ public enum HomeDimension {
     SALARIA,
     BOUCANIA,
     HYLEE,
-    NIMBRE,
+    NIMBE,
     NOCTAMBULIE,
     TESSELLE,
-    INVALID
+    INVALID;
+
+    public static HomeDimension fromString(String value) {
+        for (HomeDimension homeDimension : HomeDimension.values()) {
+            if (homeDimension.toString().equalsIgnoreCase(value)) {
+                return homeDimension;
+            }
+        }
+        return HomeDimension.INVALID;
+    }
 }
