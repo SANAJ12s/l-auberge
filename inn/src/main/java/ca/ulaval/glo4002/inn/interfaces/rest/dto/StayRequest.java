@@ -3,6 +3,7 @@ package ca.ulaval.glo4002.inn.interfaces.rest.dto;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class StayRequest {
+
     public String existenceNumber;
     public String travellerName;
     public String species;
@@ -18,8 +19,7 @@ public class StayRequest {
             @JsonProperty(value = "massKg", required = true) int massKg,
             @JsonProperty(value = "homeDimension", required = true) String homeDimension,
             @JsonProperty(value = "package", required = true) String roomPackage,
-            @JsonProperty(value = "nights", required = true) int nights
-    ) {
+            @JsonProperty(value = "nights", required = true) int nights) {
         this.existenceNumber = existenceNumber;
         this.travellerName = travellerName;
         this.species = species;

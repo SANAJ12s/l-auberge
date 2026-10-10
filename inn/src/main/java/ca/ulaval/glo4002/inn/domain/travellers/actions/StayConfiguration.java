@@ -8,6 +8,7 @@ public record StayConfiguration(Stay stay) implements Action {
 
     @Override
     public void execute(ActionContext context) {
-        //TODO affect a room with the stay to put in Stay (maybe also add occupant in here)
+        // TODO affect a room with the stay to put in Stay (maybe also add occupant in
+        // here)
     }
 }

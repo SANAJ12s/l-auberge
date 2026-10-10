@@ -18,14 +18,14 @@ import jakarta.ws.rs.core.Response;
 @Path("/stays")
 @Consumes(MediaType.APPLICATION_JSON)
 public class StayResource {
+
     private final InnService innService;
     private final StayMapper stayMapper;
-    //pourquoi la gestion des travellers se fait en meme temps que l'ajout d'un stay 😭
     private final TravellerMapper travellerMapper;
 
     @Inject
-    public StayResource(InnService innService,  StayMapper stayMapper, TravellerMapper travellerMapper) {
-        this.innService =  innService;
+    public StayResource(InnService innService, StayMapper stayMapper, TravellerMapper travellerMapper) {
+        this.innService = innService;
         this.stayMapper = stayMapper;
         this.travellerMapper = travellerMapper;
     }

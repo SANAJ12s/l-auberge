@@ -7,6 +7,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 
 public class Stay {
+
     private Status status;
     private Reservation reservation;
     private StayDuration stayDuration;
@@ -35,9 +36,23 @@ public class Stay {
 
         setTotalBilledAmount(
                 new TotalBilledAmount(
-                        totalBilledAmount.totalBilledAmount().add(nightlyFee)
-                )
-        );
+                        totalBilledAmount.totalBilledAmount().add(nightlyFee)));
+    }
+
+    public RoomNumber getRoomNumber() {
+        return roomNumber;
+    }
+
+    public Reservation getReservation() {
+        return reservation;
+    }
+
+    public TotalBilledAmount getTotalBilledAmount() {
+        return totalBilledAmount;
+    }
+
+    public RefusalReason getRefusalReason() {
+        return refusalReason;
     }
 
     public void setRoomNumber(RoomNumber roomNumber) {

@@ -1,6 +1,7 @@
 package ca.ulaval.glo4002.inn.domain.travellers.stays;
 
 public enum RefusalReason {
+
     NO_COMPATIBLE_ROOM,
     ALREADY_STAYING,
     INVALID;

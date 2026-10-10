@@ -9,14 +9,14 @@ public class Travellers extends HashMap<ExistanceNumber, Traveller> {
     }
 
     public void createTraveller(Traveller traveller) {
-        this.put(traveller.existanceNumber, traveller);
+        this.put(traveller.getExistanceNumber(), traveller);
     }
 
     public Traveller findOrCreateTraveller(Traveller traveller) {
-        if (!this.containsKey(traveller.existanceNumber)) {
+        if (!this.containsKey(traveller.getExistanceNumber())) {
             createTraveller(traveller);
         }
 
-        return findTraveller(traveller.existanceNumber);
+        return findTraveller(traveller.getExistanceNumber());
     }
 }
