@@ -7,6 +7,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.ActionContext;
+import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -30,7 +32,7 @@ public class PlacedOrderTest {
 
     @BeforeEach
     void setUp() {
-        context = new ActionContext(A_NIGHT, pantry);
+        context = new ActionContext(A_NIGHT, pantry, new Rooms(), new RejectedRooms());
     }
 
     @Test

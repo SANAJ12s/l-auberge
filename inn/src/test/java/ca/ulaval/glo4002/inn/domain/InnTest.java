@@ -13,6 +13,17 @@ import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.PlacedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
+import ca.ulaval.glo4002.inn.domain.rooms.Room;
+import ca.ulaval.glo4002.inn.domain.rooms.RoomCapacity;
+import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
+import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
+import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
+import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -37,14 +48,27 @@ class InnTest {
     private static final int A_NEXT_NUMBER = A_NUMBER + 1;
     private static final ProcessedOrder AN_EXECUTED_ORDER = new ProcessedOrder(A_FOOD_TYPE, A_QUANTITY,
             A_NEXT_NUMBER, A_NEXT_NUMBER + A_DELIVERY_DELAY);
+    private static final Rooms ANY_ROOMS = new Rooms();
+    private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(A_NUMBER);
+    private static final Atmosphere AN_ATMOSPHERE = Atmosphere.HUMID;
+    private static final Gravity A_GRAVITY = Gravity.HEAVY;
+    private static final Temperature A_TEMPERATURE = Temperature.COLD;
+    private static final Ambiance AN_AMBIANCE = new Ambiance(AN_ATMOSPHERE, A_GRAVITY, A_TEMPERATURE);
+    private static final RoomCapacity A_ROOM_CAPACITY = new RoomCapacity(A_NUMBER);
+    private static final Room A_ROOM = new Room(A_ROOM_NUMBER, AN_AMBIANCE, A_ROOM_CAPACITY);
+    private static final RoomConfiguration A_ROOM_COMFIGURATION = new RoomConfiguration(A_ROOM);
+    private static final RoomReconfiguration A_ROOM_RECOMFIGURATION = new RoomReconfiguration(A_ROOM);
+    private static final RejectedRooms ANY_REJECTED_ROOMS = new RejectedRooms();
 
     @Mock
     private Pantry pantry;
     private Inn inn;
+    @Mock
+    private List<Action> pendingActions;
 
     @BeforeEach
     void setUp() {
-        inn = new Inn(A_NUMBER, pantry);
+        inn = new Inn(A_NUMBER, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS);
     }
 
     @Test
@@ -56,7 +80,7 @@ class InnTest {
 
     @Test
     void whenExecuteNight_thenNightNumberIncrements() {
-        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry);
+        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS);
 
         int night1 = innFirstNight.executeNight();
         int night2 = innFirstNight.executeNight();
@@ -114,4 +138,21 @@ class InnTest {
 
         assertEquals(A_PROCESSED_ORDER_LIST, orders);
     }
+
+    @Test
+    void whenAddRoom_thenDelegateToPendingAction() {
+        Inn newInn = new Inn(A_NUMBER, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, pendingActions);
+        newInn.addRoom(A_ROOM_COMFIGURATION);
+
+        verify(pendingActions).add(A_ROOM_COMFIGURATION);
+    }
+
+    @Test
+    void whenReconfigureRoom_thenDelegateToPendingAction() {
+        Inn newInn = new Inn(A_NUMBER, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, pendingActions);
+        newInn.reconfigureRoom(A_ROOM_RECOMFIGURATION);
+
+        verify(pendingActions).add(A_ROOM_RECOMFIGURATION);
+    }
+
 }
