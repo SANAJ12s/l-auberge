@@ -20,10 +20,12 @@ import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.*;
+import ca.ulaval.glo4002.inn.domain.travellers.*;
+import ca.ulaval.glo4002.inn.domain.travellers.actions.StayConfiguration;
+import ca.ulaval.glo4002.inn.domain.travellers.actions.TravellerConfiguration;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.StayDuration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -59,6 +61,20 @@ class InnTest {
     private static final RoomConfiguration A_ROOM_COMFIGURATION = new RoomConfiguration(A_ROOM);
     private static final RoomReconfiguration A_ROOM_RECOMFIGURATION = new RoomReconfiguration(A_ROOM);
     private static final RejectedRooms ANY_REJECTED_ROOMS = new RejectedRooms();
+    private static final Travellers ANY_TRAVELLERS = new Travellers();
+    private static final ExistanceNumber AN_EXISTANCE_NUMBER = new ExistanceNumber("EX-4417-Q");
+    private static final TravellerName A_TRAVELLER_NAME = new TravellerName("Aliqua");
+    private static final Species A_SPECIES = Species.MERFOLK;
+    private static final TravellerMassKg A_MASS = new TravellerMassKg(A_NUMBER);
+    private static final HomeDimension A_HOME_DIMENSION = HomeDimension.BOUCANIA;
+    private static final Traveller A_TRAVELLER = new Traveller(AN_EXISTANCE_NUMBER, A_TRAVELLER_NAME, A_SPECIES, A_MASS,
+            A_HOME_DIMENSION);
+    private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
+    private static final StayDuration A_NUMBER_OF_NIGHTS = new StayDuration(A_NUMBER);
+    private static final Stay A_Stay = new Stay(A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+    private static final TravellerConfiguration A_TRAVELLER_CONFIGURATION = new TravellerConfiguration(A_TRAVELLER,
+            A_Stay);
+    private static final StayConfiguration A_STAY_CONFIGURATION = new StayConfiguration(A_Stay);
 
     @Mock
     private Pantry pantry;
@@ -68,7 +84,7 @@ class InnTest {
 
     @BeforeEach
     void setUp() {
-        inn = new Inn(A_NUMBER, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS);
+        inn = new Inn(A_NUMBER, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, ANY_TRAVELLERS);
     }
 
     @Test
@@ -80,7 +96,7 @@ class InnTest {
 
     @Test
     void whenExecuteNight_thenNightNumberIncrements() {
-        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS);
+        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, ANY_TRAVELLERS);
 
         int night1 = innFirstNight.executeNight();
         int night2 = innFirstNight.executeNight();
@@ -141,7 +157,7 @@ class InnTest {
 
     @Test
     void whenAddRoom_thenDelegateToPendingAction() {
-        Inn newInn = new Inn(A_NUMBER, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, pendingActions);
+        Inn newInn = new Inn(A_NUMBER, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, ANY_TRAVELLERS, pendingActions);
         newInn.addRoom(A_ROOM_COMFIGURATION);
 
         verify(pendingActions).add(A_ROOM_COMFIGURATION);
@@ -149,10 +165,25 @@ class InnTest {
 
     @Test
     void whenReconfigureRoom_thenDelegateToPendingAction() {
-        Inn newInn = new Inn(A_NUMBER, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, pendingActions);
+        Inn newInn = new Inn(A_NUMBER, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, ANY_TRAVELLERS, pendingActions);
         newInn.reconfigureRoom(A_ROOM_RECOMFIGURATION);
 
         verify(pendingActions).add(A_ROOM_RECOMFIGURATION);
     }
 
+    @Test
+    void whenAddTraveller_thenDelegateToPendingAction() {
+        Inn newInn = new Inn(A_NUMBER, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, ANY_TRAVELLERS, pendingActions);
+        newInn.addTraveller(A_TRAVELLER_CONFIGURATION);
+
+        verify(pendingActions).add(A_TRAVELLER_CONFIGURATION);
+    }
+
+    @Test
+    void whenConfigureStay_thenDelegateToPendingAction() {
+        Inn newInn = new Inn(A_NUMBER, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, ANY_TRAVELLERS, pendingActions);
+        newInn.configureStay(A_STAY_CONFIGURATION);
+
+        verify(pendingActions).add(A_STAY_CONFIGURATION);
+    }
 }

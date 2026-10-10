@@ -10,6 +10,9 @@ import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
+import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
+import ca.ulaval.glo4002.inn.domain.travellers.actions.StayConfiguration;
+import ca.ulaval.glo4002.inn.domain.travellers.actions.TravellerConfiguration;
 
 public class Inn {
 
@@ -17,20 +20,24 @@ public class Inn {
     private final Pantry pantry;
     private final Rooms rooms;
     private final RejectedRooms rejectedRooms;
+    private final Travellers travellers;
     private final List<Action> pendingActions;
 
-    public Inn(int currentNight, Pantry pantry, Rooms rooms, RejectedRooms rejectedRooms, List<Action> pendingActions) {
+    public Inn(int currentNight, Pantry pantry, Rooms rooms, RejectedRooms rejectedRooms, Travellers travellers,
+            List<Action> pendingActions) {
         this.currentNight = currentNight;
         this.pantry = pantry;
         this.rooms = rooms;
         this.rejectedRooms = rejectedRooms;
+        this.travellers = travellers;
         this.pendingActions = pendingActions;
     }
 
-    public Inn(int currentNight, Pantry pantry, Rooms rooms, RejectedRooms rejectedRooms) {
+    public Inn(int currentNight, Pantry pantry, Rooms rooms, RejectedRooms rejectedRooms, Travellers travellers) {
         this.currentNight = currentNight;
         this.pantry = pantry;
         this.rooms = rooms;
+        this.travellers = travellers;
         this.pendingActions = new ArrayList<>();
         this.rejectedRooms = rejectedRooms;
     }
@@ -39,6 +46,7 @@ public class Inn {
         this.currentNight = 0;
         this.pantry = new Pantry();
         this.rooms = new Rooms();
+        this.travellers = new Travellers();
         this.pendingActions = new ArrayList<>();
         this.rejectedRooms = new RejectedRooms();
     }
@@ -49,7 +57,7 @@ public class Inn {
 
     public int executeNight() {
         currentNight++;
-        ActionContext context = new ActionContext(currentNight, pantry, rooms, rejectedRooms);
+        ActionContext context = new ActionContext(currentNight, pantry, rooms, rejectedRooms, travellers);
         for (Action action : pendingActions) {
             action.execute(context);
         }
@@ -69,6 +77,14 @@ public class Inn {
 
     public void reconfigureRoom(RoomReconfiguration roomReconfig) {
         pendingActions.add(roomReconfig);
+    }
+
+    public void addTraveller(TravellerConfiguration traveller) {
+        pendingActions.add(traveller);
+    }
+
+    public void configureStay(StayConfiguration stayConfiguration) {
+        pendingActions.add(stayConfiguration);
     }
 
     public void processOrder(PlacedOrder order) {

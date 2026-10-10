@@ -21,10 +21,12 @@ import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.*;
+import ca.ulaval.glo4002.inn.domain.travellers.*;
+import ca.ulaval.glo4002.inn.domain.travellers.actions.StayConfiguration;
+import ca.ulaval.glo4002.inn.domain.travellers.actions.TravellerConfiguration;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.StayDuration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
@@ -53,6 +55,20 @@ class InnServiceTest {
     private static final RoomConfiguration A_ROOM_COMFIGURATION = new RoomConfiguration(A_ROOM);
     private static final RoomReconfiguration A_ROOM_RECOMFIGURATION = new RoomReconfiguration(A_ROOM);
     private static final Rooms ROOMS = new Rooms();
+    private static final ExistanceNumber AN_EXISTANCE_NUMBER = new ExistanceNumber("EX-4417-Q");
+    private static final TravellerName A_TRAVELLER_NAME = new TravellerName("Aliqua");
+    private static final Species A_SPECIES = Species.MERFOLK;
+    private static final TravellerMassKg A_MASS = new TravellerMassKg(A_NUMBER);
+    private static final HomeDimension A_HOME_DIMENSION = HomeDimension.BOUCANIA;
+    private static final Traveller A_TRAVELLER = new Traveller(AN_EXISTANCE_NUMBER, A_TRAVELLER_NAME, A_SPECIES, A_MASS,
+            A_HOME_DIMENSION);
+    private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
+    private static final StayDuration A_NUMBER_OF_NIGHTS = new StayDuration(A_NUMBER);
+    private static final Stay A_Stay = new Stay(A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+    private static final TravellerConfiguration A_TRAVELLER_CONFIGURATION = new TravellerConfiguration(A_TRAVELLER,
+            A_Stay);
+    private static final StayConfiguration A_STAY_CONFIGURATION = new StayConfiguration(A_Stay);
+    private static final Travellers TRAVELLERS = new Travellers();
 
     @Mock
     private InnRepository repository;
@@ -171,5 +187,19 @@ class InnServiceTest {
         Rooms rooms = service.getRooms();
 
         assertEquals(ROOMS, rooms);
+    }
+
+    @Test
+    void whenAddTraveller_thenDelegateToInn() {
+        service.addTraveller(A_TRAVELLER_CONFIGURATION);
+
+        verify(inn).addTraveller(A_TRAVELLER_CONFIGURATION);
+    }
+
+    @Test
+    void whenConfigureStay_thenDelegateToInn() {
+        service.configureStay(A_STAY_CONFIGURATION);
+
+        verify(inn).configureStay(A_STAY_CONFIGURATION);
     }
 }

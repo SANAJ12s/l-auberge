@@ -7,11 +7,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class PieceTest {
 
-    private static final double AN_AMOUNT = 67;
-    private static final double ANOTHER_AMOUNT = 911;
-    private static final double A_VALID_AMOUNT = 50;
-    private static final double AN_INVALID_AMOUNT = -50;
-    private static final double NO_AMOUNT = 0;
+    private static final float AN_AMOUNT = 67;
+    private static final float ANOTHER_AMOUNT = 911;
+    private static final float A_VALID_AMOUNT = 50;
+    private static final float AN_INVALID_AMOUNT = -50;
+    private static final float NO_AMOUNT = 0;
 
     private Piece piece;
 
