@@ -23,28 +23,32 @@ import static org.mockito.Mockito.when;
 class InnTest {
 
     private static final int FIRST_NIGHT = 0;
-    private static final int A_NUMBER = 67;
+    private static final int A_NIGHT = 67;
+    private static final int THE_NEXT_NIGHT = A_NIGHT + 1;
     private static final FoodType A_FOOD_TYPE = FoodType.PLANT;
     private static final int A_QUANTITY = 7;
     private static final int A_DELIVERY_DELAY = 3;
     private static final String A_SUBSCRIPTION_NAME = "Boucherie";
     private static final int A_PERIOD = 4;
     private static final int AN_EXECUTION_NIGHT = 1;
-    private static final PlacedOrder A_PLACED_ORDER = new PlacedOrder(A_FOOD_TYPE, A_QUANTITY, A_DELIVERY_DELAY);
     private static final ProcessedOrder A_PROCESSED_ORDER = new ProcessedOrder(A_FOOD_TYPE, A_QUANTITY,
-            A_NUMBER, A_NUMBER + A_DELIVERY_DELAY);
+            A_NIGHT, A_NIGHT + A_DELIVERY_DELAY);
     private static final List<ProcessedOrder> A_PROCESSED_ORDER_LIST = List.of(A_PROCESSED_ORDER, A_PROCESSED_ORDER);
-    private static final int A_NEXT_NUMBER = A_NUMBER + 1;
-    private static final ProcessedOrder AN_EXECUTED_ORDER = new ProcessedOrder(A_FOOD_TYPE, A_QUANTITY,
-            A_NEXT_NUMBER, A_NEXT_NUMBER + A_DELIVERY_DELAY);
+    private static final Subscription A_SUBSCRIPTION = new Subscription(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY,
+            A_PERIOD, AN_EXECUTION_NIGHT);
+    private static final List<Subscription> A_SUBSCRIPTION_LIST = List.of(A_SUBSCRIPTION);
 
     @Mock
     private Pantry pantry;
+    @Mock
+    private Action anAction;
+    @Mock
+    private Action anotherAction;
     private Inn inn;
 
     @BeforeEach
     void setUp() {
-        inn = new Inn(A_NUMBER, pantry);
+        inn = new Inn(A_NIGHT, pantry);
     }
 
     @Test
@@ -66,29 +70,52 @@ class InnTest {
     }
 
     @Test
-    void whenOrderIsPlaced_thenOrderIsNotAddedToPantryBeforeNight() {
-        inn.placedOrder(A_PLACED_ORDER);
+    void whenActionIsAdded_thenActionIsNotExecutedBeforeNight() {
+        inn.addAction(anAction);
 
-        verify(pantry, never()).addOrder(any());
+        verify(anAction, never()).execute(any());
     }
 
     @Test
-    void givenPlacedOrder_whenExecuteNight_thenOrderIsAddedToPantryAtThatNight() {
-        inn.placedOrder(A_PLACED_ORDER);
+    void givenPendingAction_whenExecuteNight_thenActionIsExecutedWithInnContext() {
+        inn.addAction(anAction);
 
         inn.executeNight();
 
-        verify(pantry).addOrder(AN_EXECUTED_ORDER);
+        verify(anAction).execute(new ActionContext(THE_NEXT_NIGHT, pantry));
     }
 
     @Test
-    void givenPlacedOrder_whenExecuteNightTwice_thenOrderIsExecutedOnce() {
-        inn.placedOrder(A_PLACED_ORDER);
+    void givenPendingActions_whenExecuteNight_thenActionsAreExecutedInOrderOfArrival() {
+        inn.addAction(anAction);
+        inn.addAction(anotherAction);
+
+        inn.executeNight();
+
+        InOrder inOrder = inOrder(anAction, anotherAction);
+        inOrder.verify(anAction).execute(any());
+        inOrder.verify(anotherAction).execute(any());
+    }
+
+    @Test
+    void givenPendingAction_whenExecuteNightTwice_thenActionIsExecutedOnce() {
+        inn.addAction(anAction);
 
         inn.executeNight();
         inn.executeNight();
 
-        verify(pantry, times(1)).addOrder(any());
+        verify(anAction, times(1)).execute(any());
+    }
+
+    @Test
+    void givenPendingAction_whenExecuteNight_thenActionIsExecutedBeforeConsequences() {
+        inn.addAction(anAction);
+
+        inn.executeNight();
+
+        InOrder inOrder = inOrder(anAction, pantry);
+        inOrder.verify(anAction).execute(any());
+        inOrder.verify(pantry).stockDeliveries(THE_NEXT_NIGHT);
     }
 
     @Test
@@ -96,8 +123,8 @@ class InnTest {
         inn.executeNight();
 
         InOrder inOrder = inOrder(pantry);
-        inOrder.verify(pantry).stockDeliveries(A_NEXT_NUMBER);
-        inOrder.verify(pantry).discardExpired(A_NEXT_NUMBER);
+        inOrder.verify(pantry).stockDeliveries(THE_NEXT_NIGHT);
+        inOrder.verify(pantry).discardExpired(THE_NEXT_NIGHT);
     }
 
     @Test
@@ -110,62 +137,25 @@ class InnTest {
     @Test
     void whenGetOrders_thenProcessedOrdersAreReturned() {
         when(pantry.getOrders()).thenReturn(A_PROCESSED_ORDER_LIST);
+
         List<ProcessedOrder> orders = inn.getOrders();
 
         assertEquals(A_PROCESSED_ORDER_LIST, orders);
     }
 
-    /*
-     * @Test void
-     * givenSubscription_whenGetSubscriptions_thenSubscriptionIsReturned() {
-     * SubscriptionAction subscription = new SubscriptionAction( "Boucherie",
-     * FoodType.MEAT, 10, 4); inn.addSubscriptionAction(subscription);
-     * inn.executeNight();
-     *
-     * List<Subscription> subscriptions = inn.getSubscriptions();
-     *
-     * assertEquals("Boucherie", subscriptions.getFirst().getName()); }
-     */
-    /*
-     * @Test void
-     * givenActiveSubscription_whenCancellingSubscription_thenSubscriptionIsCancelled
-     * () { Inn inn = new Inn(); Subscription subscription = new Subscription(
-     * "Boucherie", FoodType.MEAT, 10, 4, 1); inn.addSubscription(subscription);
-     *
-     * inn.cancelSubscription("Boucherie");
-     *
-     * assertEquals(SubscriptionStatus.CANCELLED, subscription.getStatus()); }
-     *
-     * @Test void
-     * givenCancellationIsPending_whenExecutingNight_thenSubscriptionIsCancelled() {
-     * Inn inn = new Inn(); Subscription subscription = new Subscription(
-     * "Boucherie", FoodType.MEAT, 10, 4, 1); inn.addSubscription(subscription);
-     *
-     * inn.addSubscriptionCancellation("Boucherie");
-     *
-     * assertEquals(SubscriptionStatus.ACTIVE, subscription.getStatus());
-     *
-     * inn.executeNight();
-     *
-     * assertEquals(SubscriptionStatus.CANCELLED, subscription.getStatus()); }
-     *
-     * @Test void
-     * givenNonexistingSubscription_whenCancellationIsExecuted_thenNothingHappens()
-     * { Inn inn = new Inn();
-     *
-     * inn.addSubscriptionCancellation("Inexistante");
-     *
-     * assertDoesNotThrow(inn::executeNight); }
-     *
-     * @Test void
-     * givenCancelledSubscription_whenCancellationIsExecuted_thenSubscriptionIsCancelled
-     * () { Inn inn = new Inn(); Subscription subscription = new Subscription(
-     * "Boucherie", FoodType.MEAT, 10, 4, 1); inn.addSubscription(subscription);
-     * subscription.cancel();
-     *
-     * inn.addSubscriptionCancellation("Boucherie"); inn.executeNight();
-     *
-     * assertEquals(SubscriptionStatus.CANCELLED, subscription.getStatus());
-     * assertNull(subscription.getNextDeliveryNight()); }
-     */
+    @Test
+    void whenGetSubscriptions_thenDelegateToPantry() {
+        inn.getSubscriptions();
+
+        verify(pantry).getSubscriptions();
+    }
+
+    @Test
+    void whenGetSubscriptions_thenSubscriptionsAreReturned() {
+        when(pantry.getSubscriptions()).thenReturn(A_SUBSCRIPTION_LIST);
+
+        List<Subscription> subscriptions = inn.getSubscriptions();
+
+        assertEquals(A_SUBSCRIPTION_LIST, subscriptions);
+    }
 }

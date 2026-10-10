@@ -1,19 +1,17 @@
 package ca.ulaval.glo4002.inn.interfaces.rest;
 
-import java.net.URI;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.application.InnService;
-import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
+import ca.ulaval.glo4002.inn.domain.pantry.CancelSubscriptionAction;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
+import ca.ulaval.glo4002.inn.domain.pantry.SubscriptionAction;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.SubscriptionRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.SubscriptionMapper;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
-import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import jakarta.ws.rs.core.UriInfo;
 
 @Path("/subscriptions")
 public class SubscriptionResource {
@@ -29,11 +27,9 @@ public class SubscriptionResource {
 
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
-    public Response subscribe(@Context UriInfo uriInfo, SubscriptionRequest request) {
-        innService.createSubscription(
-                request.subscriptionName, FoodType.valueOf(request.foodType), request.quantity, request.period);
-
-        URI location = uriInfo.getAbsolutePathBuilder().path(request.subscriptionName).build();
+    public Response subscribe(SubscriptionRequest request) {
+        SubscriptionAction action = mapper.toDomain(request);
+        innService.createSubscription(action);
         return Response.accepted().build();
     }
 
@@ -46,11 +42,9 @@ public class SubscriptionResource {
 
     @DELETE
     @Path("/{subscriptionName}")
-    public Response cancelSubscription(
-            @PathParam("subscriptionName") String subscriptionName) {
-        innService.cancelSubscription(subscriptionName);
-
+    public Response cancelSubscription(@PathParam("subscriptionName") String subscriptionName) {
+        CancelSubscriptionAction action = mapper.toCancellation(subscriptionName);
+        innService.cancelSubscription(action);
         return Response.accepted().build();
     }
-
 }

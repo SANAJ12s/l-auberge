@@ -13,7 +13,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
-public class PlacedOrderTest {
+public class OrderActionTest {
 
     private static final FoodType A_FOOD_TYPE = FoodType.PLANT;
     private static final int A_QUANTITY = 12;
@@ -34,8 +34,8 @@ public class PlacedOrderTest {
     }
 
     @Test
-    void givenValidOrder_WhenExecuted_OrderIsAddedToPantryAtThatNight() {
-        PlacedOrder order = new PlacedOrder(A_FOOD_TYPE, A_QUANTITY, A_DELIVERY_DELAY);
+    void givenValidOrder_whenExecuted_thenOrderIsAddedToPantryAtThatNight() {
+        OrderAction order = new OrderAction(A_FOOD_TYPE, A_QUANTITY, A_DELIVERY_DELAY);
 
         order.execute(context);
 
@@ -43,8 +43,8 @@ public class PlacedOrderTest {
     }
 
     @Test
-    void givenInvalidFoodType_WhenExecuted_OrderIsIgnored() {
-        PlacedOrder order = new PlacedOrder(FoodType.INVALID, A_QUANTITY, A_DELIVERY_DELAY);
+    void givenInvalidFoodType_whenExecuted_thenOrderIsIgnored() {
+        OrderAction order = new OrderAction(FoodType.INVALID, A_QUANTITY, A_DELIVERY_DELAY);
 
         order.execute(context);
 
@@ -52,8 +52,8 @@ public class PlacedOrderTest {
     }
 
     @Test
-    void givenNegativeQuantity_WhenExecuted_OrderIsIgnored() {
-        PlacedOrder order = new PlacedOrder(A_FOOD_TYPE, A_NEGATIVE_QUANTITY, A_DELIVERY_DELAY);
+    void givenNegativeQuantity_whenExecuted_thenOrderIsIgnored() {
+        OrderAction order = new OrderAction(A_FOOD_TYPE, A_NEGATIVE_QUANTITY, A_DELIVERY_DELAY);
 
         order.execute(context);
 
@@ -61,8 +61,8 @@ public class PlacedOrderTest {
     }
 
     @Test
-    void givenNegativeDeliveryDelay_WhenExecuted_OrderIsIgnored() {
-        PlacedOrder order = new PlacedOrder(A_FOOD_TYPE, A_QUANTITY, A_NEGATIVE_DELIVERY_DELAY);
+    void givenNegativeDeliveryDelay_whenExecuted_thenOrderIsIgnored() {
+        OrderAction order = new OrderAction(A_FOOD_TYPE, A_QUANTITY, A_NEGATIVE_DELIVERY_DELAY);
 
         order.execute(context);
 

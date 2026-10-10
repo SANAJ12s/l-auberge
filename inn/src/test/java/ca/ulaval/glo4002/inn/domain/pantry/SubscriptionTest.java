@@ -4,7 +4,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SubscriptionTest {
 
@@ -56,5 +58,29 @@ class SubscriptionTest {
         subscription.processDelivery();
 
         assertEquals(9, subscription.getNextDeliveryNight());
+    }
+
+    @Test
+    void givenNextDeliveryNight_whenCheckingIfDue_thenSubscriptionIsDue() {
+        assertTrue(subscription.isDueAt(EXPECTED_NEXT_DELIVERY_NIGHT));
+    }
+
+    @Test
+    void givenAnotherNight_whenCheckingIfDue_thenSubscriptionIsNotDue() {
+        assertFalse(subscription.isDueAt(AN_EXECUTION_NIGHT));
+    }
+
+    @Test
+    void givenCancelledSubscription_whenCheckingIfDue_thenSubscriptionIsNotDue() {
+        subscription.cancel();
+
+        assertFalse(subscription.isDueAt(EXPECTED_NEXT_DELIVERY_NIGHT));
+    }
+
+    @Test
+    void givenRefusedSubscription_whenCheckingIfDue_thenSubscriptionIsNotDue() {
+        subscription.refuse(Subscription.NAME_ALREADY_USED);
+
+        assertFalse(subscription.isDueAt(EXPECTED_NEXT_DELIVERY_NIGHT));
     }
 }

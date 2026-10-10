@@ -21,13 +21,13 @@ public record SubscriptionAction(
                 quantity,
                 period,
                 context.night());
-        if (context.pantry().subscriptionExists(subscriptionName)) {
+        if (context.pantry().hasActiveSubscription(subscriptionName)) {
             newSubscription.refuse(Subscription.NAME_ALREADY_USED);
         }
         context.pantry().addSubscription(newSubscription);
     }
 
     private boolean isValid() {
-        return foodType != FoodType.INVALID && quantity > 0 && period >= 0;
+        return foodType != FoodType.INVALID && quantity > 0 && period > 0;
     }
 }

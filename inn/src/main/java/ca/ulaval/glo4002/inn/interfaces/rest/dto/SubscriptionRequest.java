@@ -1,15 +1,22 @@
 package ca.ulaval.glo4002.inn.interfaces.rest.dto;
 
-import jakarta.validation.constraints.NotBlank;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class SubscriptionRequest {
 
-    @NotBlank
     public String subscriptionName;
-    @NotBlank
     public String foodType;
-    @NotBlank
     public int quantity;
-    @NotBlank
     public int period;
+
+    public SubscriptionRequest(
+            @JsonProperty(value = "subscriptionName", required = true) String subscriptionName,
+            @JsonProperty(value = "foodType", required = true) String foodType,
+            @JsonProperty(value = "quantity", required = true) int quantity,
+            @JsonProperty(value = "period", required = true) int period) {
+        this.subscriptionName = subscriptionName;
+        this.foodType = foodType;
+        this.quantity = quantity;
+        this.period = period;
+    }
 }

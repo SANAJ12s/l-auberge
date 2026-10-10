@@ -3,7 +3,7 @@ package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.pantry.PlacedOrder;
+import ca.ulaval.glo4002.inn.domain.pantry.OrderAction;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.OrderRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.OrderResponse;
@@ -22,8 +22,8 @@ public class OrderMapper {
                 order.deliveryNight());
     }
 
-    public PlacedOrder toDomain(OrderRequest request) {
-        return new PlacedOrder(
+    public OrderAction toDomain(OrderRequest request) {
+        return new OrderAction(
                 FoodType.fromString(request.foodType),
                 request.quantity,
                 request.deliveryDelay);

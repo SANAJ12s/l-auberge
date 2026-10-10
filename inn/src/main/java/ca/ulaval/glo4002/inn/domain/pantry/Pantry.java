@@ -13,21 +13,24 @@ public class Pantry {
     private static final int MEAT_MAX_CAPACITY = 30;
     private static final int MINERAL_MAX_CAPACITY = 100;
 
-    private List<ProcessedOrder> orders;
-    private List<Subscription> subscriptions;
-    private Map<FoodType, FoodReserve> foodReserves;
+    private final List<ProcessedOrder> orders;
+    private final List<Subscription> subscriptions;
+    private final Map<FoodType, FoodReserve> foodReserves;
 
-    public Pantry(Map<FoodType, FoodReserve> foodReserves) {
-        this.orders = new ArrayList<>();
+    public Pantry(Map<FoodType, FoodReserve> foodReserves, List<ProcessedOrder> orders,
+            List<Subscription> subscriptions) {
+        this.orders = new ArrayList<>(orders);
+        this.subscriptions = new ArrayList<>(subscriptions);
         this.foodReserves = new EnumMap<>(foodReserves);
     }
 
     public Pantry() {
-        this(Map.of(
+        this.orders = new ArrayList<>();
+        this.subscriptions = new ArrayList<>();
+        this.foodReserves = new EnumMap<>(Map.of(
                 FoodType.PLANT, new FoodReserve(FoodType.PLANT, PLANT_MAX_CAPACITY),
                 FoodType.MEAT, new FoodReserve(FoodType.MEAT, MEAT_MAX_CAPACITY),
                 FoodType.MINERAL, new FoodReserve(FoodType.MINERAL, MINERAL_MAX_CAPACITY)));
-        this.subscriptions = new ArrayList<>();
     }
 
     public void addOrder(ProcessedOrder order) {
@@ -41,8 +44,9 @@ public class Pantry {
             }
         }
         for (Subscription subscription : subscriptions) {
-            if (subscription.getNextDeliveryNight() == night) {
+            if (subscription.isDueAt(night)) {
                 foodReserves.get(subscription.getFoodType()).stock(subscription.getQuantity(), night);
+                subscription.processDelivery();
             }
         }
         orders.removeIf(order -> order.deliveryNight() == night);
@@ -66,7 +70,7 @@ public class Pantry {
 
     public void cancelSubscription(String subscriptionName) {
         for (Subscription subscription : subscriptions) {
-            if (subscription.getName().equals(subscriptionName)) {
+            if (subscription.isActive() && subscription.getName().equals(subscriptionName)) {
                 subscription.cancel();
                 return;
             }
@@ -81,9 +85,9 @@ public class Pantry {
         subscriptions.add(newSubscription);
     }
 
-    boolean subscriptionExists(String subscriptionName) {
+    boolean hasActiveSubscription(String subscriptionName) {
         for (Subscription subscription : subscriptions) {
-            if (subscription.getName().equals(subscriptionName)) {
+            if (subscription.isActive() && subscription.getName().equals(subscriptionName)) {
                 return true;
             }
         }

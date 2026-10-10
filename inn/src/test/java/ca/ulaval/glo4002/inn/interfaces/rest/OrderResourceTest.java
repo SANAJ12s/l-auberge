@@ -10,7 +10,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.application.InnService;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.pantry.PlacedOrder;
+import ca.ulaval.glo4002.inn.domain.pantry.OrderAction;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.OrderRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.OrderResponse;
@@ -30,7 +30,7 @@ class OrderResourceTest {
     private static final int A_DELIVERY_NIGHT = 67;
     private static final OrderRequest AN_ORDER_REQUEST = new OrderRequest(A_FOOD_TYPE.toString(), A_QUANTITY,
             A_DELIVERY_DELAY);
-    private static final PlacedOrder A_PLACED_ORDER = new PlacedOrder(A_FOOD_TYPE, A_QUANTITY, A_DELIVERY_DELAY);
+    private static final OrderAction AN_ORDER_ACTION = new OrderAction(A_FOOD_TYPE, A_QUANTITY, A_DELIVERY_DELAY);
     private static final ProcessedOrder A_PROCESSED_ORDER = new ProcessedOrder(A_FOOD_TYPE, A_QUANTITY,
             A_ORDERED_AT_NIGHT, A_DELIVERY_NIGHT);
     private static final OrderResponse AN_ORDER_RESPONSE = new OrderResponse(A_FOOD_TYPE, A_QUANTITY,
@@ -47,16 +47,16 @@ class OrderResourceTest {
 
     @Test
     void whenPlaceOrder_thenInnProcessesOrder() {
-        when(mapper.toDomain(AN_ORDER_REQUEST)).thenReturn(A_PLACED_ORDER);
+        when(mapper.toDomain(AN_ORDER_REQUEST)).thenReturn(AN_ORDER_ACTION);
 
         resource.placeOrder(AN_ORDER_REQUEST);
 
-        verify(service).processOrder(A_PLACED_ORDER);
+        verify(service).processOrder(AN_ORDER_ACTION);
     }
 
     @Test
     void whenPlaceOrder_thenReturnsAcceptedStatus() {
-        when(mapper.toDomain(AN_ORDER_REQUEST)).thenReturn(A_PLACED_ORDER);
+        when(mapper.toDomain(AN_ORDER_REQUEST)).thenReturn(AN_ORDER_ACTION);
 
         Response response = resource.placeOrder(AN_ORDER_REQUEST);
 

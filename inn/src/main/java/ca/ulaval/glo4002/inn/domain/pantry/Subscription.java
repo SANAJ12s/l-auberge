@@ -55,6 +55,14 @@ public class Subscription {
         return refusalReason;
     }
 
+    public boolean isActive() {
+        return status == SubscriptionStatus.ACTIVE;
+    }
+
+    public boolean isDueAt(int night) {
+        return isActive() && nextDeliveryNight == night;
+    }
+
     public void cancel() {
         status = SubscriptionStatus.CANCELLED;
         nextDeliveryNight = null;

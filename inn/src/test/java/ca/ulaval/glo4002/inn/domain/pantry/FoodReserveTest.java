@@ -19,7 +19,7 @@ public class FoodReserveTest {
     private final FoodReserve reserve = new FoodReserve(A_FOOD_TYPE, A_MAX_CAPACITY);
 
     @Test
-    void givenEnoughSpace_WhenStocking_ShipmentIsCreatedWithQuantityAndNight() {
+    void givenEnoughSpace_whenStocking_thenShipmentIsCreatedWithQuantityAndNight() {
         reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
 
         Shipment shipment = reserve.getShipments().getFirst();
@@ -28,7 +28,7 @@ public class FoodReserveTest {
     }
 
     @Test
-    void givenEnoughSpace_WhenStocking_StockedQuantityIncreasesWithoutOverflow() {
+    void givenEnoughSpace_whenStocking_thenStockedQuantityIncreasesWithoutOverflow() {
         reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
 
         assertEquals(A_QUANTITY, reserve.getStockedQuantity());
@@ -36,7 +36,7 @@ public class FoodReserveTest {
     }
 
     @Test
-    void givenNotEnoughSpace_WhenStocking_OnlyWhatFitsIsStocked() {
+    void givenNotEnoughSpace_whenStocking_thenOnlyWhatFitsIsStocked() {
         reserve.stock(A_MAX_CAPACITY - A_SPACE_LEFT, A_STOCKED_NIGHT);
 
         reserve.stock(A_DELIVERY_LARGER_THAN_SPACE_LEFT, A_LATER_STOCKED_NIGHT);
@@ -46,7 +46,7 @@ public class FoodReserveTest {
     }
 
     @Test
-    void givenNotEnoughSpace_WhenStocking_RestIsCountedAsOverflowed() {
+    void givenNotEnoughSpace_whenStocking_thenRestIsCountedAsOverflowed() {
         reserve.stock(A_MAX_CAPACITY - A_SPACE_LEFT, A_STOCKED_NIGHT);
 
         reserve.stock(A_DELIVERY_LARGER_THAN_SPACE_LEFT, A_LATER_STOCKED_NIGHT);
@@ -55,7 +55,7 @@ public class FoodReserveTest {
     }
 
     @Test
-    void givenLastServingNight_WhenDiscardingExpired_NothingIsDiscarded() {
+    void givenLastServingNight_whenDiscardingExpired_thenNothingIsDiscarded() {
         reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
 
         reserve.discardExpired(LAST_SERVING_NIGHT);
@@ -65,7 +65,7 @@ public class FoodReserveTest {
     }
 
     @Test
-    void givenExpirationNight_WhenDiscardingExpired_StockDecreasesAndLossIsCounted() {
+    void givenExpirationNight_whenDiscardingExpired_thenStockDecreasesAndLossIsCounted() {
         reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
 
         reserve.discardExpired(EXPIRATION_NIGHT);
@@ -75,7 +75,7 @@ public class FoodReserveTest {
     }
 
     @Test
-    void givenExpirationNight_WhenDiscardingExpired_ShipmentRecordsItsDiscardNight() {
+    void givenExpirationNight_whenDiscardingExpired_thenShipmentRecordsItsDiscardNight() {
         reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
 
         reserve.discardExpired(EXPIRATION_NIGHT);
@@ -84,7 +84,7 @@ public class FoodReserveTest {
     }
 
     @Test
-    void givenDiscardedShipment_WhenStocking_FreedSpaceCanBeReused() {
+    void givenDiscardedShipment_whenStocking_thenFreedSpaceCanBeReused() {
         reserve.stock(A_MAX_CAPACITY, A_STOCKED_NIGHT);
         reserve.discardExpired(EXPIRATION_NIGHT);
 
@@ -94,7 +94,7 @@ public class FoodReserveTest {
     }
 
     @Test
-    void givenShipmentsOfDifferentNights_WhenDiscardingExpired_OnlyExpiredShipmentIsDiscarded() {
+    void givenShipmentsOfDifferentNights_whenDiscardingExpired_thenOnlyExpiredShipmentIsDiscarded() {
         reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
         reserve.stock(A_QUANTITY, A_LATER_STOCKED_NIGHT);
 
@@ -105,7 +105,7 @@ public class FoodReserveTest {
     }
 
     @Test
-    void givenReserveFullOfPortionsExpiringTonight_WhenStocking_DeliveryOverflows() {
+    void givenReserveFullOfPortionsExpiringTonight_whenStocking_thenDeliveryOverflows() {
         reserve.stock(A_MAX_CAPACITY, A_STOCKED_NIGHT);
 
         reserve.stock(A_QUANTITY, EXPIRATION_NIGHT);

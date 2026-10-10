@@ -3,7 +3,7 @@ package ca.ulaval.glo4002.inn.domain.pantry;
 import ca.ulaval.glo4002.inn.domain.Action;
 import ca.ulaval.glo4002.inn.domain.ActionContext;
 
-public record PlacedOrder(
+public record OrderAction(
         FoodType foodType,
         int quantity,
         int deliveryDelay) implements Action {

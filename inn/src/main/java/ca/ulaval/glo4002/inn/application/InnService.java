@@ -29,10 +29,10 @@ public class InnService {
         return inn.getCurrentNight();
     }
 
-    public void processOrder(PlacedOrder order) {
+    public void processOrder(OrderAction order) {
         Inn inn = repository.getInn();
 
-        inn.placedOrder(order);
+        inn.addAction(order);
         repository.save(inn);
     }
 
@@ -45,9 +45,10 @@ public class InnService {
         return inn.getPantry();
     }
 
-    public void createSubscription(String subscriptionName, FoodType foodType, int quantity, int period) {
+    public void createSubscription(SubscriptionAction action) {
         Inn inn = repository.getInn();
-        inn.addSubscriptionAction(new SubscriptionAction(subscriptionName, foodType, quantity, period));
+
+        inn.addAction(action);
         repository.save(inn);
     }
 
@@ -55,10 +56,10 @@ public class InnService {
         return repository.getInn().getSubscriptions();
     }
 
-    public void cancelSubscription(String subscriptionName) {
+    public void cancelSubscription(CancelSubscriptionAction action) {
         Inn inn = repository.getInn();
 
-        inn.addSubscriptionCancellation(subscriptionName);
+        inn.addAction(action);
         repository.save(inn);
     }
 }

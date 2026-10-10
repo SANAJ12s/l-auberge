@@ -43,8 +43,8 @@ public class Inn {
         pantry.discardExpired(currentNight);
     }
 
-    public void placedOrder(PlacedOrder order) {
-        pendingActions.add(order);
+    public void addAction(Action action) {
+        pendingActions.add(action);
     }
 
     public List<ProcessedOrder> getOrders() {
@@ -55,20 +55,7 @@ public class Inn {
         return pantry;
     }
 
-    public void addSubscriptionAction(SubscriptionAction subscription) {
-        pendingActions.add(subscription);
-    }
-
     public List<Subscription> getSubscriptions() {
         return pantry.getSubscriptions();
     }
-
-    public void cancelSubscription(CancelSubscriptionAction subscriptionCancellation) {
-        pendingActions.add(subscriptionCancellation);
-    }
-
-    public void addSubscriptionCancellation(String subscriptionName) {
-        pendingActions.add(new CancelSubscriptionAction(subscriptionName));
-    }
-
 }
