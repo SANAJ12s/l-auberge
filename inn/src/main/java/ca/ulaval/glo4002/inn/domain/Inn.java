@@ -10,9 +10,12 @@ import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.StayConfiguration;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.TravellerConfiguration;
+import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundException;
 
 public class Inn {
 
@@ -24,7 +27,7 @@ public class Inn {
     private final List<Action> pendingActions;
 
     public Inn(int currentNight, Pantry pantry, Rooms rooms, RejectedRooms rejectedRooms, Travellers travellers,
-            List<Action> pendingActions) {
+               List<Action> pendingActions) {
         this.currentNight = currentNight;
         this.pantry = pantry;
         this.rooms = rooms;
@@ -67,8 +70,10 @@ public class Inn {
     }
 
     private void processConsequences() {
+
         pantry.stockDeliveries(currentNight);
         pantry.discardExpired(currentNight);
+
     }
 
     public void addRoom(RoomConfiguration roomConfig) {
@@ -105,5 +110,13 @@ public class Inn {
 
     public RejectedRooms getRejectedRooms() {
         return rejectedRooms;
+    }
+
+    public Traveller findTraveller(ExistanceNumber existanceNumber) {
+        return travellers.findTraveller(existanceNumber);
+    }
+
+    public Traveller getTraveller(ExistanceNumber existanceNumber) {
+        return travellers.findTraveller(existanceNumber);
     }
 }

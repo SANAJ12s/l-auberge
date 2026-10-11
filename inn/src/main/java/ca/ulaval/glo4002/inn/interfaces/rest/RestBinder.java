@@ -1,5 +1,6 @@
 package ca.ulaval.glo4002.inn.interfaces.rest;
 
+import ca.ulaval.glo4002.inn.interfaces.rest.mappers.exceptions.TravellerNotFoundExceptionMapper;
 import org.glassfish.hk2.utilities.binding.AbstractBinder;
 
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.*;

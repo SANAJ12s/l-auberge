@@ -1,10 +1,11 @@
 package ca.ulaval.glo4002.inn.domain.rooms;
 
-import java.util.HashMap;
+import java.util.*;
 
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
+import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
-public class Rooms extends HashMap<RoomNumber, Room> {
+public class Rooms extends TreeMap<RoomNumber, Room> {
 
     public void configure(Room room) {
         this.put(room.getRoomNumber(), room);
@@ -22,7 +23,9 @@ public class Rooms extends HashMap<RoomNumber, Room> {
         if (!exists(room)) {
             return Reason.ROOM_NOT_FOUND;
         }
-        // TODO REASON WHEN ROOM EMPTY
+        if (!room.isEmpty()) {
+            return Reason.ROOM_NOT_EMPTY;
+        }
         return null;
     }
 
@@ -31,6 +34,19 @@ public class Rooms extends HashMap<RoomNumber, Room> {
     }
 
     public boolean reconfigIsRejectable(Room room) {
-        return !exists(room);// TODO VERIFY ROOM EMPTY
+        return !(exists(room) && room.isEmpty());
+    }
+
+    public Room findSuitableRoom(Species species) {
+        return this.values().stream()
+                .filter(room -> room.isSuitableFor(species))
+                .max(
+                        Comparator.comparing(
+                                (Room room) -> room.getRoomCapacity().capacity()
+                        ).thenComparing(
+                                room -> -room.getRoomNumber().roomNumber()
+                        )
+                )
+                .orElse(null);
     }
 }

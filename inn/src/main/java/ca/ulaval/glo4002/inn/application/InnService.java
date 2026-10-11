@@ -11,8 +11,11 @@ import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.StayConfiguration;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.TravellerConfiguration;
+import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundException;
 import jakarta.inject.Inject;
 
 public class InnService {
@@ -56,11 +59,13 @@ public class InnService {
     public void addRoom(RoomConfiguration roomConfig) {
         Inn inn = repository.getInn();
         inn.addRoom(roomConfig);
+        repository.save(inn);
     }
 
     public void reconfigureRoom(RoomReconfiguration roomReconfig) {
         Inn inn = repository.getInn();
         inn.reconfigureRoom(roomReconfig);
+        repository.save(inn);
     }
 
     public Rooms getRooms() {
@@ -76,10 +81,22 @@ public class InnService {
     public void addTraveller(TravellerConfiguration traveller) {
         Inn inn = repository.getInn();
         inn.addTraveller(traveller);
+        repository.save(inn);
     }
 
     public void configureStay(StayConfiguration stayConfiguration) {
         Inn inn = repository.getInn();
         inn.configureStay(stayConfiguration);
+        repository.save(inn);
+    }
+
+    public Traveller getTraveller(String existenceNumber) {
+        Inn inn = repository.getInn();
+        ExistanceNumber number = new ExistanceNumber(existenceNumber);
+        Traveller traveller = inn.getTraveller(number);
+        if (traveller == null) {
+            throw new TravellerNotFoundException(existenceNumber);
+        }
+        return traveller;
     }
 }

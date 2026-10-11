@@ -19,6 +19,18 @@ public class Reservation {
     }
 
     public int findLastNight() {
-        return reservedAtNight + stayDuration.nights() + 1;
+        return reservedAtNight + stayDuration.nights() - 1;
+    }
+
+    public int getReservedAtNight() {
+        return reservedAtNight;
+    }
+
+    public int getFirstNight() {
+        return firstNight;
+    }
+
+    public int getLastNight() {
+        return lastNight;
     }
 }

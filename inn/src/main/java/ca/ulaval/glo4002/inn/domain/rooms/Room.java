@@ -1,9 +1,11 @@
 package ca.ulaval.glo4002.inn.domain.rooms;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
 import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
+import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
 public class Room {
 
@@ -11,10 +13,13 @@ public class Room {
     private Ambiance ambiance;
     private RoomCapacity roomCapacity;
 
+    private List<Occupant> occupants;
+
     public Room(RoomNumber roomNumber, Ambiance ambiance, RoomCapacity roomCapacity) {
         this.roomNumber = roomNumber;
         this.ambiance = ambiance;
         this.roomCapacity = roomCapacity;
+        this.occupants = new ArrayList<Occupant>();
     }
 
     public RoomNumber getRoomNumber() {
@@ -34,12 +39,23 @@ public class Room {
     }
 
     public RoomFreeSpaces getRoomFreeSpaces() {
-        return new RoomFreeSpaces(1); // TODO implementer free spaces -> max - occupants
+        return new RoomFreeSpaces(roomCapacity.capacity() - occupants.size()); // TODO implementer free spaces -> max - occupants
     }
 
     public List<Occupant> getOccupants() {
-        List<Occupant> emptyList = List.of();
-        return emptyList; // TODO TRAVELLERS AND STAYS
+        return occupants;
+    }
+
+    public boolean isEmpty() {
+        return occupants.isEmpty();
+    }
+
+    public void add(Occupant occupant) {
+        occupants.add(occupant);
+    }
+
+    public boolean isSuitableFor(Species species) {
+        return ambiance.equals(species.getSuitableAmbiance());
     }
 
 }

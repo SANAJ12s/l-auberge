@@ -5,12 +5,12 @@ import ca.ulaval.glo4002.inn.domain.travellers.stays.Stays;
 
 public class Traveller {
 
-    ExistanceNumber existanceNumber;
-    TravellerName travellerName;
-    Species species;
-    TravellerMassKg travellerMassKg;
-    HomeDimension homeDimension;
-    Stays stays;
+    private ExistanceNumber existanceNumber;
+    private TravellerName travellerName;
+    private Species species;
+    private TravellerMassKg travellerMassKg;
+    private HomeDimension homeDimension;
+    private Stays stays;
 
     public Traveller(
             ExistanceNumber existanceNumber,
@@ -47,5 +47,25 @@ public class Traveller {
 
     public ExistanceNumber getExistanceNumber() {
         return existanceNumber;
+    }
+
+    public TravellerName getTravellerName() {
+        return travellerName;
+    }
+
+    public Species getSpecies() {
+        return species;
+    }
+
+    public TravellerMassKg getTravellerMassKg() {
+        return travellerMassKg;
+    }
+
+    public HomeDimension getHomeDimension() {
+        return homeDimension;
+    }
+
+    public Stays getStays() {
+        return stays;
     }
 }

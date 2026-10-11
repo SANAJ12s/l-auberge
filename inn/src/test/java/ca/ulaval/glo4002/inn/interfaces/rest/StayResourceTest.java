@@ -14,7 +14,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.actions.StayConfiguration;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.TravellerConfiguration;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayDuration;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.StayRequest;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StayRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.StayMapper;
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.TravellerMapper;
 import jakarta.ws.rs.core.Response;
@@ -51,7 +51,7 @@ class StayResourceTest {
             RoomPackage.fromString(A_ROOM_PACKAGE),
             new StayDuration(A_NUMBER_OF_NIGHTS));
 
-    private static final StayConfiguration A_STAY_CONFIGURATION = new StayConfiguration(A_STAY);
+    private static final StayConfiguration A_STAY_CONFIGURATION = new StayConfiguration(A_TRAVELLER, A_STAY);
     private static final TravellerConfiguration A_TRAVELLER_CONFIGURATION = new TravellerConfiguration(A_TRAVELLER,
             A_STAY);
 
@@ -68,7 +68,10 @@ class StayResourceTest {
     @BeforeEach
     void setUp() {
         when(stayMapper.toDomain(A_STAY_REQUEST)).thenReturn(A_STAY);
+        when(stayMapper.toAction(A_TRAVELLER, A_STAY)).thenReturn(A_STAY_CONFIGURATION);
+
         when(travellerMapper.toDomain(A_STAY_REQUEST)).thenReturn(A_TRAVELLER);
+        when(travellerMapper.toAction(A_TRAVELLER, A_STAY)).thenReturn(A_TRAVELLER_CONFIGURATION);
     }
 
     @Test

@@ -9,7 +9,7 @@ public class Piece {
         this.amount = (float) Math.round(amount * 100) / 100;
     }
 
-    public double getAmount() {
+    public float getAmount() {
         return amount;
     }
 

@@ -10,7 +10,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.application.InnService;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.PantryResponse;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.pantry.PantryResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.PantryMapper;
 import jakarta.ws.rs.core.Response;
 

@@ -69,5 +69,23 @@ public class Stay {
 
     public void setRefusalReason(RefusalReason refusalReason) {
         this.refusalReason = refusalReason;
+
+        if (refusalReason != null) {
+            this.status = Status.REFUSED;
+        }
+    }
+
+    public Status getStatus() {
+        return status;
+    }
+
+    public RoomPackage getRoomPackage() {
+        return roomPackage;
+    }
+
+    public StayDuration getStayDuration() {
+        return stayDuration;
     }
 }
+
+

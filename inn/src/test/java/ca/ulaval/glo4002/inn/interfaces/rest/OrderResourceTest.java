@@ -12,8 +12,8 @@ import ca.ulaval.glo4002.inn.application.InnService;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.PlacedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.OrderRequest;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.OrderResponse;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.OrderRequest;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.pantry.OrderResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.OrderMapper;
 import jakarta.ws.rs.core.Response;
 

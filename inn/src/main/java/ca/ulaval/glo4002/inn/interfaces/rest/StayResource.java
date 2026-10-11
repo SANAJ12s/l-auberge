@@ -5,7 +5,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.StayConfiguration;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.TravellerConfiguration;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.StayRequest;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StayRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.StayMapper;
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.TravellerMapper;
 import jakarta.inject.Inject;
@@ -35,10 +35,10 @@ public class StayResource {
         Stay stay = stayMapper.toDomain(stayRequest);
         Traveller traveller = travellerMapper.toDomain(stayRequest);
 
-        StayConfiguration stayConfiguration = new StayConfiguration(stay);
+        StayConfiguration stayConfiguration = stayMapper.toAction(traveller, stay);
         innService.configureStay(stayConfiguration);
 
-        TravellerConfiguration travellerConfiguration = new TravellerConfiguration(traveller, stay);
+        TravellerConfiguration travellerConfiguration = travellerMapper.toAction(traveller, stay);
         innService.addTraveller(travellerConfiguration);
 
         return Response.accepted().build();
