@@ -3,9 +3,11 @@ package ca.ulaval.glo4002.inn.domain.rooms;
 import java.util.*;
 
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
+import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 
-public class Rooms extends TreeMap<RoomNumber, Room> {
+public class Rooms extends HashMap<RoomNumber, Room> {
 
     public void configure(Room room) {
         this.put(room.getRoomNumber(), room);
@@ -48,5 +50,15 @@ public class Rooms extends TreeMap<RoomNumber, Room> {
                         )
                 )
                 .orElse(null);
+    }
+
+    public boolean isTravellerAlreadyStaying(ExistanceNumber existenceNumber) {
+        boolean result = false;
+        for (Room room : this.values()) {
+            if (room.isTravellerInRoom(existenceNumber)) {
+                result = true;
+            }
+        }
+        return result;
     }
 }

@@ -22,8 +22,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.*;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
-import ca.ulaval.glo4002.inn.domain.travellers.actions.StayConfiguration;
-import ca.ulaval.glo4002.inn.domain.travellers.actions.TravellerConfiguration;
+import ca.ulaval.glo4002.inn.domain.travellers.actions.DemandStayAction;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayDuration;
 
@@ -72,9 +71,7 @@ class InnTest {
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
     private static final StayDuration A_NUMBER_OF_NIGHTS = new StayDuration(A_NUMBER);
     private static final Stay A_Stay = new Stay(A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
-    private static final TravellerConfiguration A_TRAVELLER_CONFIGURATION = new TravellerConfiguration(A_TRAVELLER,
-            A_Stay);
-    private static final StayConfiguration A_STAY_CONFIGURATION = new StayConfiguration(A_TRAVELLER, A_Stay);
+    private static final DemandStayAction A_STAY_CONFIGURATION = new DemandStayAction(A_TRAVELLER, A_Stay);
 
     @Mock
     private Pantry pantry;
@@ -171,13 +168,7 @@ class InnTest {
         verify(pendingActions).add(A_ROOM_RECOMFIGURATION);
     }
 
-    @Test
-    void whenAddTraveller_thenDelegateToPendingAction() {
-        Inn newInn = new Inn(A_NUMBER, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, ANY_TRAVELLERS, pendingActions);
-        newInn.addTraveller(A_TRAVELLER_CONFIGURATION);
 
-        verify(pendingActions).add(A_TRAVELLER_CONFIGURATION);
-    }
 
     @Test
     void whenConfigureStay_thenDelegateToPendingAction() {

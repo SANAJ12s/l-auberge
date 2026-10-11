@@ -10,8 +10,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ca.ulaval.glo4002.inn.application.InnService;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
-import ca.ulaval.glo4002.inn.domain.travellers.actions.StayConfiguration;
-import ca.ulaval.glo4002.inn.domain.travellers.actions.TravellerConfiguration;
+import ca.ulaval.glo4002.inn.domain.travellers.actions.DemandStayAction;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayDuration;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StayRequest;
@@ -51,7 +50,7 @@ class StayResourceTest {
             RoomPackage.fromString(A_ROOM_PACKAGE),
             new StayDuration(A_NUMBER_OF_NIGHTS));
 
-    private static final StayConfiguration A_STAY_CONFIGURATION = new StayConfiguration(A_TRAVELLER, A_STAY);
+    private static final DemandStayAction A_STAY_CONFIGURATION = new DemandStayAction(A_TRAVELLER, A_STAY);
     private static final TravellerConfiguration A_TRAVELLER_CONFIGURATION = new TravellerConfiguration(A_TRAVELLER,
             A_STAY);
 

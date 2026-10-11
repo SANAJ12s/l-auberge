@@ -13,8 +13,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
-import ca.ulaval.glo4002.inn.domain.travellers.actions.StayConfiguration;
-import ca.ulaval.glo4002.inn.domain.travellers.actions.TravellerConfiguration;
+import ca.ulaval.glo4002.inn.domain.travellers.actions.DemandStayAction;
 import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundException;
 import jakarta.inject.Inject;
 
@@ -78,15 +77,9 @@ public class InnService {
         return inn.getRejectedRooms();
     }
 
-    public void addTraveller(TravellerConfiguration traveller) {
+    public void configureStay(DemandStayAction demandStayAction) {
         Inn inn = repository.getInn();
-        inn.addTraveller(traveller);
-        repository.save(inn);
-    }
-
-    public void configureStay(StayConfiguration stayConfiguration) {
-        Inn inn = repository.getInn();
-        inn.configureStay(stayConfiguration);
+        inn.configureStay(demandStayAction);
         repository.save(inn);
     }
 

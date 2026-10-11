@@ -3,11 +3,11 @@ package ca.ulaval.glo4002.inn.domain.travellers.stays;
 public class Reservation {
 
     private int reservedAtNight;
-    private StayDuration stayDuration;
+    private int stayDuration;
     private int firstNight;
     private int lastNight;
 
-    public Reservation(int reservedAtNight, StayDuration stayDuration) {
+    public Reservation(int reservedAtNight, int stayDuration) {
         this.reservedAtNight = reservedAtNight;
         this.stayDuration = stayDuration;
         this.firstNight = findFirstNight();
@@ -19,7 +19,7 @@ public class Reservation {
     }
 
     public int findLastNight() {
-        return reservedAtNight + stayDuration.nights() - 1;
+        return reservedAtNight + stayDuration + 1;
     }
 
     public int getReservedAtNight() {

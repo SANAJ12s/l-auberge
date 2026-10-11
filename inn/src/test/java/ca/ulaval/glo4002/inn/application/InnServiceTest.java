@@ -23,8 +23,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.*;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
-import ca.ulaval.glo4002.inn.domain.travellers.actions.StayConfiguration;
-import ca.ulaval.glo4002.inn.domain.travellers.actions.TravellerConfiguration;
+import ca.ulaval.glo4002.inn.domain.travellers.actions.DemandStayAction;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayDuration;
 
@@ -68,7 +67,7 @@ class InnServiceTest {
     private static final Stay A_STAY = new Stay(A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
     private static final TravellerConfiguration A_TRAVELLER_CONFIGURATION = new TravellerConfiguration(A_TRAVELLER,
             A_STAY);
-    private static final StayConfiguration A_STAY_CONFIGURATION = new StayConfiguration(A_TRAVELLER, A_STAY);
+    private static final DemandStayAction A_STAY_CONFIGURATION = new DemandStayAction(A_TRAVELLER, A_STAY);
     private static final Travellers TRAVELLERS = new Travellers();
 
     @Mock

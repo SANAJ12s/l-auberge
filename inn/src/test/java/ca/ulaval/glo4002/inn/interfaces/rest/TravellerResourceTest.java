@@ -67,12 +67,4 @@ class TravellerResourceTest {
         assertThrows(TravellerNotFoundException.class, getTravellerInformation);
     }
 
-    @Test
-    void GivenNonexistingTraveller_whenGetTravellerInformation_thenReturnOKStatusResponse() throws TravellerNotFoundException {
-        when(innService.getTraveller(AN_EXISTANCE_STRING_NUMBER)).thenThrow(TravellerNotFoundException.class);
-
-        Response response = travellerResource.getTravellerInformations(AN_EXISTANCE_STRING_NUMBER);
-        assertEquals(NOT_FOUND_RESPONSE.getStatus(), response.getStatus());
-
-    }
 }

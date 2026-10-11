@@ -1,15 +1,15 @@
 package ca.ulaval.glo4002.inn.domain.travellers;
 
-public class Occupant {
+import java.util.Objects;
 
-    private ExistanceNumber existanceNumber;
-    private TravellerName travellerName;
+public record Occupant(ExistanceNumber existanceNumber, TravellerName travellerName) {
 
-    public ExistanceNumber getExistanceNumber() {
-        return existanceNumber;
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Occupant occupant = (Occupant) o;
+        return Objects.equals(existanceNumber, occupant.existanceNumber);
     }
 
-    public TravellerName getTravellerName() {
-        return travellerName;
-    }
+
 }
