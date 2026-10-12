@@ -10,16 +10,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ca.ulaval.glo4002.inn.application.InnService;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
-import ca.ulaval.glo4002.inn.domain.travellers.actions.StayConfiguration;
-import ca.ulaval.glo4002.inn.domain.travellers.actions.TravellerConfiguration;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.StayDuration;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.StayRequest;
+import ca.ulaval.glo4002.inn.domain.travellers.actions.DemandStayAction;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StayRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.StayMapper;
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.TravellerMapper;
 import jakarta.ws.rs.core.Response;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -47,13 +44,8 @@ class StayResourceTest {
             new TravellerMassKg(A_MASS),
             HomeDimension.fromString(A_HOME_DIMENSION));
 
-    private static final Stay A_STAY = new Stay(
-            RoomPackage.fromString(A_ROOM_PACKAGE),
-            new StayDuration(A_NUMBER_OF_NIGHTS));
-
-    private static final StayConfiguration A_STAY_CONFIGURATION = new StayConfiguration(A_STAY);
-    private static final TravellerConfiguration A_TRAVELLER_CONFIGURATION = new TravellerConfiguration(A_TRAVELLER,
-            A_STAY);
+    private static final DemandStayAction A_DEMAND_STAY_ACTION = new DemandStayAction(A_TRAVELLER,
+            RoomPackage.fromString(A_ROOM_PACKAGE), A_NUMBER_OF_NIGHTS);
 
     @Mock
     private InnService innService;
@@ -67,22 +59,15 @@ class StayResourceTest {
 
     @BeforeEach
     void setUp() {
-        when(stayMapper.toDomain(A_STAY_REQUEST)).thenReturn(A_STAY);
         when(travellerMapper.toDomain(A_STAY_REQUEST)).thenReturn(A_TRAVELLER);
+        when(stayMapper.toAction(A_TRAVELLER, A_STAY_REQUEST)).thenReturn(A_DEMAND_STAY_ACTION);
     }
 
     @Test
-    void whenBookStay_thenDelegatesStayConfigToInnService() {
+    void whenBookStay_thenDelegatesDemandStayActionToInnService() {
         stayResource.bookStay(A_STAY_REQUEST);
 
-        verify(innService).configureStay(A_STAY_CONFIGURATION);
-    }
-
-    @Test
-    void whenBookStay_thenDelegatesTravellerConfigToInnService() {
-        stayResource.bookStay(A_STAY_REQUEST);
-
-        verify(innService).addTraveller(A_TRAVELLER_CONFIGURATION);
+        verify(innService).configureStay(A_DEMAND_STAY_ACTION);
     }
 
     @Test

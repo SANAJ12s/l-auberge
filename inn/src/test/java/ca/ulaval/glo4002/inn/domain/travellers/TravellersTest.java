@@ -1,19 +1,18 @@
 package ca.ulaval.glo4002.inn.domain.travellers;
 
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class TravellersTest {
 
-    private static final ExistanceNumber UNUSED_EXISTANCE_NUMBER = new ExistanceNumber("tung tung tung sahur");
+    private static final ExistanceNumber UNUSED_EXISTANCE_NUMBER = new ExistanceNumber("EX-6769-P");
 
     @Mock
     Traveller traveller;
@@ -40,9 +39,9 @@ class TravellersTest {
     void givenNoSuchTravellerInMap_whenFindTraveller_thenReturnsNull() {
         travellers.createTraveller(traveller);
 
-        Traveller travellerAbsent = travellers.findTraveller(UNUSED_EXISTANCE_NUMBER);
+        Traveller foundTraveller = travellers.findTraveller(UNUSED_EXISTANCE_NUMBER);
 
-        assertEquals(null, travellerAbsent);
+        assertEquals(null, foundTraveller);
     }
 
     @Test
@@ -51,7 +50,7 @@ class TravellersTest {
 
         Traveller travellerFound = travellers.findTraveller(existanceNumber);
 
-        Assertions.assertEquals(traveller, travellerFound);
+        assertEquals(traveller, travellerFound);
     }
 
     @Test

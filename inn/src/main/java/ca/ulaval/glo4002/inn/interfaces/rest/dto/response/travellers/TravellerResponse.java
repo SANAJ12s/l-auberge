@@ -1,4 +1,4 @@
-package ca.ulaval.glo4002.inn.interfaces.rest.dto;
+package ca.ulaval.glo4002.inn.interfaces.rest.dto.response.travellers;
 
 import java.util.List;
 

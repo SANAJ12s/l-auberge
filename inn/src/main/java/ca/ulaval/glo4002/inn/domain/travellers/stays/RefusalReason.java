@@ -7,9 +7,9 @@ public enum RefusalReason {
     INVALID;
 
     public static RefusalReason fromString(String reason) {
-        for (RefusalReason ref : RefusalReason.values()) {
-            if (reason.equalsIgnoreCase(ref.toString())) {
-                return ref;
+        for (RefusalReason refusalReason : RefusalReason.values()) {
+            if (reason.equalsIgnoreCase(refusalReason.toString())) {
+                return refusalReason;
             }
         }
         return RefusalReason.INVALID;

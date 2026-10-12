@@ -5,9 +5,9 @@ import java.util.List;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodReserve;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.Shipment;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.PantryItemResponse;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.PantryResponse;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.ShipmentItemResponse;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.pantry.PantryItemResponse;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.pantry.PantryResponse;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.pantry.ShipmentItemResponse;
 
 public class PantryMapper {
 

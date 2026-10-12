@@ -10,9 +10,12 @@ import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
-import ca.ulaval.glo4002.inn.domain.travellers.actions.StayConfiguration;
-import ca.ulaval.glo4002.inn.domain.travellers.actions.TravellerConfiguration;
+import ca.ulaval.glo4002.inn.domain.travellers.actions.DemandStayAction;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 
 public class Inn {
 
@@ -67,8 +70,11 @@ public class Inn {
     }
 
     private void processConsequences() {
+        welcomeWaitingTravellers();
         pantry.stockDeliveries(currentNight);
         pantry.discardExpired(currentNight);
+        checkoutOccupants();
+        billOccupants();
     }
 
     public void addRoom(RoomConfiguration roomConfig) {
@@ -79,12 +85,8 @@ public class Inn {
         pendingActions.add(roomReconfig);
     }
 
-    public void addTraveller(TravellerConfiguration traveller) {
-        pendingActions.add(traveller);
-    }
-
-    public void configureStay(StayConfiguration stayConfiguration) {
-        pendingActions.add(stayConfiguration);
+    public void configureStay(DemandStayAction demandStayAction) {
+        pendingActions.add(demandStayAction);
     }
 
     public void processOrder(PlacedOrder order) {
@@ -105,5 +107,37 @@ public class Inn {
 
     public RejectedRooms getRejectedRooms() {
         return rejectedRooms;
+    }
+
+    public Traveller getTraveller(ExistanceNumber existanceNumber) {
+        return travellers.findTraveller(existanceNumber);
+    }
+
+    private void welcomeWaitingTravellers() {
+        for (Traveller traveller : travellers.values()) {
+            Stay stay = traveller.findStayStartingAt(currentNight);
+            if (stay != null) {
+                stay.setStatus(Status.ACTIVE);
+            }
+        }
+    }
+
+    private void checkoutOccupants() {
+        for (Traveller traveller : travellers.values()) {
+            Stay stay = traveller.findStayEndingAt(currentNight);
+            if (stay != null) {
+                stay.setStatus(Status.ENDED);
+                rooms.get(stay.getRoomNumber()).releasePlace(traveller.getExistanceNumber());
+            }
+        }
+    }
+
+    private void billOccupants() {
+        for (Traveller traveller : travellers.values()) {
+            Stay stay = traveller.findStaySpentAt(currentNight);
+            if (stay != null) {
+                stay.addNightlyFeeToBilledAmount();
+            }
+        }
     }
 }

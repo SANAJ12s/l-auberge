@@ -1,4 +1,4 @@
-package ca.ulaval.glo4002.inn.interfaces.rest.dto;
+package ca.ulaval.glo4002.inn.interfaces.rest.dto.response.pantry;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;

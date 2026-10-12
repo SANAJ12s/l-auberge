@@ -5,7 +5,7 @@ import java.util.HashMap;
 public class Travellers extends HashMap<ExistanceNumber, Traveller> {
 
     public Traveller findTraveller(ExistanceNumber existanceNumber) {
-        return this.get(existanceNumber);
+        return get(existanceNumber);
     }
 
     public void createTraveller(Traveller traveller) {

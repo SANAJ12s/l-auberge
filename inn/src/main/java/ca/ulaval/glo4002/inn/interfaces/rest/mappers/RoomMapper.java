@@ -12,7 +12,11 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.*;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.RoomReconfigurationRequest;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.RoomRequest;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.rooms.RejectedRoomsResponse;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.rooms.RoomsResponse;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.travellers.OccupantResponse;
 
 public class RoomMapper {
 
@@ -63,10 +67,10 @@ public class RoomMapper {
     private RoomsResponse toResponse(Room room) {
         List<OccupantResponse> occupants = room.getOccupants()
                 .stream()
-                .sorted(Comparator.comparing(Occupant -> Occupant.getExistanceNumber().existanceNumber()))
+                .sorted(Comparator.comparing(occupant -> occupant.existanceNumber().existanceNumber()))
                 .map(occupant -> new OccupantResponse(
-                        occupant.getExistanceNumber().existanceNumber(),
-                        occupant.getTravellerName().travellerName()))
+                        occupant.existanceNumber().existanceNumber(),
+                        occupant.travellerName().travellerName()))
                 .toList();
 
         return new RoomsResponse(
