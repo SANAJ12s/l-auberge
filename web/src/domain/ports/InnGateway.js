@@ -20,6 +20,22 @@ export class InnGateway {
     throw new Error('not implemented')
   }
 
+  async getRooms() {
+    throw new Error('not implemented')
+  }
+
+  async getRejectedRooms() {
+    throw new Error('not implemented')
+  }
+
+  async configureRoom(_room) {
+    throw new Error('not implemented')
+  }
+
+  async reconfigureRoom(_roomNumber, _room) {
+    throw new Error('not implemented')
+  }
+
   async executeNight() {
     throw new Error('not implemented')
   }

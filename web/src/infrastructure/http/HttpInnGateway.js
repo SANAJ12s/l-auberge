@@ -2,6 +2,9 @@ import { InnGateway } from '../../domain/ports/InnGateway.js'
 import { ProcessedOrder } from '../../domain/models/ProcessedOrder.js'
 import { PantryItem } from '../../domain/models/PantryItem.js'
 import { Shipment } from '../../domain/models/Shipment.js'
+import { RoomInfo } from '../../domain/models/RoomInfo.js'
+import { Occupant } from '../../domain/models/Occupant.js'
+import { RejectedRoom } from '../../domain/models/RejectedRoom.js'
 
 export class HttpInnGateway extends InnGateway {
   constructor(baseUrl) {
@@ -71,6 +74,71 @@ export class HttpInnGateway extends InnGateway {
           item.totalOverflowed,
         ),
     )
+  }
+
+  async getRooms() {
+    const response = await fetch(`${this.baseUrl}/rooms`)
+    if (!response.ok) {
+      throw new Error('Failed to fetch rooms')
+    }
+    const body = await response.json()
+    return body.map(
+      (room) =>
+        new RoomInfo(
+          room.roomNumber,
+          room.atmosphere,
+          room.gravity,
+          room.temperature,
+          room.capacity,
+          room.freePlaces,
+          room.occupants.map((o) => new Occupant(o.existenceNumber, o.travellerName)),
+        ),
+    )
+  }
+
+  async getRejectedRooms() {
+    const response = await fetch(`${this.baseUrl}/rooms/rejections`)
+    if (!response.ok) {
+      throw new Error('Failed to fetch rejected rooms')
+    }
+    const body = await response.json()
+    return body.map(
+      (rejection) =>
+        new RejectedRoom(rejection.roomNumber, rejection.operation, rejection.reason, rejection.rejectedNight),
+    )
+  }
+
+  async configureRoom(room) {
+    const response = await fetch(`${this.baseUrl}/rooms`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        roomNumber: room.roomNumber,
+        atmosphere: room.atmosphere,
+        gravity: room.gravity,
+        temperature: room.temperature,
+        capacity: room.capacity,
+      }),
+    })
+    if (!response.ok) {
+      throw new Error('Failed to configure room')
+    }
+  }
+
+  async reconfigureRoom(roomNumber, room) {
+    const response = await fetch(`${this.baseUrl}/rooms/${roomNumber}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        atmosphere: room.atmosphere,
+        gravity: room.gravity,
+        temperature: room.temperature,
+        capacity: room.capacity,
+      }),
+    })
+    if (!response.ok) {
+      throw new Error('Failed to reconfigure room')
+    }
   }
 
   async executeNight() {
