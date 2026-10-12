@@ -20,6 +20,7 @@ public class RestBinder extends AbstractBinder {
         bindAsContract(RoomResource.class);
         bindAsContract(StayResource.class);
         bindAsContract(TravellerResource.class);
+        bindAsContract(SubscriptionResource.class);
     }
 
     private void bindMappers() {
@@ -28,5 +29,6 @@ public class RestBinder extends AbstractBinder {
         bindAsContract(RoomMapper.class);
         bindAsContract(StayMapper.class);
         bindAsContract(TravellerMapper.class);
+        bindAsContract(SubscriptionMapper.class);
     }
 }

@@ -2,8 +2,8 @@ package ca.ulaval.glo4002.inn.interfaces.rest;
 
 import ca.ulaval.glo4002.inn.application.InnService;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
-import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
-import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
+import ca.ulaval.glo4002.inn.domain.rooms.actions.ConfigureRoomAction;
+import ca.ulaval.glo4002.inn.domain.rooms.actions.ReconfigureRoomAction;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.RoomReconfigurationRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.RoomRequest;
@@ -28,7 +28,7 @@ public class RoomResource {
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     public Response configureRoom(RoomRequest request) {
-        RoomConfiguration roomConfig = mapper.toDomain(request);
+        ConfigureRoomAction roomConfig = mapper.toAction(request);
         innService.addRoom(roomConfig);
         return Response.accepted().build();
     }
@@ -38,7 +38,7 @@ public class RoomResource {
     @Consumes(MediaType.APPLICATION_JSON)
     public Response reconfigureRoom(@PathParam("roomNumber") int roomNumber,
             RoomReconfigurationRequest request) {
-        RoomReconfiguration roomReconfig = mapper.toDomain(roomNumber, request);
+        ReconfigureRoomAction roomReconfig = mapper.toAction(roomNumber, request);
         innService.reconfigureRoom(roomReconfig);
         return Response.accepted().build();
     }

@@ -5,11 +5,14 @@ import java.util.List;
 import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.InnRepository;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
-import ca.ulaval.glo4002.inn.domain.pantry.PlacedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
+import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
+import ca.ulaval.glo4002.inn.domain.pantry.actions.CancelSubscriptionAction;
+import ca.ulaval.glo4002.inn.domain.pantry.actions.PlaceOrderAction;
+import ca.ulaval.glo4002.inn.domain.pantry.actions.SubscribeAction;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
-import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
-import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
+import ca.ulaval.glo4002.inn.domain.rooms.actions.ConfigureRoomAction;
+import ca.ulaval.glo4002.inn.domain.rooms.actions.ReconfigureRoomAction;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
@@ -39,10 +42,10 @@ public class InnService {
         return inn.getCurrentNight();
     }
 
-    public void processOrder(PlacedOrder order) {
+    public void processOrder(PlaceOrderAction order) {
         Inn inn = repository.getInn();
 
-        inn.processOrder(order);
+        inn.addPendingAction(order);
         repository.save(inn);
     }
 
@@ -55,15 +58,33 @@ public class InnService {
         return inn.getPantry();
     }
 
-    public void addRoom(RoomConfiguration roomConfig) {
+    public void createSubscription(SubscribeAction action) {
         Inn inn = repository.getInn();
-        inn.addRoom(roomConfig);
+
+        inn.addPendingAction(action);
         repository.save(inn);
     }
 
-    public void reconfigureRoom(RoomReconfiguration roomReconfig) {
+    public List<Subscription> getSubscriptions() {
+        return repository.getInn().getSubscriptions();
+    }
+
+    public void cancelSubscription(CancelSubscriptionAction action) {
         Inn inn = repository.getInn();
-        inn.reconfigureRoom(roomReconfig);
+
+        inn.addPendingAction(action);
+        repository.save(inn);
+    }
+
+    public void addRoom(ConfigureRoomAction roomConfig) {
+        Inn inn = repository.getInn();
+        inn.addPendingAction(roomConfig);
+        repository.save(inn);
+    }
+
+    public void reconfigureRoom(ReconfigureRoomAction roomReconfig) {
+        Inn inn = repository.getInn();
+        inn.addPendingAction(roomReconfig);
         repository.save(inn);
     }
 
@@ -79,7 +100,7 @@ public class InnService {
 
     public void configureStay(DemandStayAction demandStayAction) {
         Inn inn = repository.getInn();
-        inn.configureStay(demandStayAction);
+        inn.addPendingAction(demandStayAction);
         repository.save(inn);
     }
 

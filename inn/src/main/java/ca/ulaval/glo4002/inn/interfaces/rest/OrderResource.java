@@ -3,8 +3,8 @@ package ca.ulaval.glo4002.inn.interfaces.rest;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.application.InnService;
-import ca.ulaval.glo4002.inn.domain.pantry.PlacedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
+import ca.ulaval.glo4002.inn.domain.pantry.actions.PlaceOrderAction;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.OrderRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.OrderMapper;
 import jakarta.inject.Inject;
@@ -27,7 +27,7 @@ public class OrderResource {
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     public Response placeOrder(OrderRequest request) {
-        PlacedOrder order = mapper.toDomain(request);
+        PlaceOrderAction order = mapper.toAction(request);
         innService.processOrder(order);
         return Response.accepted().build();
     }

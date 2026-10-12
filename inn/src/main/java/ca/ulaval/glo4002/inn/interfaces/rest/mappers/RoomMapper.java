@@ -4,8 +4,8 @@ import java.util.Comparator;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.rooms.*;
-import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
-import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
+import ca.ulaval.glo4002.inn.domain.rooms.actions.ConfigureRoomAction;
+import ca.ulaval.glo4002.inn.domain.rooms.actions.ReconfigureRoomAction;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRoom;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
@@ -20,24 +20,24 @@ import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.travellers.OccupantRes
 
 public class RoomMapper {
 
-    public RoomConfiguration toDomain(RoomRequest request) {
+    public ConfigureRoomAction toAction(RoomRequest request) {
         Room room = createRoom(
                 request.roomNumber,
                 request.atmosphere,
                 request.gravity,
                 request.temperature,
                 request.capacity);
-        return new RoomConfiguration(room);
+        return new ConfigureRoomAction(room);
     }
 
-    public RoomReconfiguration toDomain(int roomNumber, RoomReconfigurationRequest request) {
+    public ReconfigureRoomAction toAction(int roomNumber, RoomReconfigurationRequest request) {
         Room room = createRoom(
                 roomNumber,
                 request.atmosphere,
                 request.gravity,
                 request.temperature,
                 request.capacity);
-        return new RoomReconfiguration(room);
+        return new ReconfigureRoomAction(room);
     }
 
     private Room createRoom(

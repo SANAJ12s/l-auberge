@@ -12,8 +12,8 @@ import ca.ulaval.glo4002.inn.application.InnService;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomCapacity;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
-import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
-import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
+import ca.ulaval.glo4002.inn.domain.rooms.actions.ConfigureRoomAction;
+import ca.ulaval.glo4002.inn.domain.rooms.actions.ReconfigureRoomAction;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
@@ -48,8 +48,8 @@ public class RoomRessourceTest {
             new RoomNumber(A_ROOM_NUMBER),
             new Ambiance(Atmosphere.HUMID, Gravity.HEAVY, Temperature.COLD),
             new RoomCapacity(A_CAPACITY));
-    private static final RoomConfiguration A_ROOM_CONFIGURATION = new RoomConfiguration(A_ROOM);
-    private static final RoomReconfiguration A_ROOM_RECONFIGURATION = new RoomReconfiguration(A_ROOM);
+    private static final ConfigureRoomAction A_ROOM_CONFIGURATION = new ConfigureRoomAction(A_ROOM);
+    private static final ReconfigureRoomAction A_ROOM_RECONFIGURATION = new ReconfigureRoomAction(A_ROOM);
     private static final String AN_EXISTENCE_NUMBER = "existence-1";
     private static final String A_TRAVELLER_NAME = "Gandalf";
     private static final OccupantResponse AN_OCCUPANT_RESPONSE = new OccupantResponse(AN_EXISTENCE_NUMBER,
@@ -75,7 +75,7 @@ public class RoomRessourceTest {
 
     @Test
     void whenConfigureRoom_thenDelegateToInnService() {
-        when(mapper.toDomain(A_ROOM_REQUEST)).thenReturn(A_ROOM_CONFIGURATION);
+        when(mapper.toAction(A_ROOM_REQUEST)).thenReturn(A_ROOM_CONFIGURATION);
 
         resource.configureRoom(A_ROOM_REQUEST);
 
@@ -91,7 +91,7 @@ public class RoomRessourceTest {
 
     @Test
     void whenReConfigureRoom_thenDelegateToInnService() {
-        when(mapper.toDomain(A_ROOM_NUMBER, A_ROOM_RECONFIGURATION_REQUEST)).thenReturn(A_ROOM_RECONFIGURATION);
+        when(mapper.toAction(A_ROOM_NUMBER, A_ROOM_RECONFIGURATION_REQUEST)).thenReturn(A_ROOM_RECONFIGURATION);
 
         resource.reconfigureRoom(A_ROOM_NUMBER, A_ROOM_RECONFIGURATION_REQUEST);
 

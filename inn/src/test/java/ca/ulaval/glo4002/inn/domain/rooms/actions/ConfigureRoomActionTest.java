@@ -1,4 +1,4 @@
-package ca.ulaval.glo4002.inn.domain.rooms; // adjust to RoomReconfiguration's package
+package ca.ulaval.glo4002.inn.domain.rooms.actions;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -7,25 +7,25 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.ActionContext;
-import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
+import ca.ulaval.glo4002.inn.domain.rooms.Room;
+import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class RoomReconfigurationTest {
+class ConfigureRoomActionTest {
 
     private static final int A_NIGHT = 3;
-    private static final Operation AN_OPERATION = Operation.RECONFIGURE;
-    private static final Reason A_REASON = Reason.ROOM_NOT_EMPTY;
+    private static final Operation AN_OPERATION = Operation.SETUP;
+    private static final Reason A_REASON = Reason.ROOM_NUMBER_ALREADY_USED;
 
-    RoomReconfiguration reconfiguration;
+    ConfigureRoomAction configuration;
 
     @Mock
     private Room room;
@@ -38,34 +38,34 @@ class RoomReconfigurationTest {
 
     @BeforeEach
     void setUp() {
-        reconfiguration = new RoomReconfiguration(room);
+        configuration = new ConfigureRoomAction(room);
     }
 
     @Test
     void givenInvalidRoom_whenExecute_thenNothingHappens() {
         when(room.isValidRoom()).thenReturn(false);
 
-        reconfiguration.execute(context);
+        configuration.execute(context);
 
         verifyNoInteractions(context);
     }
 
     @Test
-    void givenValidNonRejectableRoom_whenExecute_thenRoomIsReconfigured() {
+    void givenValidNonRejectableRoom_whenExecute_thenRoomIsConfigured() {
         givenValidRoom();
-        when(rooms.reconfigIsRejectable(room)).thenReturn(false);
+        when(rooms.configIsRejectable(room)).thenReturn(false);
 
-        reconfiguration.execute(context);
+        configuration.execute(context);
 
-        verify(rooms).reconfigure(room);
+        verify(rooms).configure(room);
     }
 
     @Test
     void givenValidNonRejectableRoom_whenExecute_thenRoomIsNotRejected() {
         givenValidRoom();
-        when(rooms.reconfigIsRejectable(room)).thenReturn(false);
+        when(rooms.configIsRejectable(room)).thenReturn(false);
 
-        reconfiguration.execute(context);
+        configuration.execute(context);
 
         verify(context, never()).rejectedRooms();
     }
@@ -75,37 +75,19 @@ class RoomReconfigurationTest {
         givenValidRoom();
         givenRejectableRoom();
 
-        reconfiguration.execute(context);
+        configuration.execute(context);
 
         verify(rejectedRooms).reject(room, A_NIGHT, AN_OPERATION, A_REASON);
     }
 
     @Test
-    void givenRejectableRoom_whenExecute_thenRoomIsNotReconfigured() {
+    void givenRejectableRoom_whenExecute_thenRoomIsNotConfigured() {
         givenValidRoom();
         givenRejectableRoom();
 
-        reconfiguration.execute(context);
+        configuration.execute(context);
 
-        verify(rooms, never()).reconfigure(any());
-    }
-
-    @Test
-    void givenNonExistingRoom_whenExecute_thenRejectedWithRoomNotFound() {
-        givenValidRoom();
-
-        when(rooms.reconfigIsRejectable(room)).thenReturn(true);
-        when(rooms.rejectionReason(room)).thenReturn(Reason.ROOM_NOT_FOUND);
-        when(context.rejectedRooms()).thenReturn(rejectedRooms);
-        when(context.night()).thenReturn(A_NIGHT);
-
-        reconfiguration.execute(context);
-
-        verify(rejectedRooms).reject(
-                room,
-                A_NIGHT,
-                Operation.RECONFIGURE,
-                Reason.ROOM_NOT_FOUND);
+        verify(rooms, never()).configure(room);
     }
 
     private void givenValidRoom() {
@@ -114,9 +96,8 @@ class RoomReconfigurationTest {
     }
 
     private void givenRejectableRoom() {
-        when(rooms.reconfigIsRejectable(room)).thenReturn(true);
+        when(rooms.configIsRejectable(room)).thenReturn(true);
         when(context.rejectedRooms()).thenReturn(rejectedRooms);
         when(context.night()).thenReturn(A_NIGHT);
-        when(rooms.rejectionReason(room)).thenReturn(A_REASON);
     }
 }

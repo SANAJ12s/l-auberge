@@ -14,7 +14,7 @@ public class ShipmentTest {
     private final Shipment shipment = new Shipment(A_QUANTITY, A_STOCKED_NIGHT);
 
     @Test
-    void givenDiscardedShipment_WhenCheckingExpiration_ShipmentIsNotExpiredAgain() {
+    void givenDiscardedShipment_whenCheckingExpiration_thenShipmentIsNotExpiredAgain() {
         shipment.discard(EXPIRATION_NIGHT);
 
         assertFalse(shipment.isExpiredAt(EXPIRATION_NIGHT, A_FOOD_TYPE));

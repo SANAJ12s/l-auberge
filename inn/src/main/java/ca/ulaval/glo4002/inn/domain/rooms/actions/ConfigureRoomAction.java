@@ -6,7 +6,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
 
-public record RoomConfiguration(
+public record ConfigureRoomAction(
         Room room) implements Action {
 
     @Override
