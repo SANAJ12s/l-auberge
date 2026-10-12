@@ -5,7 +5,7 @@ import java.util.List;
 import ca.ulaval.glo4002.inn.application.InnService;
 import ca.ulaval.glo4002.inn.domain.pantry.OrderAction;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.OrderRequest;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.OrderRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.OrderMapper;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;

@@ -1,7 +1,7 @@
 package ca.ulaval.glo4002.inn.interfaces.rest;
 
 import ca.ulaval.glo4002.inn.application.InnService;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.NightResponse;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.NightResponse;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;

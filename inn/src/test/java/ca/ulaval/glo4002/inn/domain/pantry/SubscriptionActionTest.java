@@ -9,6 +9,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.ActionContext;
+import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
+import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -38,7 +41,7 @@ class SubscriptionActionTest {
 
     @BeforeEach
     void setUp() {
-        context = new ActionContext(AN_EXECUTION_NIGHT, pantry);
+        context = new ActionContext(AN_EXECUTION_NIGHT, pantry, new Rooms(), new RejectedRooms(), new Travellers());
     }
 
     @Test

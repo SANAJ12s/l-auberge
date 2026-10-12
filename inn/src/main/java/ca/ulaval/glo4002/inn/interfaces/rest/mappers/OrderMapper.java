@@ -5,8 +5,8 @@ import java.util.List;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.OrderAction;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.OrderRequest;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.OrderResponse;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.OrderRequest;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.pantry.OrderResponse;
 
 public class OrderMapper {
 

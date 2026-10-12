@@ -3,7 +3,7 @@ package ca.ulaval.glo4002.inn.interfaces.rest.mappers.exceptions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.UnknownErrorResponse;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.UnknownErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
