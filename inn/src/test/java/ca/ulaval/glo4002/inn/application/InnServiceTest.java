@@ -32,6 +32,7 @@ import static org.mockito.Mockito.*;
 class InnServiceTest {
 
     private static final int A_NUMBER = 67;
+
     private static final FoodType A_FOOD_TYPE = FoodType.PLANT;
     private static final int A_QUANTITY = 7;
     private static final int A_DELIVERY_DELAY = 3;
@@ -42,6 +43,7 @@ class InnServiceTest {
             A_ORDERED_AT_NIGHT, A_DELIVERY_NIGHT);
     private static final List<ProcessedOrder> A_PROCESSED_ORDER_LIST = List.of(A_PROCESSED_ORDER, A_PROCESSED_ORDER);
     private static final Pantry A_PANTRY = new Pantry();
+
     private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(A_NUMBER);
     private static final Atmosphere AN_ATMOSPHERE = Atmosphere.HUMID;
     private static final Gravity A_GRAVITY = Gravity.HEAVY;
@@ -52,6 +54,7 @@ class InnServiceTest {
     private static final RoomConfiguration A_ROOM_COMFIGURATION = new RoomConfiguration(A_ROOM);
     private static final RoomReconfiguration A_ROOM_RECOMFIGURATION = new RoomReconfiguration(A_ROOM);
     private static final Rooms ROOMS = new Rooms();
+
     private static final String AN_EXISTANCE_STRING_NUMBER = "EX-4417-Q";
     private static final ExistanceNumber AN_EXISTANCE_NUMBER = new ExistanceNumber(AN_EXISTANCE_STRING_NUMBER);
     private static final TravellerName A_TRAVELLER_NAME = new TravellerName("Aliqua");
@@ -60,6 +63,7 @@ class InnServiceTest {
     private static final HomeDimension A_HOME_DIMENSION = HomeDimension.BOUCANIA;
     private static final Traveller A_TRAVELLER = new Traveller(AN_EXISTANCE_NUMBER, A_TRAVELLER_NAME, A_SPECIES, A_MASS,
             A_HOME_DIMENSION);
+
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
     private static final int A_NUMBER_OF_NIGHTS = 3;
     private static final DemandStayAction A_DEMAND_STAY_ACTION = new DemandStayAction(A_TRAVELLER, A_ROOM_PACKAGE,

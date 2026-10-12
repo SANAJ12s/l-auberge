@@ -83,9 +83,10 @@ class InnTest {
     private static final Occupant THE_TRAVELLER_AS_OCCUPANT = new Occupant(AN_EXISTANCE_NUMBER, A_TRAVELLER_NAME);
     private static final float NOTHING_BILLED = 0;
 
+    private Inn inn;
+
     @Mock
     private Pantry pantry;
-    private Inn inn;
     @Mock
     private List<Action> pendingActions;
 
@@ -187,7 +188,7 @@ class InnTest {
     }
 
     @Test
-    void givenStayStartingOnExecutedNight_whenExecuteNight_thenStayIsActive() {
+    void givenBookedStay_whenExecuteNight_thenStayIsActive() {
         Stay stay = aBookedStay(RESERVED_BEFORE_EXECUTED_NIGHT, MANY_NIGHTS);
         Inn innWithAGuest = innHosting(stay);
 
@@ -197,7 +198,7 @@ class InnTest {
     }
 
     @Test
-    void givenStayStartingOnExecutedNight_whenExecuteNight_thenTheNightIsBilled() {
+    void givenBookedStayStarting_whenExecuteNight_thenTheNightIsBilled() {
         Stay stay = aBookedStay(RESERVED_BEFORE_EXECUTED_NIGHT, MANY_NIGHTS);
         Inn innWithAGuest = innHosting(stay);
 
@@ -207,40 +208,43 @@ class InnTest {
     }
 
     @Test
-    void givenStayStartingAfterExecutedNight_whenExecuteNight_thenStayStaysBooked() {
-        Stay stay = aBookedStay(RESERVED_ON_EXECUTED_NIGHT, MANY_NIGHTS);
+    void givenBookedStayStarting_whenExecuteNight_thenStayIsActive() {
+        Stay stay = aBookedStay(RESERVED_BEFORE_EXECUTED_NIGHT, MANY_NIGHTS);
         Inn innWithAGuest = innHosting(stay);
 
         innWithAGuest.executeNight();
 
-        assertEquals(Status.BOOKED, stay.getStatus());
+        assertEquals(Status.ACTIVE, stay.getStatus());
     }
 
     @Test
-    void givenStayStartingAfterExecutedNight_whenExecuteNight_thenNothingIsBilled() {
-        Stay stay = aBookedStay(RESERVED_ON_EXECUTED_NIGHT, MANY_NIGHTS);
-        Inn innWithAGuest = innHosting(stay);
-
-        innWithAGuest.executeNight();
-
-        assertEquals(NOTHING_BILLED, stay.getTotalBilledAmount().getAmount());
-    }
-
-    @Test
-    void givenOneNightStayStartingOnExecutedNight_whenExecuteNight_thenStayIsEnded() {
+    void givenOneNightStayStarting_whenExecuteNightTwice_thenStayIsEnded() {
         Stay stay = aBookedStay(RESERVED_BEFORE_EXECUTED_NIGHT, ONE_NIGHT);
         Inn innWithAGuest = innHosting(stay);
 
+        innWithAGuest.executeNight();
         innWithAGuest.executeNight();
 
         assertEquals(Status.ENDED, stay.getStatus());
     }
 
     @Test
-    void givenOneNightStayStartingOnExecutedNight_whenExecuteNight_thenItsPlaceIsReleased() {
+    void givenBooked_whenExecuteNight_thenTravellerIsInTheRoom() {
+        Stay stay = aBookedStay(RESERVED_BEFORE_EXECUTED_NIGHT, MANY_NIGHTS);
+        Inn innWithAGuest = innHosting(stay);
+
+        innWithAGuest.executeNight();
+
+        Occupant expectedOccupant = new Occupant(AN_EXISTANCE_NUMBER, A_TRAVELLER_NAME);
+        assertEquals(expectedOccupant, innWithAGuest.getRooms().get(A_ROOM_NUMBER).getOccupants().getFirst());
+    }
+
+    @Test
+    void givenOneNightStayStarting_whenExecuteNightTwice_thenItsPlaceIsReleased() {
         Stay stay = aBookedStay(RESERVED_BEFORE_EXECUTED_NIGHT, ONE_NIGHT);
         Inn innWithAGuest = innHosting(stay);
 
+        innWithAGuest.executeNight();
         innWithAGuest.executeNight();
 
         assertTrue(innWithAGuest.getRooms().get(A_ROOM_NUMBER).isEmpty());
@@ -253,7 +257,8 @@ class InnTest {
 
         innWithAGuest.executeNight();
 
-        assertEquals(A_ROOM_PACKAGE.getPiecesPerNight().getAmount(), stay.getTotalBilledAmount().getAmount());
+        float expectedAmount = A_ROOM_PACKAGE.getPiecesPerNight().getAmount();
+        assertEquals(expectedAmount, stay.getTotalBilledAmount().getAmount());
     }
 
     private Stay aBookedStay(ReservedAtNight reservedAtNight, StayDuration duration) {

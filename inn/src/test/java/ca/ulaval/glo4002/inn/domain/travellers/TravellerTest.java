@@ -43,7 +43,7 @@ class TravellerTest {
     }
 
     @Test
-    void givenBookedOrActiveStay_whenCheckingIfAlreadyStaying_thenItIs() {
+    void givenBookedOrActiveStay_whenCheckingIfAlreadyStaying_thenReturnsTrue() {
         traveller.addStay(stay);
         when(stay.isActiveOrBooked()).thenReturn(true);
 

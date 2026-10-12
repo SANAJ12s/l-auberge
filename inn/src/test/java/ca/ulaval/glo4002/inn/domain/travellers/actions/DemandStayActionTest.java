@@ -46,7 +46,7 @@ class DemandStayActionTest {
             A_HOME_DIMENSION);
     private static final Occupant THE_TRAVELLER_AS_OCCUPANT = new Occupant(AN_EXISTANCE_NUMBER, A_TRAVELLER_NAME);
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
-    private static final RoomPackage AN_UNKNOWN_ROOM_PACKAGE = null;
+    private static final RoomPackage A_NULL_ROOM_PACKAGE = null;
     private static final int A_NUMBER_OF_NIGHTS = 3;
     private static final int ZERO_NIGHTS = 0;
     private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(7);
@@ -76,7 +76,7 @@ class DemandStayActionTest {
     }
 
     @Test
-    void givenValidAction_whenExecuted_thenStayIsAddedToTheKnownTraveller() {
+    void whenActionIsExecuted_thenStayIsAddedToTheTraveller() {
         when(travellers.findOrCreateTraveller(A_TRAVELLER)).thenReturn(knownTraveller);
 
         A_VALID_ACTION.execute(context);
@@ -85,7 +85,7 @@ class DemandStayActionTest {
     }
 
     @Test
-    void givenValidAction_whenExecuted_thenStayIsReservedAtExecutionNight() {
+    void whenActionIsExecuted_thenStayIsReservedAtExecutionNight() {
         when(travellers.findOrCreateTraveller(A_TRAVELLER)).thenReturn(knownTraveller);
 
         A_VALID_ACTION.execute(context);
@@ -94,7 +94,7 @@ class DemandStayActionTest {
     }
 
     @Test
-    void givenZeroNights_whenExecuted_thenTravellerIsNotRegistered() {
+    void givenZeroNights_whenActionIsExecuted_thenTravellerIsNotRegistered() {
         DemandStayAction action = new DemandStayAction(A_TRAVELLER, A_ROOM_PACKAGE, ZERO_NIGHTS);
 
         action.execute(context);
@@ -103,8 +103,8 @@ class DemandStayActionTest {
     }
 
     @Test
-    void givenUnknownRoomPackage_whenExecuted_thenTravellerIsNotRegistered() {
-        DemandStayAction action = new DemandStayAction(A_TRAVELLER, AN_UNKNOWN_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+    void givenNullRoomPackage_whenActionIsExecuted_thenTravellerIsNotRegistered() {
+        DemandStayAction action = new DemandStayAction(A_TRAVELLER, A_NULL_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
         action.execute(context);
 
@@ -112,7 +112,7 @@ class DemandStayActionTest {
     }
 
     @Test
-    void givenSuitableRoom_whenExecuted_thenStayIsBookedInThatRoom() {
+    void whenActionIsExecuted_thenStayIsBookedInASuitableRoom() {
         when(travellers.findOrCreateTraveller(A_TRAVELLER)).thenReturn(knownTraveller);
         when(rooms.findSuitableRoom(A_SPECIES)).thenReturn(suitableRoom);
         when(suitableRoom.getRoomNumber()).thenReturn(A_ROOM_NUMBER);
@@ -125,7 +125,7 @@ class DemandStayActionTest {
     }
 
     @Test
-    void givenSuitableRoom_whenExecuted_thenPlaceIsRetainedForTheTraveller() {
+    void whenActionIsExecuted_thenPlaceIsRetainedForTheTraveller() {
         when(travellers.findOrCreateTraveller(A_TRAVELLER)).thenReturn(knownTraveller);
         when(rooms.findSuitableRoom(A_SPECIES)).thenReturn(suitableRoom);
         when(suitableRoom.getRoomNumber()).thenReturn(A_ROOM_NUMBER);
@@ -136,7 +136,7 @@ class DemandStayActionTest {
     }
 
     @Test
-    void givenNoSuitableRoom_whenExecuted_thenStayIsRefusedForNoCompatibleRoom() {
+    void givenNoSuitableRoom_whenActionIsExecuted_thenStayIsRefusedForNoCompatibleRoom() {
         when(travellers.findOrCreateTraveller(A_TRAVELLER)).thenReturn(knownTraveller);
         when(rooms.findSuitableRoom(A_SPECIES)).thenReturn(NO_SUITABLE_ROOM);
 
@@ -148,7 +148,7 @@ class DemandStayActionTest {
     }
 
     @Test
-    void givenTravellerAlreadyStaying_whenExecuted_thenStayIsRefusedForAlreadyStaying() {
+    void givenTravellerIsAlreadyStaying_whenExecuted_thenStayIsRefusedForAlreadyStaying() {
         when(travellers.findOrCreateTraveller(A_TRAVELLER)).thenReturn(knownTraveller);
         when(rooms.findSuitableRoom(A_SPECIES)).thenReturn(suitableRoom);
         when(knownTraveller.hasAlreadyBookedAStay()).thenReturn(true);
@@ -161,7 +161,7 @@ class DemandStayActionTest {
     }
 
     @Test
-    void givenTravellerAlreadyStaying_whenExecuted_thenNoPlaceIsRetained() {
+    void givenTravellerIsAlreadyStaying_whenExecuted_thenNoPlaceIsRetained() {
         when(travellers.findOrCreateTraveller(A_TRAVELLER)).thenReturn(knownTraveller);
         when(rooms.findSuitableRoom(A_SPECIES)).thenReturn(suitableRoom);
         when(knownTraveller.hasAlreadyBookedAStay()).thenReturn(true);

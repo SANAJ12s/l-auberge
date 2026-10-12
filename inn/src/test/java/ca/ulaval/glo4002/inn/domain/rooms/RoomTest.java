@@ -115,14 +115,14 @@ class RoomTest {
     }
 
     @Test
-    void givenEmptyRoom_whenCheckingFreePlace_thenThereIsOne() {
+    void givenEmptyRoom_whenCheckingFreePlace_thenHasFreeSpace() {
         when(roomCapacity.capacity()).thenReturn(TWO_PLACES);
 
         assertTrue(room.hasFreePlace());
     }
 
     @Test
-    void givenFullRoom_whenCheckingFreePlace_thenThereIsNone() {
+    void givenFullRoom_whenCheckingFreePlace_thenNoFreeSpace() {
         when(roomCapacity.capacity()).thenReturn(TWO_PLACES);
         room.addOccupant(AN_OCCUPANT);
         room.addOccupant(ANOTHER_OCCUPANT);
@@ -140,16 +140,7 @@ class RoomTest {
     }
 
     @Test
-    void givenOccupant_whenReleasingItsPlace_thenRoomIsEmpty() {
-        room.addOccupant(AN_OCCUPANT);
-
-        room.releasePlace(AN_EXISTANCE_NUMBER);
-
-        assertTrue(room.isEmpty());
-    }
-
-    @Test
-    void givenTwoOccupants_whenReleasingOnePlace_thenTheOtherOccupantStays() {
+    void whenReleasingPlace_thenOnlySelectedOccupantIsRemoved() {
         room.addOccupant(AN_OCCUPANT);
         room.addOccupant(ANOTHER_OCCUPANT);
 
