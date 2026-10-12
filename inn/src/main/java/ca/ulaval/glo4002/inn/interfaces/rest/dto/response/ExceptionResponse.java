@@ -5,10 +5,12 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class ExceptionResponse {
 
-    public final String message;
+    public final String error;
+    public final String description;
 
     @JsonCreator
-    public ExceptionResponse(@JsonProperty("message") String message) {
-        this.message = message;
+    public ExceptionResponse(@JsonProperty("error") String error, @JsonProperty("description") String description) {
+        this.error = error;
+        this.description = description;
     }
 }

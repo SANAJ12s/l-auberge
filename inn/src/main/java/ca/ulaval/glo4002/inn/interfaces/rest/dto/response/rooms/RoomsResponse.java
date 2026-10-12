@@ -2,9 +2,10 @@ package ca.ulaval.glo4002.inn.interfaces.rest.dto.response.rooms;
 
 import java.util.List;
 
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.travellers.OccupantResponse;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.travellers.OccupantResponse;
 
 public class RoomsResponse {
 

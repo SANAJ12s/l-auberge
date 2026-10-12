@@ -37,7 +37,7 @@ public class RoomResource {
     @Path("/{roomNumber}")
     @Consumes(MediaType.APPLICATION_JSON)
     public Response reconfigureRoom(@PathParam("roomNumber") int roomNumber,
-                                    RoomReconfigurationRequest request) {
+            RoomReconfigurationRequest request) {
         RoomReconfiguration roomReconfig = mapper.toDomain(roomNumber, request);
         innService.reconfigureRoom(roomReconfig);
         return Response.accepted().build();

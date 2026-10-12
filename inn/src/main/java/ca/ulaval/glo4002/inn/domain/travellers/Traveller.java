@@ -1,6 +1,5 @@
 package ca.ulaval.glo4002.inn.domain.travellers;
 
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stays;
 
@@ -74,24 +73,23 @@ public class Traveller {
         return stays.stream().anyMatch(Stay::isActiveOrBooked);
     }
 
-    public Stay findBookedStay() {
+    public Stay findStayStartingAt(int night) {
         return stays.stream()
-                .filter(Stay::isBooked)
+                .filter(stay -> stay.startsAt(night))
                 .findFirst()
                 .orElse(null);
     }
 
-    public Stay findExpiringStay(int currentNight) {
+    public Stay findStayEndingAt(int night) {
         return stays.stream()
-                .filter(Stay::isActive)
-                .filter(stay -> stay.hasExpired(currentNight))
+                .filter(stay -> stay.endsAt(night))
                 .findFirst()
                 .orElse(null);
     }
 
-    public Stay findActiveStay() {
+    public Stay findStaySpentAt(int night) {
         return stays.stream()
-                .filter(Stay::isActive)
+                .filter(stay -> stay.hasSpentNight(night))
                 .findFirst()
                 .orElse(null);
     }

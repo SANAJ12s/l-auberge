@@ -18,10 +18,10 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.travellers.OccupantResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.RoomReconfigurationRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.RoomRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.rooms.RoomsResponse;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.travellers.OccupantResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.RoomMapper;
 import jakarta.ws.rs.core.Response;
 

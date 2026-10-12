@@ -19,6 +19,4 @@ public class Travellers extends HashMap<ExistanceNumber, Traveller> {
 
         return findTraveller(traveller.getExistanceNumber());
     }
-
-
 }

@@ -23,10 +23,13 @@ import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.*;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.DemandStayAction;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.RefusalReason;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.ReservedAtNight;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayDuration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
@@ -69,9 +72,16 @@ class InnTest {
     private static final Traveller A_TRAVELLER = new Traveller(AN_EXISTANCE_NUMBER, A_TRAVELLER_NAME, A_SPECIES, A_MASS,
             A_HOME_DIMENSION);
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
-    private static final StayDuration A_NUMBER_OF_NIGHTS = new StayDuration(A_NUMBER);
-    private static final Stay A_Stay = new Stay(A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
-    private static final DemandStayAction A_STAY_CONFIGURATION = new DemandStayAction(A_TRAVELLER, A_Stay);
+    private static final int A_NUMBER_OF_NIGHTS = 3;
+    private static final DemandStayAction A_DEMAND_STAY_ACTION = new DemandStayAction(A_TRAVELLER, A_ROOM_PACKAGE,
+            A_NUMBER_OF_NIGHTS);
+    private static final StayDuration ONE_NIGHT = new StayDuration(1);
+    private static final StayDuration MANY_NIGHTS = new StayDuration(A_NUMBER);
+    private static final ReservedAtNight RESERVED_BEFORE_EXECUTED_NIGHT = new ReservedAtNight(A_NUMBER);
+    private static final ReservedAtNight RESERVED_ON_EXECUTED_NIGHT = new ReservedAtNight(A_NEXT_NUMBER);
+    private static final RefusalReason NO_REFUSAL_REASON = null;
+    private static final Occupant THE_TRAVELLER_AS_OCCUPANT = new Occupant(AN_EXISTANCE_NUMBER, A_TRAVELLER_NAME);
+    private static final float NOTHING_BILLED = 0;
 
     @Mock
     private Pantry pantry;
@@ -168,13 +178,97 @@ class InnTest {
         verify(pendingActions).add(A_ROOM_RECOMFIGURATION);
     }
 
-
-
     @Test
     void whenConfigureStay_thenDelegateToPendingAction() {
         Inn newInn = new Inn(A_NUMBER, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, ANY_TRAVELLERS, pendingActions);
-        newInn.configureStay(A_STAY_CONFIGURATION);
+        newInn.configureStay(A_DEMAND_STAY_ACTION);
 
-        verify(pendingActions).add(A_STAY_CONFIGURATION);
+        verify(pendingActions).add(A_DEMAND_STAY_ACTION);
+    }
+
+    @Test
+    void givenStayStartingOnExecutedNight_whenExecuteNight_thenStayIsActive() {
+        Stay stay = aBookedStay(RESERVED_BEFORE_EXECUTED_NIGHT, MANY_NIGHTS);
+        Inn innWithAGuest = innHosting(stay);
+
+        innWithAGuest.executeNight();
+
+        assertEquals(Status.ACTIVE, stay.getStatus());
+    }
+
+    @Test
+    void givenStayStartingOnExecutedNight_whenExecuteNight_thenTheNightIsBilled() {
+        Stay stay = aBookedStay(RESERVED_BEFORE_EXECUTED_NIGHT, MANY_NIGHTS);
+        Inn innWithAGuest = innHosting(stay);
+
+        innWithAGuest.executeNight();
+
+        assertEquals(A_ROOM_PACKAGE.getPiecesPerNight().getAmount(), stay.getTotalBilledAmount().getAmount());
+    }
+
+    @Test
+    void givenStayStartingAfterExecutedNight_whenExecuteNight_thenStayStaysBooked() {
+        Stay stay = aBookedStay(RESERVED_ON_EXECUTED_NIGHT, MANY_NIGHTS);
+        Inn innWithAGuest = innHosting(stay);
+
+        innWithAGuest.executeNight();
+
+        assertEquals(Status.BOOKED, stay.getStatus());
+    }
+
+    @Test
+    void givenStayStartingAfterExecutedNight_whenExecuteNight_thenNothingIsBilled() {
+        Stay stay = aBookedStay(RESERVED_ON_EXECUTED_NIGHT, MANY_NIGHTS);
+        Inn innWithAGuest = innHosting(stay);
+
+        innWithAGuest.executeNight();
+
+        assertEquals(NOTHING_BILLED, stay.getTotalBilledAmount().getAmount());
+    }
+
+    @Test
+    void givenOneNightStayStartingOnExecutedNight_whenExecuteNight_thenStayIsEnded() {
+        Stay stay = aBookedStay(RESERVED_BEFORE_EXECUTED_NIGHT, ONE_NIGHT);
+        Inn innWithAGuest = innHosting(stay);
+
+        innWithAGuest.executeNight();
+
+        assertEquals(Status.ENDED, stay.getStatus());
+    }
+
+    @Test
+    void givenOneNightStayStartingOnExecutedNight_whenExecuteNight_thenItsPlaceIsReleased() {
+        Stay stay = aBookedStay(RESERVED_BEFORE_EXECUTED_NIGHT, ONE_NIGHT);
+        Inn innWithAGuest = innHosting(stay);
+
+        innWithAGuest.executeNight();
+
+        assertTrue(innWithAGuest.getRooms().get(A_ROOM_NUMBER).isEmpty());
+    }
+
+    @Test
+    void givenOneNightStayStartingOnExecutedNight_whenExecuteNight_thenTheNightIsBilledOnce() {
+        Stay stay = aBookedStay(RESERVED_BEFORE_EXECUTED_NIGHT, ONE_NIGHT);
+        Inn innWithAGuest = innHosting(stay);
+
+        innWithAGuest.executeNight();
+
+        assertEquals(A_ROOM_PACKAGE.getPiecesPerNight().getAmount(), stay.getTotalBilledAmount().getAmount());
+    }
+
+    private Stay aBookedStay(ReservedAtNight reservedAtNight, StayDuration duration) {
+        return new Stay(Status.BOOKED, reservedAtNight, A_ROOM_PACKAGE, duration, A_ROOM_NUMBER, NO_REFUSAL_REASON);
+    }
+
+    private Inn innHosting(Stay stay) {
+        Room room = new Room(A_ROOM_NUMBER, AN_AMBIANCE, A_ROOM_CAPACITY);
+        room.addOccupant(THE_TRAVELLER_AS_OCCUPANT);
+        Rooms rooms = new Rooms();
+        rooms.configure(room);
+        Traveller traveller = new Traveller(AN_EXISTANCE_NUMBER, A_TRAVELLER_NAME, A_SPECIES, A_MASS, A_HOME_DIMENSION);
+        traveller.addStay(stay);
+        Travellers travellers = new Travellers();
+        travellers.createTraveller(traveller);
+        return new Inn(A_NUMBER, pantry, rooms, ANY_REJECTED_ROOMS, travellers);
     }
 }

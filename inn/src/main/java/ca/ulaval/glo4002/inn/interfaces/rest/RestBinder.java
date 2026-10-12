@@ -1,6 +1,5 @@
 package ca.ulaval.glo4002.inn.interfaces.rest;
 
-import ca.ulaval.glo4002.inn.interfaces.rest.mappers.exceptions.TravellerNotFoundExceptionMapper;
 import org.glassfish.hk2.utilities.binding.AbstractBinder;
 
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.*;
@@ -20,6 +19,7 @@ public class RestBinder extends AbstractBinder {
         bindAsContract(PantryResource.class);
         bindAsContract(RoomResource.class);
         bindAsContract(StayResource.class);
+        bindAsContract(TravellerResource.class);
     }
 
     private void bindMappers() {

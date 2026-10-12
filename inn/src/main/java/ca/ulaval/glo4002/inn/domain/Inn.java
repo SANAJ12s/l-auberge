@@ -6,20 +6,16 @@ import java.util.List;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.PlacedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
-import ca.ulaval.glo4002.inn.domain.rooms.Room;
-import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
-import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.DemandStayAction;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
-
 
 public class Inn {
 
@@ -31,7 +27,7 @@ public class Inn {
     private final List<Action> pendingActions;
 
     public Inn(int currentNight, Pantry pantry, Rooms rooms, RejectedRooms rejectedRooms, Travellers travellers,
-               List<Action> pendingActions) {
+            List<Action> pendingActions) {
         this.currentNight = currentNight;
         this.pantry = pantry;
         this.rooms = rooms;
@@ -118,36 +114,28 @@ public class Inn {
     }
 
     private void welcomeWaitingTravellers() {
-        for(Traveller traveller: travellers.values()){
-            Stay stay = traveller.findBookedStay();
-            if(stay != null){
+        for (Traveller traveller : travellers.values()) {
+            Stay stay = traveller.findStayStartingAt(currentNight);
+            if (stay != null) {
                 stay.setStatus(Status.ACTIVE);
-                Occupant newOccupant = new Occupant(traveller.getExistanceNumber(), traveller.getTravellerName());
-                RoomNumber roomNumber = stay.getRoomNumber();
-                Room reservedRoom = rooms.get(roomNumber);
-                reservedRoom.addOccupant(newOccupant);
             }
         }
     }
 
     private void checkoutOccupants() {
-        for(Traveller traveller: travellers.values()){
-            Stay stay = traveller.findExpiringStay(currentNight);
-            if(stay != null){
+        for (Traveller traveller : travellers.values()) {
+            Stay stay = traveller.findStayEndingAt(currentNight);
+            if (stay != null) {
                 stay.setStatus(Status.ENDED);
-                Occupant expiredOccupant = new Occupant(traveller.getExistanceNumber(), traveller.getTravellerName());
-                RoomNumber roomNumber = stay.getRoomNumber();
-                Room occupiedRoom = rooms.get(roomNumber);
-
-                occupiedRoom.checkoutOccupant(expiredOccupant);
+                rooms.get(stay.getRoomNumber()).releasePlace(traveller.getExistanceNumber());
             }
         }
     }
 
     private void billOccupants() {
-        for(Traveller traveller: travellers.values()){
-            Stay stay = traveller.findActiveStay();
-            if(stay != null){
+        for (Traveller traveller : travellers.values()) {
+            Stay stay = traveller.findStaySpentAt(currentNight);
+            if (stay != null) {
                 stay.addNightlyFeeToBilledAmount();
             }
         }

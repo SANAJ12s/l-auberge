@@ -1,15 +1,12 @@
 package ca.ulaval.glo4002.inn.domain.travellers;
 
-import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundException;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.function.Executable;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -53,7 +50,7 @@ class TravellersTest {
 
         Traveller travellerFound = travellers.findTraveller(existanceNumber);
 
-        Assertions.assertEquals(traveller, travellerFound);
+        assertEquals(traveller, travellerFound);
     }
 
     @Test

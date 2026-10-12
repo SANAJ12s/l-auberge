@@ -7,6 +7,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
+import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
@@ -15,9 +16,17 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class RoomsTest {
 
+    private static final Species A_SPECIES = Species.QUIDAM;
+    private static final int A_SMALLER_NUMBER = 1;
+    private static final int A_BIGGER_NUMBER = 2;
+    private static final RoomNumber A_SMALLER_ROOM_NUMBER = new RoomNumber(A_SMALLER_NUMBER);
+    private static final RoomFreeSpaces ONE_FREE_PLACE = new RoomFreeSpaces(1);
+    private static final RoomFreeSpaces TWO_FREE_PLACES = new RoomFreeSpaces(2);
+
     @Mock
     private Room room;
-
+    @Mock
+    private Room anotherRoom;
     @Mock
     private RoomNumber roomNumber;
 
@@ -37,12 +46,43 @@ class RoomsTest {
     }
 
     @Test
-    void givenExistingRoom_whenCheckingReconfiguration_thenIsNotRejectable() {
+    void givenOccupiedRoom_whenGettingRejectionReason_thenReturnRoomNotEmpty() {
+        when(room.isEmpty()).thenReturn(false);
         rooms.configure(room);
 
-        boolean isRejectable = rooms.reconfigIsRejectable(room);
+        Reason reason = rooms.rejectionReason(aRoomNumbered(roomNumber));
+
+        assertEquals(Reason.ROOM_NOT_EMPTY, reason);
+    }
+
+    @Test
+    void givenEmptyExistingRoom_whenGettingRejectionReasonForNewSettings_thenNoReason() {
+        when(room.isEmpty()).thenReturn(true);
+        rooms.configure(room);
+
+        Reason reason = rooms.rejectionReason(aRoomNumbered(roomNumber));
+
+        assertNull(reason);
+    }
+
+    @Test
+    void givenEmptyExistingRoom_whenCheckingReconfigurationWithNewSettings_thenIsNotRejectable() {
+        when(room.isEmpty()).thenReturn(true);
+        rooms.configure(room);
+
+        boolean isRejectable = rooms.reconfigIsRejectable(aRoomNumbered(roomNumber));
 
         assertFalse(isRejectable);
+    }
+
+    @Test
+    void givenOccupiedRoom_whenCheckingReconfiguration_thenIsRejectable() {
+        when(room.isEmpty()).thenReturn(false);
+        rooms.configure(room);
+
+        boolean isRejectable = rooms.reconfigIsRejectable(aRoomNumbered(roomNumber));
+
+        assertTrue(isRejectable);
     }
 
     @Test
@@ -77,5 +117,62 @@ class RoomsTest {
         rooms.reconfigure(newRoom);
 
         assertSame(newRoom, rooms.get(roomNumber));
+    }
+
+    @Test
+    void givenSuitableRoomsWithDifferentFreePlaces_whenFindingSuitableRoom_thenRoomWithFewestFreePlacesIsChosen() {
+        givenSuitableRoom(room, TWO_FREE_PLACES);
+        when(anotherRoom.getRoomNumber()).thenReturn(A_SMALLER_ROOM_NUMBER);
+        givenSuitableRoom(anotherRoom, ONE_FREE_PLACE);
+
+        Room chosenRoom = rooms.findSuitableRoom(A_SPECIES);
+
+        assertSame(anotherRoom, chosenRoom);
+    }
+
+    @Test
+    void givenSuitableRoomsWithSameFreePlaces_whenFindingSuitableRoom_thenSmallestRoomNumberIsChosen() {
+        when(roomNumber.roomNumber()).thenReturn(A_BIGGER_NUMBER);
+        givenSuitableRoom(room, ONE_FREE_PLACE);
+        when(anotherRoom.getRoomNumber()).thenReturn(A_SMALLER_ROOM_NUMBER);
+        givenSuitableRoom(anotherRoom, ONE_FREE_PLACE);
+
+        Room chosenRoom = rooms.findSuitableRoom(A_SPECIES);
+
+        assertSame(anotherRoom, chosenRoom);
+    }
+
+    @Test
+    void givenOnlyFullSuitableRoom_whenFindingSuitableRoom_thenNoRoomIsFound() {
+        when(room.isSuitableFor(A_SPECIES)).thenReturn(true);
+        when(room.hasFreePlace()).thenReturn(false);
+        rooms.configure(room);
+
+        Room chosenRoom = rooms.findSuitableRoom(A_SPECIES);
+
+        assertNull(chosenRoom);
+    }
+
+    @Test
+    void givenNoSuitableRoom_whenFindingSuitableRoom_thenNoRoomIsFound() {
+        when(room.isSuitableFor(A_SPECIES)).thenReturn(false);
+        rooms.configure(room);
+
+        Room chosenRoom = rooms.findSuitableRoom(A_SPECIES);
+
+        assertNull(chosenRoom);
+    }
+
+    private void givenSuitableRoom(Room suitableRoom, RoomFreeSpaces freePlaces) {
+        when(suitableRoom.isSuitableFor(A_SPECIES)).thenReturn(true);
+        when(suitableRoom.hasFreePlace()).thenReturn(true);
+        when(suitableRoom.getRoomFreeSpaces()).thenReturn(freePlaces);
+        rooms.configure(suitableRoom);
+    }
+
+    private Room aRoomNumbered(RoomNumber number) {
+        Room newSettings = mock(Room.class);
+        when(newSettings.getRoomNumber()).thenReturn(number);
+        return newSettings;
     }
 }

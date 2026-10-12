@@ -1,11 +1,18 @@
 package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 
 import ca.ulaval.glo4002.inn.domain.travellers.*;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StayRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.travellers.TravellerResponse;
+import jakarta.inject.Inject;
 
 public class TravellerMapper {
+
+    private final StayMapper stayMapper;
+
+    @Inject
+    public TravellerMapper(StayMapper stayMapper) {
+        this.stayMapper = stayMapper;
+    }
 
     public Traveller toDomain(StayRequest stayRequest) {
         return new Traveller(
@@ -16,7 +23,6 @@ public class TravellerMapper {
                 HomeDimension.fromString(stayRequest.homeDimension));
     }
 
-
     public TravellerResponse toResponse(Traveller traveller) {
         return new TravellerResponse(
                 traveller.getExistanceNumber().existanceNumber(),
@@ -24,11 +30,9 @@ public class TravellerMapper {
                 traveller.getSpecies().toString(),
                 traveller.getTravellerMassKg().massKg(),
                 traveller.getHomeDimension().toString(),
-                traveller.getStays().stream()
-                        .map(stay -> new StayMapper().toResponse(stay))
-                        .toList()
-        );
+                traveller.getStays()
+                        .stream()
+                        .map(stayMapper::toResponse)
+                        .toList());
     }
-
-
 }

@@ -13,14 +13,13 @@ public class Room {
     private RoomNumber roomNumber;
     private Ambiance ambiance;
     private RoomCapacity roomCapacity;
-
-    private List<Occupant> occupants;
+    private final List<Occupant> occupants;
 
     public Room(RoomNumber roomNumber, Ambiance ambiance, RoomCapacity roomCapacity) {
         this.roomNumber = roomNumber;
         this.ambiance = ambiance;
         this.roomCapacity = roomCapacity;
-        this.occupants = new ArrayList<Occupant>();
+        this.occupants = new ArrayList<>();
     }
 
     public RoomNumber getRoomNumber() {
@@ -40,30 +39,30 @@ public class Room {
     }
 
     public RoomFreeSpaces getRoomFreeSpaces() {
-        return new RoomFreeSpaces(roomCapacity.capacity() - occupants.size()); // TODO implementer free spaces -> max - occupants
+        return new RoomFreeSpaces(roomCapacity.capacity() - occupants.size());
     }
 
     public List<Occupant> getOccupants() {
-        return occupants;
+        return List.copyOf(occupants);
     }
 
     public boolean isEmpty() {
         return occupants.isEmpty();
     }
 
+    public boolean hasFreePlace() {
+        return getRoomFreeSpaces().roomFreeSpaces() > 0;
+    }
+
     public void addOccupant(Occupant occupant) {
         occupants.add(occupant);
     }
 
-    public void checkoutOccupant(Occupant occupant) {
-        occupants.remove(occupant);
+    public void releasePlace(ExistanceNumber existanceNumber) {
+        occupants.removeIf(occupant -> occupant.existanceNumber().equals(existanceNumber));
     }
 
     public boolean isSuitableFor(Species species) {
         return ambiance.equals(species.getSuitableAmbiance());
-    }
-
-    public boolean isTravellerInRoom(ExistanceNumber existenceNumber) {
-        return occupants.contains(existenceNumber);
     }
 }

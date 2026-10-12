@@ -24,8 +24,6 @@ import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.*;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.DemandStayAction;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.StayDuration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
@@ -55,7 +53,7 @@ class InnServiceTest {
     private static final RoomReconfiguration A_ROOM_RECOMFIGURATION = new RoomReconfiguration(A_ROOM);
     private static final Rooms ROOMS = new Rooms();
     private static final String AN_EXISTANCE_STRING_NUMBER = "EX-4417-Q";
-    private static final ExistanceNumber AN_EXISTANCE_NUMBER = new ExistanceNumber("EX-4417-Q");
+    private static final ExistanceNumber AN_EXISTANCE_NUMBER = new ExistanceNumber(AN_EXISTANCE_STRING_NUMBER);
     private static final TravellerName A_TRAVELLER_NAME = new TravellerName("Aliqua");
     private static final Species A_SPECIES = Species.ONDIN;
     private static final TravellerMassKg A_MASS = new TravellerMassKg(A_NUMBER);
@@ -63,12 +61,9 @@ class InnServiceTest {
     private static final Traveller A_TRAVELLER = new Traveller(AN_EXISTANCE_NUMBER, A_TRAVELLER_NAME, A_SPECIES, A_MASS,
             A_HOME_DIMENSION);
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
-    private static final StayDuration A_NUMBER_OF_NIGHTS = new StayDuration(A_NUMBER);
-    private static final Stay A_STAY = new Stay(A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
-    private static final TravellerConfiguration A_TRAVELLER_CONFIGURATION = new TravellerConfiguration(A_TRAVELLER,
-            A_STAY);
-    private static final DemandStayAction A_STAY_CONFIGURATION = new DemandStayAction(A_TRAVELLER, A_STAY);
-    private static final Travellers TRAVELLERS = new Travellers();
+    private static final int A_NUMBER_OF_NIGHTS = 3;
+    private static final DemandStayAction A_DEMAND_STAY_ACTION = new DemandStayAction(A_TRAVELLER, A_ROOM_PACKAGE,
+            A_NUMBER_OF_NIGHTS);
 
     @Mock
     private InnRepository repository;
@@ -190,21 +185,16 @@ class InnServiceTest {
     }
 
     @Test
-    void whenAddTraveller_thenDelegateToInn() {
-        service.addTraveller(A_TRAVELLER_CONFIGURATION);
-
-        verify(inn).addTraveller(A_TRAVELLER_CONFIGURATION);
-    }
-
-    @Test
     void whenConfigureStay_thenDelegateToInn() {
-        service.configureStay(A_STAY_CONFIGURATION);
+        service.configureStay(A_DEMAND_STAY_ACTION);
 
-        verify(inn).configureStay(A_STAY_CONFIGURATION);
+        verify(inn).configureStay(A_DEMAND_STAY_ACTION);
     }
 
     @Test
     void whenGetTraveller_thenDelegateToInn() {
+        when(inn.getTraveller(AN_EXISTANCE_NUMBER)).thenReturn(A_TRAVELLER);
+
         service.getTraveller(AN_EXISTANCE_STRING_NUMBER);
 
         verify(inn).getTraveller(AN_EXISTANCE_NUMBER);
@@ -212,7 +202,6 @@ class InnServiceTest {
 
     @Test
     void whenGetTraveller_thenReturnTraveller() {
-        service.getTraveller(AN_EXISTANCE_STRING_NUMBER);
         when(inn.getTraveller(AN_EXISTANCE_NUMBER)).thenReturn(A_TRAVELLER);
 
         Traveller traveller = service.getTraveller(AN_EXISTANCE_STRING_NUMBER);
