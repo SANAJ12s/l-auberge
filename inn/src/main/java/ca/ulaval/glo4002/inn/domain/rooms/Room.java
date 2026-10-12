@@ -1,0 +1,45 @@
+package ca.ulaval.glo4002.inn.domain.rooms;
+
+import java.util.List;
+
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
+import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
+
+public class Room {
+
+    private RoomNumber roomNumber;
+    private Ambiance ambiance;
+    private RoomCapacity roomCapacity;
+
+    public Room(RoomNumber roomNumber, Ambiance ambiance, RoomCapacity roomCapacity) {
+        this.roomNumber = roomNumber;
+        this.ambiance = ambiance;
+        this.roomCapacity = roomCapacity;
+    }
+
+    public RoomNumber getRoomNumber() {
+        return roomNumber;
+    }
+
+    public Ambiance getAmbiance() {
+        return ambiance;
+    }
+
+    public RoomCapacity getRoomCapacity() {
+        return roomCapacity;
+    }
+
+    public boolean isValidRoom() {
+        return roomNumber.isValid() && ambiance.isValid() && roomCapacity.isValid();
+    }
+
+    public RoomFreeSpaces getRoomFreeSpaces() {
+        return new RoomFreeSpaces(1); // TODO implementer free spaces -> max - occupants
+    }
+
+    public List<Occupant> getOccupants() {
+        List<Occupant> emptyList = List.of();
+        return emptyList; // TODO TRAVELLERS AND STAYS
+    }
+
+}

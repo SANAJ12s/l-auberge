@@ -13,6 +13,9 @@ import ca.ulaval.glo4002.inn.domain.InnRepository;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
+import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
+import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 
 public class SQLiteInnRepository implements InnRepository {
 
@@ -81,7 +84,10 @@ public class SQLiteInnRepository implements InnRepository {
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
                     int currentNight = resultSet.getInt("current_night");
-                    return new Inn(currentNight, loadPantry());
+                    return new Inn(currentNight, loadPantry(), new Rooms(), new RejectedRooms(), new Travellers());
+                    // TODO: get room list
+                    // TODO: get traveller list
+                    // TODO: get subscriptions
                 }
             }
         } catch (SQLException exception) {
