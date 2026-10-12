@@ -4,13 +4,13 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import ca.ulaval.glo4002.inn.domain.pantry.CancelSubscriptionAction;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
-import ca.ulaval.glo4002.inn.domain.pantry.SubscriptionAction;
 import ca.ulaval.glo4002.inn.domain.pantry.SubscriptionStatus;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.SubscriptionRequest;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.SubscriptionResponse;
+import ca.ulaval.glo4002.inn.domain.pantry.actions.CancelSubscriptionAction;
+import ca.ulaval.glo4002.inn.domain.pantry.actions.SubscribeAction;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.SubscriptionRequest;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.pantry.SubscriptionResponse;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -26,7 +26,7 @@ class SubscriptionMapperTest {
     private static final int A_NEXT_DELIVERY_NIGHT = 5;
     private static final SubscriptionRequest A_SUBSCRIPTION_REQUEST = new SubscriptionRequest(A_SUBSCRIPTION_NAME,
             A_FOOD_TYPE.toString(), A_QUANTITY, A_PERIOD);
-    private static final SubscriptionAction A_SUBSCRIPTION_ACTION = new SubscriptionAction(A_SUBSCRIPTION_NAME,
+    private static final SubscribeAction A_SUBSCRIPTION_ACTION = new SubscribeAction(A_SUBSCRIPTION_NAME,
             A_FOOD_TYPE, A_QUANTITY, A_PERIOD);
     private static final CancelSubscriptionAction A_CANCELLATION = new CancelSubscriptionAction(A_SUBSCRIPTION_NAME);
 
@@ -69,7 +69,7 @@ class SubscriptionMapperTest {
 
     @Test
     void whenRequestIsMapped_thenActionCarriesTheRequestDetails() {
-        SubscriptionAction action = mapper.toDomain(A_SUBSCRIPTION_REQUEST);
+        SubscribeAction action = mapper.toAction(A_SUBSCRIPTION_REQUEST);
 
         assertEquals(A_SUBSCRIPTION_ACTION, action);
     }
@@ -79,14 +79,14 @@ class SubscriptionMapperTest {
         SubscriptionRequest request = new SubscriptionRequest(A_SUBSCRIPTION_NAME, AN_UNKNOWN_FOOD_TYPE, A_QUANTITY,
                 A_PERIOD);
 
-        SubscriptionAction action = mapper.toDomain(request);
+        SubscribeAction action = mapper.toAction(request);
 
         assertEquals(FoodType.INVALID, action.foodType());
     }
 
     @Test
     void whenCancellationIsMapped_thenActionCarriesTheSubscriptionName() {
-        CancelSubscriptionAction action = mapper.toCancellation(A_SUBSCRIPTION_NAME);
+        CancelSubscriptionAction action = mapper.toAction(A_SUBSCRIPTION_NAME);
 
         assertEquals(A_CANCELLATION, action);
     }

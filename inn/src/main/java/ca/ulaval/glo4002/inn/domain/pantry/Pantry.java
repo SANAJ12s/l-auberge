@@ -85,7 +85,7 @@ public class Pantry {
         subscriptions.add(newSubscription);
     }
 
-    boolean hasActiveSubscription(String subscriptionName) {
+    public boolean hasActiveSubscription(String subscriptionName) {
         for (Subscription subscription : subscriptions) {
             if (subscription.isActive() && subscription.getName().equals(subscriptionName)) {
                 return true;

@@ -1,9 +1,11 @@
-package ca.ulaval.glo4002.inn.domain.pantry;
+package ca.ulaval.glo4002.inn.domain.pantry.actions;
 
 import ca.ulaval.glo4002.inn.domain.Action;
 import ca.ulaval.glo4002.inn.domain.ActionContext;
+import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
+import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 
-public record SubscriptionAction(
+public record SubscribeAction(
         String subscriptionName,
         FoodType foodType,
         int quantity,

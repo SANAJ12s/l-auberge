@@ -2,12 +2,12 @@ package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 
 import java.util.List;
 
-import ca.ulaval.glo4002.inn.domain.pantry.CancelSubscriptionAction;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
-import ca.ulaval.glo4002.inn.domain.pantry.SubscriptionAction;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.SubscriptionRequest;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.SubscriptionResponse;
+import ca.ulaval.glo4002.inn.domain.pantry.actions.CancelSubscriptionAction;
+import ca.ulaval.glo4002.inn.domain.pantry.actions.SubscribeAction;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.SubscriptionRequest;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.pantry.SubscriptionResponse;
 
 public class SubscriptionMapper {
 
@@ -26,15 +26,15 @@ public class SubscriptionMapper {
                 subscription.getNextDeliveryNight());
     }
 
-    public SubscriptionAction toDomain(SubscriptionRequest request) {
-        return new SubscriptionAction(
+    public SubscribeAction toAction(SubscriptionRequest request) {
+        return new SubscribeAction(
                 request.subscriptionName,
                 FoodType.fromString(request.foodType),
                 request.quantity,
                 request.period);
     }
 
-    public CancelSubscriptionAction toCancellation(String subscriptionName) {
+    public CancelSubscriptionAction toAction(String subscriptionName) {
         return new CancelSubscriptionAction(subscriptionName);
     }
 }

@@ -1,4 +1,4 @@
-package ca.ulaval.glo4002.inn.domain.pantry;
+package ca.ulaval.glo4002.inn.domain.pantry.actions;
 
 import ca.ulaval.glo4002.inn.domain.Action;
 import ca.ulaval.glo4002.inn.domain.ActionContext;

@@ -7,15 +7,10 @@ import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
-import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomConfiguration;
-import ca.ulaval.glo4002.inn.domain.rooms.actions.RoomReconfiguration;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
-import ca.ulaval.glo4002.inn.domain.travellers.actions.DemandStayAction;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 
 public class Inn {
 
@@ -25,16 +20,6 @@ public class Inn {
     private final RejectedRooms rejectedRooms;
     private final Travellers travellers;
     private final List<Action> pendingActions;
-
-    public Inn(int currentNight, Pantry pantry, Rooms rooms, RejectedRooms rejectedRooms, Travellers travellers,
-            List<Action> pendingActions) {
-        this.currentNight = currentNight;
-        this.pantry = pantry;
-        this.rooms = rooms;
-        this.rejectedRooms = rejectedRooms;
-        this.travellers = travellers;
-        this.pendingActions = pendingActions;
-    }
 
     public Inn(int currentNight, Pantry pantry, Rooms rooms, RejectedRooms rejectedRooms, Travellers travellers) {
         this.currentNight = currentNight;
@@ -70,26 +55,14 @@ public class Inn {
     }
 
     private void processConsequences() {
-        welcomeWaitingTravellers();
+        travellers.welcomeWaitingTravellers(currentNight);
         pantry.stockDeliveries(currentNight);
         pantry.discardExpired(currentNight);
-        checkoutOccupants();
-        billOccupants();
+        travellers.checkoutOccupants(currentNight, rooms);
+        travellers.billOccupants(currentNight);
     }
 
-    public void addRoom(RoomConfiguration roomConfig) {
-        pendingActions.add(roomConfig);
-    }
-
-    public void reconfigureRoom(RoomReconfiguration roomReconfig) {
-        pendingActions.add(roomReconfig);
-    }
-
-    public void configureStay(DemandStayAction demandStayAction) {
-        pendingActions.add(demandStayAction);
-    }
-
-    public void addAction(Action action) {
+    public void addPendingAction(Action action) {
         pendingActions.add(action);
     }
 
@@ -115,33 +88,5 @@ public class Inn {
 
     public Traveller getTraveller(ExistanceNumber existanceNumber) {
         return travellers.findTraveller(existanceNumber);
-    }
-
-    private void welcomeWaitingTravellers() {
-        for (Traveller traveller : travellers.values()) {
-            Stay stay = traveller.findStayStartingAt(currentNight);
-            if (stay != null) {
-                stay.setStatus(Status.ACTIVE);
-            }
-        }
-    }
-
-    private void checkoutOccupants() {
-        for (Traveller traveller : travellers.values()) {
-            Stay stay = traveller.findStayEndingAt(currentNight);
-            if (stay != null) {
-                stay.setStatus(Status.ENDED);
-                rooms.get(stay.getRoomNumber()).releasePlace(traveller.getExistanceNumber());
-            }
-        }
-    }
-
-    private void billOccupants() {
-        for (Traveller traveller : travellers.values()) {
-            Stay stay = traveller.findStaySpentAt(currentNight);
-            if (stay != null) {
-                stay.addNightlyFeeToBilledAmount();
-            }
-        }
     }
 }

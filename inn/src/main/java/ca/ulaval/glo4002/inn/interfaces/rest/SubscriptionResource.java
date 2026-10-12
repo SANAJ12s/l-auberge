@@ -3,10 +3,10 @@ package ca.ulaval.glo4002.inn.interfaces.rest;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.application.InnService;
-import ca.ulaval.glo4002.inn.domain.pantry.CancelSubscriptionAction;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
-import ca.ulaval.glo4002.inn.domain.pantry.SubscriptionAction;
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.SubscriptionRequest;
+import ca.ulaval.glo4002.inn.domain.pantry.actions.CancelSubscriptionAction;
+import ca.ulaval.glo4002.inn.domain.pantry.actions.SubscribeAction;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.SubscriptionRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.SubscriptionMapper;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
@@ -28,7 +28,7 @@ public class SubscriptionResource {
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     public Response subscribe(SubscriptionRequest request) {
-        SubscriptionAction action = mapper.toDomain(request);
+        SubscribeAction action = mapper.toAction(request);
         innService.createSubscription(action);
         return Response.accepted().build();
     }
@@ -43,7 +43,7 @@ public class SubscriptionResource {
     @DELETE
     @Path("/{subscriptionName}")
     public Response cancelSubscription(@PathParam("subscriptionName") String subscriptionName) {
-        CancelSubscriptionAction action = mapper.toCancellation(subscriptionName);
+        CancelSubscriptionAction action = mapper.toAction(subscriptionName);
         innService.cancelSubscription(action);
         return Response.accepted().build();
     }

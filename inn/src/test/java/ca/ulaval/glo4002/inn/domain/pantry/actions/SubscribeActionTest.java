@@ -1,4 +1,4 @@
-package ca.ulaval.glo4002.inn.domain.pantry;
+package ca.ulaval.glo4002.inn.domain.pantry.actions;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -9,6 +9,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.ActionContext;
+import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
+import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
+import ca.ulaval.glo4002.inn.domain.pantry.SubscriptionStatus;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
@@ -20,7 +24,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class SubscriptionActionTest {
+class SubscribeActionTest {
 
     private static final String A_SUBSCRIPTION_NAME = "Boucherie";
     private static final FoodType A_FOOD_TYPE = FoodType.MEAT;
@@ -30,7 +34,7 @@ class SubscriptionActionTest {
     private static final int A_NEGATIVE_QUANTITY = -3;
     private static final int A_NEGATIVE_PERIOD = -1;
     private static final int A_ZERO_PERIOD = 0;
-    private static final SubscriptionAction A_VALID_ACTION = new SubscriptionAction(A_SUBSCRIPTION_NAME, A_FOOD_TYPE,
+    private static final SubscribeAction A_VALID_ACTION = new SubscribeAction(A_SUBSCRIPTION_NAME, A_FOOD_TYPE,
             A_QUANTITY, A_PERIOD);
 
     @Mock
@@ -89,7 +93,7 @@ class SubscriptionActionTest {
 
     @Test
     void givenInvalidFoodType_whenExecuted_thenNoSubscriptionIsAdded() {
-        SubscriptionAction action = new SubscriptionAction(A_SUBSCRIPTION_NAME, FoodType.INVALID, A_QUANTITY, A_PERIOD);
+        SubscribeAction action = new SubscribeAction(A_SUBSCRIPTION_NAME, FoodType.INVALID, A_QUANTITY, A_PERIOD);
 
         action.execute(context);
 
@@ -98,7 +102,7 @@ class SubscriptionActionTest {
 
     @Test
     void givenNegativeQuantity_whenExecuted_thenNoSubscriptionIsAdded() {
-        SubscriptionAction action = new SubscriptionAction(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_NEGATIVE_QUANTITY,
+        SubscribeAction action = new SubscribeAction(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_NEGATIVE_QUANTITY,
                 A_PERIOD);
 
         action.execute(context);
@@ -108,7 +112,7 @@ class SubscriptionActionTest {
 
     @Test
     void givenNegativePeriod_whenExecuted_thenNoSubscriptionIsAdded() {
-        SubscriptionAction action = new SubscriptionAction(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY,
+        SubscribeAction action = new SubscribeAction(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY,
                 A_NEGATIVE_PERIOD);
 
         action.execute(context);
@@ -118,7 +122,7 @@ class SubscriptionActionTest {
 
     @Test
     void givenZeroPeriod_whenExecuted_thenNoSubscriptionIsAdded() {
-        SubscriptionAction action = new SubscriptionAction(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY, A_ZERO_PERIOD);
+        SubscribeAction action = new SubscribeAction(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY, A_ZERO_PERIOD);
 
         action.execute(context);
 
