@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import kaplay from 'kaplay'
+import innBg from '../../assets/inn_480x270.png'
 
 const props = defineProps({
   currentNight: { type: Number, default: null },
@@ -29,13 +30,6 @@ let nextNightBtn = null
 const INK = [46, 34, 47] // #2E222F
 const WOOD_FRAME_DARK = [76, 62, 36] // #4C3E24
 const WOOD_FRAME = [158, 69, 57] // #9E4539
-const WALL = [158, 69, 57] // #9E4539
-const WALL_SHADE = [110, 39, 39] // #6E2727
-const FLOOR = [205, 104, 61] // #CD683D
-const FLOOR_SHADE = [158, 69, 57] // #9E4539
-const FIRE_GLOW_OUTER = [234, 79, 54] // #EA4F36
-const FIRE_GLOW_INNER = [245, 125, 74] // #F57D4A
-const FIRE_CORE = [249, 194, 43] // #F9C22B
 const NIGHT_TEXT = [251, 185, 84] // #FBB954
 const ERROR_TEXT = [240, 79, 120] // #F04F78
 
@@ -112,47 +106,7 @@ function buildScene() {
   const height = k.height()
   const wallHeight = height * 0.6
 
-  k.add([k.rect(width, wallHeight), k.pos(0, 0), k.color(...WALL)])
-  for (let x = 40; x < width; x += 90) {
-    k.add([k.rect(4, wallHeight), k.pos(x, 0), k.color(...WALL_SHADE), k.opacity(0.4)])
-  }
-  k.add([k.rect(width, height - wallHeight), k.pos(0, wallHeight), k.color(...FLOOR)])
-  for (let y = wallHeight + 20; y < height; y += 36) {
-    k.add([k.rect(width, 3), k.pos(0, y), k.color(...FLOOR_SHADE), k.opacity(0.35)])
-  }
-
-  // Soft hearth glow: layered translucent circles instead of a hard flickering block.
-  const hearthX = width * 0.1
-  const hearthY = wallHeight - 20
-  const glowOuter = k.add([
-    k.circle(46),
-    k.pos(hearthX, hearthY),
-    k.anchor('center'),
-    k.color(...FIRE_GLOW_OUTER),
-    k.opacity(0.18),
-    k.z(1),
-  ])
-  const glowInner = k.add([
-    k.circle(22),
-    k.pos(hearthX, hearthY),
-    k.anchor('center'),
-    k.color(...FIRE_GLOW_INNER),
-    k.opacity(0.5),
-    k.z(1),
-  ])
-  const flame = k.add([
-    k.circle(12),
-    k.pos(hearthX, hearthY),
-    k.anchor('center'),
-    k.color(...FIRE_CORE),
-    k.z(2),
-  ])
-  k.loop(0.25, () => {
-    const wobble = 0.85 + Math.random() * 0.3
-    flame.radius = 10 * wobble
-    glowInner.radius = 20 * wobble
-    glowOuter.opacity = 0.14 + Math.random() * 0.08
-  })
+  k.add([k.sprite('innBg', { width, height }), k.pos(0, 0), k.z(0)])
 
   const nightPanel = k.add([
     k.rect(150, 40, { radius: 10 }),
@@ -268,6 +222,7 @@ onMounted(() => {
     root: container.value,
     global: false,
   })
+  k.loadSprite('innBg', innBg)
   buildScene()
 })
 

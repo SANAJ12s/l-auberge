@@ -154,6 +154,7 @@ onMounted(checkHeartbeat)
       <span class="sparkle sparkle-2"></span>
       <span class="sparkle sparkle-3"></span>
     </button>
+    <p class="landing-prompt">Press Inn to Enter</p>
   </section>
 
   <main v-else class="screen">
@@ -235,6 +236,8 @@ onMounted(checkHeartbeat)
 </template>
 
 <style scoped>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.8s ease;
@@ -264,6 +267,29 @@ onMounted(checkHeartbeat)
   image-rendering: pixelated;
   image-rendering: -moz-crisp-edges;
   image-rendering: crisp-edges;
+}
+.landing-prompt {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-family: 'Press Start 2P', monospace;
+  color: #ffffff;
+  font-size: 1rem;
+  text-shadow: 3px 3px 0 #2e222f;
+  pointer-events: none;
+  animation: prompt-blink 1.4s steps(2, end) infinite;
+}
+@keyframes prompt-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
 }
 .inn-hotspot {
   all: unset;
