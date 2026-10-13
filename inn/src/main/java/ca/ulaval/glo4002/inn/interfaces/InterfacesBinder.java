@@ -1,10 +1,11 @@
-package ca.ulaval.glo4002.inn.interfaces.rest;
+package ca.ulaval.glo4002.inn.interfaces;
 
+import ca.ulaval.glo4002.inn.interfaces.rest.*;
 import org.glassfish.hk2.utilities.binding.AbstractBinder;
 
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.*;
 
-public class RestBinder extends AbstractBinder {
+public class InterfacesBinder extends AbstractBinder {
 
     @Override
     protected void configure() {

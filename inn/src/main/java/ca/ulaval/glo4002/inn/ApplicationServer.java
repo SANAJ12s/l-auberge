@@ -11,7 +11,7 @@ import org.slf4j.LoggerFactory;
 
 import ca.ulaval.glo4002.inn.application.ApplicationBinder;
 import ca.ulaval.glo4002.inn.infrastructure.InfrastructureBinder;
-import ca.ulaval.glo4002.inn.interfaces.rest.RestBinder;
+import ca.ulaval.glo4002.inn.interfaces.InterfacesBinder;
 
 public class ApplicationServer implements Runnable {
 
@@ -30,7 +30,7 @@ public class ApplicationServer implements Runnable {
         ResourceConfig packageConfig = new ResourceConfig().packages("ca.ulaval.glo4002.inn")
                 .register(ApplicationBinder.class)
                 .register(InfrastructureBinder.class)
-                .register(RestBinder.class)
+                .register(InterfacesBinder.class)
                 .register(JacksonFeature.withoutExceptionMappers());
         ServletContainer container = new ServletContainer(packageConfig);
         ServletHolder servletHolder = new ServletHolder(container);

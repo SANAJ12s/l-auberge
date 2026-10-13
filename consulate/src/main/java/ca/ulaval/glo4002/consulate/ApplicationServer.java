@@ -1,5 +1,8 @@
 package ca.ulaval.glo4002.consulate;
 
+import ca.ulaval.glo4002.consulate.application.ApplicationBinder;
+import ca.ulaval.glo4002.consulate.infrastructure.InfrastructureBinder;
+import ca.ulaval.glo4002.consulate.interfaces.InterfacesBinder;
 import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
 import org.eclipse.jetty.ee10.servlet.ServletHolder;
 import org.eclipse.jetty.server.Server;
@@ -24,6 +27,9 @@ public class ApplicationServer implements Runnable {
         ServletContextHandler contextHandler = new ServletContextHandler("/");
         server.setHandler(contextHandler);
         ResourceConfig packageConfig = new ResourceConfig().packages("ca.ulaval.glo4002.consulate")
+                .register(ApplicationBinder.class)
+                .register(InfrastructureBinder.class)
+                .register(InterfacesBinder.class)
                 .register(JacksonFeature.withoutExceptionMappers());
         ServletContainer container = new ServletContainer(packageConfig);
         ServletHolder servletHolder = new ServletHolder(container);
