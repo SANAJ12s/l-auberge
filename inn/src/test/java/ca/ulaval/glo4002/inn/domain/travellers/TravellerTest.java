@@ -113,7 +113,8 @@ class TravellerTest {
         traveller.addStay(stay);
         when(stay.isActive()).thenReturn(true);
         when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
-        when(pantry.sendFoodToOccupant(A_FOOD_TYPE, A_QUANTITY)).thenReturn(0);
+        when(pantry.sendFoodToOccupant(any(), anyInt())).thenAnswer(invocation -> invocation.getArgument(1));
+        when(pantry.sendFoodToOccupant(eq(A_FOOD_TYPE), anyInt())).thenReturn(0);
 
         traveller.serveTraveller(pantry, A_NIGHT);
 
