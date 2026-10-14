@@ -30,5 +30,6 @@ public class RestBinder extends AbstractBinder {
         bindAsContract(StayMapper.class);
         bindAsContract(TravellerMapper.class);
         bindAsContract(SubscriptionMapper.class);
+        bindAsContract(LastNightSummaryMapper.class);
     }
 }

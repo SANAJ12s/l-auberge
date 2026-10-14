@@ -2,11 +2,9 @@ package ca.ulaval.glo4002.inn.interfaces.rest;
 
 import ca.ulaval.glo4002.inn.application.InnService;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.NightResponse;
+import ca.ulaval.glo4002.inn.interfaces.rest.mappers.LastNightSummaryMapper;
 import jakarta.inject.Inject;
-import jakarta.ws.rs.Consumes;
-import jakarta.ws.rs.POST;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
@@ -16,10 +14,12 @@ import jakarta.ws.rs.core.Response;
 public class NightResource {
 
     private final InnService innService;
+    private final LastNightSummaryMapper mapper;
 
     @Inject
-    public NightResource(InnService innService) {
+    public NightResource(InnService innService, LastNightSummaryMapper mapper) {
         this.innService = innService;
+        this.mapper = mapper;
     }
 
     @POST
@@ -28,4 +28,10 @@ public class NightResource {
         return Response.ok(new NightResponse(newCurrentNight)).build();
     }
 
+    @GET
+    @Path("/last")
+    public Response getLastExecutedNight() {
+        LastNightSummary lastNight = innService.getLastNight();
+        return Response.ok(mapper.toResponse(lastNight)).build();
+    }
 }

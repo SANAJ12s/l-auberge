@@ -9,6 +9,9 @@ import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummarySnapshotter;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
@@ -16,6 +19,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
+import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -45,6 +49,11 @@ class InnTest {
     private static final List<Subscription> A_SUBSCRIPTION_LIST = List.of(A_SUBSCRIPTION);
     private static final Rooms ANY_ROOMS = new Rooms();
     private static final RejectedRooms ANY_REJECTED_ROOMS = new RejectedRooms();
+    private static final Departures ANY_DEPARTURES = new Departures();
+    private static final Servings ANY_SERVINGS = new Servings();
+    private static final LastNightSummary A_SUMMARY = new LastNightSummary(FIRST_NIGHT, ANY_SERVINGS, ANY_DEPARTURES);
+
+    private Inn inn;
 
     @Mock
     private Pantry pantry;
@@ -54,11 +63,12 @@ class InnTest {
     private Action anAction;
     @Mock
     private Action anotherAction;
-    private Inn inn;
+    @Mock
+    private LastNightSummarySnapshotter snapshoter;
 
     @BeforeEach
     void setUp() {
-        inn = new Inn(A_NIGHT, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, travellers);
+        inn = new Inn(A_NIGHT, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, travellers, snapshoter);
     }
 
     @Test
@@ -70,7 +80,7 @@ class InnTest {
 
     @Test
     void whenExecuteNight_thenNightNumberIncrements() {
-        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, travellers);
+        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, ANY_ROOMS, ANY_REJECTED_ROOMS, travellers, snapshoter);
 
         int night1 = innFirstNight.executeNight();
         int night2 = innFirstNight.executeNight();
@@ -125,7 +135,7 @@ class InnTest {
 
         InOrder inOrder = inOrder(anAction, travellers);
         inOrder.verify(anAction).execute(any());
-        inOrder.verify(travellers).welcomeWaitingTravellers(THE_NEXT_NIGHT);
+        inOrder.verify(travellers).welcomeWaitingTravellers(THE_NEXT_NIGHT, ANY_DEPARTURES);
     }
 
     @Test
@@ -133,10 +143,11 @@ class InnTest {
         inn.executeNight();
 
         InOrder inOrder = inOrder(travellers, pantry);
-        inOrder.verify(travellers).welcomeWaitingTravellers(THE_NEXT_NIGHT);
+        inOrder.verify(travellers).welcomeWaitingTravellers(THE_NEXT_NIGHT, ANY_DEPARTURES);
         inOrder.verify(pantry).stockDeliveries(THE_NEXT_NIGHT);
         inOrder.verify(pantry).discardExpired(THE_NEXT_NIGHT);
-        inOrder.verify(travellers).checkoutOccupants(THE_NEXT_NIGHT, ANY_ROOMS);
+        inOrder.verify(travellers).serveOccupants(pantry, THE_NEXT_NIGHT);
+        inOrder.verify(travellers).checkoutOccupants(THE_NEXT_NIGHT, ANY_ROOMS, ANY_DEPARTURES);
         inOrder.verify(travellers).billOccupants(THE_NEXT_NIGHT);
     }
 
@@ -171,4 +182,21 @@ class InnTest {
 
         assertEquals(A_SUBSCRIPTION_LIST, subscriptions);
     }
+
+    @Test
+    void whenSnapshotLastNightSummary_thenDeligateToLastNightSummarySnapshoter() {
+        inn.snapshotLastNightSummary();
+
+        verify(snapshoter).snapshotLastNightSummary();
+    }
+
+    @Test
+    void whenSnapshotLastNightSummary_thenReturnNightSummarySnapshot() {
+        when(snapshoter.snapshotLastNightSummary()).thenReturn(A_SUMMARY);
+
+        LastNightSummary summary = inn.snapshotLastNightSummary();
+
+        assertEquals(A_SUMMARY, summary);
+    }
+
 }
