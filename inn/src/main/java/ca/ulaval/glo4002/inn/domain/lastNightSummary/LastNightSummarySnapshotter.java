@@ -7,15 +7,15 @@ public class LastNightSummarySnapshotter {
 
     private final Pantry pantry;
     private final Departures departures;
-    private final int currentNight;
+
 
     public LastNightSummarySnapshotter(Pantry pantry, Departures departures, int currentNight) {
         this.pantry = pantry;
         this.departures = departures;
-        this.currentNight = currentNight;
+
     }
 
-    public LastNightSummary snapshotLastNightSummary() {
+    public LastNightSummary snapshotLastNightSummary(int currentNight) {
         Servings servingsSnapshot = new Servings();
         pantry.addServingSnapshot(servingsSnapshot);
         Departures departuresSnapshot = new Departures();

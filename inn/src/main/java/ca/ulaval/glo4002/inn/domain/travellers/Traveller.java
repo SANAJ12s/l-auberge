@@ -146,8 +146,11 @@ public class Traveller {
     public void finishStayEarly(int night) {
         Stay stay = findStaySpentAt(night);
         if (stay != null) {
+            boolean stayWasAlreadyCompletingTonight = stay.getLastNight().night() == night;
             stay.endStayEarly(night);
-            departure = new Departure(existanceNumber, Cause.UNDERFED);
+            if (!stayWasAlreadyCompletingTonight) {
+                departure = new Departure(existanceNumber, Cause.UNDERFED);
+            }
         }
     }
 

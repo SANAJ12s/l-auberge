@@ -66,7 +66,7 @@ public class Inn {
     }
 
     public LastNightSummary snapshotLastNightSummary() {
-        return lastNightSummarySnapshoter.snapshotLastNightSummary();
+        return lastNightSummarySnapshoter.snapshotLastNightSummary(currentNight);
     }
 
     private void processConsequences() {

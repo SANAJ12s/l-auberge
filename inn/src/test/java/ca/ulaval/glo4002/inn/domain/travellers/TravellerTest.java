@@ -8,8 +8,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.LastNight;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -113,6 +115,7 @@ class TravellerTest {
         traveller.addStay(stay);
         when(stay.isActive()).thenReturn(true);
         when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
+        when(stay.getLastNight()).thenReturn(new LastNight(A_NIGHT + 1));
         when(pantry.sendFoodToOccupant(any(), anyInt())).thenAnswer(invocation -> invocation.getArgument(1));
         when(pantry.sendFoodToOccupant(eq(A_FOOD_TYPE), anyInt())).thenReturn(0);
 
@@ -122,9 +125,24 @@ class TravellerTest {
     }
 
     @Test
+    void givenStayAlreadyCompletingTonight_whenUnderfed_thenDepartureCauseStaysCompleted() {
+        traveller.addStay(stay);
+        traveller.resetDeparture();
+        when(stay.isActive()).thenReturn(true);
+        when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
+        when(stay.getLastNight()).thenReturn(new LastNight(A_NIGHT));
+        when(pantry.sendFoodToOccupant(any(), anyInt())).thenReturn(0);
+
+        traveller.serveTraveller(pantry, A_NIGHT);
+
+        assertEquals(Cause.STAY_COMPLETED, traveller.getDeparture().cause());
+    }
+
+    @Test
     void givenStaySpentTonight_whenFinishingStayEarly_thenStayIsEnded() {
         traveller.addStay(stay);
         when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
+        when(stay.getLastNight()).thenReturn(new LastNight(A_NIGHT + 1));
 
         traveller.finishStayEarly(A_NIGHT);
 

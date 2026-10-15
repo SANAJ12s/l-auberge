@@ -187,12 +187,12 @@ class InnTest {
     void whenSnapshotLastNightSummary_thenDeligateToLastNightSummarySnapshoter() {
         inn.snapshotLastNightSummary();
 
-        verify(snapshoter).snapshotLastNightSummary();
+        verify(snapshoter).snapshotLastNightSummary(A_NIGHT);
     }
 
     @Test
     void whenSnapshotLastNightSummary_thenReturnNightSummarySnapshot() {
-        when(snapshoter.snapshotLastNightSummary()).thenReturn(A_SUMMARY);
+        when(snapshoter.snapshotLastNightSummary(A_NIGHT)).thenReturn(A_SUMMARY);
 
         LastNightSummary summary = inn.snapshotLastNightSummary();
 

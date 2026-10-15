@@ -16,7 +16,6 @@ public class Stay {
     private LastNight lastNight;
     private RefusalReason refusalReason;
     private Piece totalBilledAmount;
-    private boolean endedEarly;
 
     public Stay(Status status, ReservedAtNight reservedAtNight, RoomPackage roomPackage,
             StayDuration stayDuration, RoomNumber roomNumber, RefusalReason refusalReason) {
@@ -124,10 +123,7 @@ public class Stay {
     }
 
     public boolean endsAt(int night) {
-        if (endedEarly) {
-            return isActive() && lastNight.night() <= night;
-        }
-        return isActive() && lastNight.night() < night;
+        return isActive() && lastNight.night() <= night;
     }
 
     public boolean hasSpentNight(int night) {
@@ -144,6 +140,5 @@ public class Stay {
 
     public void endStayEarly(int night) {
         lastNight = new LastNight(night);
-        endedEarly = true;
     }
 }

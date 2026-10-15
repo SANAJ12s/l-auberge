@@ -1,5 +1,6 @@
 package ca.ulaval.glo4002.inn.domain.lastNightSummary;
 
+import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -10,6 +11,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
 import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
+
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -22,6 +24,7 @@ public class LastNightSummarySnapshotterTest {
     private static final Departures ANY_DEPARTURES = new Departures();
     private static final Servings ANY_SERVINGS = new Servings();
     private static final int A_NIGHT = 67;
+    private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, ANY_SERVINGS, ANY_DEPARTURES);
 
     @Mock
     Pantry pantry;
@@ -35,26 +38,17 @@ public class LastNightSummarySnapshotterTest {
 
     @Test
     void whensnapshotLastNightSummary_thenPantryAddsServingsToSnapshot() {
-        lastNightSummarySnapshotter.snapshotLastNightSummary();
+        lastNightSummarySnapshotter.snapshotLastNightSummary(A_NIGHT);
 
         verify(pantry).addServingSnapshot(ANY_SERVINGS);
     }
 
     @Test
     void whensnapshotLastNightSummary_thenReturnLastNightSummary() {
-        Serving aServing = new Serving(new ExistanceNumber("1"), FoodType.MEAT, 2, 2);
-        doAnswer(invocation -> {
-            Servings snapshot = invocation.getArgument(0);
-            snapshot.add(aServing);
-            return null;
-        }).when(pantry).addServingSnapshot(any());
 
-        LastNightSummary summary = lastNightSummarySnapshotter.snapshotLastNightSummary();
+        LastNightSummary summary = lastNightSummarySnapshotter.snapshotLastNightSummary(A_NIGHT);
 
-        Servings expectedServings = new Servings();
-        expectedServings.add(aServing);
-        LastNightSummary expectedSummary = new LastNightSummary(A_NIGHT, expectedServings, ANY_DEPARTURES);
-        assertEquals(expectedSummary, summary);
+        assertEquals(A_SUMMARY, summary);
     }
 
 }
