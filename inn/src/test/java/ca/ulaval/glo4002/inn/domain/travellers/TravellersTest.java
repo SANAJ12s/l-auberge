@@ -1,11 +1,15 @@
 package ca.ulaval.glo4002.inn.domain.travellers;
 
+import java.util.List;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
+import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomCapacity;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
@@ -24,12 +28,13 @@ import ca.ulaval.glo4002.inn.domain.travellers.stays.StayDuration;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class TravellersTest {
 
     private static final ExistanceNumber UNUSED_EXISTANCE_NUMBER = new ExistanceNumber("EX-6769-P");
+    private static final ExistanceNumber ANOTHER_EXISTANCE_NUMBER = new ExistanceNumber("EX-1234-A");
     private static final int A_NIGHT = 5;
     private static final ReservedAtNight A_RESERVATION_NIGHT = new ReservedAtNight(A_NIGHT - 1);
     private static final StayDuration A_STAY_DURATION = new StayDuration(3);
@@ -38,13 +43,21 @@ class TravellersTest {
     private static final RoomCapacity A_ROOM_CAPACITY = new RoomCapacity(2);
     private static final Ambiance AN_AMBIANCE = new Ambiance(Atmosphere.HUMID, Gravity.HEAVY, Temperature.COLD);
     private static final TravellerName A_TRAVELLER_NAME = new TravellerName("Aliqua");
+    private static final TravellerName A_NAME_LATER_IN_ALPHABET = new TravellerName("Zeta");
     private static final RefusalReason NO_REFUSAL_REASON = null;
+    private static final Departures ANY_DEPARTURES = new Departures();
 
     @Mock
     Traveller traveller;
 
     @Mock
+    Traveller anotherTraveller;
+
+    @Mock
     ExistanceNumber existanceNumber;
+
+    @Mock
+    Pantry pantry;
 
     Travellers travellers;
 
@@ -110,7 +123,7 @@ class TravellersTest {
         when(traveller.findStayStartingAt(A_NIGHT)).thenReturn(stay);
         travellers.createTraveller(traveller);
 
-        travellers.welcomeWaitingTravellers(A_NIGHT);
+        travellers.welcomeWaitingTravellers(A_NIGHT, ANY_DEPARTURES);
 
         assertEquals(Status.ACTIVE, stay.getStatus());
     }
@@ -133,7 +146,7 @@ class TravellersTest {
         travellers.createTraveller(traveller);
         Rooms rooms = roomsWithTheTravellerAsOccupant();
 
-        travellers.checkoutOccupants(A_NIGHT, rooms);
+        travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES);
 
         assertEquals(Status.ENDED, stay.getStatus());
     }
@@ -145,7 +158,7 @@ class TravellersTest {
         travellers.createTraveller(traveller);
         Rooms rooms = roomsWithTheTravellerAsOccupant();
 
-        travellers.checkoutOccupants(A_NIGHT, rooms);
+        travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES);
 
         assertTrue(rooms.get(A_ROOM_NUMBER).isEmpty());
     }
@@ -155,9 +168,43 @@ class TravellersTest {
         travellers.createTraveller(traveller);
         Rooms rooms = roomsWithTheTravellerAsOccupant();
 
-        travellers.checkoutOccupants(A_NIGHT, rooms);
+        travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES);
 
         assertFalse(rooms.get(A_ROOM_NUMBER).isEmpty());
+    }
+
+    @Test
+    void whenServeOccupants_thenPreviousServingsAreCleared() {
+        travellers.createTraveller(traveller);
+
+        travellers.serveOccupants(pantry, A_NIGHT);
+
+        verify(pantry).clearServings();
+    }
+
+    @Test
+    void givenTravellerWithRoomPackage_whenServeOccupants_thenTravellerIsServed() {
+        when(traveller.getCurrentRoomPackage()).thenReturn(A_ROOM_PACKAGE);
+        travellers.createTraveller(traveller);
+
+        travellers.serveOccupants(pantry, A_NIGHT);
+
+        verify(traveller).serveTraveller(pantry, A_NIGHT);
+    }
+
+    @Test
+    void givenTravellersWithSameRoomPackage_whenOrderByRoomPackage_thenTheyAreOrderedByName() {
+        when(traveller.getCurrentRoomPackage()).thenReturn(A_ROOM_PACKAGE);
+        when(traveller.getTravellerName()).thenReturn(A_TRAVELLER_NAME);
+        when(anotherTraveller.getExistanceNumber()).thenReturn(ANOTHER_EXISTANCE_NUMBER);
+        when(anotherTraveller.getCurrentRoomPackage()).thenReturn(A_ROOM_PACKAGE);
+        when(anotherTraveller.getTravellerName()).thenReturn(A_NAME_LATER_IN_ALPHABET);
+        travellers.createTraveller(anotherTraveller);
+        travellers.createTraveller(traveller);
+
+        List<Traveller> orderedTravellers = travellers.orderByRoomPackage();
+
+        assertEquals(List.of(traveller, anotherTraveller), orderedTravellers);
     }
 
     private Stay aStay(Status status) {

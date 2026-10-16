@@ -3,6 +3,8 @@ package ca.ulaval.glo4002.inn.domain;
 import java.util.ArrayList;
 import java.util.List;
 
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummarySnapshotter;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
@@ -11,6 +13,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
+import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
 
 public class Inn {
 
@@ -20,14 +23,19 @@ public class Inn {
     private final RejectedRooms rejectedRooms;
     private final Travellers travellers;
     private final List<Action> pendingActions;
+    private final Departures departures = new Departures();
+    private LastNightSummary lastNightSummary;
+    private LastNightSummarySnapshotter lastNightSummarySnapshoter;
 
-    public Inn(int currentNight, Pantry pantry, Rooms rooms, RejectedRooms rejectedRooms, Travellers travellers) {
+    public Inn(int currentNight, Pantry pantry, Rooms rooms, RejectedRooms rejectedRooms, Travellers travellers,
+            LastNightSummarySnapshotter lastNightSummarySnapshoter) {
         this.currentNight = currentNight;
         this.pantry = pantry;
         this.rooms = rooms;
         this.travellers = travellers;
         this.pendingActions = new ArrayList<>();
         this.rejectedRooms = rejectedRooms;
+        this.lastNightSummarySnapshoter = lastNightSummarySnapshoter;
     }
 
     public Inn() {
@@ -37,6 +45,7 @@ public class Inn {
         this.travellers = new Travellers();
         this.pendingActions = new ArrayList<>();
         this.rejectedRooms = new RejectedRooms();
+        this.lastNightSummarySnapshoter = new LastNightSummarySnapshotter(pantry, departures, currentNight);
     }
 
     public int getCurrentNight() {
@@ -44,6 +53,8 @@ public class Inn {
     }
 
     public int executeNight() {
+        lastNightSummary = snapshotLastNightSummary();
+
         currentNight++;
         ActionContext context = new ActionContext(currentNight, pantry, rooms, rejectedRooms, travellers);
         for (Action action : pendingActions) {
@@ -54,11 +65,16 @@ public class Inn {
         return currentNight;
     }
 
+    public LastNightSummary snapshotLastNightSummary() {
+        return lastNightSummarySnapshoter.snapshotLastNightSummary(currentNight);
+    }
+
     private void processConsequences() {
-        travellers.welcomeWaitingTravellers(currentNight);
+        travellers.welcomeWaitingTravellers(currentNight, departures);
         pantry.stockDeliveries(currentNight);
         pantry.discardExpired(currentNight);
-        travellers.checkoutOccupants(currentNight, rooms);
+        travellers.serveOccupants(pantry, currentNight);
+        travellers.checkoutOccupants(currentNight, rooms, departures);
         travellers.billOccupants(currentNight);
     }
 
@@ -89,4 +105,9 @@ public class Inn {
     public Traveller getTraveller(ExistanceNumber existanceNumber) {
         return travellers.findTraveller(existanceNumber);
     }
+
+    public LastNightSummary getLastNightSummary() {
+        return lastNightSummary;
+    }
+
 }

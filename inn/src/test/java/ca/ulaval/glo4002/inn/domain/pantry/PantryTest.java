@@ -10,10 +10,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class PantryTest {
@@ -21,6 +24,7 @@ public class PantryTest {
     private static final FoodType A_FOOD_TYPE = FoodType.MEAT;
     private static final FoodType ANOTHER_FOOD_TYPE = FoodType.PLANT;
     private static final int A_QUANTITY = 20;
+    private static final int A_RECEIVED_QUANTITY = 15;
     private static final int A_NIGHT_ORDERED = 67;
     private static final int A_DELIVERY_NIGHT = 256;
 
@@ -45,6 +49,9 @@ public class PantryTest {
     private static final List<ProcessedOrder> EMPTY_ORDER_LIST = List.of();
     private static final List<Subscription> EMPTY_SUBSCRIPTION_LIST = List.of();
 
+    private static final ExistanceNumber AN_EXISTANCE_NUMBER = new ExistanceNumber("EX-4417-Q");
+    private static final Serving A_SERVING = new Serving(AN_EXISTANCE_NUMBER, A_FOOD_TYPE, A_QUANTITY,
+            A_RECEIVED_QUANTITY);
     @Mock
     private FoodReserve aFoodReserve;
     @Mock
@@ -238,4 +245,51 @@ public class PantryTest {
         verify(aFoodReserve).discardExpired(A_DELIVERY_NIGHT);
         verify(anotherFoodReserve).discardExpired(A_DELIVERY_NIGHT);
     }
+
+    @Test
+    void whenSendingFoodToOccupant_thenReturnsQuantitySentByTheReserveOfThatFoodType() {
+        when(aFoodReserve.sendFoodToOccupant(A_QUANTITY)).thenReturn(A_RECEIVED_QUANTITY);
+
+        int receivedQuantity = pantry.sendFoodToOccupant(A_FOOD_TYPE, A_QUANTITY);
+
+        assertEquals(A_RECEIVED_QUANTITY, receivedQuantity);
+    }
+
+    @Test
+    void whenSendingFoodToOccupant_thenOtherReservesAreNotUsed() {
+        pantry.sendFoodToOccupant(A_FOOD_TYPE, A_QUANTITY);
+
+        verify(anotherFoodReserve, never()).sendFoodToOccupant(anyInt());
+    }
+
+    @Test
+    void givenServingAdded_whenTakingServingSnapshot_thenSnapshotContainsServing() {
+        pantry.addServings(A_SERVING);
+        Servings snapshot = new Servings();
+
+        pantry.addServingSnapshot(snapshot);
+
+        assertTrue(snapshot.contains(A_SERVING));
+    }
+
+    @Test
+    void givenServingAdded_whenClearingServings_thenSnapshotIsEmpty() {
+        pantry.addServings(A_SERVING);
+        pantry.clearServings();
+        Servings snapshot = new Servings();
+
+        pantry.addServingSnapshot(snapshot);
+
+        assertTrue(snapshot.isEmpty());
+    }
+
+    @Test
+    void givenNoServing_whenTakingServingSnapshot_thenSnapshotIsEmpty() {
+        Servings snapshot = new Servings();
+
+        pantry.addServingSnapshot(snapshot);
+
+        assertTrue(snapshot.isEmpty());
+    }
+
 }

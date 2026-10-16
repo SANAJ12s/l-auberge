@@ -7,6 +7,9 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
+
 public class Pantry {
 
     private static final int PLANT_MAX_CAPACITY = 40;
@@ -16,6 +19,7 @@ public class Pantry {
     private final List<ProcessedOrder> orders;
     private final List<Subscription> subscriptions;
     private final Map<FoodType, FoodReserve> foodReserves;
+    private final Servings servings = new Servings();
 
     public Pantry(Map<FoodType, FoodReserve> foodReserves, List<ProcessedOrder> orders,
             List<Subscription> subscriptions) {
@@ -92,5 +96,23 @@ public class Pantry {
             }
         }
         return false;
+    }
+
+    public int sendFoodToOccupant(FoodType foodType, int quantity) {
+        return foodReserves.get(foodType).sendFoodToOccupant(quantity);
+    }
+
+    public void addServings(Serving serving) {
+        servings.add(serving);
+    }
+
+    public void clearServings() {
+        servings.clear();
+    }
+
+    public void addServingSnapshot(Servings servingsSnapshot) {
+        if (servings != null) {
+            servingsSnapshot.addAll(servings);
+        }
     }
 }
