@@ -30,9 +30,7 @@ public class StayResource {
 
     @POST
     public Response bookStay(StayRequest stayRequest) {
-        Traveller traveller = travellerMapper.toDomain(stayRequest);
-
-        DemandStayAction demandStayAction = stayMapper.toAction(traveller, stayRequest);
+        DemandStayAction demandStayAction = stayMapper.toAction(stayRequest);
         innService.configureStay(demandStayAction);
 
         return Response.accepted().build();

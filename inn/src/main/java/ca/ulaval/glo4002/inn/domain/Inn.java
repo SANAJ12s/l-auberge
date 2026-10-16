@@ -11,6 +11,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
+import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundException;
 
 public class Inn {
 
@@ -87,6 +88,10 @@ public class Inn {
     }
 
     public Traveller getTraveller(ExistanceNumber existanceNumber) {
-        return travellers.findTraveller(existanceNumber);
+        Traveller traveller = travellers.findTraveller(existanceNumber);
+        if (traveller == null) {
+            throw new TravellerNotFoundException(existanceNumber.toString());
+        }
+        return traveller;
     }
 }

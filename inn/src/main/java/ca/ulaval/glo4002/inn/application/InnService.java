@@ -107,10 +107,6 @@ public class InnService {
     public Traveller getTraveller(String existenceNumber) {
         Inn inn = repository.getInn();
         ExistanceNumber number = new ExistanceNumber(existenceNumber);
-        Traveller traveller = inn.getTraveller(number);
-        if (traveller == null) {
-            throw new TravellerNotFoundException(existenceNumber);
-        }
-        return traveller;
+        return inn.getTraveller(number);
     }
 }
