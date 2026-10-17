@@ -6,10 +6,14 @@ import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.List;
 
 public class SQLiteDatabaseInitializer {
 
-    private static final String SCHEMA_RESOURCE = "/sqlite/schema.sql";
+    private static final List<String> SCHEMA_RESOURCES = List.of(
+            "/sqlite/schema/01-pantry.sql",
+            "/sqlite/schema/02-inn.sql",
+            "/sqlite/schema/03-processed-orders.sql");
 
     private final SQLiteConnectionFactory connectionFactory;
 
@@ -20,28 +24,43 @@ public class SQLiteDatabaseInitializer {
     public void initialize() {
         try (Connection connection = connectionFactory.openConnection();
                 Statement statement = connection.createStatement()) {
-            executeQueries(statement, loadSchema());
+
+            for (String schemaResource : SCHEMA_RESOURCES) {
+                executeQueries(statement, loadSchema(schemaResource));
+            }
 
         } catch (SQLException exception) {
-            throw new IllegalStateException("Unable to initialize SQLite database", exception);
+            throw new IllegalStateException(
+                    "Unable to initialize SQLite database",
+                    exception);
         }
     }
 
     private void executeQueries(Statement statement, String queries) throws SQLException {
         for (String query : queries.split(";")) {
             String queryTrim = query.trim();
-            statement.execute(queryTrim);
+            if (!queryTrim.isEmpty()) {
+                statement.execute(queryTrim);
+            }
         }
     }
 
-    private String loadSchema() {
-        try (InputStream schema = SQLiteDatabaseInitializer.class.getResourceAsStream(SCHEMA_RESOURCE)) {
+    private String loadSchema(String schemaResource) {
+        try (InputStream schema = SQLiteDatabaseInitializer.class.getResourceAsStream(schemaResource)) {
+
             if (schema == null) {
-                throw new IllegalStateException("SQLite schema resource not found");
+                throw new IllegalStateException(
+                        "SQLite schema resource not found: " + schemaResource);
             }
-            return new String(schema.readAllBytes(), StandardCharsets.UTF_8);
+
+            return new String(
+                    schema.readAllBytes(),
+                    StandardCharsets.UTF_8);
+
         } catch (IOException exception) {
-            throw new IllegalStateException("Unable to read SQLite schema", exception);
+            throw new IllegalStateException(
+                    "Unable to read SQLite schema",
+                    exception);
         }
     }
 }
