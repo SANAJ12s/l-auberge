@@ -27,6 +27,24 @@ public class Subscription {
         this.nextDeliveryNight = executionNight + period;
     }
 
+    public Subscription(
+            String name,
+            FoodType foodType,
+            int quantity,
+            int period,
+            SubscriptionStatus status,
+            String refusalReason,
+            Integer nextDeliveryNight) {
+
+        this.name = name;
+        this.foodType = foodType;
+        this.quantity = quantity;
+        this.period = period;
+        this.status = status;
+        this.refusalReason = refusalReason;
+        this.nextDeliveryNight = nextDeliveryNight;
+    }
+
     public Integer getNextDeliveryNight() {
         return nextDeliveryNight;
     }

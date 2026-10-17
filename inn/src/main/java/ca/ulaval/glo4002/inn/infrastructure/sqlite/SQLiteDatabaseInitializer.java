@@ -13,7 +13,10 @@ public class SQLiteDatabaseInitializer {
     private static final List<String> SCHEMA_RESOURCES = List.of(
             "/sqlite/schema/01-pantry.sql",
             "/sqlite/schema/02-inn.sql",
-            "/sqlite/schema/03-processed-orders.sql");
+            "/sqlite/schema/03-processed-orders.sql",
+            "/sqlite/schema/04-food-reserves.sql",
+            "/sqlite/schema/05-shipments.sql",
+            "/sqlite/schema/06-subscriptions.sql");
 
     private final SQLiteConnectionFactory connectionFactory;
 
