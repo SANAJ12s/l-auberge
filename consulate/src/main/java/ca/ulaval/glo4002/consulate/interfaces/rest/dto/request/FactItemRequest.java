@@ -13,8 +13,7 @@ public class FactItemRequest {
             @JsonProperty(value = "type", required = true) String type,
             @JsonProperty(value = "existenceNumber", required = true) String existenceNumber,
             @JsonProperty(value = "dimension", required = true) String dimension,
-            @JsonProperty(value = "massKg", required = true) int massKg
-    ) {
+            @JsonProperty(value = "massKg", required = true) int massKg) {
         this.type = type;
         this.existenceNumber = existenceNumber;
         this.dimension = dimension;
@@ -23,8 +22,7 @@ public class FactItemRequest {
 
     public FactItemRequest(
             @JsonProperty(value = "type", required = true) String type,
-            @JsonProperty(value = "existenceNumber", required = true) String existenceNumber
-    ) {
+            @JsonProperty(value = "existenceNumber", required = true) String existenceNumber) {
         this.type = type;
         this.existenceNumber = existenceNumber;
     }

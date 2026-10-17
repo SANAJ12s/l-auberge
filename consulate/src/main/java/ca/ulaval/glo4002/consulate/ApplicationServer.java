@@ -1,8 +1,5 @@
 package ca.ulaval.glo4002.consulate;
 
-import ca.ulaval.glo4002.consulate.application.ApplicationBinder;
-import ca.ulaval.glo4002.consulate.infrastructure.InfrastructureBinder;
-import ca.ulaval.glo4002.consulate.interfaces.InterfacesBinder;
 import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
 import org.eclipse.jetty.ee10.servlet.ServletHolder;
 import org.eclipse.jetty.server.Server;
@@ -11,6 +8,10 @@ import org.glassfish.jersey.server.ResourceConfig;
 import org.glassfish.jersey.servlet.ServletContainer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import ca.ulaval.glo4002.consulate.application.ApplicationBinder;
+import ca.ulaval.glo4002.consulate.infrastructure.InfrastructureBinder;
+import ca.ulaval.glo4002.consulate.interfaces.InterfacesBinder;
 
 public class ApplicationServer implements Runnable {
 

@@ -3,6 +3,7 @@ package ca.ulaval.glo4002.consulate.application;
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateRepository;
 import ca.ulaval.glo4002.consulate.domain.NightLog;
+import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 import jakarta.inject.Inject;
 
 public class ConsulateService {
@@ -16,13 +17,25 @@ public class ConsulateService {
 
     public void addNightLog(NightLog newNightLog) {
         Consulate consulate = repository.getConsulate();
-        int lastNightrecieved = consulate.getLastNightLog().getNight();
-        int newNightrecieved = newNightLog.getNight();
-        if (lastNightrecieved >= newNightrecieved) {
-            throw new NightOutOfOrderException(lastNightrecieved, newNightLog.getNight());
-        }
+        // TODO: finish logic here...
+        // int lastNightRecieved = consulate.getLastNightLog().getNight();
+        // int newNightRecieved = newNightLog.getNight();
+        // if (lastNightRecieved >= newNightRecieved) {
+        // throw new NightOutOfOrderException(lastNightRecieved,
+        // newNightLog.getNight());
+        // }
         consulate.addNightLog(newNightLog);
         repository.save(consulate);
+    }
+
+    public PassageFile getCurrentPassageFile(String existenceNumber) {
+        Consulate consulate = repository.getConsulate();
+        return consulate.getCurrentPassageFile(existenceNumber);
+    }
+
+    public PassageFile getVisitPassageFile(String existenceNumber, int visit) {
+        Consulate consulate = repository.getConsulate();
+        return consulate.getVisitPassageFile(existenceNumber, visit);
     }
 
 }

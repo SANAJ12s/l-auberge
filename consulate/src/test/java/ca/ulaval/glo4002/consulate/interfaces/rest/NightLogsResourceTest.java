@@ -1,18 +1,19 @@
 package ca.ulaval.glo4002.consulate.interfaces.rest;
 
-import ca.ulaval.glo4002.consulate.application.ConsulateService;
-import ca.ulaval.glo4002.consulate.domain.Facts;
-import ca.ulaval.glo4002.consulate.domain.NightLog;
-import ca.ulaval.glo4002.consulate.interfaces.rest.dto.request.NightLogsRequest;
-import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.NightLogsMapper;
-import jakarta.ws.rs.core.Response;
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.List;
+import ca.ulaval.glo4002.consulate.application.ConsulateService;
+import ca.ulaval.glo4002.consulate.domain.Facts;
+import ca.ulaval.glo4002.consulate.domain.NightLog;
+import ca.ulaval.glo4002.consulate.interfaces.rest.dto.request.NightLogsRequest;
+import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.NightLogsMapper;
+import jakarta.ws.rs.core.Response;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.verify;
