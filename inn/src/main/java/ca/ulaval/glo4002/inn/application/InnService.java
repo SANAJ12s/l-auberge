@@ -4,6 +4,7 @@ import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.InnRepository;
+import ca.ulaval.glo4002.inn.domain.NoNightExecutedException;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
@@ -18,6 +19,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.DemandStayAction;
 import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundException;
+import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
 import jakarta.inject.Inject;
 
 public class InnService {
@@ -107,10 +109,14 @@ public class InnService {
     public Traveller getTraveller(String existenceNumber) {
         Inn inn = repository.getInn();
         ExistanceNumber number = new ExistanceNumber(existenceNumber);
-        Traveller traveller = inn.getTraveller(number);
-        if (traveller == null) {
-            throw new TravellerNotFoundException(existenceNumber);
+        return inn.getTraveller(number);
+    }
+
+    public LastNightSummary getLastNight() {
+        Inn inn = repository.getInn();
+        if (inn.getCurrentNight() == 0) {
+            throw new NoNightExecutedException();
         }
-        return traveller;
+        return inn.getLastNightSummary();
     }
 }

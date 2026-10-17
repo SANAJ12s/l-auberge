@@ -123,7 +123,7 @@ public class Stay {
     }
 
     public boolean endsAt(int night) {
-        return isActive() && lastNight.night() < night;
+        return isActive() && lastNight.night() <= night;
     }
 
     public boolean hasSpentNight(int night) {
@@ -136,5 +136,9 @@ public class Stay {
 
     public void setStatus(Status status) {
         this.status = status;
+    }
+
+    public void endStayEarly(int night) {
+        lastNight = new LastNight(night);
     }
 }

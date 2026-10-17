@@ -180,8 +180,9 @@
                     <sourceDirectories>
                         <sourceDirectory>${project.build.sourceDirectory}</sourceDirectory>
                     </sourceDirectories>
-                    <configLocation>/config/checkstyle.xml</configLocation>
-                    <suppressionsLocation>/config/checkstyle-suppressions.xml</suppressionsLocation>
+                    <configLocation>${maven.multiModuleProjectDirectory}/config/checkstyle.xml</configLocation>
+                    <suppressionsLocation>${maven.multiModuleProjectDirectory}/config/checkstyle-suppressions.xml</suppressionsLocation>
+                    <propertyExpansion>config_loc=${maven.multiModuleProjectDirectory}/config</propertyExpansion>
                     <consoleOutput>true</consoleOutput>
                     <failsOnError>true</failsOnError>
                     <linkXRef>false</linkXRef>
@@ -206,7 +207,7 @@
                     <java>
                         <eclipse>
                             <version>4.40</version>
-                            <file>config/spotless.xml</file>
+                            <file>${maven.multiModuleProjectDirectory}/config/spotless.xml</file>
                         </eclipse>
 
                         <importOrder>

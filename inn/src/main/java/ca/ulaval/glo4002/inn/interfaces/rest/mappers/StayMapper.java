@@ -6,10 +6,19 @@ import ca.ulaval.glo4002.inn.domain.travellers.actions.DemandStayAction;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StayRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.travellers.StayResponse;
+import jakarta.inject.Inject;
 
 public class StayMapper {
 
-    public DemandStayAction toAction(Traveller traveller, StayRequest stayRequest) {
+    private final TravellerMapper travellerMapper;
+
+    @Inject
+    public StayMapper(TravellerMapper travellerMapper) {
+        this.travellerMapper = travellerMapper;
+    }
+
+    public DemandStayAction toAction(StayRequest stayRequest) {
+        Traveller traveller = travellerMapper.toDomain(stayRequest);
         RoomPackage roomPackage = RoomPackage.fromString(stayRequest.roomPackage);
         int stayDuration = stayRequest.nights;
         return new DemandStayAction(traveller, roomPackage, stayDuration);

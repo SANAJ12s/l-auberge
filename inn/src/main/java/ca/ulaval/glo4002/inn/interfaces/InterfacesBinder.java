@@ -31,5 +31,6 @@ public class InterfacesBinder extends AbstractBinder {
         bindAsContract(StayMapper.class);
         bindAsContract(TravellerMapper.class);
         bindAsContract(SubscriptionMapper.class);
+        bindAsContract(LastNightSummaryMapper.class);
     }
 }

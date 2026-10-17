@@ -64,10 +64,10 @@ class StayTest {
     }
 
     @Test
-    void givenActiveStayEndingTonight_whenCheckingIfItsLastNight_thenHasNotEnded() {
+    void givenActiveStayEndingTonight_whenCheckingIfItsLastNight_thenHasEnded() {
         stay.setStatus(Status.ACTIVE);
 
-        assertFalse(stay.endsAt(THE_LAST_NIGHT));
+        assertTrue(stay.endsAt(THE_LAST_NIGHT));
     }
 
     @Test

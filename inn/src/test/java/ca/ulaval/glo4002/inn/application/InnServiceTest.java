@@ -9,8 +9,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ca.ulaval.glo4002.inn.domain.Inn;
-import ca.ulaval.glo4002.inn.domain.InnRepository;
+import ca.ulaval.glo4002.inn.domain.*;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
@@ -27,8 +28,9 @@ import ca.ulaval.glo4002.inn.domain.rooms.actions.ReconfigureRoomAction;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.*;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.DemandStayAction;
+import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -36,6 +38,8 @@ class InnServiceTest {
 
     private static final int A_NIGHT = 67;
     private static final int A_NUMBER = 67;
+    private static final int A_NON_ZERO_NIGHT = 67;
+    private static final int A_ZERO_NIGHT = 0;
 
     private static final FoodType A_FOOD_TYPE = FoodType.PLANT;
     private static final int A_QUANTITY = 7;
@@ -82,6 +86,9 @@ class InnServiceTest {
     private static final int A_NUMBER_OF_NIGHTS = 3;
     private static final DemandStayAction A_DEMAND_STAY_ACTION = new DemandStayAction(A_TRAVELLER, A_ROOM_PACKAGE,
             A_NUMBER_OF_NIGHTS);
+    private static final Departures ANY_DEPARTURES = new Departures();
+    private static final Servings ANY_SERVINGS = new Servings();
+    private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, ANY_SERVINGS, ANY_DEPARTURES);
 
     @Mock
     private InnRepository repository;
@@ -271,4 +278,31 @@ class InnServiceTest {
 
         assertEquals(A_TRAVELLER, traveller);
     }
+
+    @Test
+    void givenCurrentNightNotZero_whenGetLastNight_thenDelegateToInn() {
+        when(inn.getCurrentNight()).thenReturn(A_NON_ZERO_NIGHT);
+
+        service.getLastNight();
+
+        verify(inn).getCurrentNight();
+    }
+
+    @Test
+    void givenCurrentNightNotZero_whenGetLastNight_thenReturnsLastNightSummary() {
+        when(inn.getCurrentNight()).thenReturn(A_NON_ZERO_NIGHT);
+        when(inn.getLastNightSummary()).thenReturn(A_SUMMARY);
+
+        LastNightSummary summary = service.getLastNight();
+
+        assertEquals(A_SUMMARY, summary);
+    }
+
+    @Test
+    void givenCurrentNightZero_whenGetLastNight_thenThrowNoNightExecutedException() {
+        when(inn.getCurrentNight()).thenReturn(A_ZERO_NIGHT);
+
+        assertThrows(NoNightExecutedException.class, () -> service.getLastNight());
+    }
+
 }
