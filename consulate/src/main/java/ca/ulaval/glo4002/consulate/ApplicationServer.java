@@ -1,5 +1,8 @@
 package ca.ulaval.glo4002.consulate;
 
+import ca.ulaval.glo4002.consulate.application.dimensions.DimensionEntryRulesService;
+import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
+import ca.ulaval.glo4002.consulate.interfaces.rest.DimensionEntryRulesResource;
 import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
 import org.eclipse.jetty.ee10.servlet.ServletHolder;
 import org.eclipse.jetty.server.Server;
@@ -23,8 +26,15 @@ public class ApplicationServer implements Runnable {
         Server server = new Server(PORT);
         ServletContextHandler contextHandler = new ServletContextHandler("/");
         server.setHandler(contextHandler);
-        ResourceConfig packageConfig = new ResourceConfig().packages("ca.ulaval.glo4002.consulate")
-                .register(JacksonFeature.withoutExceptionMappers());
+        DimensionEntryRules dimensionEntryRules = new DimensionEntryRules();
+
+        DimensionEntryRulesService entryRulesService =
+                new DimensionEntryRulesService(dimensionEntryRules);
+
+        ResourceConfig packageConfig = new ResourceConfig()
+                .packages("ca.ulaval.glo4002.consulate")
+                .register(JacksonFeature.withoutExceptionMappers())
+                .register(new DimensionEntryRulesResource(entryRulesService));
         ServletContainer container = new ServletContainer(packageConfig);
         ServletHolder servletHolder = new ServletHolder(container);
 
