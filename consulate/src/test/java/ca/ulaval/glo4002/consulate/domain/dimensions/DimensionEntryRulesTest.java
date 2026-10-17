@@ -1,10 +1,10 @@
 package ca.ulaval.glo4002.consulate.domain.dimensions;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -22,8 +22,7 @@ class DimensionEntryRulesTest {
 
     @Test
     void givenNoRulesWhenGettingEffectiveRulesThenReturnsEmpty() {
-        Optional<EntryRules> result =
-                dimensionEntryRules.getEffectiveRules(SALARIA);
+        Optional<EntryRules> result = dimensionEntryRules.getEffectiveRules(SALARIA);
 
         assertTrue(result.isEmpty());
     }
@@ -46,8 +45,7 @@ class DimensionEntryRulesTest {
 
         assertSame(
                 rules,
-                dimensionEntryRules.getEffectiveRules(SALARIA).orElseThrow()
-        );
+                dimensionEntryRules.getEffectiveRules(SALARIA).orElseThrow());
     }
 
     @Test
@@ -62,8 +60,7 @@ class DimensionEntryRulesTest {
 
         assertSame(
                 lastRules,
-                dimensionEntryRules.getEffectiveRules(SALARIA).orElseThrow()
-        );
+                dimensionEntryRules.getEffectiveRules(SALARIA).orElseThrow());
     }
 
     @Test
@@ -78,8 +75,7 @@ class DimensionEntryRulesTest {
 
         assertSame(
                 initialRules,
-                dimensionEntryRules.getEffectiveRules(SALARIA).orElseThrow()
-        );
+                dimensionEntryRules.getEffectiveRules(SALARIA).orElseThrow());
     }
 
     @Test
@@ -93,8 +89,7 @@ class DimensionEntryRulesTest {
 
         dimensionEntryRules.applyPendingRules();
 
-        EntryRules effectiveRules =
-                dimensionEntryRules.getEffectiveRules(SALARIA).orElseThrow();
+        EntryRules effectiveRules = dimensionEntryRules.getEffectiveRules(SALARIA).orElseThrow();
 
         assertEquals(6, effectiveRules.getEntryQuota());
         assertEquals(new BigDecimal("300.00"), effectiveRules.getCrossingFee());
@@ -113,13 +108,10 @@ class DimensionEntryRulesTest {
         assertAll(
                 () -> assertSame(
                         salariaRules,
-                        dimensionEntryRules.getEffectiveRules(SALARIA).orElseThrow()
-                ),
+                        dimensionEntryRules.getEffectiveRules(SALARIA).orElseThrow()),
                 () -> assertSame(
                         nimbeRules,
-                        dimensionEntryRules.getEffectiveRules(NIMBE).orElseThrow()
-                )
-        );
+                        dimensionEntryRules.getEffectiveRules(NIMBE).orElseThrow()));
     }
 
     @Test
@@ -133,8 +125,7 @@ class DimensionEntryRulesTest {
 
         assertSame(
                 rules,
-                dimensionEntryRules.getEffectiveRules(SALARIA).orElseThrow()
-        );
+                dimensionEntryRules.getEffectiveRules(SALARIA).orElseThrow());
     }
 
     private EntryRules createRules(int quota, String fee) {

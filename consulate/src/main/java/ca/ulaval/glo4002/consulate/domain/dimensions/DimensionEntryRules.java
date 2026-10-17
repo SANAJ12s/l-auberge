@@ -6,11 +6,9 @@ import java.util.Optional;
 
 public class DimensionEntryRules {
 
-    private final Map<Dimension, EntryRules> pendingRules =
-            new EnumMap<>(Dimension.class);
+    private final Map<Dimension, EntryRules> pendingRules = new EnumMap<>(Dimension.class);
 
-    private final Map<Dimension, EntryRules> effectiveRules =
-            new EnumMap<>(Dimension.class);
+    private final Map<Dimension, EntryRules> effectiveRules = new EnumMap<>(Dimension.class);
 
     public void submitRules(Dimension dimension, EntryRules rules) {
         pendingRules.put(dimension, rules);
