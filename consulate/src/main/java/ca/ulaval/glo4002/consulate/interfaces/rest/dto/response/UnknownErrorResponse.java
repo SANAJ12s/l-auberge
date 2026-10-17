@@ -1,4 +1,4 @@
-package ca.ulaval.glo4002.consulate.interfaces.rest.dto;
+package ca.ulaval.glo4002.consulate.interfaces.rest.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 
