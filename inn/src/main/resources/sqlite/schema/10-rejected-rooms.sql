@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS rejected_rooms (
+    id INTEGER PRIMARY KEY
+)

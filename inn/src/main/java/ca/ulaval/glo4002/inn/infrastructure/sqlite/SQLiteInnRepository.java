@@ -15,22 +15,28 @@ import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.pantry.SQLitePantryPersistence;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.rooms.SQLiteRoomsPersistence;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.rooms.rejections.SQLiteRejectedRoomsPersistence;
 
 public class SQLiteInnRepository implements InnRepository {
 
     private static final int INN_ID = 1;
     private static final int PANTRY_ID = 1;
+    private static final int ROOMS_ID = 1;
+    private static final int REJECTED_ROOMS_ID = 1;
 
     private static final String SELECT_CURRENT_NIGHT_SQL = "SELECT current_night FROM inn WHERE id = ?";
 
     private static final String SAVE_CURRENT_NIGHT_SQL = """
-            INSERT INTO inn (id, current_night, pantry_id)
-            VALUES (?, ?, ?)
+            INSERT INTO inn (id, current_night, pantry_id, rooms_id, rejected_rooms_id)
+            VALUES (?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET current_night = excluded.current_night
             """;
 
     private final SQLiteConnectionFactory connectionFactory;
     private final SQLitePantryPersistence pantryPersistence;
+    private final SQLiteRoomsPersistence roomsPersistence;
+    private final SQLiteRejectedRoomsPersistence rejectedRoomsPersistence;
 
     private Inn inn;
 
@@ -43,6 +49,8 @@ public class SQLiteInnRepository implements InnRepository {
         SQLiteDatabaseInitializer databaseInitializer = new SQLiteDatabaseInitializer(connectionFactory);
         databaseInitializer.initialize();
         this.pantryPersistence = new SQLitePantryPersistence(connectionFactory);
+        this.roomsPersistence = new SQLiteRoomsPersistence(connectionFactory);
+        this.rejectedRoomsPersistence = new SQLiteRejectedRoomsPersistence(connectionFactory);
         inn = loadInn();
     }
 
@@ -54,6 +62,8 @@ public class SQLiteInnRepository implements InnRepository {
     @Override
     public void save(Inn inn) {
         pantryPersistence.save(inn.getPantry());
+        roomsPersistence.save(inn.getRooms());
+        rejectedRoomsPersistence.save(inn.getRejectedRooms());
         saveCurrentNight(inn.getCurrentNight());
 
         this.inn = inn;
@@ -67,8 +77,10 @@ public class SQLiteInnRepository implements InnRepository {
                 if (resultSet.next()) {
                     int currentNight = resultSet.getInt("current_night");
                     Pantry pantry = pantryPersistence.load();
+                    Rooms rooms = roomsPersistence.load();
+                    RejectedRooms rejectedRooms = rejectedRoomsPersistence.load();
                     Departures departures = new Departures();
-                    return new Inn(currentNight, pantry, new Rooms(), new RejectedRooms(), new Travellers(),
+                    return new Inn(currentNight, pantry, rooms, rejectedRooms, new Travellers(),
                             new LastNightSummarySnapshotter(pantry, departures, currentNight));
                 }
             }
@@ -87,6 +99,8 @@ public class SQLiteInnRepository implements InnRepository {
             statement.setInt(1, INN_ID);
             statement.setInt(2, currentNight);
             statement.setInt(3, PANTRY_ID);
+            statement.setInt(4, ROOMS_ID);
+            statement.setInt(5, REJECTED_ROOMS_ID);
             statement.executeUpdate();
         } catch (SQLException exception) {
             throw new IllegalStateException("Unable to save inn in SQLite database", exception);

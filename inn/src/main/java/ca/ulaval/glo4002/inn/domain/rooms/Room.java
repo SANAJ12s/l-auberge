@@ -22,6 +22,13 @@ public class Room {
         this.occupants = new ArrayList<>();
     }
 
+    public Room(RoomNumber roomNumber, Ambiance ambiance, RoomCapacity roomCapacity, ArrayList<Occupant> occupants) {
+        this.roomNumber = roomNumber;
+        this.ambiance = ambiance;
+        this.roomCapacity = roomCapacity;
+        this.occupants = occupants;
+    }
+
     public RoomNumber getRoomNumber() {
         return roomNumber;
     }
