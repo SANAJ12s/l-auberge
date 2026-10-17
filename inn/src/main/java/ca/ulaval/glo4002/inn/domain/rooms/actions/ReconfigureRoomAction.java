@@ -1,36 +1,13 @@
 package ca.ulaval.glo4002.inn.domain.rooms.actions;
 
 import ca.ulaval.glo4002.inn.domain.Action;
-import ca.ulaval.glo4002.inn.domain.ActionContext;
+import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
-import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
 
-public record ReconfigureRoomAction(
-        Room room) implements Action {
+public record ReconfigureRoomAction(Room room) implements Action {
 
     @Override
-    public void execute(ActionContext context) {
-        if (!isValid()) {
-            return;
-        }
-        if (isRejectable(context)) {
-            rejectRoom(context);
-
-        } else {
-            context.rooms().reconfigure(room);
-        }
-    }
-
-    private void rejectRoom(ActionContext context) {
-        context.rejectedRooms()
-                .reject(room, context.night(), Operation.RECONFIGURE, context.rooms().rejectionReason(room));
-    }
-
-    private boolean isValid() {
-        return room.isValidRoom();
-    }
-
-    private boolean isRejectable(ActionContext context) {
-        return context.rooms().reconfigIsRejectable(room);
+    public void execute(Inn inn) {
+        inn.reconfigureRoom(room);
     }
 }
