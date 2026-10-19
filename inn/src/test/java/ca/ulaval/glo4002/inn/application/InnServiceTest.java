@@ -5,6 +5,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -138,6 +139,15 @@ class InnServiceTest {
         service.executeNight();
 
         verify(consulateGateway).transmitNightLog(A_NIGHT_LOG);
+    }
+
+    @Test
+    void whenExecuteNight_thenTransmitsNightLogAfterNightIsExecuted() {
+        service.executeNight();
+
+        InOrder inOrder = inOrder(inn, consulateGateway);
+        inOrder.verify(inn).executeNight();
+        inOrder.verify(consulateGateway).transmitNightLog(any());
     }
 
     @Test

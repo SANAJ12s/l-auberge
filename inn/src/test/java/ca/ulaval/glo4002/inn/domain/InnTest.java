@@ -5,6 +5,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -23,6 +24,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
@@ -159,6 +161,16 @@ class InnTest {
         inn.executeNight();
 
         assertEquals(THE_NEXT_NIGHT, inn.getLastNightLog().night());
+    }
+
+    @Test
+    void whenExecuteNight_thenLastNightLogHoldsFactsRecordedByTravellers() {
+        inn.executeNight();
+
+        ArgumentCaptor<Facts> recordedFacts = ArgumentCaptor.forClass(Facts.class);
+        verify(travellers).checkoutOccupants(eq(THE_NEXT_NIGHT), eq(ANY_ROOMS), eq(ANY_DEPARTURES),
+                recordedFacts.capture());
+        assertSame(recordedFacts.getValue(), inn.getLastNightLog().facts());
     }
 
     @Test

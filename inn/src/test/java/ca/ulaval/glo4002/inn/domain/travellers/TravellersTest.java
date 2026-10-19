@@ -152,6 +152,16 @@ class TravellersTest {
     }
 
     @Test
+    void givenNoStayStartingAtNight_whenWelcomeWaitingTravellers_thenNoFactIsAdded() {
+        travellers.createTraveller(traveller);
+        Facts facts = new Facts();
+
+        travellers.welcomeWaitingTravellers(A_NIGHT, ANY_DEPARTURES, facts);
+
+        assertTrue(facts.isEmpty());
+    }
+
+    @Test
     void givenStaySpentAtNight_whenBillOccupants_thenNightIsBilled() {
         Stay stay = aStay(Status.ACTIVE);
         when(traveller.findStaySpentAt(A_NIGHT)).thenReturn(stay);

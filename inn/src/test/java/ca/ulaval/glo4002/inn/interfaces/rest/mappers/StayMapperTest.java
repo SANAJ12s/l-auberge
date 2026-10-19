@@ -3,12 +3,14 @@ package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerMassKg;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerName;
+import ca.ulaval.glo4002.inn.domain.travellers.actions.DemandStayAction;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StayRequest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -30,13 +32,16 @@ class StayMapperTest {
     }
 
     @Test
-    void whenToAction_thenActionHasTravellerFromRequest() {
-        Traveller traveller = stayMapper.toAction(A_STAY_REQUEST).traveller();
+    void whenToAction_thenActionIsMappedFromRequest() {
+        DemandStayAction action = stayMapper.toAction(A_STAY_REQUEST);
 
+        Traveller traveller = action.traveller();
         assertEquals(new ExistanceNumber(AN_EXISTENCE_NUMBER), traveller.getExistanceNumber());
         assertEquals(new TravellerName(A_TRAVELLER_NAME), traveller.getTravellerName());
         assertEquals(Species.QUIDAM, traveller.getSpecies());
         assertEquals(new TravellerMassKg(A_MASS_KG), traveller.getTravellerMassKg());
         assertEquals(HomeDimension.SALARIA, traveller.getHomeDimension());
+        assertEquals(RoomPackage.COMFORT, action.roomPackage());
+        assertEquals(A_NUMBER_OF_NIGHTS, action.nights());
     }
 }
