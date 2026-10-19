@@ -2,11 +2,15 @@ package ca.ulaval.glo4002.inn.infrastructure.sqlite;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import ca.ulaval.glo4002.inn.domain.Inn;
+import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
+import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
+import ca.ulaval.glo4002.inn.domain.pantry.SubscriptionStatus;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -53,6 +57,27 @@ class SQLiteInnRepositoryTest {
         SQLiteInnRepository newRepository = new SQLiteInnRepository(databasePath);
 
         assertEquals(NEXT_CURRENT_NIGHT, newRepository.getInn().getCurrentNight());
+    }
+
+    @Test
+    void givenSubscriptionSaved_whenRepositoryIsReloaded_thenSubscriptionIsRestored() {
+        Path databasePath = temporaryDirectory.resolve("inn.db");
+        SQLiteInnRepository repository = new SQLiteInnRepository(databasePath);
+        Inn inn = repository.getInn();
+        Subscription subscription = new Subscription("saucisson", FoodType.MEAT, 10, 3, 0);
+
+        inn.getPantry().addSubscription(subscription);
+        repository.save(inn);
+        SQLiteInnRepository reloadedRepository = new SQLiteInnRepository(databasePath);
+
+        Inn reloadedInn = reloadedRepository.getInn();
+        List<Subscription> subscriptions = reloadedInn.getSubscriptions();
+
+        assertEquals(1, subscriptions.size());
+        assertEquals("saucisson", subscriptions.getFirst().getName());
+        assertEquals(FoodType.MEAT, subscriptions.getFirst().getFoodType());
+        assertEquals(SubscriptionStatus.ACTIVE, subscriptions.getFirst().getStatus());
+        assertEquals(3, subscriptions.getFirst().getNextDeliveryNight());
     }
 
     private Path databasePath() {
