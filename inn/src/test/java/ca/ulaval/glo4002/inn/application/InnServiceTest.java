@@ -12,6 +12,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ca.ulaval.glo4002.inn.domain.*;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
+import ca.ulaval.glo4002.inn.domain.nightLog.ConsulateGateway;
+import ca.ulaval.glo4002.inn.domain.nightLog.Facts;
+import ca.ulaval.glo4002.inn.domain.nightLog.NightLog;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
@@ -89,9 +92,12 @@ class InnServiceTest {
     private static final Departures ANY_DEPARTURES = new Departures();
     private static final Servings ANY_SERVINGS = new Servings();
     private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, ANY_SERVINGS, ANY_DEPARTURES);
+    private static final NightLog A_NIGHT_LOG = new NightLog(A_NIGHT, new Facts());
 
     @Mock
     private InnRepository repository;
+    @Mock
+    private ConsulateGateway consulateGateway;
     @Mock
     private Inn inn;
     @InjectMocks
@@ -123,6 +129,15 @@ class InnServiceTest {
         service.executeNight();
 
         verify(repository).save(inn);
+    }
+
+    @Test
+    void whenExecuteNight_thenTransmitsLastNightLogThroughGateway() {
+        when(inn.getLastNightLog()).thenReturn(A_NIGHT_LOG);
+
+        service.executeNight();
+
+        verify(consulateGateway).transmitNightLog(A_NIGHT_LOG);
     }
 
     @Test
