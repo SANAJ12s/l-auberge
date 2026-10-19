@@ -6,6 +6,6 @@ public class ApplicationBinder extends AbstractBinder {
 
     @Override
     protected void configure() {
-        // add bindings here...
+        bindAsContract(ConsulateService.class);
     }
 }
