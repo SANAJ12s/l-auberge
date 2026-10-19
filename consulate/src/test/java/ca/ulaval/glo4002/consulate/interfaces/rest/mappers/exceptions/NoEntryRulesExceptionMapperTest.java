@@ -1,10 +1,10 @@
-package ca.ulaval.glo4002.consulate.interfaces.rest.mappers;
+package ca.ulaval.glo4002.consulate.interfaces.rest.mappers.exceptions;
 
 import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.NoEntryRulesException;
-import ca.ulaval.glo4002.consulate.interfaces.rest.dto.ExceptionResponse;
+import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.ExceptionResponse;
 import jakarta.ws.rs.core.Response;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

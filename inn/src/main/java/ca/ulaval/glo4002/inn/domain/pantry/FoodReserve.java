@@ -14,6 +14,21 @@ public class FoodReserve {
     private int totalDiscarded;
     private int totalOverflowed;
 
+    public FoodReserve(
+            FoodType foodType,
+            int maxCapacity,
+            List<Shipment> shipments,
+            int stockedQuantity,
+            int totalDiscarded,
+            int totalOverflowed) {
+        this.foodType = foodType;
+        this.maxCapacity = maxCapacity;
+        this.shipments = new ArrayList<>(shipments);
+        this.stockedQuantity = stockedQuantity;
+        this.totalDiscarded = totalDiscarded;
+        this.totalOverflowed = totalOverflowed;
+    }
+
     public FoodReserve(FoodType foodType, int maxCapacity) {
         this.foodType = foodType;
         this.maxCapacity = maxCapacity;

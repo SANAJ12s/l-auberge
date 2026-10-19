@@ -9,9 +9,9 @@ import org.glassfish.jersey.servlet.ServletContainer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ca.ulaval.glo4002.consulate.application.dimensions.DimensionEntryRulesService;
-import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
-import ca.ulaval.glo4002.consulate.interfaces.rest.DimensionEntryRulesResource;
+import ca.ulaval.glo4002.consulate.application.ApplicationBinder;
+import ca.ulaval.glo4002.consulate.infrastructure.InfrastructureBinder;
+import ca.ulaval.glo4002.consulate.interfaces.InterfacesBinder;
 
 public class ApplicationServer implements Runnable {
 
@@ -27,14 +27,11 @@ public class ApplicationServer implements Runnable {
         Server server = new Server(PORT);
         ServletContextHandler contextHandler = new ServletContextHandler("/");
         server.setHandler(contextHandler);
-        DimensionEntryRules dimensionEntryRules = new DimensionEntryRules();
-
-        DimensionEntryRulesService entryRulesService = new DimensionEntryRulesService(dimensionEntryRules);
-
-        ResourceConfig packageConfig = new ResourceConfig()
-                .packages("ca.ulaval.glo4002.consulate")
-                .register(JacksonFeature.withoutExceptionMappers())
-                .register(new DimensionEntryRulesResource(entryRulesService));
+        ResourceConfig packageConfig = new ResourceConfig().packages("ca.ulaval.glo4002.consulate")
+                .register(ApplicationBinder.class)
+                .register(InfrastructureBinder.class)
+                .register(InterfacesBinder.class)
+                .register(JacksonFeature.withoutExceptionMappers());
         ServletContainer container = new ServletContainer(packageConfig);
         ServletHolder servletHolder = new ServletHolder(container);
 

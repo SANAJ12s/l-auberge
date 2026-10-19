@@ -1,7 +1,7 @@
-package ca.ulaval.glo4002.consulate.interfaces.rest.mappers;
+package ca.ulaval.glo4002.consulate.interfaces.rest.mappers.exceptions;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.NoEntryRulesException;
-import ca.ulaval.glo4002.consulate.interfaces.rest.dto.ExceptionResponse;
+import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.ExceptionResponse;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;

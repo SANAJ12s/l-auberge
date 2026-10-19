@@ -5,6 +5,7 @@ import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.EntryRules;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.EntryRulesRequest;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.EntryRulesResponse;
+import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.PUT;
@@ -20,6 +21,7 @@ public class DimensionEntryRulesResource {
 
     private final DimensionEntryRulesService service;
 
+    @Inject
     public DimensionEntryRulesResource(DimensionEntryRulesService service) {
         this.service = service;
     }
