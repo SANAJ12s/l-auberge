@@ -1,7 +1,5 @@
 package ca.ulaval.glo4002.consulate.interfaces.rest;
 
-import java.util.Map;
-
 import ca.ulaval.glo4002.consulate.application.dimensions.DimensionEntryRulesService;
 import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.EntryRules;
@@ -45,15 +43,8 @@ public class DimensionEntryRulesResource {
     public Response getEffectiveRules(
             @PathParam("dimension") Dimension dimension) {
 
-        return service.getEffectiveRules(dimension)
-                .map(rules -> Response.ok(
-                        new EntryRulesResponse(dimension, rules)).build())
-                .orElseGet(() -> Response.status(Response.Status.NOT_FOUND)
-                        .entity(Map.of(
-                                "error", "NO_ENTRY_RULES",
-                                "description",
-                                "dimension " + dimension
-                                        + " has no entry rules in effect"))
-                        .build());
+        EntryRules rules = service.getEffectiveRules(dimension);
+
+        return Response.ok(new EntryRulesResponse(dimension, rules)).build();
     }
 }
