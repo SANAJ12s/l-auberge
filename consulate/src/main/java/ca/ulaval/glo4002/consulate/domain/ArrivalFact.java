@@ -2,14 +2,26 @@ package ca.ulaval.glo4002.consulate.domain;
 
 public class ArrivalFact extends Fact {
 
-    private String existenceNumer;
+    private String existenceNumber;
     private HomeDimension homeDimension;
     private int massKg;
 
-    public ArrivalFact(String existenceNumer, HomeDimension homeDimension, int massKg) {
+    public ArrivalFact(String existenceNumber, HomeDimension homeDimension, int massKg) {
         super(FactType.TRAVELLER_ADMITTED);
-        this.existenceNumer = existenceNumer;
+        this.existenceNumber = existenceNumber;
         this.homeDimension = homeDimension;
         this.massKg = massKg;
+    }
+
+    public String getExistenceNumber() {
+        return existenceNumber;
+    }
+
+    public HomeDimension getHomeDimension() {
+        return homeDimension;
+    }
+
+    public int getMassKg() {
+        return massKg;
     }
 }
