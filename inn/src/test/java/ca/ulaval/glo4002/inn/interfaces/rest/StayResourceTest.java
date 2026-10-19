@@ -59,7 +59,7 @@ class StayResourceTest {
 
     @BeforeEach
     void setUp() {
-        when(travellerMapper.toDomain(A_STAY_REQUEST)).thenReturn(A_TRAVELLER);
+        // when(travellerMapper.toDomain(A_STAY_REQUEST)).thenReturn(A_TRAVELLER);
         when(stayMapper.toAction(A_STAY_REQUEST)).thenReturn(A_DEMAND_STAY_ACTION);
     }
 

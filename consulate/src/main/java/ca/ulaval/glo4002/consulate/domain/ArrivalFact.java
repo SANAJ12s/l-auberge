@@ -1,6 +1,7 @@
 package ca.ulaval.glo4002.consulate.domain;
 
 public class ArrivalFact extends Fact {
+
     private String existenceNumer;
     private HomeDimension homeDimension;
     private int massKg;

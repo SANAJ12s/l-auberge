@@ -1,6 +1,7 @@
 package ca.ulaval.glo4002.consulate.domain;
 
 public class NightLog {
+
     private int night;
     private Facts facts;
 

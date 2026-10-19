@@ -1,13 +1,11 @@
 package ca.ulaval.glo4002.consulate.interfaces.rest.mappers;
 
-import ca.ulaval.glo4002.consulate.domain.Fact;
 import ca.ulaval.glo4002.consulate.domain.Facts;
 import ca.ulaval.glo4002.consulate.domain.NightLog;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.request.NightLogsRequest;
 
-import java.util.List;
-
 public class NightLogsMapper {
+
     private FactMapper factMapper;
 
     public NightLogsMapper(FactMapper factMapper) {
@@ -22,7 +20,6 @@ public class NightLogsMapper {
 
         return new NightLog(
                 request.night,
-                domainFacts
-        );
+                domainFacts);
     }
 }
