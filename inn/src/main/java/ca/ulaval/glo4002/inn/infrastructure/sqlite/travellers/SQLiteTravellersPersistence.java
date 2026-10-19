@@ -1,6 +1,7 @@
 package ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers;
 
 import ca.ulaval.glo4002.inn.domain.travellers.*;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.Stays;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteConnectionFactory;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers.stays.SQLiteStaysPersistence;
 
@@ -20,7 +21,7 @@ public class SQLiteTravellersPersistence {
                    home_dimention, departure_cause
             FROM traveller
             WHERE travellers_id = ?
-            ORDER BY id
+            ORDER BY existance_number
             """;
 
     private static final String SAVE_TRAVELLERS_SQL = """
@@ -59,8 +60,13 @@ public class SQLiteTravellersPersistence {
     }
 
     public void save(Travellers travellers) {
+        System.out.println("1. Before saveTravellersTable");
         saveTravellersTable();
+
+        System.out.println("2. Before saveTravellers");
         saveTravellers(travellers);
+
+        System.out.println("3. Finished saving travellers");
     }
 
     private void saveTravellers(Travellers travellers) {
@@ -79,10 +85,8 @@ public class SQLiteTravellersPersistence {
         }
     }
 
-    private void saveTraveller(Connection connection, Traveller traveller)
-            throws SQLException {
-        try (PreparedStatement statement =
-                     connection.prepareStatement(SAVE_TRAVELLER_SQL)) {
+    private void saveTraveller(Connection connection, Traveller traveller) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(SAVE_TRAVELLER_SQL)) {
 
             statement.setString(1, traveller.getExistanceNumber().existanceNumber());
             statement.setInt(2, TRAVELLERS_ID);
@@ -99,6 +103,8 @@ public class SQLiteTravellersPersistence {
 
             statement.executeUpdate();
         }
+
+        staysPersistence.save(traveller.getStays(), traveller.getExistanceNumber().existanceNumber());
     }
 
     private void deleteTravellers(Connection connection) throws SQLException {
@@ -143,12 +149,15 @@ public class SQLiteTravellersPersistence {
 
                     HomeDimension homeDimension = HomeDimension.valueOf(resultSet.getString("home_dimention"));
 
+                    Stays stays = staysPersistence.load(existanceNumber.existanceNumber());
+
                     Traveller traveller = new Traveller(
                             existanceNumber,
                             travellerName,
                             species,
                             massKg,
-                            homeDimension
+                            homeDimension,
+                            stays
                     );
 
                     travellers.put(existanceNumber, traveller);
