@@ -14,7 +14,11 @@ public class DimensionEntryRules {
         pendingRules.put(dimension, rules);
     }
 
-    public Optional<EntryRules> getEffectiveRules(Dimension dimension) {
+    public EntryRules getEffectiveRules(Dimension dimension) {
+        return findEffectiveRules(dimension).orElseThrow(() -> new NoEntryRulesException(dimension));
+    }
+
+    public Optional<EntryRules> findEffectiveRules(Dimension dimension) {
         return Optional.ofNullable(effectiveRules.get(dimension));
     }
 

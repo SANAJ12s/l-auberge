@@ -1,7 +1,6 @@
 package ca.ulaval.glo4002.consulate.interfaces.rest;
 
 import java.math.BigDecimal;
-import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -9,8 +8,11 @@ import org.junit.jupiter.api.Test;
 import ca.ulaval.glo4002.consulate.application.dimensions.DimensionEntryRulesService;
 import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
+import ca.ulaval.glo4002.consulate.domain.dimensions.NoEntryRulesException;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.EntryRulesRequest;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.EntryRulesResponse;
+import ca.ulaval.glo4002.consulate.interfaces.rest.dto.ExceptionResponse;
+import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.NoEntryRulesExceptionMapper;
 import jakarta.ws.rs.core.Response;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -41,29 +43,23 @@ class DimensionEntryRulesResourceTest {
     }
 
     @Test
-    void givenNoEffectiveRulesWhenGettingThenReturnsNotFound() {
-        Response response = resource.getEffectiveRules(SALARIA);
+    void givenNoEffectiveRulesWhenGettingThenRespondsNotFoundWithNoEntryRulesError() {
+        Response response = getEffectiveRulesThroughErrorMapping(SALARIA);
+        ExceptionResponse error = (ExceptionResponse) response.getEntity();
 
-        assertEquals(404, response.getStatus());
+        assertAll(
+                () -> assertEquals(404, response.getStatus()),
+                () -> assertEquals("NO_ENTRY_RULES", error.error),
+                () -> assertEquals(
+                        "dimension SALARIA has no entry rules in effect",
+                        error.description));
     }
 
     @Test
-    void givenNoEffectiveRulesWhenGettingThenReturnsExpectedError() {
-        Response response = resource.getEffectiveRules(SALARIA);
-
-        Map<?, ?> error = (Map<?, ?>) response.getEntity();
-
-        assertEquals("NO_ENTRY_RULES", error.get("error"));
-        assertEquals(
-                "dimension SALARIA has no entry rules in effect",
-                error.get("description"));
-    }
-
-    @Test
-    void givenSubmittedRulesWhenGettingBeforeHearingThenReturnsNotFound() {
+    void givenSubmittedRulesWhenGettingBeforeHearingThenRespondsNotFound() {
         resource.submitRules(SALARIA, createRequest(4, "500.00"));
 
-        Response response = resource.getEffectiveRules(SALARIA);
+        Response response = getEffectiveRulesThroughErrorMapping(SALARIA);
 
         assertEquals(404, response.getStatus());
     }
@@ -126,6 +122,14 @@ class DimensionEntryRulesResourceTest {
                 () -> assertEquals(
                         new BigDecimal("500.00"),
                         result.getCrossingFee()));
+    }
+
+    private Response getEffectiveRulesThroughErrorMapping(Dimension dimension) {
+        NoEntryRulesException exception = assertThrows(
+                NoEntryRulesException.class,
+                () -> resource.getEffectiveRules(dimension));
+
+        return new NoEntryRulesExceptionMapper().toResponse(exception);
     }
 
     private EntryRulesRequest createRequest(int quota, String fee) {
