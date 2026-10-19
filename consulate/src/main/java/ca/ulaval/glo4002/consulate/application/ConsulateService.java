@@ -28,6 +28,13 @@ public class ConsulateService {
         repository.save(consulate);
     }
 
+    public int executeHearing() {
+        Consulate consulate = repository.getConsulate();
+        int hearingNumber = consulate.executeHearing();
+        repository.save(consulate);
+        return hearingNumber;
+    }
+
     public PassageFile getCurrentPassageFile(String existenceNumber) {
         Consulate consulate = repository.getConsulate();
         return consulate.getCurrentPassageFile(existenceNumber);
