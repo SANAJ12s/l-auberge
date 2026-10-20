@@ -1,9 +1,9 @@
-package ca.ulaval.glo4002.consulate.interfaces.rest.mappers;
+package ca.ulaval.glo4002.consulate.interfaces.rest.mappers.exceptions;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ca.ulaval.glo4002.consulate.interfaces.rest.dto.ConstraintValidationResponse;
+import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.ConstraintValidationResponse;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.ws.rs.core.MediaType;
