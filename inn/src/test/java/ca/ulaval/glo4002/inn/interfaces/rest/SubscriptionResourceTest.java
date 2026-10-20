@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.inn.interfaces.rest;
 
 import java.util.List;
 
+import ca.ulaval.glo4002.inn.application.FoodService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -47,6 +48,8 @@ class SubscriptionResourceTest {
     @Mock
     private InnService service;
     @Mock
+    private FoodService foodService;
+    @Mock
     private SubscriptionMapper mapper;
 
     @InjectMocks
@@ -87,7 +90,7 @@ class SubscriptionResourceTest {
 
         resource.subscribe(A_SUBSCRIPTION_REQUEST);
 
-        verify(service).createSubscription(A_SUBSCRIPTION_ACTION);
+        verify(foodService).createSubscription(A_SUBSCRIPTION_ACTION);
     }
 
     @Test
@@ -103,7 +106,7 @@ class SubscriptionResourceTest {
 
         resource.cancelSubscription(A_SUBSCRIPTION_NAME);
 
-        verify(service).cancelSubscription(A_CANCELLATION);
+        verify(foodService).cancelSubscription(A_CANCELLATION);
     }
 
     @Test

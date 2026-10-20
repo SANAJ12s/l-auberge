@@ -23,7 +23,7 @@ class TravellerResourceTest {
 
     private static final String AN_EXISTANCE_STRING_NUMBER = "EX-4417-Q";
     private static final int A_NUMBER = 67;
-    private static final ExistanceNumber AN_EXISTANCE_NUMBER = new ExistanceNumber(AN_EXISTANCE_STRING_NUMBER);
+    private static final ExistenceNumber AN_EXISTANCE_NUMBER = new ExistenceNumber(AN_EXISTANCE_STRING_NUMBER);
     private static final TravellerName A_TRAVELLER_NAME = new TravellerName("Aliqua");
     private static final Species A_SPECIES = Species.ONDIN;
     private static final TravellerMassKg A_MASS = new TravellerMassKg(A_NUMBER);

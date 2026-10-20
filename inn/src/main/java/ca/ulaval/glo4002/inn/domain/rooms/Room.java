@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
-import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
@@ -58,8 +58,8 @@ public class Room {
         occupants.add(occupant);
     }
 
-    public void releasePlace(ExistanceNumber existanceNumber) {
-        occupants.removeIf(occupant -> occupant.existanceNumber().equals(existanceNumber));
+    public void releasePlace(ExistenceNumber existenceNumber) {
+        occupants.removeIf(occupant -> occupant.existenceNumber().equals(existenceNumber));
     }
 
     public boolean isSuitableFor(Species species) {

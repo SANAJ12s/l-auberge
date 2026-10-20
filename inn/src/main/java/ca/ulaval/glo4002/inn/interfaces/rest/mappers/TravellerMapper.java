@@ -14,13 +14,13 @@ public class TravellerMapper {
         this.stayMapper = stayMapper;
     }
 
-    public Traveller toDomain(StayRequest stayRequest) {
-        return new Traveller(
-                new ExistanceNumber(stayRequest.existenceNumber),
-                new TravellerName(stayRequest.travellerName),
-                Species.fromString(stayRequest.species),
-                new TravellerMassKg(stayRequest.massKg),
-                HomeDimension.fromString(stayRequest.homeDimension));
+    public TravellerInfo toDomain(StayRequest stayRequest) {
+        return new TravellerInfo(
+                stayRequest.existenceNumber,
+                stayRequest.travellerName,
+                stayRequest.species,
+                stayRequest.massKg,
+                stayRequest.homeDimension);
     }
 
     public TravellerResponse toResponse(Traveller traveller) {

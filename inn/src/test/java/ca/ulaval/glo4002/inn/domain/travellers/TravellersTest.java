@@ -33,8 +33,8 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class TravellersTest {
 
-    private static final ExistanceNumber UNUSED_EXISTANCE_NUMBER = new ExistanceNumber("EX-6769-P");
-    private static final ExistanceNumber ANOTHER_EXISTANCE_NUMBER = new ExistanceNumber("EX-1234-A");
+    private static final ExistenceNumber UNUSED_EXISTANCE_NUMBER = new ExistenceNumber("EX-6769-P");
+    private static final ExistenceNumber ANOTHER_EXISTANCE_NUMBER = new ExistenceNumber("EX-1234-A");
     private static final int A_NIGHT = 5;
     private static final ReservedAtNight A_RESERVATION_NIGHT = new ReservedAtNight(A_NIGHT - 1);
     private static final StayDuration A_STAY_DURATION = new StayDuration(3);
@@ -54,7 +54,7 @@ class TravellersTest {
     Traveller anotherTraveller;
 
     @Mock
-    ExistanceNumber existanceNumber;
+    ExistenceNumber existenceNumber;
 
     @Mock
     Pantry pantry;
@@ -64,14 +64,14 @@ class TravellersTest {
     @BeforeEach
     void setUp() {
         travellers = new Travellers();
-        when(traveller.getExistanceNumber()).thenReturn(existanceNumber);
+        when(traveller.getExistanceNumber()).thenReturn(existenceNumber);
     }
 
     @Test
     void whenCreateTraveller_thenGetsAddedToMap() {
         travellers.createTraveller(traveller);
 
-        assertEquals(traveller, travellers.get(existanceNumber));
+        assertEquals(traveller, travellers.get(existenceNumber));
     }
 
     @Test
@@ -87,7 +87,7 @@ class TravellersTest {
     void givenTravellerInMap_whenFindTraveller_thenReturnsTraveller() {
         travellers.createTraveller(traveller);
 
-        Traveller travellerFound = travellers.findTraveller(existanceNumber);
+        Traveller travellerFound = travellers.findTraveller(existenceNumber);
 
         assertEquals(traveller, travellerFound);
     }
@@ -96,7 +96,7 @@ class TravellersTest {
     void givenNoSuchTravellerInMap_whenFindOrCreateTraveller_thenGetsAddedToMap() {
         travellers.findOrCreateTraveller(traveller);
 
-        Traveller travellerFound = travellers.findTraveller(existanceNumber);
+        Traveller travellerFound = travellers.findTraveller(existenceNumber);
 
         assertEquals(traveller, travellerFound);
     }
@@ -213,7 +213,7 @@ class TravellersTest {
 
     private Rooms roomsWithTheTravellerAsOccupant() {
         Room room = new Room(A_ROOM_NUMBER, AN_AMBIANCE, A_ROOM_CAPACITY);
-        room.addOccupant(new Occupant(existanceNumber, A_TRAVELLER_NAME));
+        room.addOccupant(new Occupant(existenceNumber, A_TRAVELLER_NAME));
         Rooms rooms = new Rooms();
         rooms.configure(room);
         return rooms;

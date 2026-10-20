@@ -23,7 +23,7 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class TravellerTest {
 
-    private static final ExistanceNumber AN_EXISTANCE_NUMBER = new ExistanceNumber("EX-4417-Q");
+    private static final ExistenceNumber AN_EXISTANCE_NUMBER = new ExistenceNumber("EX-4417-Q");
     private static final TravellerName A_NAME = new TravellerName("Aliqua");
     private static final Species A_SPECIES = Species.QUIDAM;
     private static final TravellerMassKg A_MASS = new TravellerMassKg(100);

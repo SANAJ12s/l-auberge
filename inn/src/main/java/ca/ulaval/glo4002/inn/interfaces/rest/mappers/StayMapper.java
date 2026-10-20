@@ -2,7 +2,8 @@ package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
-import ca.ulaval.glo4002.inn.domain.travellers.actions.DemandStayAction;
+import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
+import ca.ulaval.glo4002.inn.domain.travellers.actions.RequestStayAction;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StayRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.travellers.StayResponse;
@@ -17,11 +18,11 @@ public class StayMapper {
         this.travellerMapper = travellerMapper;
     }
 
-    public DemandStayAction toAction(StayRequest stayRequest) {
-        Traveller traveller = travellerMapper.toDomain(stayRequest);
+    public RequestStayAction toAction(StayRequest stayRequest) {
+        TravellerInfo travellerInfo = travellerMapper.toDomain(stayRequest);
         RoomPackage roomPackage = RoomPackage.fromString(stayRequest.roomPackage);
         int stayDuration = stayRequest.nights;
-        return new DemandStayAction(traveller, roomPackage, stayDuration);
+        return new RequestStayAction(travellerInfo, roomPackage, stayDuration);
     }
 
     public StayResponse toResponse(Stay stay) {

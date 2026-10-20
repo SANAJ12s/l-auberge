@@ -3,6 +3,7 @@ package ca.ulaval.glo4002.inn.domain.rooms;
 import java.util.Comparator;
 import java.util.HashMap;
 
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 

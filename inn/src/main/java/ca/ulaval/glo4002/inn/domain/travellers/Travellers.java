@@ -8,12 +8,19 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
+import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundException;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 
-public class Travellers extends HashMap<ExistanceNumber, Traveller> {
+public class Travellers extends HashMap<ExistenceNumber, Traveller> {
 
-    public Traveller findTraveller(ExistanceNumber existanceNumber) {
-        return get(existanceNumber);
+    public Traveller findTraveller(ExistenceNumber existenceNumber) {
+        Traveller traveller = get(existenceNumber);
+
+        if (traveller == null) {
+            throw new TravellerNotFoundException(existenceNumber.toString());
+        }
+
+        return traveller;
     }
 
     public void createTraveller(Traveller traveller) {

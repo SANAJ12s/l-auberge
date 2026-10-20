@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.inn.interfaces.rest;
 
 import java.util.List;
 
+import ca.ulaval.glo4002.inn.application.FoodService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -42,6 +43,8 @@ class OrderResourceTest {
     @Mock
     private InnService service;
     @Mock
+    private FoodService foodService;
+    @Mock
     private OrderMapper mapper;
     @InjectMocks
     private OrderResource resource;
@@ -52,7 +55,7 @@ class OrderResourceTest {
 
         resource.placeOrder(AN_ORDER_REQUEST);
 
-        verify(service).processOrder(AN_ORDER_ACTION);
+        verify(foodService).processOrder(AN_ORDER_ACTION);
     }
 
     @Test

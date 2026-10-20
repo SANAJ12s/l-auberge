@@ -9,7 +9,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
-import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerName;
 
@@ -21,9 +21,9 @@ import static org.mockito.Mockito.when;
 class RoomTest {
 
     private static final int TWO_PLACES = 2;
-    private static final ExistanceNumber AN_EXISTANCE_NUMBER = new ExistanceNumber("EX-01");
+    private static final ExistenceNumber AN_EXISTANCE_NUMBER = new ExistenceNumber("EX-01");
     private static final Occupant AN_OCCUPANT = new Occupant(AN_EXISTANCE_NUMBER, new TravellerName("Aliqua"));
-    private static final Occupant ANOTHER_OCCUPANT = new Occupant(new ExistanceNumber("EX-02"),
+    private static final Occupant ANOTHER_OCCUPANT = new Occupant(new ExistenceNumber("EX-02"),
             new TravellerName("Cyd"));
 
     @Mock

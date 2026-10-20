@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.inn.interfaces.rest;
 
 import java.util.List;
 
+import ca.ulaval.glo4002.inn.application.RoomService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -69,6 +70,8 @@ public class RoomRessourceTest {
     @Mock
     private InnService service;
     @Mock
+    private RoomService roomService;
+    @Mock
     private RoomMapper mapper;
     @InjectMocks
     private RoomResource resource;
@@ -79,7 +82,7 @@ public class RoomRessourceTest {
 
         resource.configureRoom(A_ROOM_REQUEST);
 
-        verify(service).addRoom(A_ROOM_CONFIGURATION);
+        verify(roomService).setUpRoom(A_ROOM_CONFIGURATION);
     }
 
     @Test
@@ -95,7 +98,7 @@ public class RoomRessourceTest {
 
         resource.reconfigureRoom(A_ROOM_NUMBER, A_ROOM_RECONFIGURATION_REQUEST);
 
-        verify(service).reconfigureRoom(A_ROOM_RECONFIGURATION);
+        verify(roomService).reconfigureRoom(A_ROOM_RECONFIGURATION);
     }
 
     @Test

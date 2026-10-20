@@ -7,13 +7,14 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.Stays;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.*;
 
 public class Traveller {
 
-    private ExistanceNumber existanceNumber;
+    private ExistenceNumber existenceNumber;
     private TravellerName travellerName;
     private Species species;
     private TravellerMassKg travellerMassKg;
@@ -22,28 +23,28 @@ public class Traveller {
     private Departure departure;
 
     public Traveller(
-            ExistanceNumber existanceNumber,
+            ExistenceNumber existenceNumber,
             TravellerName travellerName,
             Species species,
             TravellerMassKg travellerMassKg,
             HomeDimension homeDimension) {
-        this.existanceNumber = existanceNumber;
+        this.existenceNumber = existenceNumber;
         this.travellerName = travellerName;
         this.species = species;
         this.travellerMassKg = travellerMassKg;
         this.homeDimension = homeDimension;
         this.stays = new Stays();
-        this.departure = new Departure(existanceNumber, Cause.STAY_COMPLETED);
+        this.departure = new Departure(existenceNumber, Cause.STAY_COMPLETED);
     }
 
     public Traveller(
-            ExistanceNumber existanceNumber,
+            ExistenceNumber existenceNumber,
             TravellerName travellerName,
             Species species,
             TravellerMassKg travellerMassKg,
             HomeDimension homeDimension,
             Stays stays) {
-        this.existanceNumber = existanceNumber;
+        this.existenceNumber = existenceNumber;
         this.travellerName = travellerName;
         this.species = species;
         this.travellerMassKg = travellerMassKg;
@@ -55,8 +56,8 @@ public class Traveller {
         stays.addStay(stay);
     }
 
-    public ExistanceNumber getExistanceNumber() {
-        return existanceNumber;
+    public ExistenceNumber getExistanceNumber() {
+        return existenceNumber;
     }
 
     public TravellerName getTravellerName() {
@@ -130,7 +131,7 @@ public class Traveller {
             int quantity = calculerPortion(suitableFoodTypes.size());
             for (FoodType foodType : suitableFoodTypes) {
                 int receivedQuantity = pantry.sendFoodToOccupant(foodType, quantity);
-                Serving serving = new Serving(existanceNumber, foodType, quantity, receivedQuantity);
+                Serving serving = new Serving(existenceNumber, foodType, quantity, receivedQuantity);
                 pantry.addServings(serving);
                 if (quantity > receivedQuantity) {
                     finishStayEarly(night);
@@ -140,7 +141,7 @@ public class Traveller {
     }
 
     public void resetDeparture() {
-        departure = new Departure(existanceNumber, Cause.STAY_COMPLETED);
+        departure = new Departure(existenceNumber, Cause.STAY_COMPLETED);
     }
 
     public void finishStayEarly(int night) {
@@ -149,7 +150,7 @@ public class Traveller {
             boolean stayWasAlreadyCompletingTonight = stay.getLastNight().night() == night;
             stay.endStayEarly(night);
             if (!stayWasAlreadyCompletingTonight) {
-                departure = new Departure(existanceNumber, Cause.UNDERFED);
+                departure = new Departure(existenceNumber, Cause.UNDERFED);
             }
         }
     }
