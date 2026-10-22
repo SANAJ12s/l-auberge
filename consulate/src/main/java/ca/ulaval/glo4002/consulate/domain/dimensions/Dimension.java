@@ -6,5 +6,15 @@ public enum Dimension {
     HYLEE,
     NIMBE,
     NOCTAMBULIE,
-    TESSELLE
+    TESSELLE,
+    INVALID;
+
+    public static Dimension fromString(String value) {
+        for (Dimension dimension : Dimension.values()) {
+            if (dimension.toString().equalsIgnoreCase(value)) {
+                return dimension;
+            }
+        }
+        return Dimension.INVALID;
+    }
 }

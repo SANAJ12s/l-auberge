@@ -21,15 +21,6 @@ public class DimensionEntryRulesService {
         return dimensionEntryRules.getEffectiveRules(dimension);
     }
 
-    /**
-     * Activates the latest pending entry rules for each dimension.
-     *
-     * Must be called once at the beginning of each hearing, before opening
-     * dimension passages. A dimension without rules must not fail the hearing: the
-     * hearing should rely on DimensionEntryRules#findEffectiveRules.
-     *
-     * TODO: Integrate with Execute a hearing when available.
-     */
     public void applyPendingRules() {
         dimensionEntryRules.applyPendingRules();
     }

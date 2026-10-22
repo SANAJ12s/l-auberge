@@ -1,7 +1,13 @@
 package ca.ulaval.glo4002.consulate.domain;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Comparator;
+import java.util.List;
 
+import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
+import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
 
@@ -9,12 +15,15 @@ public class Consulate {
 
     private final NightLogs nightLogs;
     private final PassageFiles passageFiles;
+    private final DimensionEntryRules dimensionEntryRules;
+
     private int currentHearing;
     private int lastReadNight;
 
-    public Consulate() {
+    public Consulate(DimensionEntryRules dimensionEntryRules) {
         this.nightLogs = new NightLogs();
         this.passageFiles = new PassageFiles();
+        this.dimensionEntryRules = dimensionEntryRules;
 
         this.currentHearing = 0;
         this.lastReadNight = -1; // currentNight 0
@@ -28,11 +37,8 @@ public class Consulate {
         currentHearing++;
 
         processUnreadNightLogs();
-
-        // TODO :)
-        // pending entry ru7les
-        // recup les TO_BOARD
-        // ----
+        executePendingRules();
+        embarkAllTravellers();
 
         return currentHearing;
     }
@@ -82,4 +88,39 @@ public class Consulate {
     public int getLastReadNight() {
         return lastReadNight;
     }
+
+    private void executePendingRules() {
+        dimensionEntryRules.applyPendingRules();
+    }
+
+    private void embarkAllTravellers() {
+        for (Dimension dimension : Dimension.values()) {
+            dimensionEntryRules.findEffectiveRules(dimension)
+                    .ifPresent(rules ->
+                        embarkDimensionTravellers(attributeEntriesToDimension(dimension, rules), rules));
+        }
+    }
+
+    private List<PassageFile> attributeEntriesToDimension(Dimension dimension, EntryRules rules) {
+        return passageFiles.getPassageFilesReadyToBoard(dimension)
+                .stream()
+                .limit(rules.getEntryQuota())
+                .toList();
+    }
+
+    private void embarkDimensionTravellers(List<PassageFile> chosenPassengers, EntryRules rules) {
+        if (chosenPassengers.isEmpty()) {
+            return;
+        }
+
+        BigDecimal individualFee = feeToPayPerTraveller(rules.getCrossingFee(), chosenPassengers.size());
+
+        chosenPassengers.forEach(passageFile -> passageFile
+                        .markAsBoarded(currentHearing, individualFee));
+    }
+
+    private BigDecimal feeToPayPerTraveller(BigDecimal dimensionOpeningFee, int boardedCount) {
+        return dimensionOpeningFee.divide(BigDecimal.valueOf(boardedCount), 2, RoundingMode.HALF_EVEN);
+    }
+
 }

@@ -1,20 +1,22 @@
 package ca.ulaval.glo4002.consulate.domain.files;
 
-import ca.ulaval.glo4002.consulate.domain.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
+
+import java.math.BigDecimal;
 
 public class PassageFile implements Comparable<PassageFile> {
 
     private final String existenceNumber;
     private final int visit;
-    private HomeDimension dimension; // not final dimensions and
+    private Dimension dimension; // not final dimensions and
     private int massKg; // could change ...
     private final int openedAtHearing;
 
     private FileStatus status;
     private Integer boardedAtHearing;
-    private Float feePaid;
+    private BigDecimal feePaid;
 
-    public PassageFile(String existenceNumber, int visit, HomeDimension dimension, int massKg, int openedAtHearing) {
+    public PassageFile(String existenceNumber, int visit, Dimension dimension, int massKg, int openedAtHearing) {
         this.existenceNumber = existenceNumber;
         this.visit = visit;
         this.dimension = dimension;
@@ -31,32 +33,21 @@ public class PassageFile implements Comparable<PassageFile> {
         }
     }
 
-    public void boardAtHearing(int boardedAtHearing) {
-        if (notArchived()) {
-            this.boardedAtHearing = boardedAtHearing;
-        }
-    }
-
-    public void payFee(float paidFee) {
-        if (notArchived()) {
-            feePaid = paidFee;
-        }
-    }
-
     public void updateTravellerInformation(
-            HomeDimension dimension, int massKg) {
+            Dimension dimension, int massKg) {
         if (notArchived()) {
             this.dimension = dimension;
             this.massKg = massKg;
         }
     }
 
-    public void markAsBoarded(int hearing, float fee) {
-        if (notArchived()) {
+    public void markAsBoarded(int hearing, BigDecimal fee) {
+        if (status != FileStatus.TO_BOARD) {
+            return;
+        }
             this.status = FileStatus.CLOSED;
             this.boardedAtHearing = hearing;
             this.feePaid = fee;
-        }
     }
 
     public String getExistenceNumber() {
@@ -67,7 +58,7 @@ public class PassageFile implements Comparable<PassageFile> {
         return visit;
     }
 
-    public HomeDimension getDimension() {
+    public Dimension getDimension() {
         return dimension;
     }
 
@@ -83,7 +74,7 @@ public class PassageFile implements Comparable<PassageFile> {
         return boardedAtHearing;
     }
 
-    public Float getFeePaid() {
+    public BigDecimal getFeePaid() {
         return feePaid;
     }
 

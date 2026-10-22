@@ -26,4 +26,8 @@ public class DimensionEntryRules {
         effectiveRules.putAll(pendingRules);
         pendingRules.clear();
     }
+
+    public void clearEffectiveRules() {
+        effectiveRules.clear();
+    }
 }

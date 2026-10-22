@@ -6,7 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
-import ca.ulaval.glo4002.consulate.domain.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -18,9 +18,9 @@ class PassageFilesTest {
     private static final int A_WRONG_VISIT_NUMBER = 3;
     private static final int A_VISIT = 2;
     private static final PassageFile CORRESPONDING_VISIT_PASSAGE_FILE = new PassageFile(AN_EXISTENCE_NUMBER, A_VISIT,
-            HomeDimension.BOUCANIA, 100, 45);
+            Dimension.BOUCANIA, 100, 45);
     private static final PassageFile CORRESPONDING_CURRENT_PASSAGE_FILE = new PassageFile(AN_EXISTENCE_NUMBER, 6,
-            HomeDimension.BOUCANIA, 100, 56);
+            Dimension.BOUCANIA, 100, 56);
 
     private PassageFiles passageFiles;
 
