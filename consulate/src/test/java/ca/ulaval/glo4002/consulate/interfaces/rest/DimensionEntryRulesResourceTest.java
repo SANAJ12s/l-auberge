@@ -34,10 +34,10 @@ class DimensionEntryRulesResourceTest {
     private ConsulateService service;
 
     @Mock
-    EntryRulesMapper mapper;
+    private EntryRulesMapper mapper;
 
     @InjectMocks
-    DimensionEntryRulesResource resource;
+    private DimensionEntryRulesResource resource;
 
     @Test
     void givenValidRules_WhenSubmitting_ThenReturnsAccepted() {
