@@ -4,7 +4,6 @@ import org.glassfish.hk2.utilities.binding.AbstractBinder;
 
 import ca.ulaval.glo4002.consulate.application.dimensions.DimensionEntryRulesService;
 import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
-
 import jakarta.inject.Singleton;
 
 public class ApplicationBinder extends AbstractBinder {

@@ -1,8 +1,8 @@
 package ca.ulaval.glo4002.consulate.domain.files;
 
-import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
-
 import java.math.BigDecimal;
+
+import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
 
 public class PassageFile implements Comparable<PassageFile> {
 
@@ -45,9 +45,9 @@ public class PassageFile implements Comparable<PassageFile> {
         if (status != FileStatus.TO_BOARD) {
             return;
         }
-            this.status = FileStatus.CLOSED;
-            this.boardedAtHearing = hearing;
-            this.feePaid = fee;
+        this.status = FileStatus.CLOSED;
+        this.boardedAtHearing = hearing;
+        this.feePaid = fee;
     }
 
     public String getExistenceNumber() {

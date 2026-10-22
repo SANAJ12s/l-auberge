@@ -1,6 +1,5 @@
 package ca.ulaval.glo4002.consulate.application;
 
-import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -10,6 +9,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateRepository;
+import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 
 import static org.junit.jupiter.api.Assertions.*;

@@ -5,8 +5,8 @@ import java.math.RoundingMode;
 import java.util.Comparator;
 import java.util.List;
 
-import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
@@ -96,8 +96,8 @@ public class Consulate {
     private void embarkAllTravellers() {
         for (Dimension dimension : Dimension.values()) {
             dimensionEntryRules.findEffectiveRules(dimension)
-                    .ifPresent(rules ->
-                        embarkDimensionTravellers(attributeEntriesToDimension(dimension, rules), rules));
+                    .ifPresent(
+                            rules -> embarkDimensionTravellers(attributeEntriesToDimension(dimension, rules), rules));
         }
     }
 
@@ -116,7 +116,7 @@ public class Consulate {
         BigDecimal individualFee = feeToPayPerTraveller(rules.getCrossingFee(), chosenPassengers.size());
 
         chosenPassengers.forEach(passageFile -> passageFile
-                        .markAsBoarded(currentHearing, individualFee));
+                .markAsBoarded(currentHearing, individualFee));
     }
 
     private BigDecimal feeToPayPerTraveller(BigDecimal dimensionOpeningFee, int boardedCount) {
