@@ -20,10 +20,10 @@ public class Consulate {
     private int currentHearing;
     private int lastReadNight;
 
-    public Consulate(DimensionEntryRules dimensionEntryRules) {
+    public Consulate() {
         this.nightLogs = new NightLogs();
         this.passageFiles = new PassageFiles();
-        this.dimensionEntryRules = dimensionEntryRules;
+        this.dimensionEntryRules = new DimensionEntryRules();
 
         this.currentHearing = 0;
         this.lastReadNight = -1; // currentNight 0
@@ -121,6 +121,14 @@ public class Consulate {
 
     private BigDecimal feeToPayPerTraveller(BigDecimal dimensionOpeningFee, int boardedCount) {
         return dimensionOpeningFee.divide(BigDecimal.valueOf(boardedCount), 2, RoundingMode.HALF_EVEN);
+    }
+
+    public void submitEntryRules(Dimension dimension, EntryRules rules) {
+        dimensionEntryRules.submitRules(dimension, rules);
+    }
+
+    public EntryRules getEffectiveEntryRules(Dimension dimension) {
+        return dimensionEntryRules.getEffectiveRules(dimension);
     }
 
 }

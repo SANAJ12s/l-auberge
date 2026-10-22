@@ -1,4 +1,4 @@
-package ca.ulaval.glo4002.consulate.interfaces.rest.dto;
+package ca.ulaval.glo4002.consulate.interfaces.rest.dto.request;
 
 import java.math.BigDecimal;
 

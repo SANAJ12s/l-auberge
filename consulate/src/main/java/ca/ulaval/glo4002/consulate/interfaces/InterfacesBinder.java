@@ -1,5 +1,6 @@
 package ca.ulaval.glo4002.consulate.interfaces;
 
+import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.EntryRulesMapper;
 import org.glassfish.hk2.utilities.binding.AbstractBinder;
 
 import ca.ulaval.glo4002.consulate.interfaces.rest.DimensionEntryRulesResource;
@@ -29,5 +30,6 @@ public class InterfacesBinder extends AbstractBinder {
         bindAsContract(NightLogsMapper.class);
         bindAsContract(FactMapper.class);
         bindAsContract(PassageFileMapper.class);
+        bindAsContract(EntryRulesMapper.class);
     }
 }

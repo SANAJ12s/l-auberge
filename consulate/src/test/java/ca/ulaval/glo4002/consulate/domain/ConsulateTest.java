@@ -19,7 +19,7 @@ class ConsulateTest {
 
     @BeforeEach
     void setUp() {
-        consulate = new Consulate(dimensionEntryRules);
+        consulate = new Consulate();
     }
 
 }

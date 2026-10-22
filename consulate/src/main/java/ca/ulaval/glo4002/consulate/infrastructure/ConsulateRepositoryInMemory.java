@@ -8,7 +8,7 @@ public class ConsulateRepositoryInMemory implements ConsulateRepository {
 
     DimensionEntryRules dimensionEntryRules = new DimensionEntryRules();
 
-    private Consulate consulate = new Consulate(dimensionEntryRules);
+    private Consulate consulate = new Consulate();
 
     public ConsulateRepositoryInMemory() {
     }
