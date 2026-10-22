@@ -142,44 +142,43 @@ class DimensionEntryRulesTest {
         return new EntryRules(quota, new BigDecimal(fee));
     }
 
-    //givenSubmittedRules_WhenGettingBeforeHearing…, givenMultipleSubmissions… et givenEffectiveRules_WhenSubmittingNewRules…. Ils testent la logique du domaine, qu’un mock ne peut pas simuler. Mettre ici.
-    /*@Test
-    void givenEffectiveRules_WhenSubmittingNewRules_ThenOldRulesAreReturned() {
-        resource.submitRules(SALARIA, createRequest(QUOTA, FEE));
-
-        resource.submitRules(SALARIA, createRequest(6, "300.00"));
-
-        Response response = resource.getEffectiveRules(SALARIA);
-        EntryRulesResponse result = (EntryRulesResponse) response.getEntity();
-
-        assertAll(
-                () -> assertEquals(4, result.getEntryQuota()),
-                () -> assertEquals(
-                        new BigDecimal(FEE),
-                        result.getCrossingFee()));
-
+    // givenSubmittedRules_WhenGettingBeforeHearing…, givenMultipleSubmissions… et
+    // givenEffectiveRules_WhenSubmittingNewRules…. Ils testent la logique du
+    // domaine, qu’un mock ne peut pas simuler. Mettre ici.
+    /*
+     * @Test void
+     * givenEffectiveRules_WhenSubmittingNewRules_ThenOldRulesAreReturned() {
+     * resource.submitRules(SALARIA, createRequest(QUOTA, FEE));
+     *
+     * resource.submitRules(SALARIA, createRequest(6, "300.00"));
+     *
+     * Response response = resource.getEffectiveRules(SALARIA); EntryRulesResponse
+     * result = (EntryRulesResponse) response.getEntity();
+     *
+     * assertAll( () -> assertEquals(4, result.getEntryQuota()), () -> assertEquals(
+     * new BigDecimal(FEE), result.getCrossingFee()));
+     *
      */
-    /*  @Test
-    void givenSubmittedRules_WhenGettingBeforeHearing_ThenRespondsNotFound() {
-        resource.submitRules(SALARIA, createRequest(QUOTA, FEE));
-
-        Response response = getEffectiveRulesThroughErrorMapping(SALARIA);
-
-        assertEquals(404, response.getStatus());
-        */
-    /*@Test
-    void givenMultipleSubmissions_WhenApplying_ThenLastSubmissionIsReturned() {
-        resource.submitRules(SALARIA, createRequest(QUOTA, FEE));
-        resource.submitRules(SALARIA, createRequest(6, "300.00"));
-
-        Response response = resource.getEffectiveRules(SALARIA);
-        EntryRulesResponse result = (EntryRulesResponse) response.getEntity();
-
-        assertAll(
-                () -> assertEquals(6, result.getEntryQuota()),
-                () -> assertEquals(
-                        new BigDecimal("300.00"),
-                        result.getCrossingFee()));
-    }*/
+    /*
+     * @Test void
+     * givenSubmittedRules_WhenGettingBeforeHearing_ThenRespondsNotFound() {
+     * resource.submitRules(SALARIA, createRequest(QUOTA, FEE));
+     *
+     * Response response = getEffectiveRulesThroughErrorMapping(SALARIA);
+     *
+     * assertEquals(404, response.getStatus());
+     */
+    /*
+     * @Test void
+     * givenMultipleSubmissions_WhenApplying_ThenLastSubmissionIsReturned() {
+     * resource.submitRules(SALARIA, createRequest(QUOTA, FEE));
+     * resource.submitRules(SALARIA, createRequest(6, "300.00"));
+     *
+     * Response response = resource.getEffectiveRules(SALARIA); EntryRulesResponse
+     * result = (EntryRulesResponse) response.getEntity();
+     *
+     * assertAll( () -> assertEquals(6, result.getEntryQuota()), () -> assertEquals(
+     * new BigDecimal("300.00"), result.getCrossingFee())); }
+     */
 
 }

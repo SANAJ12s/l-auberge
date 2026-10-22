@@ -2,27 +2,25 @@ package ca.ulaval.glo4002.consulate.interfaces.rest;
 
 import java.math.BigDecimal;
 
-import ca.ulaval.glo4002.consulate.application.ConsulateService;
-import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.EntryRulesMapper;
 import org.junit.jupiter.api.Test;
-
-import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
-import ca.ulaval.glo4002.consulate.domain.dimensions.NoEntryRulesException;
-import ca.ulaval.glo4002.consulate.interfaces.rest.dto.request.EntryRulesRequest;
-import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.EntryRulesResponse;
-import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.ExceptionResponse;
-import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.exceptions.NoEntryRulesExceptionMapper;
-import jakarta.ws.rs.core.Response;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import ca.ulaval.glo4002.consulate.domain.dimensions.EntryRules;
 
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import ca.ulaval.glo4002.consulate.application.ConsulateService;
+import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.EntryRules;
+import ca.ulaval.glo4002.consulate.domain.dimensions.NoEntryRulesException;
+import ca.ulaval.glo4002.consulate.interfaces.rest.dto.request.EntryRulesRequest;
+import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.ExceptionResponse;
+import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.EntryRulesMapper;
+import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.exceptions.NoEntryRulesExceptionMapper;
+import jakarta.ws.rs.core.Response;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class DimensionEntryRulesResourceTest {
@@ -40,7 +38,6 @@ class DimensionEntryRulesResourceTest {
 
     @InjectMocks
     DimensionEntryRulesResource resource;
-
 
     @Test
     void givenValidRules_WhenSubmitting_ThenReturnsAccepted() {
@@ -84,18 +81,17 @@ class DimensionEntryRulesResourceTest {
     }
 
     /*
-    @Test
-    void givenApplied_RulesWhenGetting_ThenReturnsCorrectValues() {
-        when(service.getEffectiveRules(SALARIA)).thenReturn(new EntryRules(QUOTA, FEE));
-
-        EntryRulesResponse result = (EntryRulesResponse) resource.getEffectiveRules(SALARIA).getEntity();
-
-        assertAll(
-                () -> assertEquals(SALARIA, result.getDimension()),
-                () -> assertEquals(QUOTA, result.getEntryQuota()),
-                () -> assertEquals(FEE, result.getCrossingFee()));
-    }
-
+     * @Test void givenApplied_RulesWhenGetting_ThenReturnsCorrectValues() {
+     * when(service.getEffectiveRules(SALARIA)).thenReturn(new EntryRules(QUOTA,
+     * FEE));
+     *
+     * EntryRulesResponse result = (EntryRulesResponse)
+     * resource.getEffectiveRules(SALARIA).getEntity();
+     *
+     * assertAll( () -> assertEquals(SALARIA, result.getDimension()), () ->
+     * assertEquals(QUOTA, result.getEntryQuota()), () -> assertEquals(FEE,
+     * result.getCrossingFee())); }
+     *
      */
 
     private Response getEffectiveRulesThroughErrorMapping(Dimension dimension) {
