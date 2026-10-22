@@ -13,7 +13,6 @@ import ca.ulaval.glo4002.inn.domain.travellers.*;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.DemandStayAction;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StayRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.StayMapper;
-import ca.ulaval.glo4002.inn.interfaces.rest.mappers.TravellerMapper;
 import jakarta.ws.rs.core.Response;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -51,8 +50,6 @@ class StayResourceTest {
     private InnService innService;
     @Mock
     private StayMapper stayMapper;
-    @Mock
-    private TravellerMapper travellerMapper;
 
     @InjectMocks
     private StayResource stayResource;
