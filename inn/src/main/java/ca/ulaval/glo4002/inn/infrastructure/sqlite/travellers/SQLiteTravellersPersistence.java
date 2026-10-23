@@ -55,18 +55,21 @@ public class SQLiteTravellersPersistence {
         this.staysPersistence = new SQLiteStaysPersistence(connectionFactory);
     }
 
+    SQLiteTravellersPersistence(
+            SQLiteConnectionFactory connectionFactory,
+            SQLiteStaysPersistence staysPersistence
+    ) {
+        this.connectionFactory = connectionFactory;
+        this.staysPersistence = staysPersistence;
+    }
+
     public Travellers load() {
         return loadTravellers();
     }
 
     public void save(Travellers travellers) {
-        System.out.println("1. Before saveTravellersTable");
         saveTravellersTable();
-
-        System.out.println("2. Before saveTravellers");
         saveTravellers(travellers);
-
-        System.out.println("3. Finished saving travellers");
     }
 
     private void saveTravellers(Travellers travellers) {

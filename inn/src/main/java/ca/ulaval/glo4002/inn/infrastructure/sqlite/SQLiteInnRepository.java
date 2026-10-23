@@ -58,6 +58,19 @@ public class SQLiteInnRepository implements InnRepository {
         inn = loadInn();
     }
 
+    public SQLiteInnRepository(
+            SQLiteConnectionFactory connectionFactory,
+            SQLitePantryPersistence pantryPersistence,
+            SQLiteRoomsPersistence roomsPersistence,
+            SQLiteRejectedRoomsPersistence rejectedRoomsPersistence,
+            SQLiteTravellersPersistence travellersPersistence) {
+        this.connectionFactory = connectionFactory;
+        this.pantryPersistence = pantryPersistence;
+        this.roomsPersistence = roomsPersistence;
+        this.rejectedRoomsPersistence = rejectedRoomsPersistence;
+        this.travellersPersistence = travellersPersistence;
+    }
+
     @Override
     public Inn getInn() {
         return inn;
