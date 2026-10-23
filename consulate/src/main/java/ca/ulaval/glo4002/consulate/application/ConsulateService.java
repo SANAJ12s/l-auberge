@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.consulate.application;
 
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateRepository;
+import ca.ulaval.glo4002.consulate.domain.ConsulateStatus;
 import ca.ulaval.glo4002.consulate.domain.NightLog;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 import jakarta.inject.Inject;
@@ -43,6 +44,11 @@ public class ConsulateService {
     public PassageFile getVisitPassageFile(String existenceNumber, int visit) {
         Consulate consulate = repository.getConsulate();
         return consulate.getVisitPassageFile(existenceNumber, visit);
+    }
+
+    public ConsulateStatus getStatus() {
+        Consulate consulate = repository.getConsulate();
+        return consulate.getStatus();
     }
 
 }

@@ -82,4 +82,13 @@ public class Consulate {
     public int getLastReadNight() {
         return lastReadNight;
     }
+
+    public ConsulateStatus getStatus() {
+        int lastReceivedNight = nightLogs.stream()
+                .mapToInt(NightLog::getNight)
+                .max()
+                .orElse(0);
+
+        return new ConsulateStatus(currentHearing, lastReceivedNight, lastReadNight);
+    }
 }
