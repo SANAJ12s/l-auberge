@@ -1,25 +1,16 @@
 package ca.ulaval.glo4002.inn.infrastructure.sqlite.rooms.rejections;
 
-import ca.ulaval.glo4002.inn.domain.rooms.Room;
-import ca.ulaval.glo4002.inn.domain.rooms.RoomCapacity;
-import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
-import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
-import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
-import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
-import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRoom;
-import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
-import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
-import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteConnectionFactory;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
+
+import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRoom;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteConnectionFactory;
 
 public class SQLiteRejectedRoomsPersistence {
 
@@ -39,15 +30,15 @@ public class SQLiteRejectedRoomsPersistence {
             """;
 
     private static final String SAVE_REJECTED_ROOM_SQL = """
-        INSERT INTO rejected_room (
-            room_number,
-            rejected_rooms_id,
-            operation,
-            reason,
-            rejected_night
-        )
-        VALUES (?, ?, ?, ?, ?)
-        """;
+            INSERT INTO rejected_room (
+                room_number,
+                rejected_rooms_id,
+                operation,
+                reason,
+                rejected_night
+            )
+            VALUES (?, ?, ?, ?, ?)
+            """;
 
     private static final String DELETE_REJECTED_ROOMS_SQL = """
             DELETE FROM rejected_room
@@ -102,7 +93,7 @@ public class SQLiteRejectedRoomsPersistence {
 
     private void saveRejectedRoomsTable() {
         try (Connection connection = connectionFactory.openConnection();
-             PreparedStatement statement = connection.prepareStatement(SAVE_REJECTED_ROOMS_SQL)) {
+                PreparedStatement statement = connection.prepareStatement(SAVE_REJECTED_ROOMS_SQL)) {
 
             statement.setInt(1, REJECTED_ROOMS_ID);
             statement.executeUpdate();
@@ -115,7 +106,7 @@ public class SQLiteRejectedRoomsPersistence {
     private RejectedRooms loadRejectedRooms() {
         RejectedRooms rejectedRooms = new RejectedRooms();
         try (Connection connection = connectionFactory.openConnection();
-             PreparedStatement statement = connection.prepareStatement(SELECT_REJECTED_ROOMS_SQL)) {
+                PreparedStatement statement = connection.prepareStatement(SELECT_REJECTED_ROOMS_SQL)) {
 
             statement.setInt(1, REJECTED_ROOMS_ID);
 

@@ -1,5 +1,12 @@
 package ca.ulaval.glo4002.inn.infrastructure.sqlite.rooms;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomCapacity;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
@@ -12,13 +19,6 @@ import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerName;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteConnectionFactory;
-
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
 
 public class SQLiteRoomsPersistence {
 
@@ -34,7 +34,7 @@ public class SQLiteRoomsPersistence {
     private static final String SELECT_OCCUPANTS_SQL = """
             SELECT existance_number, traveller_name
             FROM occupants
-            WHERE room_id = ?        
+            WHERE room_id = ?
             """;
 
     private static final String SAVE_ROOMS_SQL = """
@@ -44,25 +44,25 @@ public class SQLiteRoomsPersistence {
             """;
 
     private static final String SAVE_ROOM_SQL = """
-        INSERT INTO room (
-            room_number,
-            rooms_id,
-            atmosphere,
-            gravity,
-            temperature,
-            room_capacity
-        )
-        VALUES (?, ?, ?, ?, ?, ?)
-        """;
+            INSERT INTO room (
+                room_number,
+                rooms_id,
+                atmosphere,
+                gravity,
+                temperature,
+                room_capacity
+            )
+            VALUES (?, ?, ?, ?, ?, ?)
+            """;
 
     private static final String SAVE_OCCUPANT_SQL = """
-        INSERT INTO occupants (
-            room_id,
-            existance_number,
-            traveller_name
-        )
-        VALUES (?, ?, ?)
-        """;
+            INSERT INTO occupants (
+                room_id,
+                existance_number,
+                traveller_name
+            )
+            VALUES (?, ?, ?)
+            """;
 
     private static final String DELETE_ROOMS_SQL = """
             DELETE FROM room
@@ -70,10 +70,9 @@ public class SQLiteRoomsPersistence {
             """;
 
     private static final String DELETE_OCCUPANTS_SQL = """
-            DELETE FROM occupants
-            WHERE room_id = ?
-    """;
-
+                    DELETE FROM occupants
+                    WHERE room_id = ?
+            """;
 
     private final SQLiteConnectionFactory connectionFactory;
 
@@ -81,14 +80,12 @@ public class SQLiteRoomsPersistence {
         this.connectionFactory = connectionFactory;
     }
 
-    public Rooms load()
-    {
+    public Rooms load() {
         Rooms rooms = loadRooms();
         return rooms;
     }
 
-    public void save(Rooms rooms)
-    {
+    public void save(Rooms rooms) {
         saveRoomsTable();
         saveRooms(rooms);
     }
@@ -106,11 +103,11 @@ public class SQLiteRoomsPersistence {
         }
     }
 
-    private void saveOccupants(List<Occupant> occupants, int room_id) {
+    private void saveOccupants(List<Occupant> occupants, int roomId) {
         try (Connection connection = connectionFactory.openConnection()) {
-            deleteOccupants(connection, room_id);
+            deleteOccupants(connection, roomId);
             for (Occupant occupant : occupants) {
-                saveOccupant(connection, occupant, room_id);
+                saveOccupant(connection, occupant, roomId);
             }
 
         } catch (SQLException exception) {
@@ -118,18 +115,18 @@ public class SQLiteRoomsPersistence {
         }
     }
 
-    private void saveOccupant(Connection connection, Occupant occupant,  int room_id) throws SQLException {
+    private void saveOccupant(Connection connection, Occupant occupant, int roomId) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(SAVE_OCCUPANT_SQL)) {
-            statement.setInt(1, room_id);
+            statement.setInt(1, roomId);
             statement.setString(2, occupant.existanceNumber().existanceNumber());
             statement.setString(3, occupant.travellerName().travellerName());
             statement.executeUpdate();
         }
     }
 
-    private void deleteOccupants(Connection connection,  int room_id) throws SQLException {
+    private void deleteOccupants(Connection connection, int roomId) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(DELETE_OCCUPANTS_SQL)) {
-            statement.setInt(1, room_id);
+            statement.setInt(1, roomId);
             statement.executeUpdate();
         }
     }
@@ -155,7 +152,7 @@ public class SQLiteRoomsPersistence {
 
     private void saveRoomsTable() {
         try (Connection connection = connectionFactory.openConnection();
-             PreparedStatement statement = connection.prepareStatement(SAVE_ROOMS_SQL)) {
+                PreparedStatement statement = connection.prepareStatement(SAVE_ROOMS_SQL)) {
 
             statement.setInt(1, ROOMS_ID);
             statement.executeUpdate();
@@ -168,7 +165,7 @@ public class SQLiteRoomsPersistence {
     private Rooms loadRooms() {
         Rooms rooms = new Rooms();
         try (Connection connection = connectionFactory.openConnection();
-             PreparedStatement statement = connection.prepareStatement(SELECT_ROOMS_SQL)) {
+                PreparedStatement statement = connection.prepareStatement(SELECT_ROOMS_SQL)) {
 
             statement.setInt(1, ROOMS_ID);
 
@@ -178,8 +175,7 @@ public class SQLiteRoomsPersistence {
                     Ambiance ambiance = new Ambiance(
                             Atmosphere.valueOf(resultSet.getString("atmosphere")),
                             Gravity.valueOf(resultSet.getString("gravity")),
-                            Temperature.valueOf(resultSet.getString("temperature"))
-                    );
+                            Temperature.valueOf(resultSet.getString("temperature")));
                     RoomCapacity roomCapacity = new RoomCapacity(resultSet.getInt("room_capacity"));
                     ArrayList<Occupant> occupants = loadOccupants(roomNumber.roomNumber());
 
@@ -194,13 +190,13 @@ public class SQLiteRoomsPersistence {
         return rooms;
     }
 
-    private ArrayList<Occupant> loadOccupants(int room_id) {
+    private ArrayList<Occupant> loadOccupants(int roomId) {
         ArrayList<Occupant> occupants = new ArrayList<>();
 
         try (Connection connection = connectionFactory.openConnection();
-             PreparedStatement statement = connection.prepareStatement(SELECT_OCCUPANTS_SQL)) {
+                PreparedStatement statement = connection.prepareStatement(SELECT_OCCUPANTS_SQL)) {
 
-            statement.setInt(1, room_id);
+            statement.setInt(1, roomId);
 
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {

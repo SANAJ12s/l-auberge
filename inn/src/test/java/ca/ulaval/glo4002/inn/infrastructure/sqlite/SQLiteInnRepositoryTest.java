@@ -5,28 +5,23 @@ import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.util.List;
 
-import ca.ulaval.glo4002.inn.infrastructure.sqlite.pantry.SQLitePantryPersistence;
-import ca.ulaval.glo4002.inn.infrastructure.sqlite.rooms.SQLiteRoomsPersistence;
-import ca.ulaval.glo4002.inn.infrastructure.sqlite.rooms.rejections.SQLiteRejectedRoomsPersistence;
-import ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers.SQLiteTravellersPersistence;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
-
-import ca.ulaval.glo4002.inn.domain.Inn;
-import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
-import ca.ulaval.glo4002.inn.domain.pantry.SubscriptionStatus;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ca.ulaval.glo4002.inn.domain.Inn;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.pantry.SQLitePantryPersistence;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.rooms.SQLiteRoomsPersistence;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.rooms.rejections.SQLiteRejectedRoomsPersistence;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers.SQLiteTravellersPersistence;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;

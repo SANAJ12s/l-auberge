@@ -1,18 +1,16 @@
 package ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers;
 
-import ca.ulaval.glo4002.inn.domain.travellers.*;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.Stays;
-import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteConnectionFactory;
-import ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers.stays.SQLiteStaysPersistence;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-public class SQLiteTravellersPersistence {
+import ca.ulaval.glo4002.inn.domain.travellers.*;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.Stays;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteConnectionFactory;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers.stays.SQLiteStaysPersistence;
 
-    private final SQLiteStaysPersistence staysPersistence;
+public class SQLiteTravellersPersistence {
 
     private static final int TRAVELLERS_ID = 1;
 
@@ -31,17 +29,17 @@ public class SQLiteTravellersPersistence {
             """;
 
     private static final String SAVE_TRAVELLER_SQL = """
-        INSERT INTO traveller (
-            existance_number,
-            travellers_id,
-            traveller_name,
-            species,
-            mass_kg,
-            home_dimention,
-            departure_cause
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-        """;
+            INSERT INTO traveller (
+                existance_number,
+                travellers_id,
+                traveller_name,
+                species,
+                mass_kg,
+                home_dimention,
+                departure_cause
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """;
 
     private static final String DELETE_TRAVELLERS_SQL = """
             DELETE FROM traveller
@@ -49,6 +47,7 @@ public class SQLiteTravellersPersistence {
             """;
 
     private final SQLiteConnectionFactory connectionFactory;
+    private final SQLiteStaysPersistence staysPersistence;
 
     public SQLiteTravellersPersistence(SQLiteConnectionFactory connectionFactory) {
         this.connectionFactory = connectionFactory;
@@ -57,8 +56,7 @@ public class SQLiteTravellersPersistence {
 
     SQLiteTravellersPersistence(
             SQLiteConnectionFactory connectionFactory,
-            SQLiteStaysPersistence staysPersistence
-    ) {
+            SQLiteStaysPersistence staysPersistence) {
         this.connectionFactory = connectionFactory;
         this.staysPersistence = staysPersistence;
     }
@@ -83,8 +81,7 @@ public class SQLiteTravellersPersistence {
         } catch (SQLException exception) {
             throw new IllegalStateException(
                     "Unable to save travellers in SQLite database",
-                    exception
-            );
+                    exception);
         }
     }
 
@@ -120,8 +117,7 @@ public class SQLiteTravellersPersistence {
 
     private void saveTravellersTable() {
         try (Connection connection = connectionFactory.openConnection();
-             PreparedStatement statement =
-                     connection.prepareStatement(SAVE_TRAVELLERS_SQL)) {
+                PreparedStatement statement = connection.prepareStatement(SAVE_TRAVELLERS_SQL)) {
 
             statement.setInt(1, TRAVELLERS_ID);
             statement.executeUpdate();
@@ -129,8 +125,7 @@ public class SQLiteTravellersPersistence {
         } catch (SQLException exception) {
             throw new IllegalStateException(
                     "Unable to save travellers in SQLite database",
-                    exception
-            );
+                    exception);
         }
     }
 
@@ -138,8 +133,7 @@ public class SQLiteTravellersPersistence {
         Travellers travellers = new Travellers();
 
         try (Connection connection = connectionFactory.openConnection();
-             PreparedStatement statement =
-                     connection.prepareStatement(SELECT_TRAVELLERS_SQL)) {
+                PreparedStatement statement = connection.prepareStatement(SELECT_TRAVELLERS_SQL)) {
 
             statement.setInt(1, TRAVELLERS_ID);
 
@@ -160,8 +154,7 @@ public class SQLiteTravellersPersistence {
                             species,
                             massKg,
                             homeDimension,
-                            stays
-                    );
+                            stays);
 
                     travellers.put(existanceNumber, traveller);
                 }
@@ -170,8 +163,7 @@ public class SQLiteTravellersPersistence {
         } catch (SQLException exception) {
             throw new IllegalStateException(
                     "Unable to load travellers from SQLite database",
-                    exception
-            );
+                    exception);
         }
 
         return travellers;

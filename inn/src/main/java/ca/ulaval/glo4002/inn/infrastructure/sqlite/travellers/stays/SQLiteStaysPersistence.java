@@ -1,5 +1,10 @@
 package ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers.stays;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
 import ca.ulaval.glo4002.inn.domain.Piece;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
@@ -7,13 +12,8 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.*;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteConnectionFactory;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 
 public class SQLiteStaysPersistence {
-
 
     private static final String SAVE_STAY_SQL = """
             INSERT INTO stay (
@@ -30,7 +30,6 @@ public class SQLiteStaysPersistence {
             )
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
-
 
     private static final String SELECT_STAY_SQL = """
             SELECT
@@ -49,9 +48,9 @@ public class SQLiteStaysPersistence {
             """;
 
     private static final String DELETE_STAYS_SQL = """
-            DELETE FROM stay
-            WHERE traveller_existance_number = ?
-    """;
+                    DELETE FROM stay
+                    WHERE traveller_existance_number = ?
+            """;
 
     private final SQLiteConnectionFactory connectionFactory;
 
@@ -59,8 +58,8 @@ public class SQLiteStaysPersistence {
         this.connectionFactory = connectionFactory;
     }
 
-    public void save(Stays stays, String traveller_existance_number) {
-        saveStays(stays, traveller_existance_number);
+    public void save(Stays stays, String travellerExistanceNumber) {
+        saveStays(stays, travellerExistanceNumber);
     }
 
     private void saveStays(Stays stays, String travellerExistanceNumber) {
@@ -74,8 +73,7 @@ public class SQLiteStaysPersistence {
         } catch (SQLException exception) {
             throw new IllegalStateException(
                     "Unable to save stays in SQLite database",
-                    exception
-            );
+                    exception);
         }
     }
 
@@ -133,8 +131,7 @@ public class SQLiteStaysPersistence {
         Stays stays = new Stays();
 
         try (Connection connection = connectionFactory.openConnection();
-             PreparedStatement statement =
-                     connection.prepareStatement(SELECT_STAY_SQL)) {
+                PreparedStatement statement = connection.prepareStatement(SELECT_STAY_SQL)) {
 
             statement.setString(1, travellerExistanceNumber);
 
@@ -157,8 +154,7 @@ public class SQLiteStaysPersistence {
                             roomPackage,
                             stayDuration,
                             roomNumber,
-                            refusalReason
-                    );
+                            refusalReason);
                     stay.setTotalBilledAmount(totalBilledAmount);
 
                     stays.addStay(stay);
@@ -168,8 +164,7 @@ public class SQLiteStaysPersistence {
         } catch (SQLException exception) {
             throw new IllegalStateException(
                     "Unable to load stays from SQLite database",
-                    exception
-            );
+                    exception);
         }
 
         return stays;

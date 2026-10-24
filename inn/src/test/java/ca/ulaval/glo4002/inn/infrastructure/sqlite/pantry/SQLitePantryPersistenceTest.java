@@ -1,13 +1,14 @@
 package ca.ulaval.glo4002.inn.infrastructure.sqlite.pantry;
 
-import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
-import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteConnectionFactory;
-import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabaseInitializer;
+import java.nio.file.Path;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.nio.file.Path;
+import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteConnectionFactory;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabaseInitializer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -17,10 +18,10 @@ class SQLitePantryPersistenceTest {
 
     private static final Pantry A_PANTRY = new Pantry();
 
-    private SQLitePantryPersistence pantryPersistence;
-
     @TempDir
     Path temporaryDirectory;
+
+    private SQLitePantryPersistence pantryPersistence;
 
     @BeforeEach
     void setUp() {

@@ -1,5 +1,11 @@
 package ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers.stays;
 
+import java.nio.file.Path;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
 import ca.ulaval.glo4002.inn.domain.Piece;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
@@ -7,11 +13,6 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.*;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteConnectionFactory;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabaseInitializer;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -31,13 +32,12 @@ class SQLiteStaysPersistenceTest {
             A_ROOM_PACKAGE,
             A_STAY_DURATION,
             A_ROOM_NUMBER,
-            null
-    );
-
-    private SQLiteStaysPersistence staysPersistence;
+            null);
 
     @TempDir
     Path temporaryDirectory;
+
+    private SQLiteStaysPersistence staysPersistence;
 
     @BeforeEach
     void setUp() {

@@ -1,5 +1,11 @@
 package ca.ulaval.glo4002.inn.infrastructure.sqlite.rooms.rejections;
 
+import java.nio.file.Path;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
@@ -7,11 +13,6 @@ import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRoom;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteConnectionFactory;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabaseInitializer;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -27,13 +28,12 @@ class SQLiteRejectedRoomsPersistenceTest {
             A_ROOM_NUMBER,
             AN_OPERATION,
             A_REASON,
-            A_REJECTED_NIGHT
-    );
-
-    private SQLiteRejectedRoomsPersistence rejectedRoomsPersistence;
+            A_REJECTED_NIGHT);
 
     @TempDir
     Path temporaryDirectory;
+
+    private SQLiteRejectedRoomsPersistence rejectedRoomsPersistence;
 
     @BeforeEach
     void setUp() {

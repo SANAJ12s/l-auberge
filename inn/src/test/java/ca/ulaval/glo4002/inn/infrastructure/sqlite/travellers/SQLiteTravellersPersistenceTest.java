@@ -1,10 +1,7 @@
 package ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers;
 
-import ca.ulaval.glo4002.inn.domain.travellers.*;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.Stays;
-import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteConnectionFactory;
-import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabaseInitializer;
-import ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers.stays.SQLiteStaysPersistence;
+import java.nio.file.Path;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,7 +9,11 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.nio.file.Path;
+import ca.ulaval.glo4002.inn.domain.travellers.*;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.Stays;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteConnectionFactory;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabaseInitializer;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers.stays.SQLiteStaysPersistence;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -21,10 +22,8 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(MockitoExtension.class)
 class SQLiteTravellersPersistenceTest {
 
-    private static final ExistanceNumber AN_EXISTANCE_NUMBER =
-            new ExistanceNumber("6767");
-    private static final TravellerName A_TRAVELLER_NAME =
-            new TravellerName("John");
+    private static final ExistanceNumber AN_EXISTANCE_NUMBER = new ExistanceNumber("6767");
+    private static final TravellerName A_TRAVELLER_NAME = new TravellerName("John");
     private static final Species A_SPECIES = Species.values()[0];
     private static final TravellerMassKg A_MASS = new TravellerMassKg(70);
     private static final HomeDimension A_HOME_DIMENSION = HomeDimension.values()[0];
@@ -35,16 +34,15 @@ class SQLiteTravellersPersistenceTest {
             A_SPECIES,
             A_MASS,
             A_HOME_DIMENSION,
-            new Stays()
-    );
+            new Stays());
+
+    @TempDir
+    Path temporaryDirectory;
 
     private SQLiteTravellersPersistence travellersPersistence;
 
     @Mock
     private SQLiteStaysPersistence staysPersistence;
-
-    @TempDir
-    Path temporaryDirectory;
 
     @BeforeEach
     void setUp() {
@@ -100,8 +98,7 @@ class SQLiteTravellersPersistenceTest {
 
         verify(staysPersistence).save(
                 A_TRAVELLER.getStays(),
-                AN_EXISTANCE_NUMBER.existanceNumber()
-        );
+                AN_EXISTANCE_NUMBER.existanceNumber());
     }
 
     @Test

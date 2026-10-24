@@ -1,5 +1,15 @@
 package ca.ulaval.glo4002.inn.infrastructure.sqlite.rooms;
 
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
+import org.mockito.junit.jupiter.MockitoExtension;
+
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomCapacity;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
@@ -13,26 +23,9 @@ import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerName;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteConnectionFactory;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabaseInitializer;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.nio.file.Path;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class SQLiteRoomsPersistenceTest {
@@ -45,15 +38,16 @@ class SQLiteRoomsPersistenceTest {
             new RoomNumber(1),
             new Ambiance(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.TEMPERATE),
             new RoomCapacity(2),
-            new ArrayList<>()
-    );
+            new ArrayList<>());
 
     private static final Room A_ROOM_WITH_OCCUPANT = new Room(
             new RoomNumber(2),
             new Ambiance(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.TEMPERATE),
             new RoomCapacity(2),
-            new ArrayList<>(List.of(AN_OCCUPANT))
-    );
+            new ArrayList<>(List.of(AN_OCCUPANT)));
+
+    @TempDir
+    Path temporaryDirectory;
 
     private SQLiteRoomsPersistence roomsSQL;
 
@@ -61,9 +55,6 @@ class SQLiteRoomsPersistenceTest {
     void setUp() {
         roomsSQL = createPersistence();
     }
-
-    @TempDir
-    Path temporaryDirectory;
 
     private Path databasePath() {
         return temporaryDirectory.resolve("inn.db");
@@ -109,7 +100,6 @@ class SQLiteRoomsPersistenceTest {
         assertEquals(1, loadedRoom.getOccupants().size());
         assertEquals(
                 AN_OCCUPANT_EXISTANCENUMBER.existanceNumber(),
-                loadedRoom.getOccupants().get(0).existanceNumber().existanceNumber()
-        );
+                loadedRoom.getOccupants().get(0).existanceNumber().existanceNumber());
     }
 }
