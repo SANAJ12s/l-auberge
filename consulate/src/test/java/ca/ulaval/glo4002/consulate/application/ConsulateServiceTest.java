@@ -9,7 +9,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateRepository;
+import ca.ulaval.glo4002.consulate.domain.Facts;
 import ca.ulaval.glo4002.consulate.domain.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.NightLog;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -22,6 +24,8 @@ class ConsulateServiceTest {
     private static final int A_VISIT = 5;
     private static final PassageFile CORRESPONDING_PASSAGE_FILE = new PassageFile(AN_EXISTENCE_NUMBER, A_VISIT,
             HomeDimension.BOUCANIA, 100, 2);
+    private static final int A_NIGHT = 3;
+    private static final NightLog A_NIGHT_LOG = new NightLog(A_NIGHT, new Facts());
 
     @Mock
     private ConsulateRepository repository;
@@ -65,5 +69,19 @@ class ConsulateServiceTest {
         PassageFile passageFile = consulateService.getVisitPassageFile(AN_EXISTENCE_NUMBER, A_VISIT);
 
         assertEquals(CORRESPONDING_PASSAGE_FILE, passageFile);
+    }
+
+    @Test
+    void whenAddNightLog_thenDelegatesToConsulate() {
+        consulateService.addNightLog(A_NIGHT_LOG);
+
+        verify(consulate).addNightLog(A_NIGHT_LOG);
+    }
+
+    @Test
+    void whenAddNightLog_thenSavesConsulate() {
+        consulateService.addNightLog(A_NIGHT_LOG);
+
+        verify(repository).save(consulate);
     }
 }

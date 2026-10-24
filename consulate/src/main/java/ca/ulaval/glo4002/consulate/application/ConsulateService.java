@@ -17,13 +17,6 @@ public class ConsulateService {
 
     public void addNightLog(NightLog newNightLog) {
         Consulate consulate = repository.getConsulate();
-        // TODO: finish logic here...
-        // int lastNightRecieved = consulate.getLastNightLog().getNight();
-        // int newNightRecieved = newNightLog.getNight();
-        // if (lastNightRecieved >= newNightRecieved) {
-        // throw new NightOutOfOrderException(lastNightRecieved,
-        // newNightLog.getNight());
-        // }
         consulate.addNightLog(newNightLog);
         repository.save(consulate);
     }

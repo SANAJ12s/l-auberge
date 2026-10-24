@@ -7,14 +7,20 @@ public class Consulate {
 
     private final NightLogs nightLogs;
     private final PassageFiles passageFiles;
+    private int lastReceivedNight;
 
     public Consulate() {
         this.nightLogs = new NightLogs();
         this.passageFiles = new PassageFiles();
+        this.lastReceivedNight = 0;
     }
 
     public void addNightLog(NightLog nightLog) {
+        if (nightLog.getNight() <= lastReceivedNight) {
+            throw new NightOutOfOrderException(nightLog.getNight(), lastReceivedNight);
+        }
         this.nightLogs.add(nightLog);
+        this.lastReceivedNight = nightLog.getNight();
     }
 
     public PassageFile getVisitPassageFile(String existenceNumber, int visit) {
@@ -23,5 +29,9 @@ public class Consulate {
 
     public PassageFile getCurrentPassageFile(String existenceNumber) {
         return passageFiles.getCurrentPassageFile(existenceNumber);
+    }
+
+    public int getLastReceivedNight() {
+        return lastReceivedNight;
     }
 }
