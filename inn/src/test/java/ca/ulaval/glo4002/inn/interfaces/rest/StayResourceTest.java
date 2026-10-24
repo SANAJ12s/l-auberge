@@ -33,7 +33,12 @@ class StayResourceTest {
     private static final Response ACCEPTED_RESPONSE = Response.accepted().build();
 
     private static final StayRequest A_STAY_REQUEST = new StayRequest(
-            AN_EXISTANCE_NUMBER, A_TRAVELLER_NAME, A_SPECIES, A_MASS, A_HOME_DIMENSION, A_ROOM_PACKAGE,
+            AN_EXISTANCE_NUMBER,
+            A_TRAVELLER_NAME,
+            A_SPECIES,
+            A_MASS,
+            A_HOME_DIMENSION,
+            A_ROOM_PACKAGE,
             A_NUMBER_OF_NIGHTS);
 
     private static final Traveller A_TRAVELLER = new Traveller(
@@ -43,11 +48,14 @@ class StayResourceTest {
             new TravellerMassKg(A_MASS),
             HomeDimension.fromString(A_HOME_DIMENSION));
 
-    private static final DemandStayAction A_DEMAND_STAY_ACTION = new DemandStayAction(A_TRAVELLER,
-            RoomPackage.fromString(A_ROOM_PACKAGE), A_NUMBER_OF_NIGHTS);
+    private static final DemandStayAction A_DEMAND_STAY_ACTION = new DemandStayAction(
+            A_TRAVELLER,
+            RoomPackage.fromString(A_ROOM_PACKAGE),
+            A_NUMBER_OF_NIGHTS);
 
     @Mock
     private InnService innService;
+
     @Mock
     private StayMapper stayMapper;
 
