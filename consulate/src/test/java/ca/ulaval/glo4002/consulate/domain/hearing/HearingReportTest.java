@@ -12,28 +12,36 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class HearingReportTest {
 
+    private static final int A_HEARING_NUMBER = 3;
+    private static final List<Integer> NIGHTS_READ = List.of(4, 5);
+    private static final String AN_EXISTENCE_NUMBER = "EX-01";
+    private static final int AN_ENTRY_QUOTA = 2;
+    private static final int A_QUOTA_USED = 1;
+    private static final int A_QUOTA_LOST = 1;
+    private static final BigDecimal A_FEE = new BigDecimal("500.00");
+
     @Test
     void givenMutableLists_whenCreatingReport_thenKeepsSnapshotOfHearing() {
-        List<Integer> nightsRead = new ArrayList<>(List.of(4, 5));
-        List<String> boardedTravellers = new ArrayList<>(List.of("EX-01"));
+        List<Integer> nightsRead = new ArrayList<>(NIGHTS_READ);
+        List<String> boardedTravellers = new ArrayList<>(List.of(AN_EXISTENCE_NUMBER));
         CrossingReport crossing = new CrossingReport(
                 Dimension.SALARIA,
-                2,
-                1,
-                1,
+                AN_ENTRY_QUOTA,
+                A_QUOTA_USED,
+                A_QUOTA_LOST,
                 boardedTravellers,
-                new BigDecimal("500.00"),
-                new BigDecimal("500.00"),
-                new BigDecimal("500.00"));
+                A_FEE,
+                A_FEE,
+                A_FEE);
         List<CrossingReport> crossings = new ArrayList<>(List.of(crossing));
 
-        HearingReport report = new HearingReport(3, nightsRead, crossings, new BigDecimal("500.00"));
+        HearingReport report = new HearingReport(A_HEARING_NUMBER, nightsRead, crossings, A_FEE);
         nightsRead.clear();
         boardedTravellers.clear();
         crossings.clear();
 
-        assertEquals(List.of(4, 5), report.nightsRead());
-        assertEquals(List.of("EX-01"), report.crossings().getFirst().boardedTravellers());
-        assertEquals(1, report.crossings().size());
+        assertEquals(NIGHTS_READ, report.nightsRead());
+        assertEquals(List.of(AN_EXISTENCE_NUMBER), report.crossings().getFirst().boardedTravellers());
+        assertEquals(List.of(crossing), report.crossings());
     }
 }
