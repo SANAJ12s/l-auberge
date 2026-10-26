@@ -30,7 +30,6 @@ public class DimensionEntryRulesService {
      *
      * TODO: Integrate with Execute a hearing when available.
      */
-
     public void applyPendingRules() {
         dimensionEntryRules.applyPendingRules();
     }
