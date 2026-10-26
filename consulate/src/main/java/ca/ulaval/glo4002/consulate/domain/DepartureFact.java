@@ -8,4 +8,8 @@ public class DepartureFact extends Fact {
         super(FactType.TRAVELLER_LEFT);
         this.existenceNumber = existenceNumber;
     }
+
+    public String getExistenceNumber() {
+        return existenceNumber;
+    }
 }

@@ -13,4 +13,8 @@ public class NightLog {
     public int getNight() {
         return night;
     }
+
+    public Facts getFacts() {
+        return facts;
+    }
 }

@@ -22,6 +22,7 @@ class ConsulateServiceTest {
     private static final int A_VISIT = 5;
     private static final PassageFile CORRESPONDING_PASSAGE_FILE = new PassageFile(AN_EXISTENCE_NUMBER, A_VISIT,
             HomeDimension.BOUCANIA, 100, 2);
+    private static final int A_HEARING_NUMBER = 1;
 
     @Mock
     private ConsulateRepository repository;
@@ -65,5 +66,23 @@ class ConsulateServiceTest {
         PassageFile passageFile = consulateService.getVisitPassageFile(AN_EXISTENCE_NUMBER, A_VISIT);
 
         assertEquals(CORRESPONDING_PASSAGE_FILE, passageFile);
+    }
+
+    @Test
+    void whenExecuteHearing_thenDelegatesToConsulate() {
+        when(consulate.executeHearing()).thenReturn(A_HEARING_NUMBER);
+
+        consulateService.executeHearing();
+
+        verify(consulate).executeHearing();
+    }
+
+    @Test
+    void whenExecuteHearing_thenSavesConsulate() {
+        when(consulate.executeHearing()).thenReturn(A_HEARING_NUMBER);
+
+        consulateService.executeHearing();
+
+        verify(repository).save(consulate);
     }
 }
