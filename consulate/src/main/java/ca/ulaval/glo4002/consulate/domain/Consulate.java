@@ -1,6 +1,9 @@
 package ca.ulaval.glo4002.consulate.domain;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
@@ -37,25 +40,31 @@ public class Consulate {
     public int executeHearing() {
         currentHearing++;
 
-        processUnreadNightLogs();
+        List<Integer> nightsRead = processUnreadNightLogs();
 
         // TODO :)
         // pending entry ru7les
         // recup les TO_BOARD
         // ----
 
+        lastHearingReport = new HearingReport(currentHearing, nightsRead, List.of(), BigDecimal.ZERO);
+
         return currentHearing;
     }
 
-    private void processUnreadNightLogs() {
+    private List<Integer> processUnreadNightLogs() {
+        List<Integer> nightsRead = new ArrayList<>();
 
         nightLogs.sort(Comparator.comparingInt(NightLog::getNight));
 
         for (NightLog nightLog : nightLogs) {
             if (nightLog.getNight() > lastReadNight) {
                 processNightLog(nightLog);
+                nightsRead.add(nightLog.getNight());
             }
         }
+
+        return nightsRead;
     }
 
     private void processNightLog(NightLog nightLog) {
