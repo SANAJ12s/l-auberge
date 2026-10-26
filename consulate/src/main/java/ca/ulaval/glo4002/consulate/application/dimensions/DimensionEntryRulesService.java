@@ -2,7 +2,8 @@ package ca.ulaval.glo4002.consulate.application.dimensions;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
-import ca.ulaval.glo4002.consulate.domain.dimensions.EntryRules;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 
 public class DimensionEntryRulesService {
 
@@ -13,11 +14,11 @@ public class DimensionEntryRulesService {
         this.dimensionEntryRules = dimensionEntryRules;
     }
 
-    public void submitRules(Dimension dimension, EntryRules rules) {
-        dimensionEntryRules.submitRules(dimension, rules);
+    public void submitRules(Dimension dimension, Lanes lanes) {
+        dimensionEntryRules.submitRules(dimension, lanes);
     }
 
-    public EntryRules getEffectiveRules(Dimension dimension) {
+    public Lanes getEffectiveRules(Dimension dimension) {
         return dimensionEntryRules.getEffectiveRules(dimension);
     }
 

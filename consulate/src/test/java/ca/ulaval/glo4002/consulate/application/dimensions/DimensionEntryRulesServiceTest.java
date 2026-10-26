@@ -1,7 +1,10 @@
 package ca.ulaval.glo4002.consulate.application.dimensions;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -10,7 +13,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
-import ca.ulaval.glo4002.consulate.domain.dimensions.EntryRules;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.NoEntryRulesException;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -20,7 +23,7 @@ import static org.mockito.Mockito.*;
 class DimensionEntryRulesServiceTest {
 
     private static final Dimension A_DIMENSION = Dimension.SALARIA;
-    private static final EntryRules SOME_RULES = new EntryRules(4, new BigDecimal("500.00"));
+    private static final Lanes SOME_RULES = new Lanes(new ArrayList<>());
 
     @Mock
     private DimensionEntryRules dimensionEntryRules;

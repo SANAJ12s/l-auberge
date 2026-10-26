@@ -1,24 +1,26 @@
 package ca.ulaval.glo4002.consulate.domain.dimensions;
 
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
+
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
 
 public class DimensionEntryRules {
 
-    private final Map<Dimension, EntryRules> pendingRules = new EnumMap<>(Dimension.class);
+    private final Map<Dimension, Lanes> pendingRules = new EnumMap<>(Dimension.class);
 
-    private final Map<Dimension, EntryRules> effectiveRules = new EnumMap<>(Dimension.class);
+    private final Map<Dimension, Lanes> effectiveRules = new EnumMap<>(Dimension.class);
 
-    public void submitRules(Dimension dimension, EntryRules rules) {
-        pendingRules.put(dimension, rules);
+    public void submitRules(Dimension dimension, Lanes lanes) {
+        pendingRules.put(dimension, lanes);
     }
 
-    public EntryRules getEffectiveRules(Dimension dimension) {
+    public Lanes getEffectiveRules(Dimension dimension) {
         return findEffectiveRules(dimension).orElseThrow(() -> new NoEntryRulesException(dimension));
     }
 
-    public Optional<EntryRules> findEffectiveRules(Dimension dimension) {
+    public Optional<Lanes> findEffectiveRules(Dimension dimension) {
         return Optional.ofNullable(effectiveRules.get(dimension));
     }
 

@@ -1,4 +1,4 @@
-package ca.ulaval.glo4002.consulate.domain.dimensions;
+package ca.ulaval.glo4002.consulate.domain.dimensions.lanes;
 
 import java.math.BigDecimal;
 import java.util.Objects;
