@@ -1,12 +1,6 @@
-
 package ca.ulaval.glo4002.consulate.interfaces.rest.dto.response;
 
-import java.math.BigDecimal;
-
-import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
-import ca.ulaval.glo4002.consulate.domain.dimensions.EntryRules;
 import com.fasterxml.jackson.annotation.JsonCreator;
-
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class EntryRulesResponse {

@@ -1,6 +1,4 @@
-package ca.ulaval.glo4002.consulate.interfaces.rest.dto;
-
-import java.math.BigDecimal;
+package ca.ulaval.glo4002.consulate.interfaces.rest.dto.request;
 
 public class EntryRulesRequest {
 
@@ -22,7 +20,7 @@ public class EntryRulesRequest {
         return crossingFee;
     }
 
-    public void setCrossingFee(BigDecimal crossingFee) {
+    public void setCrossingFee(float crossingFee) {
         this.crossingFee = crossingFee;
     }
 }

@@ -3,6 +3,8 @@ package ca.ulaval.glo4002.consulate.application;
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateRepository;
 import ca.ulaval.glo4002.consulate.domain.NightLog;
+import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 import jakarta.inject.Inject;
 
@@ -43,6 +45,17 @@ public class ConsulateService {
     public PassageFile getVisitPassageFile(String existenceNumber, int visit) {
         Consulate consulate = repository.getConsulate();
         return consulate.getVisitPassageFile(existenceNumber, visit);
+    }
+
+    public void submitRules(Dimension dimension, EntryRules rules) {
+        Consulate consulate = repository.getConsulate();
+        consulate.submitEntryRules(dimension, rules);
+        repository.save(consulate);
+    }
+
+    public EntryRules getEffectiveRules(Dimension dimension) {
+        Consulate consulate = repository.getConsulate();
+        return consulate.getEffectiveEntryRules(dimension);
     }
 
 }
