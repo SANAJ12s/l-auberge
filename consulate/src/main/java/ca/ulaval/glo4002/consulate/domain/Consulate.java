@@ -12,6 +12,7 @@ public class Consulate {
     private final NightLogs nightLogs;
     private final PassageFiles passageFiles;
     private int currentHearing;
+    private int lastReceivedNight;
     private int lastReadNight;
     private HearingReport lastHearingReport;
 
@@ -20,12 +21,17 @@ public class Consulate {
         this.passageFiles = new PassageFiles();
 
         this.currentHearing = 0;
-        this.lastReadNight = -1; // currentNight 0
+        this.lastReceivedNight = 0;
+        this.lastReadNight = 0;
         this.lastHearingReport = null;
     }
 
     public void addNightLog(NightLog nightLog) {
+        if (nightLog.getNight() <= lastReceivedNight) {
+            throw new NightOutOfOrderException(nightLog.getNight(), lastReceivedNight);
+        }
         this.nightLogs.add(nightLog);
+        this.lastReceivedNight = nightLog.getNight();
     }
 
     public int executeHearing() {
@@ -88,11 +94,6 @@ public class Consulate {
     }
 
     public ConsulateStatus getStatus() {
-        int lastReceivedNight = nightLogs.stream()
-                .mapToInt(NightLog::getNight)
-                .max()
-                .orElse(0);
-
         return new ConsulateStatus(currentHearing, lastReceivedNight, lastReadNight);
     }
 
@@ -101,5 +102,9 @@ public class Consulate {
             throw new NoHearingHeldException();
         }
         return lastHearingReport;
+    }
+
+    public int getLastReceivedNight() {
+        return lastReceivedNight;
     }
 }

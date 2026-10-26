@@ -12,7 +12,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateRepository;
+import ca.ulaval.glo4002.consulate.domain.Facts;
 import ca.ulaval.glo4002.consulate.domain.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.NightLog;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 import ca.ulaval.glo4002.consulate.domain.hearing.HearingReport;
 
@@ -29,6 +31,8 @@ class ConsulateServiceTest {
     private static final int A_HEARING_NUMBER = 1;
     private static final HearingReport A_HEARING_REPORT = new HearingReport(A_HEARING_NUMBER, List.of(), List.of(),
             BigDecimal.ZERO);
+    private static final int A_NIGHT = 3;
+    private static final NightLog A_NIGHT_LOG = new NightLog(A_NIGHT, new Facts());
 
     @Mock
     private ConsulateRepository repository;
@@ -108,5 +112,19 @@ class ConsulateServiceTest {
         HearingReport report = consulateService.getLastHearingReport();
 
         assertEquals(A_HEARING_REPORT, report);
+    }
+
+    @Test
+    void whenAddNightLog_thenDelegatesToConsulate() {
+        consulateService.addNightLog(A_NIGHT_LOG);
+
+        verify(consulate).addNightLog(A_NIGHT_LOG);
+    }
+
+    @Test
+    void whenAddNightLog_thenSavesConsulate() {
+        consulateService.addNightLog(A_NIGHT_LOG);
+
+        verify(repository).save(consulate);
     }
 }

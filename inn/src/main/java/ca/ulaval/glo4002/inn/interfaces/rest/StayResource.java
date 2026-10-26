@@ -4,7 +4,6 @@ import ca.ulaval.glo4002.inn.application.InnService;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.DemandStayAction;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StayRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.StayMapper;
-import ca.ulaval.glo4002.inn.interfaces.rest.mappers.TravellerMapper;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
@@ -18,13 +17,11 @@ public class StayResource {
 
     private final InnService innService;
     private final StayMapper stayMapper;
-    private final TravellerMapper travellerMapper;
 
     @Inject
-    public StayResource(InnService innService, StayMapper stayMapper, TravellerMapper travellerMapper) {
+    public StayResource(InnService innService, StayMapper stayMapper) {
         this.innService = innService;
         this.stayMapper = stayMapper;
-        this.travellerMapper = travellerMapper;
     }
 
     @POST
