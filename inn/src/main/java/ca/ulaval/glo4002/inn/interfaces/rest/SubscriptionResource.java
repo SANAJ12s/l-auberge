@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.inn.interfaces.rest;
 
 import java.util.List;
 
+import ca.ulaval.glo4002.inn.application.FoodService;
 import ca.ulaval.glo4002.inn.application.InnService;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import ca.ulaval.glo4002.inn.domain.pantry.actions.CancelSubscriptionAction;
@@ -18,10 +19,12 @@ public class SubscriptionResource {
 
     private final InnService innService;
     private final SubscriptionMapper mapper;
+    private final FoodService foodService;
 
     @Inject
-    public SubscriptionResource(InnService innService, SubscriptionMapper mapper) {
+    public SubscriptionResource(InnService innService, FoodService foodService, SubscriptionMapper mapper) {
         this.innService = innService;
+        this.foodService = foodService;
         this.mapper = mapper;
     }
 
@@ -29,7 +32,7 @@ public class SubscriptionResource {
     @Consumes(MediaType.APPLICATION_JSON)
     public Response subscribe(SubscriptionRequest request) {
         SubscribeAction action = mapper.toAction(request);
-        innService.createSubscription(action);
+        foodService.createSubscription(action);
         return Response.accepted().build();
     }
 
@@ -44,7 +47,7 @@ public class SubscriptionResource {
     @Path("/{subscriptionName}")
     public Response cancelSubscription(@PathParam("subscriptionName") String subscriptionName) {
         CancelSubscriptionAction action = mapper.toAction(subscriptionName);
-        innService.cancelSubscription(action);
+        foodService.cancelSubscription(action);
         return Response.accepted().build();
     }
 }

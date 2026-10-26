@@ -1,6 +1,6 @@
 package ca.ulaval.glo4002.inn.domain.lastNightSummary;
 
-import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 
-public record Departure(ExistanceNumber existanceNumber, Cause cause) {
+public record Departure(ExistenceNumber existenceNumber, Cause cause) {
 }
