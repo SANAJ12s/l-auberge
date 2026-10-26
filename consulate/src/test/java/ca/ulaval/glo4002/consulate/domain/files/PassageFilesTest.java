@@ -69,4 +69,41 @@ class PassageFilesTest {
 
         assertThrows(FileNotFoundException.class, getPassageFile);
     }
+
+    @Test
+    void whenGettingReadyFiles_thenOrdersByOpeningHearingAndThenExistenceNumber() {
+        PassageFile newestFile = createReadyFile("EX-02", 6);
+        PassageFile alphabeticallyLastFile = createReadyFile("EX-99", 5);
+        PassageFile alphabeticallyFirstFile = createReadyFile("EX-100", 5);
+        passageFiles.put(newestFile.getExistenceNumber(), List.of(newestFile));
+        passageFiles.put(alphabeticallyLastFile.getExistenceNumber(), List.of(alphabeticallyLastFile));
+        passageFiles.put(alphabeticallyFirstFile.getExistenceNumber(), List.of(alphabeticallyFirstFile));
+
+        List<PassageFile> readyFiles = passageFiles.getPassageFilesReadyToBoard(HomeDimension.BOUCANIA);
+
+        assertEquals(
+                List.of(alphabeticallyFirstFile, alphabeticallyLastFile, newestFile),
+                readyFiles);
+    }
+
+    @Test
+    void whenGettingReadyFiles_thenExcludesOtherDimensionsAndStatuses() {
+        PassageFile readyForBoucania = createReadyFile("EX-01", 1);
+        PassageFile readyForSalaria = new PassageFile("EX-02", 1, HomeDimension.SALARIA, 75, 1);
+        readyForSalaria.changeStatus(FileStatus.TO_BOARD);
+        PassageFile stayingInBoucania = new PassageFile("EX-03", 1, HomeDimension.BOUCANIA, 75, 1);
+        passageFiles.put(readyForBoucania.getExistenceNumber(), List.of(readyForBoucania));
+        passageFiles.put(readyForSalaria.getExistenceNumber(), List.of(readyForSalaria));
+        passageFiles.put(stayingInBoucania.getExistenceNumber(), List.of(stayingInBoucania));
+
+        List<PassageFile> readyFiles = passageFiles.getPassageFilesReadyToBoard(HomeDimension.BOUCANIA);
+
+        assertEquals(List.of(readyForBoucania), readyFiles);
+    }
+
+    private PassageFile createReadyFile(String existenceNumber, int openedAtHearing) {
+        PassageFile file = new PassageFile(existenceNumber, 1, HomeDimension.BOUCANIA, 75, openedAtHearing);
+        file.changeStatus(FileStatus.TO_BOARD);
+        return file;
+    }
 }

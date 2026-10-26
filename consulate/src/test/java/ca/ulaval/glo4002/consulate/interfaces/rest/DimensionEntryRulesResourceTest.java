@@ -6,9 +6,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.consulate.application.dimensions.DimensionEntryRulesService;
+import ca.ulaval.glo4002.consulate.domain.Consulate;
+import ca.ulaval.glo4002.consulate.domain.ConsulateRepository;
 import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
-import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.NoEntryRulesException;
+import ca.ulaval.glo4002.consulate.infrastructure.ConsulateRepositoryInMemory;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.EntryRulesRequest;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.EntryRulesResponse;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.ExceptionResponse;
@@ -21,14 +23,14 @@ class DimensionEntryRulesResourceTest {
 
     private static final Dimension SALARIA = Dimension.SALARIA;
 
-    private DimensionEntryRules dimensionEntryRules;
+    private Consulate consulate;
     private DimensionEntryRulesResource resource;
 
     @BeforeEach
     void setUp() {
-        dimensionEntryRules = new DimensionEntryRules();
-
-        DimensionEntryRulesService service = new DimensionEntryRulesService(dimensionEntryRules);
+        ConsulateRepository repository = new ConsulateRepositoryInMemory();
+        consulate = repository.getConsulate();
+        DimensionEntryRulesService service = new DimensionEntryRulesService(repository);
 
         resource = new DimensionEntryRulesResource(service);
     }
@@ -67,7 +69,7 @@ class DimensionEntryRulesResourceTest {
     @Test
     void givenAppliedRulesWhenGettingThenReturnsOk() {
         resource.submitRules(SALARIA, createRequest(4, "500.00"));
-        dimensionEntryRules.applyPendingRules();
+        consulate.executeHearing();
 
         Response response = resource.getEffectiveRules(SALARIA);
 
@@ -77,7 +79,7 @@ class DimensionEntryRulesResourceTest {
     @Test
     void givenAppliedRulesWhenGettingThenReturnsCorrectValues() {
         resource.submitRules(SALARIA, createRequest(4, "500.00"));
-        dimensionEntryRules.applyPendingRules();
+        consulate.executeHearing();
 
         Response response = resource.getEffectiveRules(SALARIA);
         EntryRulesResponse result = (EntryRulesResponse) response.getEntity();
@@ -95,7 +97,7 @@ class DimensionEntryRulesResourceTest {
         resource.submitRules(SALARIA, createRequest(4, "500.00"));
         resource.submitRules(SALARIA, createRequest(6, "300.00"));
 
-        dimensionEntryRules.applyPendingRules();
+        consulate.executeHearing();
 
         Response response = resource.getEffectiveRules(SALARIA);
         EntryRulesResponse result = (EntryRulesResponse) response.getEntity();
@@ -110,7 +112,7 @@ class DimensionEntryRulesResourceTest {
     @Test
     void givenEffectiveRulesWhenSubmittingNewRulesThenOldRulesAreReturned() {
         resource.submitRules(SALARIA, createRequest(4, "500.00"));
-        dimensionEntryRules.applyPendingRules();
+        consulate.executeHearing();
 
         resource.submitRules(SALARIA, createRequest(6, "300.00"));
 

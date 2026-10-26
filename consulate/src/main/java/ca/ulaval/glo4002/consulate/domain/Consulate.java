@@ -1,11 +1,18 @@
 package ca.ulaval.glo4002.consulate.domain;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
+import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
+import ca.ulaval.glo4002.consulate.domain.dimensions.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
+import ca.ulaval.glo4002.consulate.domain.hearing.CrossingReport;
+import ca.ulaval.glo4002.consulate.domain.hearing.DimensionCrossing;
 import ca.ulaval.glo4002.consulate.domain.hearing.HearingReport;
 import ca.ulaval.glo4002.consulate.domain.hearing.NoHearingHeldException;
 
@@ -13,6 +20,7 @@ public class Consulate {
 
     private final NightLogs nightLogs;
     private final PassageFiles passageFiles;
+    private final DimensionEntryRules dimensionEntryRules;
     private int currentHearing;
     private int lastReceivedNight;
     private int lastReadNight;
@@ -21,6 +29,7 @@ public class Consulate {
     public Consulate() {
         this.nightLogs = new NightLogs();
         this.passageFiles = new PassageFiles();
+        this.dimensionEntryRules = new DimensionEntryRules();
 
         this.currentHearing = 0;
         this.lastReceivedNight = 0;
@@ -38,17 +47,47 @@ public class Consulate {
 
     public int executeHearing() {
         currentHearing++;
+        dimensionEntryRules.applyPendingRules();
 
         List<Integer> nightsRead = processUnreadNightLogs();
+        List<CrossingReport> crossings = executeDimensionCrossings();
 
-        // TODO :)
-        // pending entry ru7les
-        // recup les TO_BOARD
-        // ----
-
-        lastHearingReport = new HearingReport(currentHearing, nightsRead, List.of());
+        lastHearingReport = new HearingReport(currentHearing, nightsRead, crossings);
 
         return currentHearing;
+    }
+
+    public void submitEntryRules(Dimension dimension, EntryRules rules) {
+        dimensionEntryRules.submitRules(dimension, rules);
+    }
+
+    public EntryRules getEffectiveEntryRules(Dimension dimension) {
+        return dimensionEntryRules.getEffectiveRules(dimension);
+    }
+
+    private List<CrossingReport> executeDimensionCrossings() {
+        return Arrays.stream(Dimension.values())
+                .map(this::executeDimensionCrossing)
+                .flatMap(Optional::stream)
+                .toList();
+    }
+
+    private Optional<CrossingReport> executeDimensionCrossing(Dimension dimension) {
+        return dimensionEntryRules.findEffectiveRules(dimension)
+                .map(rules -> new DimensionCrossing(dimension, rules).execute(
+                        passageFiles.getPassageFilesReadyToBoard(toHomeDimension(dimension)),
+                        currentHearing));
+    }
+
+    private HomeDimension toHomeDimension(Dimension dimension) {
+        return switch (dimension) {
+            case SALARIA -> HomeDimension.SALARIA;
+            case BOUCANIA -> HomeDimension.BOUCANIA;
+            case HYLEE -> HomeDimension.HYLEE;
+            case NIMBE -> HomeDimension.NIMBE;
+            case NOCTAMBULIE -> HomeDimension.NOCTAMBULIE;
+            case TESSELLE -> HomeDimension.TESSELLE;
+        };
     }
 
     private List<Integer> processUnreadNightLogs() {
