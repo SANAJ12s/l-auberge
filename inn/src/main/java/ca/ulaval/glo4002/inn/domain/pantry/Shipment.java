@@ -12,6 +12,12 @@ public class Shipment {
         this.discardedAtNight = null;
     }
 
+    public Shipment(int quantity, int stockedAtNight, Integer discardedAtNight) {
+        this.quantity = quantity;
+        this.stockedAtNight = stockedAtNight;
+        this.discardedAtNight = discardedAtNight;
+    }
+
     public boolean isInStock() {
         return discardedAtNight == null;
     }

@@ -133,6 +133,6 @@
         <property name="ignorePattern" value="^(import( static)?|package) [^ ]+$"/>
     </module>
     <module name="SuppressionFilter">
-        <property name="file" value="config/checkstyle-suppressions.xml"/>
+        <property name="file" value="${config_loc}/checkstyle-suppressions.xml"/>
     </module>
 </module>

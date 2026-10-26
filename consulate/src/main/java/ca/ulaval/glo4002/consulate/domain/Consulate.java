@@ -1,0 +1,85 @@
+package ca.ulaval.glo4002.consulate.domain;
+
+import java.util.Comparator;
+
+import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
+import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
+
+public class Consulate {
+
+    private final NightLogs nightLogs;
+    private final PassageFiles passageFiles;
+    private int currentHearing;
+    private int lastReadNight;
+
+    public Consulate() {
+        this.nightLogs = new NightLogs();
+        this.passageFiles = new PassageFiles();
+
+        this.currentHearing = 0;
+        this.lastReadNight = 0; // currentNight 0
+    }
+
+    public void addNightLog(NightLog nightLog) {
+        this.nightLogs.add(nightLog);
+    }
+
+    public int executeHearing() {
+        currentHearing++;
+
+        processUnreadNightLogs();
+
+        // TODO :)
+        // pending entry ru7les
+        // recup les TO_BOARD
+        // ----
+
+        return currentHearing;
+    }
+
+    private void processUnreadNightLogs() {
+
+        nightLogs.sort(Comparator.comparingInt(NightLog::getNight));
+
+        for (NightLog nightLog : nightLogs) {
+            if (nightLog.getNight() > lastReadNight) {
+                processNightLog(nightLog);
+            }
+        }
+    }
+
+    private void processNightLog(NightLog nightLog) {
+        for (Fact fact : nightLog.getFacts()) {
+            processFact(fact);
+        }
+        lastReadNight = nightLog.getNight();
+    }
+
+    private void processFact(Fact fact) {
+        if (fact instanceof ArrivalFact arrivalFact) {
+            passageFiles.processTravellerArrival(
+                    arrivalFact,
+                    currentHearing);
+        }
+        if (fact instanceof DepartureFact departureFact) {
+            passageFiles.markTravellerAsReadyToBoard(
+                    departureFact);
+        }
+    }
+
+    public PassageFile getVisitPassageFile(String existenceNumber, int visit) {
+        return passageFiles.getVisitPassageFile(existenceNumber, visit);
+    }
+
+    public PassageFile getCurrentPassageFile(String existenceNumber) {
+        return passageFiles.getCurrentPassageFile(existenceNumber);
+    }
+
+    public int getCurrentHearing() {
+        return currentHearing;
+    }
+
+    public int getLastReadNight() {
+        return lastReadNight;
+    }
+}

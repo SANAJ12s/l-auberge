@@ -1,32 +1,160 @@
 package ca.ulaval.glo4002.inn.domain.travellers;
 
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
+import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
+import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.LastNight;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.Stays;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.verify;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class TravellerTest {
 
-    @Mock
-    Stays stays;
-    @Mock
-    Stay stay;
+    private static final ExistanceNumber AN_EXISTANCE_NUMBER = new ExistanceNumber("EX-4417-Q");
+    private static final TravellerName A_NAME = new TravellerName("Aliqua");
+    private static final Species A_SPECIES = Species.QUIDAM;
+    private static final TravellerMassKg A_MASS = new TravellerMassKg(100);
+    private static final HomeDimension A_HOME_DIMENSION = HomeDimension.SALARIA;
+    private static final int A_NIGHT = 6;
+    private static final FoodType A_FOOD_TYPE = A_SPECIES.getSuitableFoodTypes().get(0);
+    private static final int A_QUANTITY = 6;
 
-    @InjectMocks
-    Traveller traveller;
+    @Mock
+    private Stay stay;
+    @Mock
+    private Pantry pantry;
+    private Traveller traveller;
+
+    @BeforeEach
+    void setUp() {
+        traveller = new Traveller(AN_EXISTANCE_NUMBER, A_NAME, A_SPECIES, A_MASS, A_HOME_DIMENSION);
+    }
 
     @Test
-    void whenAddStay_thenAddsStay() {
+    void whenAddStay_thenStayIsKept() {
         traveller.addStay(stay);
 
-        verify(stays).addStay(stay);
+        assertEquals(List.of(stay), traveller.getStays());
+    }
+
+    @Test
+    void givenBookedOrActiveStay_whenCheckingIfAlreadyStaying_thenReturnsTrue() {
+        traveller.addStay(stay);
+        when(stay.isActiveOrBooked()).thenReturn(true);
+
+        assertTrue(traveller.hasAlreadyBookedAStay());
+    }
+
+    @Test
+    void givenStayStartingTonight_whenFindingStayStartingTonight_thenThatStayIsFound() {
+        traveller.addStay(stay);
+        when(stay.startsAt(A_NIGHT)).thenReturn(true);
+
+        assertSame(stay, traveller.findStayStartingAt(A_NIGHT));
+    }
+
+    @Test
+    void givenNoStayStartingTonight_whenFindingStayStartingTonight_thenNothingIsFound() {
+        traveller.addStay(stay);
+
+        assertNull(traveller.findStayStartingAt(A_NIGHT));
+    }
+
+    @Test
+    void givenStayEndingTonight_whenFindingStayEndingTonight_thenThatStayIsFound() {
+        traveller.addStay(stay);
+        when(stay.endsAt(A_NIGHT)).thenReturn(true);
+
+        assertSame(stay, traveller.findStayEndingAt(A_NIGHT));
+    }
+
+    @Test
+    void givenStaySpentTonight_whenFindingStaySpentTonight_thenThatStayIsFound() {
+        traveller.addStay(stay);
+        when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
+
+        assertSame(stay, traveller.findStaySpentAt(A_NIGHT));
+    }
+
+    @Test
+    void givenOneFoodType_whenCalculatingPortion_thenPortionIsMassDividedBy40RoundedUp() {
+        int portion = traveller.calculerPortion(1);
+
+        assertEquals(3, portion);
+    }
+
+    @Test
+    void givenSeveralFoodTypes_whenCalculatingPortion_thenPortionIsSplitAndRoundedUp() {
+        int portion = traveller.calculerPortion(2);
+
+        assertEquals(2, portion);
+    }
+
+    @Test
+    void givenTravellerNotInARoom_whenServing_thenPantryIsNotUsed() {
+        traveller.serveTraveller(pantry, A_NIGHT);
+
+        verifyNoInteractions(pantry);
+    }
+
+    @Test
+    void givenNotEnoughFood_whenServing_thenStayIsEndedEarly() {
+        traveller.addStay(stay);
+        when(stay.isActive()).thenReturn(true);
+        when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
+        when(stay.getLastNight()).thenReturn(new LastNight(A_NIGHT + 1));
+        when(pantry.sendFoodToOccupant(any(), anyInt())).thenAnswer(invocation -> invocation.getArgument(1));
+        when(pantry.sendFoodToOccupant(eq(A_FOOD_TYPE), anyInt())).thenReturn(0);
+
+        traveller.serveTraveller(pantry, A_NIGHT);
+
+        verify(stay).endStayEarly(A_NIGHT);
+    }
+
+    @Test
+    void givenStayAlreadyCompletingTonight_whenUnderfed_thenDepartureCauseStaysCompleted() {
+        traveller.addStay(stay);
+        traveller.resetDeparture();
+        when(stay.isActive()).thenReturn(true);
+        when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
+        when(stay.getLastNight()).thenReturn(new LastNight(A_NIGHT));
+        when(pantry.sendFoodToOccupant(any(), anyInt())).thenReturn(0);
+
+        traveller.serveTraveller(pantry, A_NIGHT);
+
+        assertEquals(Cause.STAY_COMPLETED, traveller.getDeparture().cause());
+    }
+
+    @Test
+    void givenStaySpentTonight_whenFinishingStayEarly_thenStayIsEnded() {
+        traveller.addStay(stay);
+        when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
+        when(stay.getLastNight()).thenReturn(new LastNight(A_NIGHT + 1));
+
+        traveller.finishStayEarly(A_NIGHT);
+
+        verify(stay).endStayEarly(A_NIGHT);
+    }
+
+    @Test
+    void givenNoStaySpentTonight_whenFinishingStayEarly_thenNothingIsEnded() {
+        traveller.addStay(stay);
+
+        traveller.finishStayEarly(A_NIGHT);
+
+        verify(stay, never()).endStayEarly(anyInt());
     }
 }

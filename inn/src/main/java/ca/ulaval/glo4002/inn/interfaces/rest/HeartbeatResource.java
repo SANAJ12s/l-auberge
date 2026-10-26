@@ -3,7 +3,7 @@ package ca.ulaval.glo4002.inn.interfaces.rest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ca.ulaval.glo4002.inn.interfaces.rest.dto.HeartbeatResponse;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.HeartbeatResponse;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
