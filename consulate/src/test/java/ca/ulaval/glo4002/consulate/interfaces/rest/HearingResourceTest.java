@@ -24,8 +24,7 @@ import static org.mockito.Mockito.when;
 class HearingResourceTest {
 
     private static final int A_HEARING_NUMBER = 1;
-    private static final HearingReport A_HEARING_REPORT = new HearingReport(A_HEARING_NUMBER, List.of(), List.of(),
-            BigDecimal.ZERO);
+    private static final HearingReport A_HEARING_REPORT = new HearingReport(A_HEARING_NUMBER, List.of(), List.of());
     private static final LastHearingResponse A_LAST_HEARING_RESPONSE = new LastHearingResponse(A_HEARING_NUMBER,
             List.of(), List.of(), BigDecimal.ZERO);
 

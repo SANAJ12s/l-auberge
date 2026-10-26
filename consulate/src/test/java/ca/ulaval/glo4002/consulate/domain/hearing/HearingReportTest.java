@@ -19,6 +19,8 @@ class HearingReportTest {
     private static final int A_QUOTA_USED = 1;
     private static final int A_QUOTA_LOST = 1;
     private static final BigDecimal A_FEE = new BigDecimal("500.00");
+    private static final BigDecimal ANOTHER_COLLECTED_AMOUNT = new BigDecimal("250.01");
+    private static final BigDecimal TOTAL_COLLECTED = new BigDecimal("750.01");
 
     @Test
     void givenMutableLists_whenCreatingReport_thenKeepsSnapshotOfHearing() {
@@ -35,7 +37,7 @@ class HearingReportTest {
                 A_FEE);
         List<CrossingReport> crossings = new ArrayList<>(List.of(crossing));
 
-        HearingReport report = new HearingReport(A_HEARING_NUMBER, nightsRead, crossings, A_FEE);
+        HearingReport report = new HearingReport(A_HEARING_NUMBER, nightsRead, crossings);
         nightsRead.clear();
         boardedTravellers.clear();
         crossings.clear();
@@ -43,5 +45,27 @@ class HearingReportTest {
         assertEquals(NIGHTS_READ, report.nightsRead());
         assertEquals(List.of(AN_EXISTENCE_NUMBER), report.crossings().getFirst().boardedTravellers());
         assertEquals(List.of(crossing), report.crossings());
+    }
+
+    @Test
+    void givenSeveralCrossings_whenGettingTotalCollected_thenSumsCollectedAmounts() {
+        CrossingReport firstCrossing = createCrossing(Dimension.SALARIA, A_FEE);
+        CrossingReport secondCrossing = createCrossing(Dimension.BOUCANIA, ANOTHER_COLLECTED_AMOUNT);
+        HearingReport report = new HearingReport(
+                A_HEARING_NUMBER, NIGHTS_READ, List.of(firstCrossing, secondCrossing));
+
+        assertEquals(TOTAL_COLLECTED, report.totalCollected());
+    }
+
+    private CrossingReport createCrossing(Dimension dimension, BigDecimal collected) {
+        return new CrossingReport(
+                dimension,
+                AN_ENTRY_QUOTA,
+                A_QUOTA_USED,
+                A_QUOTA_LOST,
+                List.of(AN_EXISTENCE_NUMBER),
+                A_FEE,
+                A_FEE,
+                collected);
     }
 }

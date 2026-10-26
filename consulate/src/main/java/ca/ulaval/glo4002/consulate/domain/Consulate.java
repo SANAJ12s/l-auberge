@@ -1,6 +1,5 @@
 package ca.ulaval.glo4002.consulate.domain;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -47,7 +46,7 @@ public class Consulate {
         // recup les TO_BOARD
         // ----
 
-        lastHearingReport = new HearingReport(currentHearing, nightsRead, List.of(), BigDecimal.ZERO);
+        lastHearingReport = new HearingReport(currentHearing, nightsRead, List.of());
 
         return currentHearing;
     }

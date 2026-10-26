@@ -1,6 +1,5 @@
 package ca.ulaval.glo4002.consulate.application;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -29,8 +28,7 @@ class ConsulateServiceTest {
     private static final PassageFile CORRESPONDING_PASSAGE_FILE = new PassageFile(AN_EXISTENCE_NUMBER, A_VISIT,
             HomeDimension.BOUCANIA, 100, 2);
     private static final int A_HEARING_NUMBER = 1;
-    private static final HearingReport A_HEARING_REPORT = new HearingReport(A_HEARING_NUMBER, List.of(), List.of(),
-            BigDecimal.ZERO);
+    private static final HearingReport A_HEARING_REPORT = new HearingReport(A_HEARING_NUMBER, List.of(), List.of());
     private static final int A_NIGHT = 3;
     private static final NightLog A_NIGHT_LOG = new NightLog(A_NIGHT, new Facts());
 

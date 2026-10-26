@@ -39,7 +39,7 @@ class HearingReportMapperTest {
                 A_CROSSING_FEE,
                 null,
                 null);
-        HearingReport report = new HearingReport(A_HEARING_NUMBER, NIGHTS_READ, List.of(crossing), NOTHING_COLLECTED);
+        HearingReport report = new HearingReport(A_HEARING_NUMBER, NIGHTS_READ, List.of(crossing));
 
         LastHearingResponse response = mapper.toResponse(report);
         CrossingResponse crossingResponse = response.crossings().getFirst();
