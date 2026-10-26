@@ -16,6 +16,7 @@ public class Stay {
     private Integer lastNight;
     private RefusalReason refusalReason;
     private Piece totalBilledAmount;
+    private Boolean lastMealSatisfied;
 
     public Stay(Status status, int reservedAtNight, RoomPackage roomPackage,
             int stayDuration, RoomNumber roomNumber, RefusalReason refusalReason) {
@@ -140,5 +141,13 @@ public class Stay {
 
     public void endStayEarly(int night) {
         lastNight = night;
+    }
+
+    public void recordMeal(boolean satisfied) {
+        lastMealSatisfied = satisfied;
+    }
+
+    public Boolean getLastMealSatisfied() {
+        return lastMealSatisfied;
     }
 }

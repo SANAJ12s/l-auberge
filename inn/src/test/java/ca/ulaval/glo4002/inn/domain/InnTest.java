@@ -58,7 +58,9 @@ class InnTest {
     private static final TravellerInfo A_TRAVELLER_INFO = new TravellerInfo(new ExistenceNumber("EX-4417-Q"), "Aliqua",
             Species.QUIDAM, 100, HomeDimension.SALARIA);
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
+    private static final RoomPackage NO_ROOM_PACKAGE = null;
     private static final int A_NUMBER_OF_NIGHTS = 3;
+    private static final int ZERO_NIGHTS = 0;
 
     private FrontDesk frontDesk;
     @InjectMocks
@@ -252,5 +254,36 @@ class InnTest {
         inn.requestAStay(A_TRAVELLER_INFO, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
         verify(knownTraveller).addStay(any());
+    }
+
+    @Test
+    void givenZeroNights_whenRequestAStay_thenNoTravellerIsRegistered() {
+        inn.requestAStay(A_TRAVELLER_INFO, A_ROOM_PACKAGE, ZERO_NIGHTS);
+
+        verify(travellers, never()).findOrCreateTraveller(any());
+    }
+
+    @Test
+    void givenNoRoomPackage_whenRequestAStay_thenNoTravellerIsRegistered() {
+        inn.requestAStay(A_TRAVELLER_INFO, NO_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+
+        verify(travellers, never()).findOrCreateTraveller(any());
+    }
+
+    @Test
+    void whenGetPresentTravellers_thenDelegateToTravellers() {
+        inn.getPresentTravellers();
+
+        verify(travellers).presentOrderByRoomPackage();
+    }
+
+    @Test
+    void whenGetPresentTravellers_thenPresentTravellersAreReturned() {
+        List<Traveller> presentTravellers = List.of(knownTraveller);
+        when(travellers.presentOrderByRoomPackage()).thenReturn(presentTravellers);
+
+        List<Traveller> returnedTravellers = inn.getPresentTravellers();
+
+        assertEquals(presentTravellers, returnedTravellers);
     }
 }

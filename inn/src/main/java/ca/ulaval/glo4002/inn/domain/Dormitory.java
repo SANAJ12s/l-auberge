@@ -64,10 +64,6 @@ public class Dormitory {
     }
 
     public void requestAStay(int currentNight, Traveller traveller, RoomPackage roomPackage, int stayDuration) {
-        if (stayDuration < 1 || roomPackage == null) {
-            return;
-        }
-
         Room room = rooms.findSuitableRoom(traveller.getSpecies());
 
         RoomNumber roomNumber = null;

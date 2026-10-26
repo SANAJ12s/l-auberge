@@ -208,7 +208,7 @@ class TravellersTest {
     }
 
     @Test
-    void givenTravellersWithSameRoomPackage_whenOrderByRoomPackage_thenTheyAreOrderedByName() {
+    void givenTravellersWithSameRoomPackage_whenPresentOrderByRoomPackage_thenTheyAreOrderedByName() {
         when(traveller.getCurrentRoomPackage()).thenReturn(A_ROOM_PACKAGE);
         when(traveller.getTravellerName()).thenReturn(A_TRAVELLER_NAME);
         when(anotherTraveller.getExistanceNumber()).thenReturn(ANOTHER_EXISTENCE_NUMBER);
@@ -217,9 +217,18 @@ class TravellersTest {
         travellers.createTraveller(anotherTraveller);
         travellers.createTraveller(traveller);
 
-        List<Traveller> orderedTravellers = travellers.orderByRoomPackage();
+        List<Traveller> presentTravellers = travellers.presentOrderByRoomPackage();
 
-        assertEquals(List.of(traveller, anotherTraveller), orderedTravellers);
+        assertEquals(List.of(traveller, anotherTraveller), presentTravellers);
+    }
+
+    @Test
+    void givenTravellerWithoutCurrentStay_whenPresentOrderByRoomPackage_thenTravellerIsLeftOut() {
+        travellers.createTraveller(traveller);
+
+        List<Traveller> presentTravellers = travellers.presentOrderByRoomPackage();
+
+        assertTrue(presentTravellers.isEmpty());
     }
 
     private Stay aStay(Status status) {

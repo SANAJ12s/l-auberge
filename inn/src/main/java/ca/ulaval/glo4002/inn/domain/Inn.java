@@ -104,6 +104,10 @@ public class Inn {
         return travellers.findTraveller(existenceNumber);
     }
 
+    public List<Traveller> getPresentTravellers() {
+        return travellers.presentOrderByRoomPackage();
+    }
+
     public LastNightSummary getLastNightSummary() {
         return lastNightSummary;
     }
@@ -133,8 +137,11 @@ public class Inn {
     }
 
     public void requestAStay(TravellerInfo travellerInfo, RoomPackage roomPackage, int stayDuration) {
-        Traveller traveller = travellers.findOrCreateTraveller(travellerInfo);
+        if (stayDuration < 1 || roomPackage == null) {
+            return;
+        }
 
+        Traveller traveller = travellers.findOrCreateTraveller(travellerInfo);
         dormitory.requestAStay(currentNight, traveller, roomPackage, stayDuration);
     }
 }

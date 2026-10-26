@@ -10,6 +10,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class StayTest {
@@ -101,5 +102,24 @@ class StayTest {
     @Test
     void givenBookedStay_whenCheckingItsFirstNight_thenTheNightIsNotSpentYet() {
         assertFalse(stay.hasSpentNight(THE_FIRST_NIGHT));
+    }
+
+    @Test
+    void givenNoMealServedYet_whenCheckingLastMeal_thenItIsUnknown() {
+        assertNull(stay.getLastMealSatisfied());
+    }
+
+    @Test
+    void whenRecordingASatisfiedMeal_thenLastMealIsSatisfied() {
+        stay.recordMeal(true);
+
+        assertTrue(stay.getLastMealSatisfied());
+    }
+
+    @Test
+    void whenRecordingAnUnsatisfiedMeal_thenLastMealIsNotSatisfied() {
+        stay.recordMeal(false);
+
+        assertFalse(stay.getLastMealSatisfied());
     }
 }

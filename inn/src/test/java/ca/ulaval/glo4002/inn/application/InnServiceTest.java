@@ -58,6 +58,7 @@ class InnServiceTest {
     private static final HomeDimension A_HOME_DIMENSION = HomeDimension.BOUCANIA;
     private static final Traveller A_TRAVELLER = new Traveller(AN_EXISTANCE_NUMBER, A_TRAVELLER_NAME, A_SPECIES, A_MASS,
             A_HOME_DIMENSION);
+    private static final List<Traveller> A_TRAVELLER_LIST = List.of(A_TRAVELLER);
 
     private static final Departures ANY_DEPARTURES = new Departures();
     private static final Servings ANY_SERVINGS = new Servings();
@@ -187,6 +188,22 @@ class InnServiceTest {
         Traveller traveller = service.getTraveller(AN_EXISTANCE_STRING_NUMBER);
 
         assertEquals(A_TRAVELLER, traveller);
+    }
+
+    @Test
+    void whenGetPresentTravellers_thenDelegateToInn() {
+        service.getPresentTravellers();
+
+        verify(inn).getPresentTravellers();
+    }
+
+    @Test
+    void whenGetPresentTravellers_thenReturnsPresentTravellers() {
+        when(inn.getPresentTravellers()).thenReturn(A_TRAVELLER_LIST);
+
+        List<Traveller> presentTravellers = service.getPresentTravellers();
+
+        assertEquals(A_TRAVELLER_LIST, presentTravellers);
     }
 
     @Test

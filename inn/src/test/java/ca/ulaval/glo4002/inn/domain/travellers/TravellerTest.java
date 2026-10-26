@@ -11,6 +11,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -30,6 +31,7 @@ class TravellerTest {
     private static final int A_NIGHT = 6;
     private static final FoodType A_FOOD_TYPE = A_SPECIES.getSuitableFoodTypes().get(0);
     private static final int A_QUANTITY = 6;
+    private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
 
     @Mock
     private Stay stay;
@@ -55,6 +57,15 @@ class TravellerTest {
         when(stay.isActiveOrBooked()).thenReturn(true);
 
         assertTrue(traveller.hasAlreadyBookedAStay());
+    }
+
+    @Test
+    void givenBookedStay_whenGettingCurrentRoomPackage_thenBookedStayPackageIsReturned() {
+        traveller.addStay(stay);
+        when(stay.isActiveOrBooked()).thenReturn(true);
+        when(stay.getRoomPackage()).thenReturn(A_ROOM_PACKAGE);
+
+        assertEquals(A_ROOM_PACKAGE, traveller.getCurrentRoomPackage());
     }
 
     @Test
@@ -121,6 +132,31 @@ class TravellerTest {
         traveller.serveTraveller(pantry, A_NIGHT);
 
         verify(stay).endStayEarly(A_NIGHT);
+    }
+
+    @Test
+    void givenEnoughFood_whenServing_thenMealIsRecordedAsSatisfied() {
+        traveller.addStay(stay);
+        when(stay.isActive()).thenReturn(true);
+        when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
+        when(pantry.sendFoodToOccupant(any(), anyInt())).thenAnswer(invocation -> invocation.getArgument(1));
+
+        traveller.serveTraveller(pantry, A_NIGHT);
+
+        verify(stay).recordMeal(true);
+    }
+
+    @Test
+    void givenNotEnoughFood_whenServing_thenMealIsRecordedAsUnsatisfied() {
+        traveller.addStay(stay);
+        when(stay.isActive()).thenReturn(true);
+        when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
+        when(stay.getLastNight()).thenReturn(A_NIGHT + 1);
+        when(pantry.sendFoodToOccupant(any(), anyInt())).thenReturn(0);
+
+        traveller.serveTraveller(pantry, A_NIGHT);
+
+        verify(stay).recordMeal(false);
     }
 
     @Test

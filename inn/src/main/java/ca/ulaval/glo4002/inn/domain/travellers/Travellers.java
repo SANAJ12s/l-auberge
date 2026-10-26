@@ -74,14 +74,14 @@ public class Travellers extends HashMap<ExistenceNumber, Traveller> {
     }
 
     public void serveOccupants(Pantry pantry, int night) {
-        List<Traveller> orderedTravellers = orderByRoomPackage();
+        List<Traveller> orderedTravellers = presentOrderByRoomPackage();
         pantry.clearServings();
         for (Traveller traveller : orderedTravellers) {
             traveller.serveTraveller(pantry, night);
         }
     }
 
-    public List<Traveller> orderByRoomPackage() {
+    public List<Traveller> presentOrderByRoomPackage() {
         return values().stream()
                 .filter(traveller -> traveller.getCurrentRoomPackage() != null)
                 .sorted(Comparator

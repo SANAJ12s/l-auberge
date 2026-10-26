@@ -66,6 +66,11 @@ public class InnService {
         return inn.getTraveller(number);
     }
 
+    public List<Traveller> getPresentTravellers() {
+        Inn inn = repository.getInn();
+        return inn.getPresentTravellers();
+    }
+
     public LastNightSummary getLastNight() {
         Inn inn = repository.getInn();
         if (inn.getCurrentNight() == 0) {

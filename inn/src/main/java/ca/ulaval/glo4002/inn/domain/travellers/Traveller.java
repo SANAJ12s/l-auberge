@@ -1,12 +1,14 @@
 package ca.ulaval.glo4002.inn.domain.travellers;
 
 import java.util.List;
+import java.util.Optional;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.*;
 
@@ -87,11 +89,27 @@ public class Traveller {
     }
 
     public RoomPackage getCurrentRoomPackage() {
-        return stays.stream()
-                .filter(Stay::isActive)
-                .findFirst()
+        return findCurrentStay()
                 .map(Stay::getRoomPackage)
                 .orElse(null);
+    }
+
+    public RoomNumber getCurrentRoomNumber() {
+        return findCurrentStay()
+                .map(Stay::getRoomNumber)
+                .orElse(null);
+    }
+
+    public Boolean getLastMealSatisfied() {
+        return findCurrentStay()
+                .map(Stay::getLastMealSatisfied)
+                .orElse(null);
+    }
+
+    private Optional<Stay> findCurrentStay() {
+        return stays.stream()
+                .filter(Stay::isActiveOrBooked)
+                .findFirst();
     }
 
     public Stay findStayStartingAt(int night) {
@@ -124,18 +142,30 @@ public class Traveller {
     }
 
     public void serveTraveller(Pantry pantry, int night) {
-        if (occupiesARoom()) {
-            List<FoodType> suitableFoodTypes = findSuitableFoodTypes();
-            int quantity = calculerPortion(suitableFoodTypes.size());
-            for (FoodType foodType : suitableFoodTypes) {
-                int receivedQuantity = pantry.sendFoodToOccupant(foodType, quantity);
-                Serving serving = new Serving(existenceNumber, foodType, quantity, receivedQuantity);
-                pantry.addServings(serving);
-                if (quantity > receivedQuantity) {
-                    finishStayEarly(night);
-                }
+        if (!occupiesARoom()) {
+            return;
+        }
+
+        boolean mealSatisfied = takeMealFrom(pantry);
+        findStaySpentAt(night).recordMeal(mealSatisfied);
+        if (!mealSatisfied) {
+            finishStayEarly(night);
+        }
+    }
+
+    private boolean takeMealFrom(Pantry pantry) {
+        List<FoodType> suitableFoodTypes = findSuitableFoodTypes();
+        int quantity = calculerPortion(suitableFoodTypes.size());
+        boolean mealSatisfied = true;
+        for (FoodType foodType : suitableFoodTypes) {
+            int receivedQuantity = pantry.sendFoodToOccupant(foodType, quantity);
+            Serving serving = new Serving(existenceNumber, foodType, quantity, receivedQuantity);
+            pantry.addServings(serving);
+            if (quantity > receivedQuantity) {
+                mealSatisfied = false;
             }
         }
+        return mealSatisfied;
     }
 
     public void resetDeparture() {
