@@ -17,7 +17,7 @@ public class Consulate {
         this.passageFiles = new PassageFiles();
 
         this.currentHearing = 0;
-        this.lastReadNight = -1; // currentNight 0
+        this.lastReadNight = 0; // currentNight 0
     }
 
     public void addNightLog(NightLog nightLog) {
