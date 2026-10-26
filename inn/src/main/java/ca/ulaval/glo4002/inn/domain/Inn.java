@@ -76,8 +76,12 @@ public class Inn {
         travellers.billOccupants(currentNight);
     }
 
-    public FrontDesk getFrontDesk() {
-        return frontDesk;
+    public void addFoodAction(Action action) {
+        frontDesk.addFoodAction(action);
+    }
+
+    public void addRoomAction(Action action) {
+        frontDesk.addRoomAction(action);
     }
 
     public List<ProcessedOrder> getOrders() {

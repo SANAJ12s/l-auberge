@@ -18,19 +18,19 @@ public class RoomService {
 
     public void setUpRoom(ConfigureRoomAction room) {
         Inn inn = repository.getInn();
-        inn.getFrontDesk().addRoomAction(room);
+        inn.addRoomAction(room);
         repository.save(inn);
     }
 
     public void reconfigureRoom(ReconfigureRoomAction room) {
         Inn inn = repository.getInn();
-        inn.getFrontDesk().addRoomAction(room);
+        inn.addRoomAction(room);
         repository.save(inn);
     }
 
     public void bookAStay(RequestStayAction stay) {
         Inn inn = repository.getInn();
-        inn.getFrontDesk().addRoomAction(stay);
+        inn.addRoomAction(stay);
         repository.save(inn);
     }
 }

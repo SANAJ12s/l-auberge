@@ -18,19 +18,19 @@ public class FoodService {
 
     public void processOrder(PlaceOrderAction order) {
         Inn inn = repository.getInn();
-        inn.getFrontDesk().addFoodAction(order);
+        inn.addFoodAction(order);
         repository.save(inn);
     }
 
     public void createSubscription(SubscribeAction subscription) {
         Inn inn = repository.getInn();
-        inn.getFrontDesk().addFoodAction(subscription);
+        inn.addFoodAction(subscription);
         repository.save(inn);
     }
 
     public void cancelSubscription(CancelSubscriptionAction cancellation) {
         Inn inn = repository.getInn();
-        inn.getFrontDesk().addFoodAction(cancellation);
+        inn.addFoodAction(cancellation);
         repository.save(inn);
     }
 }

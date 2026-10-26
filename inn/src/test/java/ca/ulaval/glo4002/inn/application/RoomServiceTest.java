@@ -7,7 +7,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ca.ulaval.glo4002.inn.domain.FrontDesk;
 import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.InnRepository;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
@@ -44,22 +43,19 @@ class RoomServiceTest {
     private InnRepository repository;
     @Mock
     private Inn inn;
-    @Mock
-    private FrontDesk frontDesk;
     @InjectMocks
     private RoomService service;
 
     @BeforeEach
     void setUp() {
         when(repository.getInn()).thenReturn(inn);
-        when(inn.getFrontDesk()).thenReturn(frontDesk);
     }
 
     @Test
     void whenRoomSetUp_thenConfigurationIsQueuedAsRoomAction() {
         service.setUpRoom(A_ROOM_CONFIGURATION);
 
-        verify(frontDesk).addRoomAction(A_ROOM_CONFIGURATION);
+        verify(inn).addRoomAction(A_ROOM_CONFIGURATION);
     }
 
     @Test
@@ -73,7 +69,7 @@ class RoomServiceTest {
     void whenRoomReconfigured_thenReconfigurationIsQueuedAsRoomAction() {
         service.reconfigureRoom(A_ROOM_RECONFIGURATION);
 
-        verify(frontDesk).addRoomAction(A_ROOM_RECONFIGURATION);
+        verify(inn).addRoomAction(A_ROOM_RECONFIGURATION);
     }
 
     @Test
@@ -87,7 +83,7 @@ class RoomServiceTest {
     void whenStayBooked_thenRequestIsQueuedAsRoomAction() {
         service.bookAStay(A_STAY_REQUEST_ACTION);
 
-        verify(frontDesk).addRoomAction(A_STAY_REQUEST_ACTION);
+        verify(inn).addRoomAction(A_STAY_REQUEST_ACTION);
     }
 
     @Test

@@ -7,7 +7,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ca.ulaval.glo4002.inn.domain.FrontDesk;
 import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.InnRepository;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
@@ -31,22 +30,19 @@ class FoodServiceTest {
     private InnRepository repository;
     @Mock
     private Inn inn;
-    @Mock
-    private FrontDesk frontDesk;
     @InjectMocks
     private FoodService service;
 
     @BeforeEach
     void setUp() {
         when(repository.getInn()).thenReturn(inn);
-        when(inn.getFrontDesk()).thenReturn(frontDesk);
     }
 
     @Test
     void whenOrderPlaced_thenOrderIsQueuedAsFoodAction() {
         service.processOrder(AN_ORDER_ACTION);
 
-        verify(frontDesk).addFoodAction(AN_ORDER_ACTION);
+        verify(inn).addFoodAction(AN_ORDER_ACTION);
     }
 
     @Test
@@ -60,7 +56,7 @@ class FoodServiceTest {
     void whenSubscriptionCreated_thenSubscriptionIsQueuedAsFoodAction() {
         service.createSubscription(A_SUBSCRIPTION_ACTION);
 
-        verify(frontDesk).addFoodAction(A_SUBSCRIPTION_ACTION);
+        verify(inn).addFoodAction(A_SUBSCRIPTION_ACTION);
     }
 
     @Test
@@ -74,7 +70,7 @@ class FoodServiceTest {
     void whenSubscriptionCancelled_thenCancellationIsQueuedAsFoodAction() {
         service.cancelSubscription(A_CANCELLATION);
 
-        verify(frontDesk).addFoodAction(A_CANCELLATION);
+        verify(inn).addFoodAction(A_CANCELLATION);
     }
 
     @Test

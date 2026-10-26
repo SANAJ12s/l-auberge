@@ -62,7 +62,6 @@ class InnTest {
     private static final int A_NUMBER_OF_NIGHTS = 3;
     private static final int ZERO_NIGHTS = 0;
 
-    private FrontDesk frontDesk;
     private Inn inn;
 
     @Mock
@@ -83,7 +82,6 @@ class InnTest {
     @BeforeEach
     void setUp() {
         inn = new Inn(A_NIGHT, pantry, travellers, snapshotter);
-        frontDesk = inn.getFrontDesk();
     }
 
     @Test
@@ -106,14 +104,14 @@ class InnTest {
 
     @Test
     void whenActionIsAdded_thenActionIsNotExecutedBeforeNight() {
-        frontDesk.addFoodAction(anAction);
+        inn.addFoodAction(anAction);
 
         verify(anAction, never()).execute(any());
     }
 
     @Test
     void givenPendingAction_whenExecuteNight_thenActionIsExecutedWithInnContext() {
-        frontDesk.addFoodAction(anAction);
+        inn.addFoodAction(anAction);
 
         inn.executeNight();
 
@@ -122,8 +120,8 @@ class InnTest {
 
     @Test
     void givenPendingActions_whenExecuteNight_thenActionsAreExecutedInOrderOfArrival() {
-        frontDesk.addFoodAction(anAction);
-        frontDesk.addFoodAction(anotherAction);
+        inn.addFoodAction(anAction);
+        inn.addFoodAction(anotherAction);
 
         inn.executeNight();
 
@@ -134,7 +132,7 @@ class InnTest {
 
     @Test
     void givenPendingAction_whenExecuteNightTwice_thenActionIsExecutedOnce() {
-        frontDesk.addFoodAction(anAction);
+        inn.addFoodAction(anAction);
 
         inn.executeNight();
         inn.executeNight();
@@ -144,7 +142,7 @@ class InnTest {
 
     @Test
     void givenPendingAction_whenExecuteNight_thenActionIsExecutedBeforeFirstConsequence() {
-        frontDesk.addFoodAction(anAction);
+        inn.addFoodAction(anAction);
 
         inn.executeNight();
 
