@@ -8,6 +8,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ca.ulaval.glo4002.inn.application.FoodService;
 import ca.ulaval.glo4002.inn.application.InnService;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
@@ -42,6 +43,8 @@ class OrderResourceTest {
     @Mock
     private InnService service;
     @Mock
+    private FoodService foodService;
+    @Mock
     private OrderMapper mapper;
     @InjectMocks
     private OrderResource resource;
@@ -52,7 +55,7 @@ class OrderResourceTest {
 
         resource.placeOrder(AN_ORDER_REQUEST);
 
-        verify(service).processOrder(AN_ORDER_ACTION);
+        verify(foodService).processOrder(AN_ORDER_ACTION);
     }
 
     @Test

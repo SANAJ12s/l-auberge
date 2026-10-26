@@ -8,7 +8,7 @@ public class LastNightSummarySnapshotter {
     private final Pantry pantry;
     private final Departures departures;
 
-    public LastNightSummarySnapshotter(Pantry pantry, Departures departures, int currentNight) {
+    public LastNightSummarySnapshotter(Pantry pantry, Departures departures) {
         this.pantry = pantry;
         this.departures = departures;
     }

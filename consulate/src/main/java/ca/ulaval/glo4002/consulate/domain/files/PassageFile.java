@@ -6,8 +6,8 @@ public class PassageFile implements Comparable<PassageFile> {
 
     private final String existenceNumber;
     private final int visit;
-    private final HomeDimension dimension;
-    private final int massKg;
+    private HomeDimension dimension; // not final dimensions and
+    private int massKg; // could change ...
     private final int openedAtHearing;
 
     private FileStatus status;
@@ -40,6 +40,22 @@ public class PassageFile implements Comparable<PassageFile> {
     public void payFee(float paidFee) {
         if (notArchived()) {
             feePaid = paidFee;
+        }
+    }
+
+    public void updateTravellerInformation(
+            HomeDimension dimension, int massKg) {
+        if (notArchived()) {
+            this.dimension = dimension;
+            this.massKg = massKg;
+        }
+    }
+
+    public void markAsBoarded(int hearing, float fee) {
+        if (notArchived()) {
+            this.status = FileStatus.CLOSED;
+            this.boardedAtHearing = hearing;
+            this.feePaid = fee;
         }
     }
 

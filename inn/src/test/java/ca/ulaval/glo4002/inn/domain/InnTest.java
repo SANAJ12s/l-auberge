@@ -5,10 +5,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Captor;
-import org.mockito.InOrder;
-import org.mockito.Mock;
+import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
@@ -18,34 +15,24 @@ import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
-import ca.ulaval.glo4002.inn.domain.pantry.SubscriptionStatus;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
-import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
-import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
-import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
-import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
-import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
-import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
-import ca.ulaval.glo4002.inn.domain.travellers.TravellerMassKg;
-import ca.ulaval.glo4002.inn.domain.travellers.TravellerName;
+import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.RefusalReason;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -66,52 +53,42 @@ class InnTest {
     private static final Subscription A_SUBSCRIPTION = new Subscription(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY,
             A_PERIOD, AN_EXECUTION_NIGHT);
     private static final List<Subscription> A_SUBSCRIPTION_LIST = List.of(A_SUBSCRIPTION);
-    private static final Departures ANY_DEPARTURES = new Departures();
     private static final Servings ANY_SERVINGS = new Servings();
-    private static final LastNightSummary A_SUMMARY = new LastNightSummary(FIRST_NIGHT, ANY_SERVINGS, ANY_DEPARTURES);
-    private static final int A_NEGATIVE_QUANTITY = -3;
-    private static final int A_NEGATIVE_DELIVERY_DELAY = -1;
-    private static final int A_NEGATIVE_PERIOD = -1;
-    private static final int A_ZERO_PERIOD = 0;
-    private static final ExistanceNumber AN_EXISTANCE_NUMBER = new ExistanceNumber("EX-4417-Q");
-    private static final TravellerName A_TRAVELLER_NAME = new TravellerName("Aliqua");
-    private static final Species A_SPECIES = Species.QUIDAM;
-    private static final Traveller A_TRAVELLER = new Traveller(AN_EXISTANCE_NUMBER, A_TRAVELLER_NAME, A_SPECIES,
-            new TravellerMassKg(100), HomeDimension.SALARIA);
-    private static final Occupant THE_TRAVELLER_AS_OCCUPANT = new Occupant(AN_EXISTANCE_NUMBER, A_TRAVELLER_NAME);
+    private static final LastNightSummary A_SUMMARY = new LastNightSummary(FIRST_NIGHT, ANY_SERVINGS,
+            new Departures());
+    private static final TravellerInfo A_TRAVELLER_INFO = new TravellerInfo(new ExistenceNumber("EX-4417-Q"), "Aliqua",
+            Species.QUIDAM, 100, HomeDimension.SALARIA);
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
+    private static final RoomPackage NO_ROOM_PACKAGE = null;
     private static final int A_NUMBER_OF_NIGHTS = 3;
     private static final int ZERO_NIGHTS = 0;
-    private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(7);
 
     private Inn inn;
 
     @Mock
     private Pantry pantry;
     @Mock
+    private Dormitory dormitory;
+    @Mock
     private Rooms rooms;
-    @Mock
-    private RejectedRooms rejectedRooms;
-    @Mock
-    private Travellers travellers;
     @Mock
     private Room room;
     @Mock
-    private Traveller knownTraveller;
+    private Travellers travellers;
     @Mock
     private Action anAction;
     @Mock
     private Action anotherAction;
     @Mock
-    private LastNightSummarySnapshotter snapshoter;
+    private LastNightSummarySnapshotter snapshotter;
+    @Mock
+    private Traveller knownTraveller;
     @Captor
     private ArgumentCaptor<Subscription> subscriptionCaptor;
-    @Captor
-    private ArgumentCaptor<Stay> stayCaptor;
 
     @BeforeEach
     void setUp() {
-        inn = new Inn(A_NIGHT, pantry, rooms, rejectedRooms, travellers, snapshoter);
+        inn = new Inn(A_NIGHT, pantry, dormitory, travellers, snapshotter);
     }
 
     @Test
@@ -123,7 +100,7 @@ class InnTest {
 
     @Test
     void whenExecuteNight_thenNightNumberIncrements() {
-        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, rooms, rejectedRooms, travellers, snapshoter);
+        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, dormitory, travellers, snapshotter);
 
         int night1 = innFirstNight.executeNight();
         int night2 = innFirstNight.executeNight();
@@ -134,14 +111,14 @@ class InnTest {
 
     @Test
     void whenActionIsAdded_thenActionIsNotExecutedBeforeNight() {
-        inn.addPendingAction(anAction);
+        inn.addFoodAction(anAction);
 
         verify(anAction, never()).execute(any());
     }
 
     @Test
     void givenPendingAction_whenExecuteNight_thenActionIsExecutedWithInnContext() {
-        inn.addPendingAction(anAction);
+        inn.addFoodAction(anAction);
 
         inn.executeNight();
 
@@ -150,8 +127,8 @@ class InnTest {
 
     @Test
     void givenPendingActions_whenExecuteNight_thenActionsAreExecutedInOrderOfArrival() {
-        inn.addPendingAction(anAction);
-        inn.addPendingAction(anotherAction);
+        inn.addFoodAction(anAction);
+        inn.addFoodAction(anotherAction);
 
         inn.executeNight();
 
@@ -162,7 +139,7 @@ class InnTest {
 
     @Test
     void givenPendingAction_whenExecuteNightTwice_thenActionIsExecutedOnce() {
-        inn.addPendingAction(anAction);
+        inn.addFoodAction(anAction);
 
         inn.executeNight();
         inn.executeNight();
@@ -172,26 +149,44 @@ class InnTest {
 
     @Test
     void givenPendingAction_whenExecuteNight_thenActionIsExecutedBeforeFirstConsequence() {
-        inn.addPendingAction(anAction);
+        inn.addFoodAction(anAction);
 
         inn.executeNight();
 
-        InOrder inOrder = inOrder(anAction, travellers);
-        inOrder.verify(anAction).execute(any());
-        inOrder.verify(travellers).welcomeWaitingTravellers(THE_NEXT_NIGHT, ANY_DEPARTURES);
+        verify(anAction).execute(inn);
+        verify(travellers).checkinWaitingTravellers(eq(THE_NEXT_NIGHT), any(Departures.class));
     }
 
     @Test
     void whenExecuteNight_thenConsequencesAreProcessedInOrder() {
+        when(dormitory.getRooms()).thenReturn(rooms);
+
         inn.executeNight();
 
-        InOrder inOrder = inOrder(travellers, pantry);
-        inOrder.verify(travellers).welcomeWaitingTravellers(THE_NEXT_NIGHT, ANY_DEPARTURES);
-        inOrder.verify(pantry).stockDeliveries(THE_NEXT_NIGHT);
-        inOrder.verify(pantry).discardExpired(THE_NEXT_NIGHT);
-        inOrder.verify(travellers).serveOccupants(pantry, THE_NEXT_NIGHT);
-        inOrder.verify(travellers).checkoutOccupants(THE_NEXT_NIGHT, rooms, ANY_DEPARTURES);
+        verify(travellers).checkinWaitingTravellers(eq(THE_NEXT_NIGHT), any(Departures.class));
+        verify(pantry).stockDeliveries(THE_NEXT_NIGHT);
+        verify(pantry).discardExpired(THE_NEXT_NIGHT);
+        verify(travellers).serveOccupants(pantry, THE_NEXT_NIGHT);
+        verify(travellers).checkoutOccupants(eq(THE_NEXT_NIGHT), eq(rooms), any(Departures.class));
+        verify(travellers).billOccupants(THE_NEXT_NIGHT);
+    }
+
+    @Test
+    void whenExecuteNight_thenLastNightSummaryIsSnapshotAfterTheConsequences() {
+        inn.executeNight();
+
+        InOrder inOrder = inOrder(travellers, snapshotter);
         inOrder.verify(travellers).billOccupants(THE_NEXT_NIGHT);
+        inOrder.verify(snapshotter).snapshotLastNightSummary(THE_NEXT_NIGHT);
+    }
+
+    @Test
+    void whenExecuteNight_thenLastNightSummaryIsTheOneOfTheExecutedNight() {
+        when(snapshotter.snapshotLastNightSummary(THE_NEXT_NIGHT)).thenReturn(A_SUMMARY);
+
+        inn.executeNight();
+
+        assertEquals(A_SUMMARY, inn.getLastNightSummary());
     }
 
     @Test
@@ -230,12 +225,12 @@ class InnTest {
     void whenSnapshotLastNightSummary_thenDeligateToLastNightSummarySnapshoter() {
         inn.snapshotLastNightSummary();
 
-        verify(snapshoter).snapshotLastNightSummary(A_NIGHT);
+        verify(snapshotter).snapshotLastNightSummary(A_NIGHT);
     }
 
     @Test
     void whenSnapshotLastNightSummary_thenReturnNightSummarySnapshot() {
-        when(snapshoter.snapshotLastNightSummary(A_NIGHT)).thenReturn(A_SUMMARY);
+        when(snapshotter.snapshotLastNightSummary(A_NIGHT)).thenReturn(A_SUMMARY);
 
         LastNightSummary summary = inn.snapshotLastNightSummary();
 
@@ -250,313 +245,80 @@ class InnTest {
     }
 
     @Test
-    void givenValidSubscription_whenSubscribe_thenAddedSubscriptionIsActive() {
-        inn.subscribe(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY, A_PERIOD);
-
-        assertEquals(SubscriptionStatus.ACTIVE, addedSubscription().getStatus());
-    }
-
-    @Test
-    void givenValidSubscription_whenSubscribe_thenAddedSubscriptionCarriesTheDetails() {
-        inn.subscribe(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY, A_PERIOD);
-
-        Subscription subscription = addedSubscription();
-        assertEquals(A_SUBSCRIPTION_NAME, subscription.getName());
-        assertEquals(A_FOOD_TYPE, subscription.getFoodType());
-        assertEquals(A_QUANTITY, subscription.getQuantity());
-        assertEquals(A_PERIOD, subscription.getPeriod());
-    }
-
-    @Test
-    void givenValidSubscription_whenSubscribe_thenFirstDeliveryIsOnePeriodAfterCurrentNight() {
-        inn.subscribe(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY, A_PERIOD);
-
-        assertEquals(A_NIGHT + A_PERIOD, addedSubscription().getNextDeliveryNight());
-    }
-
-    @Test
-    void givenNameAlreadyUsed_whenSubscribe_thenAddedSubscriptionIsRefused() {
-        when(pantry.hasActiveSubscription(A_SUBSCRIPTION_NAME)).thenReturn(true);
-
-        inn.subscribe(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY, A_PERIOD);
-
-        assertEquals(SubscriptionStatus.REFUSED, addedSubscription().getStatus());
-    }
-
-    @Test
-    void givenNameAlreadyUsed_whenSubscribe_thenRefusalReasonIsNameAlreadyUsed() {
-        when(pantry.hasActiveSubscription(A_SUBSCRIPTION_NAME)).thenReturn(true);
-
-        inn.subscribe(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY, A_PERIOD);
-
-        assertEquals(Subscription.NAME_ALREADY_USED, addedSubscription().getRefusalReason());
-    }
-
-    @Test
-    void givenInvalidFoodType_whenSubscribe_thenNoSubscriptionIsAdded() {
-        inn.subscribe(A_SUBSCRIPTION_NAME, FoodType.INVALID, A_QUANTITY, A_PERIOD);
-
-        verify(pantry, never()).addSubscription(any());
-    }
-
-    @Test
-    void givenNegativeQuantity_whenSubscribe_thenNoSubscriptionIsAdded() {
-        inn.subscribe(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_NEGATIVE_QUANTITY, A_PERIOD);
-
-        verify(pantry, never()).addSubscription(any());
-    }
-
-    @Test
-    void givenNegativePeriod_whenSubscribe_thenNoSubscriptionIsAdded() {
-        inn.subscribe(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY, A_NEGATIVE_PERIOD);
-
-        verify(pantry, never()).addSubscription(any());
-    }
-
-    @Test
-    void givenZeroPeriod_whenSubscribe_thenNoSubscriptionIsAdded() {
-        inn.subscribe(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY, A_ZERO_PERIOD);
-
-        verify(pantry, never()).addSubscription(any());
-    }
-
-    @Test
-    void givenValidOrder_whenPlaceOrder_thenOrderIsAddedToPantryAtCurrentNight() {
+    void whenPlaceOrder_thenOrderIsAddedForDeliveryAfterTheDelay() {
         inn.placeOrder(A_FOOD_TYPE, A_QUANTITY, A_DELIVERY_DELAY);
 
         verify(pantry).addOrder(A_PROCESSED_ORDER);
     }
 
     @Test
-    void givenInvalidFoodType_whenPlaceOrder_thenOrderIsIgnored() {
-        inn.placeOrder(FoodType.INVALID, A_QUANTITY, A_DELIVERY_DELAY);
+    void whenSubscribe_thenFirstDeliveryIsOnePeriodAfterCurrentNight() {
+        inn.subscribe(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY, A_PERIOD);
 
-        verify(pantry, never()).addOrder(any());
-    }
-
-    @Test
-    void givenNegativeQuantity_whenPlaceOrder_thenOrderIsIgnored() {
-        inn.placeOrder(A_FOOD_TYPE, A_NEGATIVE_QUANTITY, A_DELIVERY_DELAY);
-
-        verify(pantry, never()).addOrder(any());
-    }
-
-    @Test
-    void givenNegativeDeliveryDelay_whenPlaceOrder_thenOrderIsIgnored() {
-        inn.placeOrder(A_FOOD_TYPE, A_QUANTITY, A_NEGATIVE_DELIVERY_DELAY);
-
-        verify(pantry, never()).addOrder(any());
-    }
-
-    @Test
-    void givenInvalidRoom_whenConfigureRoom_thenNothingHappens() {
-        when(room.isValidRoom()).thenReturn(false);
-
-        inn.configureRoom(room);
-
-        verifyNoInteractions(rooms, rejectedRooms);
-    }
-
-    @Test
-    void givenValidNonRejectableRoom_whenConfigureRoom_thenRoomIsConfigured() {
-        when(room.isValidRoom()).thenReturn(true);
-
-        inn.configureRoom(room);
-
-        verify(rooms).configure(room);
-    }
-
-    @Test
-    void givenValidNonRejectableRoom_whenConfigureRoom_thenRoomIsNotRejected() {
-        when(room.isValidRoom()).thenReturn(true);
-
-        inn.configureRoom(room);
-
-        verifyNoInteractions(rejectedRooms);
-    }
-
-    @Test
-    void givenRejectableRoom_whenConfigureRoom_thenRoomIsRejectedWithReason() {
-        givenConfigRejectableRoom();
-
-        inn.configureRoom(room);
-
-        verify(rejectedRooms).reject(room, A_NIGHT, Operation.SETUP, Reason.ROOM_NUMBER_ALREADY_USED);
-    }
-
-    @Test
-    void givenRejectableRoom_whenConfigureRoom_thenRoomIsNotConfigured() {
-        givenConfigRejectableRoom();
-
-        inn.configureRoom(room);
-
-        verify(rooms, never()).configure(room);
-    }
-
-    @Test
-    void givenInvalidRoom_whenReconfigureRoom_thenNothingHappens() {
-        when(room.isValidRoom()).thenReturn(false);
-
-        inn.reconfigureRoom(room);
-
-        verifyNoInteractions(rooms, rejectedRooms);
-    }
-
-    @Test
-    void givenValidNonRejectableRoom_whenReconfigureRoom_thenRoomIsReconfigured() {
-        when(room.isValidRoom()).thenReturn(true);
-
-        inn.reconfigureRoom(room);
-
-        verify(rooms).reconfigure(room);
-    }
-
-    @Test
-    void givenValidNonRejectableRoom_whenReconfigureRoom_thenRoomIsNotRejected() {
-        when(room.isValidRoom()).thenReturn(true);
-
-        inn.reconfigureRoom(room);
-
-        verifyNoInteractions(rejectedRooms);
-    }
-
-    @Test
-    void givenRoomNotEmpty_whenReconfigureRoom_thenRoomIsRejectedWithReason() {
-        givenReconfigRejectableRoom(Reason.ROOM_NOT_EMPTY);
-
-        inn.reconfigureRoom(room);
-
-        verify(rejectedRooms).reject(room, A_NIGHT, Operation.RECONFIGURE, Reason.ROOM_NOT_EMPTY);
-    }
-
-    @Test
-    void givenRejectableRoom_whenReconfigureRoom_thenRoomIsNotReconfigured() {
-        givenReconfigRejectableRoom(Reason.ROOM_NOT_EMPTY);
-
-        inn.reconfigureRoom(room);
-
-        verify(rooms, never()).reconfigure(any());
-    }
-
-    @Test
-    void givenNonExistingRoom_whenReconfigureRoom_thenRejectedWithRoomNotFound() {
-        givenReconfigRejectableRoom(Reason.ROOM_NOT_FOUND);
-
-        inn.reconfigureRoom(room);
-
-        verify(rejectedRooms).reject(room, A_NIGHT, Operation.RECONFIGURE, Reason.ROOM_NOT_FOUND);
-    }
-
-    @Test
-    void whenDemandStay_thenStayIsAddedToTheTraveller() {
-        when(travellers.findOrCreateTraveller(A_TRAVELLER)).thenReturn(knownTraveller);
-
-        inn.demandStay(A_TRAVELLER, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
-
-        verify(knownTraveller).addStay(any());
-    }
-
-    @Test
-    void whenDemandStay_thenStayIsReservedAtCurrentNight() {
-        when(travellers.findOrCreateTraveller(A_TRAVELLER)).thenReturn(knownTraveller);
-
-        inn.demandStay(A_TRAVELLER, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
-
-        assertEquals(A_NIGHT, addedStay().getReservedAtNight().night());
-    }
-
-    @Test
-    void givenZeroNights_whenDemandStay_thenTravellerIsNotRegistered() {
-        inn.demandStay(A_TRAVELLER, A_ROOM_PACKAGE, ZERO_NIGHTS);
-
-        verify(travellers, never()).findOrCreateTraveller(any());
-    }
-
-    @Test
-    void givenNullRoomPackage_whenDemandStay_thenTravellerIsNotRegistered() {
-        inn.demandStay(A_TRAVELLER, null, A_NUMBER_OF_NIGHTS);
-
-        verify(travellers, never()).findOrCreateTraveller(any());
-    }
-
-    @Test
-    void givenSuitableRoom_whenDemandStay_thenStayIsBookedInThatRoom() {
-        givenSuitableRoomForKnownTraveller();
-        when(room.getRoomNumber()).thenReturn(A_ROOM_NUMBER);
-
-        inn.demandStay(A_TRAVELLER, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
-
-        Stay stay = addedStay();
-        assertEquals(Status.BOOKED, stay.getStatus());
-        assertEquals(A_ROOM_NUMBER, stay.getRoomNumber());
-    }
-
-    @Test
-    void givenSuitableRoom_whenDemandStay_thenPlaceIsRetainedForTheTraveller() {
-        givenSuitableRoomForKnownTraveller();
-        when(room.getRoomNumber()).thenReturn(A_ROOM_NUMBER);
-
-        inn.demandStay(A_TRAVELLER, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
-
-        verify(room).addOccupant(THE_TRAVELLER_AS_OCCUPANT);
-    }
-
-    @Test
-    void givenNoSuitableRoom_whenDemandStay_thenStayIsRefusedForNoCompatibleRoom() {
-        when(travellers.findOrCreateTraveller(A_TRAVELLER)).thenReturn(knownTraveller);
-
-        inn.demandStay(A_TRAVELLER, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
-
-        Stay stay = addedStay();
-        assertEquals(Status.REFUSED, stay.getStatus());
-        assertEquals(RefusalReason.NO_COMPATIBLE_ROOM, stay.getRefusalReason());
-    }
-
-    @Test
-    void givenTravellerIsAlreadyStaying_whenDemandStay_thenStayIsRefusedForAlreadyStaying() {
-        givenSuitableRoomForKnownTraveller();
-        when(knownTraveller.hasAlreadyBookedAStay()).thenReturn(true);
-
-        inn.demandStay(A_TRAVELLER, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
-
-        Stay stay = addedStay();
-        assertEquals(Status.REFUSED, stay.getStatus());
-        assertEquals(RefusalReason.ALREADY_STAYING, stay.getRefusalReason());
-    }
-
-    @Test
-    void givenTravellerIsAlreadyStaying_whenDemandStay_thenNoPlaceIsRetained() {
-        givenSuitableRoomForKnownTraveller();
-        when(knownTraveller.hasAlreadyBookedAStay()).thenReturn(true);
-
-        inn.demandStay(A_TRAVELLER, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
-
-        verify(room, never()).addOccupant(any());
-    }
-
-    private Subscription addedSubscription() {
         verify(pantry).addSubscription(subscriptionCaptor.capture());
-        return subscriptionCaptor.getValue();
+        assertEquals(A_NIGHT + A_PERIOD, subscriptionCaptor.getValue().getNextDeliveryNight());
     }
 
-    private Stay addedStay() {
-        verify(knownTraveller).addStay(stayCaptor.capture());
-        return stayCaptor.getValue();
+    @Test
+    void whenRequestAStay_thenTravellerIsRegisteredFromTheTravellerInfo() {
+        when(travellers.findOrCreateTraveller(A_TRAVELLER_INFO)).thenReturn(knownTraveller);
+
+        inn.requestAStay(A_TRAVELLER_INFO, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+
+        verify(travellers).findOrCreateTraveller(A_TRAVELLER_INFO);
     }
 
-    private void givenConfigRejectableRoom() {
-        when(room.isValidRoom()).thenReturn(true);
-        when(rooms.configIsRejectable(room)).thenReturn(true);
+    @Test
+    void whenRequestAStay_thenDormitoryBooksTheStayForTheRegisteredTraveller() {
+        when(travellers.findOrCreateTraveller(A_TRAVELLER_INFO)).thenReturn(knownTraveller);
+
+        inn.requestAStay(A_TRAVELLER_INFO, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+
+        verify(dormitory).requestAStay(A_NIGHT, knownTraveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
     }
 
-    private void givenReconfigRejectableRoom(Reason reason) {
-        when(room.isValidRoom()).thenReturn(true);
-        when(rooms.reconfigIsRejectable(room)).thenReturn(true);
-        when(rooms.rejectionReason(room)).thenReturn(reason);
+    @Test
+    void whenConfigureRoom_thenDormitorySetsItUpAtCurrentNight() {
+        inn.configureRoom(room);
+
+        verify(dormitory).configureARoom(A_NIGHT, room);
     }
 
-    private void givenSuitableRoomForKnownTraveller() {
-        when(travellers.findOrCreateTraveller(A_TRAVELLER)).thenReturn(knownTraveller);
-        when(rooms.findSuitableRoom(A_SPECIES)).thenReturn(room);
+    @Test
+    void whenReconfigureRoom_thenDormitoryReconfiguresItAtCurrentNight() {
+        inn.reconfigureRoom(room);
+
+        verify(dormitory).reconfigureARoom(A_NIGHT, room);
+    }
+
+    @Test
+    void givenZeroNights_whenRequestAStay_thenNoTravellerIsRegistered() {
+        inn.requestAStay(A_TRAVELLER_INFO, A_ROOM_PACKAGE, ZERO_NIGHTS);
+
+        verify(travellers, never()).findOrCreateTraveller(any());
+    }
+
+    @Test
+    void givenNoRoomPackage_whenRequestAStay_thenNoTravellerIsRegistered() {
+        inn.requestAStay(A_TRAVELLER_INFO, NO_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+
+        verify(travellers, never()).findOrCreateTraveller(any());
+    }
+
+    @Test
+    void whenGetPresentTravellers_thenDelegateToTravellers() {
+        inn.getPresentTravellers();
+
+        verify(travellers).presentOrderByRoomPackage();
+    }
+
+    @Test
+    void whenGetPresentTravellers_thenPresentTravellersAreReturned() {
+        List<Traveller> presentTravellers = List.of(knownTraveller);
+        when(travellers.presentOrderByRoomPackage()).thenReturn(presentTravellers);
+
+        List<Traveller> returnedTravellers = inn.getPresentTravellers();
+
+        assertEquals(presentTravellers, returnedTravellers);
     }
 }

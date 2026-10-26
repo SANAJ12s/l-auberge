@@ -7,27 +7,30 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
-import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
+import ca.ulaval.glo4002.inn.domain.travellers.Species;
+import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 
 import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
-class DemandStayActionTest {
+class RequestStayActionTest {
 
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
     private static final int A_NUMBER_OF_NIGHTS = 3;
+    private static final TravellerInfo TRAVELLER_INFO = new TravellerInfo(new ExistenceNumber("EX-01"), "Bob",
+            Species.ONDIN, 100, HomeDimension.BOUCANIA);
 
     @Mock
     private Inn inn;
-    @Mock
-    private Traveller traveller;
 
     @Test
     void whenExecuted_thenInnDemandsStay() {
-        DemandStayAction action = new DemandStayAction(traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+        RequestStayAction action = new RequestStayAction(TRAVELLER_INFO, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
         action.execute(inn);
 
-        verify(inn).demandStay(traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+        verify(inn).requestAStay(TRAVELLER_INFO, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
     }
 }

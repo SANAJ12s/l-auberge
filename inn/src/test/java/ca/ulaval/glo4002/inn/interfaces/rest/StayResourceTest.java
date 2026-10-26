@@ -8,9 +8,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.application.InnService;
+import ca.ulaval.glo4002.inn.application.RoomService;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
-import ca.ulaval.glo4002.inn.domain.travellers.actions.DemandStayAction;
+import ca.ulaval.glo4002.inn.domain.travellers.actions.RequestStayAction;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StayRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.StayMapper;
 import jakarta.ws.rs.core.Response;
@@ -41,20 +42,21 @@ class StayResourceTest {
             A_ROOM_PACKAGE,
             A_NUMBER_OF_NIGHTS);
 
-    private static final Traveller A_TRAVELLER = new Traveller(
-            new ExistanceNumber(AN_EXISTANCE_NUMBER),
-            new TravellerName(A_TRAVELLER_NAME),
-            Species.fromString(A_SPECIES),
-            new TravellerMassKg(A_MASS),
-            HomeDimension.fromString(A_HOME_DIMENSION));
-
-    private static final DemandStayAction A_DEMAND_STAY_ACTION = new DemandStayAction(
-            A_TRAVELLER,
+    private static final RequestStayAction A_DEMAND_STAY_ACTION = new RequestStayAction(
+            new TravellerInfo(
+                    new ExistenceNumber(AN_EXISTANCE_NUMBER),
+                    A_TRAVELLER_NAME,
+                    Species.fromString(A_SPECIES),
+                    A_MASS,
+                    HomeDimension.fromString(A_HOME_DIMENSION)),
             RoomPackage.fromString(A_ROOM_PACKAGE),
             A_NUMBER_OF_NIGHTS);
 
     @Mock
     private InnService innService;
+
+    @Mock
+    private RoomService roomService;
 
     @Mock
     private StayMapper stayMapper;
@@ -71,7 +73,7 @@ class StayResourceTest {
     void whenBookStay_thenDelegatesDemandStayActionToInnService() {
         stayResource.bookStay(A_STAY_REQUEST);
 
-        verify(innService).configureStay(A_DEMAND_STAY_ACTION);
+        verify(roomService).bookAStay(A_DEMAND_STAY_ACTION);
     }
 
     @Test

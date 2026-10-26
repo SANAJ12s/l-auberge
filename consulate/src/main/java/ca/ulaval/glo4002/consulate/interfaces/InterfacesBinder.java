@@ -3,6 +3,7 @@ package ca.ulaval.glo4002.consulate.interfaces;
 import org.glassfish.hk2.utilities.binding.AbstractBinder;
 
 import ca.ulaval.glo4002.consulate.interfaces.rest.DimensionEntryRulesResource;
+import ca.ulaval.glo4002.consulate.interfaces.rest.HearingResource;
 import ca.ulaval.glo4002.consulate.interfaces.rest.NightLogsResource;
 import ca.ulaval.glo4002.consulate.interfaces.rest.PassageFilesResource;
 import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.FactMapper;
@@ -20,6 +21,7 @@ public class InterfacesBinder extends AbstractBinder {
     private void bindResources() {
         bindAsContract(NightLogsResource.class);
         bindAsContract(PassageFilesResource.class);
+        bindAsContract(HearingResource.class);
         bindAsContract(DimensionEntryRulesResource.class);
     }
 

@@ -1,7 +1,13 @@
 package ca.ulaval.glo4002.consulate.domain.files;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+
+import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
+import ca.ulaval.glo4002.consulate.domain.DepartureFact;
+import ca.ulaval.glo4002.consulate.domain.HomeDimension;
 
 public class PassageFiles extends HashMap<String, List<PassageFile>> {
 
@@ -35,5 +41,64 @@ public class PassageFiles extends HashMap<String, List<PassageFile>> {
             throw new FileNotFoundException(
                     "visit " + visit + " for existence number " + existenceNumber + " not found");
         }
+    }
+
+    public void processTravellerArrival(ArrivalFact arrivalFact, int currentHearing) {
+
+        String existenceNumber = arrivalFact.getExistenceNumber(); // Faire un record de existenceNumber ?
+
+        if (!this.containsKey(existenceNumber)) {
+            this.put(existenceNumber, new ArrayList<>());
+        }
+        List<PassageFile> files = this.get(existenceNumber);
+
+        if (files.isEmpty()) {
+            PassageFile newFile = new PassageFile(
+                    existenceNumber,
+                    1,
+                    arrivalFact.getHomeDimension(),
+                    arrivalFact.getMassKg(),
+                    currentHearing);
+            files.add(newFile);
+            return;
+        }
+
+        PassageFile currentFile = files.getLast();
+
+        if (currentFile.getStatus() == FileStatus.CLOSED) {
+            int nextVisit = currentFile.getVisit() + 1;
+            PassageFile newFile = new PassageFile(
+                    existenceNumber,
+                    nextVisit,
+                    arrivalFact.getHomeDimension(),
+                    arrivalFact.getMassKg(),
+                    currentHearing);
+            files.add(newFile);
+            return;
+        }
+        currentFile.updateTravellerInformation(
+                arrivalFact.getHomeDimension(),
+                arrivalFact.getMassKg());
+    }
+
+    public void markTravellerAsReadyToBoard(DepartureFact departureFact) {
+        PassageFile currentFile = getCurrentPassageFile(departureFact.getExistenceNumber());
+
+        currentFile.changeStatus(FileStatus.TO_BOARD);
+    }
+
+    public List<PassageFile> getPassageFilesReadyToBoard(HomeDimension dimension) {
+        List<PassageFile> readyToBoard = new ArrayList<>();
+        for (List<PassageFile> files : this.values()) {
+            for (PassageFile file : files) {
+                if (file.getStatus() == FileStatus.TO_BOARD && file.getDimension() == dimension) {
+                    readyToBoard.add(file);
+                }
+            }
+        }
+        readyToBoard.sort(
+                Comparator.comparingInt(PassageFile::getOpenedAtHearing)
+                        .thenComparing(PassageFile::getExistenceNumber));
+        return readyToBoard;
     }
 }
