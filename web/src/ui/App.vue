@@ -11,7 +11,6 @@ import EnteringInn from './components/EnteringInn.vue'
 import HeartbeatPanel from './components/HeartbeatPanel.vue'
 import InnGame from './components/InnGame.vue'
 import NightTransition from './components/NightTransition.vue'
-import OrderForm from './components/OrderForm.vue'
 import OrdersTable from './components/OrdersTable.vue'
 import RoomPlanTable from './components/RoomPlanTable.vue'
 import RejectedRoomsTable from './components/RejectedRoomsTable.vue'
@@ -73,10 +72,6 @@ function closePanel() {
 function goToViewOrders() {
   activePanel.value = 'view-orders'
   refreshOrders()
-}
-
-function goToOrderFood() {
-  activePanel.value = 'order-food'
 }
 
 function goToRoomPlan() {
@@ -159,7 +154,9 @@ onMounted(checkHeartbeat)
         :is-executing="isExecuting"
         :night-error="nightError"
         @view-orders="goToViewOrders"
-        @order-food="goToOrderFood"
+        :is-ordering="isSubmitting"
+        :order-error="ordersError"
+        @place-order="onPlaceOrder"
         @next-night="onExecuteNight"
         @pantry="refreshPantry"
         :pantry-items="pantryItems"
@@ -179,13 +176,6 @@ onMounted(checkHeartbeat)
             <OrdersTable :orders="orders" />
             <p v-if="ordersError" role="alert">{{ ordersError }}</p>
           </template>
-
-          <OrderForm
-            v-else-if="activePanel === 'order-food'"
-            :is-submitting="isSubmitting"
-            :error="ordersError"
-            @submit="onPlaceOrder"
-          />
 
           <RoomPlanTable
             v-else-if="activePanel === 'room-plan'"

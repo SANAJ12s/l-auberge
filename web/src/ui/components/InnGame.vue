@@ -20,12 +20,18 @@ const pantryParts = import.meta.glob(
   [
     '../../assets/RPG UI pack */Individual files/2x/Sliders & Bars/Slider01_{Box,Bar01,Bar02,Bar03,Bar04}.png',
     '../../assets/RPG UI pack */Individual files/2x/Mini icons/Icon_{03,05,10,16}.png',
+    '../../assets/RPG UI pack */Individual files/2x/Checkboxes/Checkbox_01A_{On,Off}.png',
   ],
   { eager: true, query: '?url', import: 'default' },
 )
 // 2x pack bookmarks (64x64): 01 red, 02 magenta, 03 green, 04 orange, 05 blue. Keyed by file name, e.g. Tab01_Right_Normal / Tab01_Bottom_Normal.
 const packButtons = import.meta.glob(
   '../../assets/RPG UI pack */Individual files/2x/Spellbook & Tabs/Tab0[1-5]_{Right,Bottom}_*.png',
+  { eager: true, query: '?url', import: 'default' },
+)
+// 2x pointing hands (32x32) used as the page-turn arrows: 02 blue = idle, 03 gold = hovered.
+const pageArrows = import.meta.glob(
+  '../../assets/RPG UI pack */Individual files/2x/Cursors/Hand0[23]_{Left,Right}.png',
   { eager: true, query: '?url', import: 'default' },
 )
 import rpgFont from '../../assets/RPG UI pack (by Franuka)/Fonts/FantasyRPGtext (size 12).ttf'
@@ -42,10 +48,12 @@ const props = defineProps({
   pantryItems: { type: Array, default: () => [] },
   isPantryLoading: { type: Boolean, default: false },
   pantryError: { type: String, default: null },
+  isOrdering: { type: Boolean, default: false },
+  orderError: { type: String, default: null },
 })
 const emit = defineEmits([
   'view-orders',
-  'order-food',
+  'place-order',
   'next-night',
   'pantry',
   'room-plan',
@@ -193,18 +201,11 @@ function addBookTitle(x, y, label) {
   )
 }
 
-// Real-book layout: four bookmarks stick out of the right edge. Orders and Rooms turn to their
-// page of entries, Pantry lists the stock right in the book, Close shuts the book. Coordinates are local to the open-book frame.
+// Real-book layout: three bookmarks stick out of the right edge. Rooms turns to its page of entries,
+// Pantry lists the stock right in the book, Close shuts the book. Orders hangs from the foot of the book
+// like the food bookmarks and opens the order form. Coordinates are local to the open-book frame.
+const ORDERS_SECTION = { id: 'orders', tab: 'Tab02', label: 'Orders', bottom: true } // purple
 const BOOK_SECTIONS = [
-  {
-    id: 'orders',
-    tab: 'Tab01', // red
-    label: 'Orders',
-    entries: [
-      ['View orders', 'view-orders'],
-      ['Order food', 'order-food'],
-    ],
-  },
   { id: 'pantry', tab: 'Tab03', label: 'Pantry' }, // green
   {
     id: 'rooms',
@@ -220,7 +221,7 @@ const BOOK_SECTIONS = [
   { id: 'close', tab: 'Tab02', label: 'Close' }, // purple
 ]
 const BOOK_TAB_X = 492 // flag center, over the book's right edge
-const BOOK_TAB_Y = [196, 246, 296, 346]
+const BOOK_TAB_Y = [196, 246, 296]
 const BOOK_TAB_HITBOX = [44, 28]
 const PAGE_HEADING = WOOD_FRAME
 const PAGE_BODY = WOOD_FRAME_DARK
@@ -236,8 +237,48 @@ let bookPageStart = 0
 
 function refreshBookTabs() {
   bookTabs.forEach((t) => {
-    t.flag.sprite = `${t.section.tab}_Right_${t.hovered ? 'Selected' : 'Normal'}`
+    const lit = t.hovered || (t.section.bottom && bookSection === t.section.id)
+    t.flag.sprite = `${t.section.tab}_${t.section.bottom ? 'Bottom' : 'Right'}_${lit ? 'Selected' : 'Normal'}`
   })
+}
+
+// Hanging bookmark for the order form, on the left page at the foot of the book.
+const ORDERS_TAB_POS = [120, 456]
+
+function addOrdersTab() {
+  const [w, h] = FOOD_TAB_HITBOX
+  const obj = k.add([
+    k.pos(BOOK_OPEN_POS[0] + ORDERS_TAB_POS[0], BOOK_OPEN_POS[1] + ORDERS_TAB_POS[1]),
+    k.area({ shape: new k.Rect(k.vec2(-w / 2, -h / 2 + 5), w, h) }),
+    k.z(12),
+  ])
+  const ribbon = obj.add([k.sprite(`${ORDERS_SECTION.tab}_Bottom_Normal`), k.pos(0, 0), k.anchor('center'), k.z(12)])
+  const hint = [1, 0].map((o) =>
+    obj.add([
+      k.text(ORDERS_SECTION.label, { size: 34, font: 'rpgTitle' }),
+      k.pos(o, 44 + o),
+      k.anchor('top'),
+      k.color(...(o ? INK : NIGHT_TEXT)),
+      k.z(o ? 13 : 14),
+      k.opacity(0),
+    ]),
+  )
+  const tab = { section: ORDERS_SECTION, flag: ribbon, hovered: false }
+  obj.onHover(() => {
+    tab.hovered = true
+    hint.forEach((t) => (t.opacity = 1))
+    refreshBookTabs()
+    k.setCursor(CURSOR_CLICKABLE)
+  })
+  obj.onHoverEnd(() => {
+    tab.hovered = false
+    hint.forEach((t) => (t.opacity = 0))
+    refreshBookTabs()
+    k.setCursor(CURSOR_DEFAULT)
+  })
+  obj.onClick(() => selectBookSection(ORDERS_SECTION))
+  bookMenu.push(obj)
+  bookTabs.push(tab)
 }
 
 function addBookTab(section, y) {
@@ -304,6 +345,27 @@ function addBookEntry(x, y, label, onPick, size = 26, font = 'rpgTitle') {
   bookMenu.push(row)
 }
 
+// Page-turn arrow: a pointing hand (dir = 'Left' | 'Right') centred on (x, y) in book coordinates.
+function addPageArrow(x, y, dir, onPick) {
+  const arrow = k.add([
+    k.sprite(`Hand02_${dir}`),
+    k.pos(BOOK_OPEN_POS[0] + x, BOOK_OPEN_POS[1] + y),
+    k.anchor('center'),
+    k.area(),
+    k.z(12),
+  ])
+  arrow.onHover(() => {
+    arrow.sprite = `Hand03_${dir}`
+    k.setCursor(CURSOR_CLICKABLE)
+  })
+  arrow.onHoverEnd(() => {
+    arrow.sprite = `Hand02_${dir}`
+    k.setCursor(CURSOR_DEFAULT)
+  })
+  arrow.onClick(() => onPick())
+  bookMenu.push(arrow)
+}
+
 function addBookText(x, y, label, size, color, font = 'rpg', letterSpacing = 0) {
   const obj = k.add([
     k.text(label, { size, font, letterSpacing }),
@@ -316,12 +378,13 @@ function addBookText(x, y, label, size, color, font = 'rpg', letterSpacing = 0) 
 }
 
 // Pantry pages: every food type with its stock, losses and shipments, flowed over the pages
-// of the book (left page, right page, next spread...), with Prev/Next to turn the spread.
+// of the book (left page, right page, next spread...), with left/right arrows to turn the spread.
 const PANTRY_PAGE_TOP = [218, 192] // top of the content (left page has the banner above it)
 const PANTRY_PAGE_HEIGHT = [110, 210] // left page: one card (the book's curl cuts a second one off); right: two
 // Left edge of the content on each page; the paper spans about x 49-245 (left) and 265-469 (right).
 const PANTRY_CONTENT_X = [60, 284]
 const PANTRY_NAV_Y = 412
+const PANTRY_ARROW_X = [76, 440] // centres of the prev / next arrows, at the outer foot of each page
 let pantrySpread = 0
 
 const PANTRY_FOOD_TABS = { plant: 'Tab03', meat: 'Tab01', mineral: 'Tab05' } // green / red / blue
@@ -531,8 +594,8 @@ function showPantryPages() {
     ;(pages[pantrySpread * 2 + side] ?? []).forEach(({ y, draw }) => draw(PANTRY_CONTENT_X[side], PANTRY_PAGE_TOP[side] + y))
   })
   if (spreads > 1) {
-    if (pantrySpread > 0) addBookEntry(BOOK_PAGES_X[0], PANTRY_NAV_Y, '< Prev', () => turnPantry(-1), 17)
-    if (pantrySpread < spreads - 1) addBookEntry(BOOK_PAGES_X[1], PANTRY_NAV_Y, 'Next >', () => turnPantry(1), 17)
+    if (pantrySpread > 0) addPageArrow(PANTRY_ARROW_X[0], PANTRY_NAV_Y, 'Left', () => turnPantry(-1))
+    if (pantrySpread < spreads - 1) addPageArrow(PANTRY_ARROW_X[1], PANTRY_NAV_Y, 'Right', () => turnPantry(1))
   }
 }
 
@@ -549,11 +612,139 @@ function turnPantry(delta) {
   rebuildPantryPage()
 }
 
+// Order form: pick a food on the left page, set quantity and delivery delay with the hand arrows on
+// the right page, then press the button. The canvas has no text input, hence the steppers.
+const ORDER_FOODS = ['PLANT', 'MEAT', 'MINERAL']
+const ORDER_FOOD_TOP = 232
+const ORDER_FOOD_STEP = 46
+const ORDER_FOOD_SIZE = [170, 40]
+const ORDER_STEPPER_X = [306, 376, 446] // minus hand, value, plus hand
+const ORDER_QUANTITY_Y = 222 // label; the stepper sits 32 below
+const ORDER_DELAY_Y = 298
+const ORDER_BUTTON_POS = [376, 384]
+const ORDER_STATUS_Y = 372
+const ORDER_MAX = 999
+let orderFood = ORDER_FOODS[0]
+let orderQuantity = 1
+let orderDelay = 0
+let orderPending = false // an order we sent is still awaiting the app's answer
+let orderMessage = null // { text, error } shown under the food list
+
+function addFoodChoice(type, y) {
+  const [w, h] = ORDER_FOOD_SIZE
+  const style = PANTRY_FOOD_STYLE[type.toLowerCase()] ?? PANTRY_FOOD_STYLE_FALLBACK
+  const row = addBookObj(BOOK_PAGES_X[0], y, [k.area({ shape: new k.Rect(k.vec2(0, 0), w, h) }), k.z(12)])
+  // BGbox_01A has a 12px transparent margin, so the visible frame is the row's rectangle.
+  row.add([k.sprite('foodCard', { width: w + 24, height: h + 24 }), k.pos(-12, -12), k.z(11)])
+  row.add([k.sprite(`Checkbox_01A_${orderFood === type ? 'On' : 'Off'}`), k.pos(6, 4), k.z(12)])
+  row.add([k.sprite(style.icon), k.pos(44, 4), k.z(12)])
+  row.add([
+    k.text(type, { size: 17, font: 'rpgTitle' }),
+    k.pos(84, h / 2),
+    k.anchor('left'),
+    k.color(...(orderFood === type ? PAGE_HEADING : PAGE_BODY)),
+    k.z(13),
+  ])
+  row.onHover(() => k.setCursor(CURSOR_CLICKABLE))
+  row.onHoverEnd(() => k.setCursor(CURSOR_DEFAULT))
+  row.onClick(() => {
+    orderFood = type
+    rebuildOrderPage()
+  })
+}
+
+function addOrderStepper(label, labelY, value, min, onChange) {
+  const y = labelY + 32
+  addBookText(BOOK_PAGES_X[1], labelY, label, 17, PAGE_HEADING, 'rpgTitle')
+  addPageArrow(ORDER_STEPPER_X[0], y, 'Left', () => onChange(Math.max(min, value - 1)))
+  addBookObj(ORDER_STEPPER_X[1], y, [
+    k.text(String(value), { size: 34, font: 'rpgTitle' }),
+    k.anchor('center'),
+    k.color(...PAGE_BODY),
+    k.z(13),
+  ])
+  addPageArrow(ORDER_STEPPER_X[2], y, 'Right', () => onChange(Math.min(ORDER_MAX, value + 1)))
+}
+
+// Sign-style button from the pack (same sprites as Next Night). (x, y) = centre.
+function addBookButton(x, y, label, onPick) {
+  const [w, h] = NEXT_NIGHT_SIZE
+  const busy = () => props.isOrdering
+  const btn = addBookObj(x, y, [
+    k.sprite(busy() ? 'nextNightPressed' : 'nextNightNormal'),
+    k.anchor('center'),
+    k.area(),
+    k.z(12),
+  ])
+  ;[0, 1].forEach((o) =>
+    btn.add([
+      k.text(label, { size: 24, font: 'rpg', align: 'center', width: w - 24 }),
+      k.pos(o, busy() ? 3 : 0),
+      k.anchor('center'),
+      k.color(...NEXT_NIGHT_LABEL_COLOR),
+      k.z(13),
+    ]),
+  )
+  btn.onHover(() => {
+    if (!busy()) btn.sprite = 'nextNightSelected'
+    k.setCursor(CURSOR_CLICKABLE)
+  })
+  btn.onHoverEnd(() => {
+    if (!busy()) btn.sprite = 'nextNightNormal'
+    k.setCursor(CURSOR_DEFAULT)
+  })
+  btn.onMousePress(() => {
+    if (!busy() && btn.isHovering()) btn.sprite = 'nextNightPressed'
+  })
+  btn.onMouseRelease(() => {
+    if (!busy()) btn.sprite = btn.isHovering() ? 'nextNightSelected' : 'nextNightNormal'
+  })
+  btn.onClick(() => {
+    if (!busy()) onPick()
+  })
+}
+
+function placeOrder() {
+  orderPending = true
+  orderMessage = { text: 'Placing order...' }
+  emit('place-order', { foodType: orderFood, quantity: orderQuantity, deliveryDelay: orderDelay })
+  rebuildOrderPage()
+}
+
+function showOrderPage() {
+  ORDER_FOODS.forEach((type, i) => addFoodChoice(type, ORDER_FOOD_TOP + i * ORDER_FOOD_STEP))
+  if (orderMessage) {
+    addBookObj(BOOK_PAGES_X[0], ORDER_STATUS_Y, [
+      k.text(orderMessage.text, { size: 17, font: 'rpgTitle', width: ORDER_FOOD_SIZE[0], letterSpacing: -2 }),
+      k.color(...(orderMessage.error ? PAGE_SUB : PAGE_BODY)),
+      k.z(13),
+    ])
+  }
+  addOrderStepper('Quantity', ORDER_QUANTITY_Y, orderQuantity, 1, (v) => {
+    orderQuantity = v
+    rebuildOrderPage()
+  })
+  addOrderStepper('Delay (nights)', ORDER_DELAY_Y, orderDelay, 0, (v) => {
+    orderDelay = v
+    rebuildOrderPage()
+  })
+  addBookButton(...ORDER_BUTTON_POS, 'Place order', placeOrder)
+  addBookEntry(BOOK_PAGES_X[1], PANTRY_NAV_Y, 'View orders', () => pickFromBook('view-orders'), 17)
+}
+
+// Same deferral as the pantry: the rebuilt controls appear under the cursor mid-click.
+function rebuildOrderPage() {
+  k.wait(0, () => {
+    if (bookState === 'open' && bookSection === 'orders') showBookPage(ORDERS_SECTION)
+  })
+}
+
 function showBookPage(section) {
   bookMenu.splice(bookPageStart).forEach((obj) => obj.destroy())
   k.setCursor(CURSOR_DEFAULT)
   addBookTitle(147, 200, section.label) // plain golden title, no banner
   if (section.id === 'pantry') return showPantryPages()
+  if (section.id === 'orders') return showOrderPage()
   const half = Math.ceil(section.entries.length / 2)
   section.entries.forEach(([label, eventName], i) => {
     const page = i < half ? 0 : 1
@@ -571,6 +762,7 @@ function selectBookSection(section) {
     pantryFood = null
     emit('pantry') // ask the app to refresh the stock
   }
+  if (section.id === 'orders') orderMessage = null
   refreshBookTabs()
   showBookPage(section)
 }
@@ -584,6 +776,7 @@ function pickFromBook(eventName) {
 function showBookMenu() {
   bookTabs = []
   BOOK_SECTIONS.forEach((section, i) => addBookTab(section, BOOK_TAB_Y[i]))
+  addOrdersTab()
   bookPageStart = bookMenu.length
   bookSection = null // pages stay empty until a bookmark is clicked
   refreshBookTabs()
@@ -733,6 +926,7 @@ onMounted(async () => {
   k.loadSprite('nextNightPressed', nextNightPressed)
   k.loadSprite('nightBanner', nightBanner)
   Object.entries(packButtons).forEach(([path, url]) => k.loadSprite(path.split('/').pop().replace('.png', ''), url))
+  Object.entries(pageArrows).forEach(([path, url]) => k.loadSprite(path.split('/').pop().replace('.png', ''), url))
   k.loadSprite('closeIcon', closeIcon)
   k.loadSprite('foodCard', foodCard, { slice9: { left: 28, right: 28, top: 28, bottom: 28 } })
   Object.entries(pantryParts).forEach(([path, url]) => k.loadSprite(path.split('/').pop().replace('.png', ''), url))
@@ -750,6 +944,15 @@ watch(
   () => [props.pantryItems, props.isPantryLoading, props.pantryError],
   () => {
     if (bookState === 'open' && bookSection === 'pantry') showBookPage(BOOK_SECTIONS.find((sec) => sec.id === 'pantry'))
+  },
+)
+watch(
+  () => props.isOrdering,
+  (isOrdering) => {
+    if (isOrdering || !orderPending) return
+    orderPending = false
+    orderMessage = props.orderError ? { text: props.orderError, error: true } : { text: 'Order placed!' }
+    if (bookState === 'open' && bookSection === 'orders') showBookPage(ORDERS_SECTION)
   },
 )
 watch(
