@@ -1,6 +1,5 @@
 package ca.ulaval.glo4002.inn.domain;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
@@ -10,55 +9,39 @@ import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
-import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
-import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
-import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
-import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
-import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
-import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
-import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
-import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundException;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.RefusalReason;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.ReservedAtNight;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.StayDuration;
+import ca.ulaval.glo4002.inn.domain.travellers.*;
 import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
 
 public class Inn {
 
+    private final FrontDesk frontDesk = new FrontDesk();
+
     private int currentNight;
     private final Pantry pantry;
-    private final Rooms rooms;
-    private final RejectedRooms rejectedRooms;
+    private final Dormitory dormitory;
     private final Travellers travellers;
-    private final List<Action> pendingActions;
     private final Departures departures = new Departures();
     private LastNightSummary lastNightSummary;
-    private LastNightSummarySnapshotter lastNightSummarySnapshoter;
+    private final LastNightSummarySnapshotter lastNightSummarySnapshotter;
 
-    public Inn(int currentNight, Pantry pantry, Rooms rooms, RejectedRooms rejectedRooms, Travellers travellers,
-            LastNightSummarySnapshotter lastNightSummarySnapshoter) {
+    public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers,
+            LastNightSummarySnapshotter lastNightSummarySnapshotter) {
         this.currentNight = currentNight;
         this.pantry = pantry;
-        this.rooms = rooms;
+        this.dormitory = dormitory;
         this.travellers = travellers;
-        this.pendingActions = new ArrayList<>();
-        this.rejectedRooms = rejectedRooms;
-        this.lastNightSummarySnapshoter = lastNightSummarySnapshoter;
+        this.lastNightSummarySnapshotter = lastNightSummarySnapshotter;
     }
 
     public Inn() {
         this.currentNight = 0;
         this.pantry = new Pantry();
-        this.rooms = new Rooms();
+        this.dormitory = new Dormitory();
         this.travellers = new Travellers();
-        this.pendingActions = new ArrayList<>();
-        this.rejectedRooms = new RejectedRooms();
-        this.lastNightSummarySnapshoter = new LastNightSummarySnapshotter(pantry, departures, currentNight);
+        this.lastNightSummarySnapshotter = new LastNightSummarySnapshotter(pantry, departures);
     }
 
     public int getCurrentNight() {
@@ -66,36 +49,45 @@ public class Inn {
     }
 
     public int executeNight() {
+        currentNight++;
+
+        executePendingActions();
+        processConsequences();
+
         lastNightSummary = snapshotLastNightSummary();
 
-        currentNight++;
-        for (Action action : pendingActions) {
-            action.execute(this);
-        }
-        pendingActions.clear();
-        processConsequences();
         return currentNight;
     }
 
     public LastNightSummary snapshotLastNightSummary() {
-        return lastNightSummarySnapshoter.snapshotLastNightSummary(currentNight);
+        return lastNightSummarySnapshotter.snapshotLastNightSummary(currentNight);
+    }
+
+    private void executePendingActions() {
+        for (Action action : frontDesk.actionsToExecute()) {
+            action.execute(this);
+        }
     }
 
     private void processConsequences() {
-        travellers.welcomeWaitingTravellers(currentNight, departures);
+        travellers.checkinWaitingTravellers(currentNight, departures);
         pantry.stockDeliveries(currentNight);
         pantry.discardExpired(currentNight);
         travellers.serveOccupants(pantry, currentNight);
-        travellers.checkoutOccupants(currentNight, rooms, departures);
+        travellers.checkoutOccupants(currentNight, dormitory.getRooms(), departures);
         travellers.billOccupants(currentNight);
     }
 
-    public void addPendingAction(Action action) {
-        pendingActions.add(action);
+    public void addFoodAction(Action action) {
+        frontDesk.addFoodAction(action);
+    }
+
+    public void addRoomAction(Action action) {
+        frontDesk.addRoomAction(action);
     }
 
     public List<ProcessedOrder> getOrders() {
-        return this.pantry.getOrders();
+        return pantry.getOrders();
     }
 
     public Pantry getPantry() {
@@ -107,19 +99,19 @@ public class Inn {
     }
 
     public Rooms getRooms() {
-        return rooms;
+        return dormitory.getRooms();
     }
 
     public RejectedRooms getRejectedRooms() {
-        return rejectedRooms;
+        return dormitory.getRejectedRooms();
     }
 
-    public Traveller getTraveller(ExistanceNumber existanceNumber) {
-        Traveller traveller = travellers.findTraveller(existanceNumber);
-        if (traveller == null) {
-            throw new TravellerNotFoundException(existanceNumber.toString());
-        }
-        return traveller;
+    public Traveller getTraveller(ExistenceNumber existenceNumber) {
+        return travellers.findTraveller(existenceNumber);
+    }
+
+    public List<Traveller> getPresentTravellers() {
+        return travellers.presentOrderByRoomPackage();
     }
 
     public LastNightSummary getLastNightSummary() {
@@ -130,106 +122,32 @@ public class Inn {
         pantry.cancelSubscription(subscriptionName);
     }
 
-    public void subscribe(String subscriptionName, FoodType foodType,
-            int quantity, int period) {
-        if (foodType == FoodType.INVALID || quantity <= 0 || period <= 0) {
-            return;
-        }
-
-        Subscription subscription = new Subscription(
-                subscriptionName,
-                foodType,
-                quantity,
-                period,
+    public void subscribe(String subscriptionName, FoodType foodType, int quantity, int period) {
+        Subscription subscription = new Subscription(subscriptionName, foodType, quantity, period,
                 currentNight);
-
-        if (pantry.hasActiveSubscription(subscriptionName)) {
-            subscription.refuse(Subscription.NAME_ALREADY_USED);
-        }
-
         pantry.addSubscription(subscription);
     }
 
     public void placeOrder(FoodType foodType, int quantity, int deliveryDelay) {
-        if (foodType == FoodType.INVALID || quantity <= 0 || deliveryDelay < 0) {
-            return;
-        }
-
-        pantry.addOrder(new ProcessedOrder(
-                foodType,
-                quantity,
-                currentNight,
-                currentNight + deliveryDelay));
+        ProcessedOrder processedOrder = new ProcessedOrder(foodType, quantity, currentNight,
+                currentNight + deliveryDelay);
+        pantry.addOrder(processedOrder);
     }
 
     public void configureRoom(Room room) {
-        if (!room.isValidRoom()) {
-            return;
-        }
-
-        if (rooms.configIsRejectable(room)) {
-            rejectedRooms.reject(
-                    room,
-                    currentNight,
-                    Operation.SETUP,
-                    Reason.ROOM_NUMBER_ALREADY_USED);
-        } else {
-            rooms.configure(room);
-        }
+        dormitory.configureARoom(currentNight, room);
     }
 
     public void reconfigureRoom(Room room) {
-        if (!room.isValidRoom()) {
-            return;
-        }
-
-        if (rooms.reconfigIsRejectable(room)) {
-            rejectedRooms.reject(
-                    room,
-                    currentNight,
-                    Operation.RECONFIGURE,
-                    rooms.rejectionReason(room));
-        } else {
-            rooms.reconfigure(room);
-        }
+        dormitory.reconfigureARoom(currentNight, room);
     }
 
-    public void demandStay(Traveller traveller, RoomPackage roomPackage, int nights) {
-        if (nights < 1 || roomPackage == null) {
+    public void requestAStay(TravellerInfo travellerInfo, RoomPackage roomPackage, int stayDuration) {
+        if (stayDuration < 1 || roomPackage == null) {
             return;
         }
 
-        Traveller knownTraveller = travellers.findOrCreateTraveller(traveller);
-        Room room = rooms.findSuitableRoom(traveller.getSpecies());
-
-        ReservedAtNight reservedAtNight = new ReservedAtNight(currentNight);
-        StayDuration stayDuration = new StayDuration(nights);
-
-        RoomNumber roomNumber = null;
-        RefusalReason refusalReason = null;
-        Status status = Status.BOOKED;
-
-        if (room == null) {
-            refusalReason = RefusalReason.NO_COMPATIBLE_ROOM;
-            status = Status.REFUSED;
-        } else if (knownTraveller.hasAlreadyBookedAStay()) {
-            refusalReason = RefusalReason.ALREADY_STAYING;
-            status = Status.REFUSED;
-        } else {
-            roomNumber = room.getRoomNumber();
-            room.addOccupant(new Occupant(
-                    traveller.getExistanceNumber(),
-                    traveller.getTravellerName()));
-        }
-
-        Stay stay = new Stay(
-                status,
-                reservedAtNight,
-                roomPackage,
-                stayDuration,
-                roomNumber,
-                refusalReason);
-
-        knownTraveller.addStay(stay);
+        Traveller traveller = travellers.findOrCreateTraveller(travellerInfo);
+        dormitory.requestAStay(currentNight, traveller, roomPackage, stayDuration);
     }
 }

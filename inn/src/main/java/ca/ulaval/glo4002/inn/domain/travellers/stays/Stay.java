@@ -8,17 +8,18 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 public class Stay {
 
     private Status status;
-    private ReservedAtNight reservedAtNight;
+    private int reservedAtNight;
     private RoomPackage roomPackage;
-    private StayDuration stayDuration;
+    private int stayDuration;
     private RoomNumber roomNumber;
-    private FirstNight firstNight;
-    private LastNight lastNight;
+    private Integer firstNight;
+    private Integer lastNight;
     private RefusalReason refusalReason;
     private Piece totalBilledAmount;
+    private Boolean lastMealSatisfied;
 
-    public Stay(Status status, ReservedAtNight reservedAtNight, RoomPackage roomPackage,
-            StayDuration stayDuration, RoomNumber roomNumber, RefusalReason refusalReason) {
+    public Stay(Status status, int reservedAtNight, RoomPackage roomPackage,
+            int stayDuration, RoomNumber roomNumber, RefusalReason refusalReason) {
         this.status = status;
         this.reservedAtNight = reservedAtNight;
         this.roomPackage = roomPackage;
@@ -74,35 +75,35 @@ public class Stay {
         return roomPackage;
     }
 
-    public StayDuration getStayDuration() {
+    public int getStayDuration() {
         return stayDuration;
     }
 
-    public ReservedAtNight getReservedAtNight() {
+    public int getReservedAtNight() {
         return reservedAtNight;
     }
 
-    public FirstNight getFirstNight() {
+    public Integer getFirstNight() {
         return firstNight;
     }
 
-    public LastNight getLastNight() {
+    public Integer getLastNight() {
         return lastNight;
     }
 
-    private FirstNight findFirstNight() {
+    private Integer findFirstNight() {
         if (status == Status.REFUSED) {
             return null;
         } else {
-            return new FirstNight(reservedAtNight.night() + 1);
+            return reservedAtNight + 1;
         }
     }
 
-    private LastNight findLastNight() {
+    private Integer findLastNight() {
         if (status == Status.REFUSED) {
             return null;
         } else {
-            return new LastNight(firstNight.night() + stayDuration.nights() - 1);
+            return firstNight + stayDuration - 1;
         }
     }
 
@@ -119,15 +120,15 @@ public class Stay {
     }
 
     public boolean startsAt(int night) {
-        return isBooked() && firstNight.night() == night;
+        return isBooked() && firstNight == night;
     }
 
     public boolean endsAt(int night) {
-        return isActive() && lastNight.night() <= night;
+        return isActive() && lastNight <= night;
     }
 
     public boolean hasSpentNight(int night) {
-        return (isActive() || isEnded()) && firstNight.night() <= night && night <= lastNight.night();
+        return (isActive() || isEnded()) && firstNight <= night && night <= lastNight;
     }
 
     private boolean isEnded() {
@@ -139,6 +140,14 @@ public class Stay {
     }
 
     public void endStayEarly(int night) {
-        lastNight = new LastNight(night);
+        lastNight = night;
+    }
+
+    public void recordMeal(boolean satisfied) {
+        lastMealSatisfied = satisfied;
+    }
+
+    public Boolean getLastMealSatisfied() {
+        return lastMealSatisfied;
     }
 }

@@ -5,13 +5,13 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.function.Executable;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
-import ca.ulaval.glo4002.inn.domain.rooms.RoomCapacity;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
@@ -20,30 +20,30 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundException;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.RefusalReason;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.ReservedAtNight;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.StayDuration;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class TravellersTest {
 
-    private static final ExistanceNumber UNUSED_EXISTANCE_NUMBER = new ExistanceNumber("EX-6769-P");
-    private static final ExistanceNumber ANOTHER_EXISTANCE_NUMBER = new ExistanceNumber("EX-1234-A");
+    private static final ExistenceNumber UNUSED_EXISTENCE_NUMBER = new ExistenceNumber("EX-6769-P");
+    private static final ExistenceNumber ANOTHER_EXISTENCE_NUMBER = new ExistenceNumber("EX-1234-A");
+    private static final ExistenceNumber AN_EXISTENCE_NUMBER = new ExistenceNumber("EX-4417-Q");
     private static final int A_NIGHT = 5;
-    private static final ReservedAtNight A_RESERVATION_NIGHT = new ReservedAtNight(A_NIGHT - 1);
-    private static final StayDuration A_STAY_DURATION = new StayDuration(3);
+    private static final int A_RESERVATION_NIGHT = A_NIGHT - 1;
+    private static final int A_STAY_DURATION = 3;
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
     private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(1);
-    private static final RoomCapacity A_ROOM_CAPACITY = new RoomCapacity(2);
+    private static final int A_ROOM_CAPACITY = 2;
     private static final Ambiance AN_AMBIANCE = new Ambiance(Atmosphere.HUMID, Gravity.HEAVY, Temperature.COLD);
-    private static final TravellerName A_TRAVELLER_NAME = new TravellerName("Aliqua");
-    private static final TravellerName A_NAME_LATER_IN_ALPHABET = new TravellerName("Zeta");
+    private static final String A_TRAVELLER_NAME = "Aliqua";
+    private static final String A_NAME_LATER_IN_ALPHABET = "Zeta";
+    private static final TravellerInfo A_TRAVELLER_INFO = new TravellerInfo(AN_EXISTENCE_NUMBER, A_TRAVELLER_NAME,
+            Species.QUIDAM, 100, HomeDimension.SALARIA);
     private static final RefusalReason NO_REFUSAL_REASON = null;
     private static final Departures ANY_DEPARTURES = new Departures();
 
@@ -54,7 +54,7 @@ class TravellersTest {
     Traveller anotherTraveller;
 
     @Mock
-    ExistanceNumber existanceNumber;
+    ExistenceNumber existenceNumber;
 
     @Mock
     Pantry pantry;
@@ -64,57 +64,72 @@ class TravellersTest {
     @BeforeEach
     void setUp() {
         travellers = new Travellers();
-        when(traveller.getExistanceNumber()).thenReturn(existanceNumber);
+        when(traveller.getExistenceNumber()).thenReturn(existenceNumber);
     }
 
     @Test
     void whenCreateTraveller_thenGetsAddedToMap() {
         travellers.createTraveller(traveller);
 
-        assertEquals(traveller, travellers.get(existanceNumber));
+        assertEquals(traveller, travellers.get(existenceNumber));
     }
 
     @Test
-    void givenNoSuchTravellerInMap_whenFindTraveller_thenReturnsNull() {
+    void givenNoSuchTraveller_whenFindTraveller_thenThrowsException() {
         travellers.createTraveller(traveller);
 
-        Traveller foundTraveller = travellers.findTraveller(UNUSED_EXISTANCE_NUMBER);
+        Executable findTraveller = () -> travellers.findTraveller(UNUSED_EXISTENCE_NUMBER);
 
-        assertEquals(null, foundTraveller);
+        assertThrows(TravellerNotFoundException.class, findTraveller);
+    }
+
+    @Test
+    void givenNoSuchTraveller_whenFindTraveller_thenMessageNamesTheExistenceNumber() {
+        travellers.createTraveller(traveller);
+        Executable findTraveller = () -> travellers.findTraveller(UNUSED_EXISTENCE_NUMBER);
+
+        TravellerNotFoundException exception = assertThrows(TravellerNotFoundException.class, findTraveller);
+
+        assertEquals("traveller with existence number " + UNUSED_EXISTENCE_NUMBER.value() + " not found",
+                exception.getMessage());
     }
 
     @Test
     void givenTravellerInMap_whenFindTraveller_thenReturnsTraveller() {
         travellers.createTraveller(traveller);
 
-        Traveller travellerFound = travellers.findTraveller(existanceNumber);
+        Traveller travellerFound = travellers.findTraveller(existenceNumber);
 
         assertEquals(traveller, travellerFound);
     }
 
     @Test
-    void givenNoSuchTravellerInMap_whenFindOrCreateTraveller_thenGetsAddedToMap() {
-        travellers.findOrCreateTraveller(traveller);
-
-        Traveller travellerFound = travellers.findTraveller(existanceNumber);
-
-        assertEquals(traveller, travellerFound);
-    }
-
-    @Test
-    void givenNoSuchTravellerInMap_whenFindOrCreateTraveller_thenReturnsTraveller() {
-        Traveller travellerFound = travellers.findOrCreateTraveller(traveller);
-
-        assertEquals(traveller, travellerFound);
-    }
-
-    @Test
-    void givenTravellerInMap_whenFindOrCreateTraveller_thenReturnsTraveller() {
+    void givenNoSuchTraveller_whenFindOrCreateTraveller_thenTravellerIsCreatedWithTheExistenceNumber() {
         travellers.createTraveller(traveller);
 
-        Traveller travellerFound = travellers.findOrCreateTraveller(traveller);
+        Traveller createdTraveller = travellers.findOrCreateTraveller(A_TRAVELLER_INFO);
 
-        assertEquals(traveller, travellerFound);
+        assertEquals(AN_EXISTENCE_NUMBER, createdTraveller.getExistenceNumber());
+    }
+
+    @Test
+    void givenNoSuchTraveller_whenFindOrCreateTraveller_thenTravellerCanBeFoundAfterwards() {
+        travellers.createTraveller(traveller);
+        Traveller createdTraveller = travellers.findOrCreateTraveller(A_TRAVELLER_INFO);
+
+        Traveller travellerFound = travellers.findTraveller(AN_EXISTENCE_NUMBER);
+
+        assertSame(createdTraveller, travellerFound);
+    }
+
+    @Test
+    void givenTravellerWithThatExistenceNumber_whenFindOrCreateTraveller_thenExistingTravellerIsReturned() {
+        travellers.createTraveller(traveller);
+        Traveller existingTraveller = travellers.findOrCreateTraveller(A_TRAVELLER_INFO);
+
+        Traveller travellerFound = travellers.findOrCreateTraveller(A_TRAVELLER_INFO);
+
+        assertSame(existingTraveller, travellerFound);
     }
 
     @Test
@@ -123,7 +138,7 @@ class TravellersTest {
         when(traveller.findStayStartingAt(A_NIGHT)).thenReturn(stay);
         travellers.createTraveller(traveller);
 
-        travellers.welcomeWaitingTravellers(A_NIGHT, ANY_DEPARTURES);
+        travellers.checkinWaitingTravellers(A_NIGHT, ANY_DEPARTURES);
 
         assertEquals(Status.ACTIVE, stay.getStatus());
     }
@@ -193,18 +208,27 @@ class TravellersTest {
     }
 
     @Test
-    void givenTravellersWithSameRoomPackage_whenOrderByRoomPackage_thenTheyAreOrderedByName() {
+    void givenTravellersWithSameRoomPackage_whenPresentOrderByRoomPackage_thenTheyAreOrderedByName() {
         when(traveller.getCurrentRoomPackage()).thenReturn(A_ROOM_PACKAGE);
         when(traveller.getTravellerName()).thenReturn(A_TRAVELLER_NAME);
-        when(anotherTraveller.getExistanceNumber()).thenReturn(ANOTHER_EXISTANCE_NUMBER);
+        when(anotherTraveller.getExistenceNumber()).thenReturn(ANOTHER_EXISTENCE_NUMBER);
         when(anotherTraveller.getCurrentRoomPackage()).thenReturn(A_ROOM_PACKAGE);
         when(anotherTraveller.getTravellerName()).thenReturn(A_NAME_LATER_IN_ALPHABET);
         travellers.createTraveller(anotherTraveller);
         travellers.createTraveller(traveller);
 
-        List<Traveller> orderedTravellers = travellers.orderByRoomPackage();
+        List<Traveller> presentTravellers = travellers.presentOrderByRoomPackage();
 
-        assertEquals(List.of(traveller, anotherTraveller), orderedTravellers);
+        assertEquals(List.of(traveller, anotherTraveller), presentTravellers);
+    }
+
+    @Test
+    void givenTravellerWithoutCurrentStay_whenPresentOrderByRoomPackage_thenTravellerIsLeftOut() {
+        travellers.createTraveller(traveller);
+
+        List<Traveller> presentTravellers = travellers.presentOrderByRoomPackage();
+
+        assertTrue(presentTravellers.isEmpty());
     }
 
     private Stay aStay(Status status) {
@@ -213,7 +237,7 @@ class TravellersTest {
 
     private Rooms roomsWithTheTravellerAsOccupant() {
         Room room = new Room(A_ROOM_NUMBER, AN_AMBIANCE, A_ROOM_CAPACITY);
-        room.addOccupant(new Occupant(existanceNumber, A_TRAVELLER_NAME));
+        room.addOccupant(new Occupant(existenceNumber, A_TRAVELLER_NAME));
         Rooms rooms = new Rooms();
         rooms.configure(room);
         return rooms;
