@@ -80,6 +80,8 @@ class InnTest {
     private LastNightSummarySnapshotter snapshotter;
     @Mock
     private Traveller knownTraveller;
+    @Captor
+    private ArgumentCaptor<Subscription> subscriptionCaptor;
 
     @BeforeEach
     void setUp() {
@@ -236,6 +238,21 @@ class InnTest {
         inn.cancelSubscription(A_SUBSCRIPTION_NAME);
 
         verify(pantry).cancelSubscription(A_SUBSCRIPTION_NAME);
+    }
+
+    @Test
+    void whenPlaceOrder_thenOrderIsAddedForDeliveryAfterTheDelay() {
+        inn.placeOrder(A_FOOD_TYPE, A_QUANTITY, A_DELIVERY_DELAY);
+
+        verify(pantry).addOrder(A_PROCESSED_ORDER);
+    }
+
+    @Test
+    void whenSubscribe_thenFirstDeliveryIsOnePeriodAfterCurrentNight() {
+        inn.subscribe(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY, A_PERIOD);
+
+        verify(pantry).addSubscription(subscriptionCaptor.capture());
+        assertEquals(A_NIGHT + A_PERIOD, subscriptionCaptor.getValue().getNextDeliveryNight());
     }
 
     @Test
