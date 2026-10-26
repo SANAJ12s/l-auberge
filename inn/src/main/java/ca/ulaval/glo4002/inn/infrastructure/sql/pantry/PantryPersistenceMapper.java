@@ -13,7 +13,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.Shipment;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import ca.ulaval.glo4002.inn.domain.pantry.SubscriptionStatus;
 
-public class PantryMapper {
+public class PantryPersistenceMapper {
 
     public Pantry toDomain(List<FoodReserveRow> reserveRows, List<ShipmentRow> shipmentRows,
             List<ProcessedOrderRow> orderRows, List<SubscriptionRow> subscriptionRows) {
@@ -22,31 +22,33 @@ public class PantryMapper {
             FoodReserve reserve = toFoodReserve(reserveRow, shipmentRows);
             reserves.put(reserve.getFoodType(), reserve);
         }
-        List<ProcessedOrder> orders = orderRows.stream().map(PantryMapper::toProcessedOrder).toList();
-        List<Subscription> subscriptions = subscriptionRows.stream().map(PantryMapper::toSubscription).toList();
+        List<ProcessedOrder> orders = orderRows.stream().map(PantryPersistenceMapper::toProcessedOrder).toList();
+        List<Subscription> subscriptions = subscriptionRows.stream()
+                .map(PantryPersistenceMapper::toSubscription)
+                .toList();
         return new Pantry(reserves, orders, subscriptions);
     }
 
     public List<FoodReserveRow> toFoodReserveRows(Pantry pantry) {
-        return pantry.getFoodReserves().values().stream().map(PantryMapper::toFoodReserveRow).toList();
+        return pantry.getFoodReserves().values().stream().map(PantryPersistenceMapper::toFoodReserveRow).toList();
     }
 
     public List<ShipmentRow> toShipmentRows(Pantry pantry) {
-        return pantry.getFoodReserves().values().stream().flatMap(PantryMapper::shipmentRowsOf).toList();
+        return pantry.getFoodReserves().values().stream().flatMap(PantryPersistenceMapper::shipmentRowsOf).toList();
     }
 
     public List<ProcessedOrderRow> toProcessedOrderRows(Pantry pantry) {
-        return pantry.getOrders().stream().map(PantryMapper::toProcessedOrderRow).toList();
+        return pantry.getOrders().stream().map(PantryPersistenceMapper::toProcessedOrderRow).toList();
     }
 
     public List<SubscriptionRow> toSubscriptionRows(Pantry pantry) {
-        return pantry.getSubscriptions().stream().map(PantryMapper::toSubscriptionRow).toList();
+        return pantry.getSubscriptions().stream().map(PantryPersistenceMapper::toSubscriptionRow).toList();
     }
 
     private static FoodReserve toFoodReserve(FoodReserveRow row, List<ShipmentRow> shipmentRows) {
         List<Shipment> shipments = shipmentRows.stream()
                 .filter(shipmentRow -> shipmentRow.foodType().equals(row.foodType()))
-                .map(PantryMapper::toShipment)
+                .map(PantryPersistenceMapper::toShipment)
                 .toList();
         return new FoodReserve(FoodType.valueOf(row.foodType()), row.maxCapacity(), shipments,
                 row.stockedQuantity(), row.totalDiscarded(), row.totalOverflowed());

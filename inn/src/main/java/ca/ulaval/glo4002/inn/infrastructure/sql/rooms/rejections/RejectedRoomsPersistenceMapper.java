@@ -9,16 +9,16 @@ import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRoom;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 
-public class RejectedRoomsMapper {
+public class RejectedRoomsPersistenceMapper {
 
     public RejectedRooms toDomain(List<RejectedRoomRow> rows) {
         return rows.stream()
-                .map(RejectedRoomsMapper::toRejectedRoom)
+                .map(RejectedRoomsPersistenceMapper::toRejectedRoom)
                 .collect(Collectors.toCollection(RejectedRooms::new));
     }
 
     public List<RejectedRoomRow> toRows(RejectedRooms rejectedRooms) {
-        return rejectedRooms.stream().map(RejectedRoomsMapper::toRow).toList();
+        return rejectedRooms.stream().map(RejectedRoomsPersistenceMapper::toRow).toList();
     }
 
     private static RejectedRoom toRejectedRoom(RejectedRoomRow row) {

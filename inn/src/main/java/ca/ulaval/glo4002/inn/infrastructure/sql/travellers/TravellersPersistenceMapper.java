@@ -24,7 +24,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayDuration;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stays;
 
-public class TravellersMapper {
+public class TravellersPersistenceMapper {
 
     public Travellers toDomain(List<TravellerRow> travellerRows, List<StayRow> stayRows) {
         Travellers travellers = new Travellers();
@@ -35,11 +35,11 @@ public class TravellersMapper {
     }
 
     public List<TravellerRow> toTravellerRows(Travellers travellers) {
-        return travellers.values().stream().map(TravellersMapper::toTravellerRow).toList();
+        return travellers.values().stream().map(TravellersPersistenceMapper::toTravellerRow).toList();
     }
 
     public List<StayRow> toStayRows(Travellers travellers) {
-        return travellers.values().stream().flatMap(TravellersMapper::stayRowsOf).toList();
+        return travellers.values().stream().flatMap(TravellersPersistenceMapper::stayRowsOf).toList();
     }
 
     private static Traveller toTraveller(TravellerRow row, Stays stays) {
@@ -51,7 +51,7 @@ public class TravellersMapper {
     private static Stays staysOf(String existanceNumber, List<StayRow> stayRows) {
         return stayRows.stream()
                 .filter(stayRow -> stayRow.travellerExistanceNumber().equals(existanceNumber))
-                .map(TravellersMapper::toStay)
+                .map(TravellersPersistenceMapper::toStay)
                 .collect(Collectors.toCollection(Stays::new));
     }
 

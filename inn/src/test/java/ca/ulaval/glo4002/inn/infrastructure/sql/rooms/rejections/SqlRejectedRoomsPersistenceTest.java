@@ -26,7 +26,7 @@ class SqlRejectedRoomsPersistenceTest {
     private RejectedRoomDao dao;
 
     @Mock
-    private RejectedRoomsMapper mapper;
+    private RejectedRoomsPersistenceMapper mapper;
 
     @InjectMocks
     private SqlRejectedRoomsPersistence persistence;

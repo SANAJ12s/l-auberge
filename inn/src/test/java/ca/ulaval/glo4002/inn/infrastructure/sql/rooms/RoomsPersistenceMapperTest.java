@@ -20,7 +20,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.TravellerName;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class RoomsMapperTest {
+class RoomsPersistenceMapperTest {
 
     private static final RoomNumber ROOM_NUMBER_12 = new RoomNumber(12);
     private static final RoomNumber ROOM_NUMBER_3 = new RoomNumber(3);
@@ -50,11 +50,11 @@ class RoomsMapperTest {
     private static final OccupantRow AN_OCCUPANT_ROW_OF_ROOM_3 = new OccupantRow(3, A_THIRD_EXISTANCE_NUMBER,
             A_THIRD_TRAVELLER_NAME);
 
-    private RoomsMapper mapper;
+    private RoomsPersistenceMapper mapper;
 
     @BeforeEach
     void setUp() {
-        mapper = new RoomsMapper();
+        mapper = new RoomsPersistenceMapper();
     }
 
     @Test

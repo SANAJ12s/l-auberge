@@ -41,7 +41,7 @@ class SqlPantryPersistenceTest {
     private SubscriptionDao subscriptionDao;
 
     @Mock
-    private PantryMapper mapper;
+    private PantryPersistenceMapper mapper;
 
     @InjectMocks
     private SqlPantryPersistence persistence;

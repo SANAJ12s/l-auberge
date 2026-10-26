@@ -29,7 +29,7 @@ class SqlRoomsPersistenceTest {
     private OccupantDao occupantDao;
 
     @Mock
-    private RoomsMapper mapper;
+    private RoomsPersistenceMapper mapper;
 
     @InjectMocks
     private SqlRoomsPersistence persistence;

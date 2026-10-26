@@ -8,10 +8,10 @@ public class SqlPantryPersistence {
     private final ShipmentDao shipmentDao;
     private final ProcessedOrderDao processedOrderDao;
     private final SubscriptionDao subscriptionDao;
-    private final PantryMapper mapper;
+    private final PantryPersistenceMapper mapper;
 
     public SqlPantryPersistence(FoodReserveDao foodReserveDao, ShipmentDao shipmentDao,
-            ProcessedOrderDao processedOrderDao, SubscriptionDao subscriptionDao, PantryMapper mapper) {
+            ProcessedOrderDao processedOrderDao, SubscriptionDao subscriptionDao, PantryPersistenceMapper mapper) {
         this.foodReserveDao = foodReserveDao;
         this.shipmentDao = shipmentDao;
         this.processedOrderDao = processedOrderDao;

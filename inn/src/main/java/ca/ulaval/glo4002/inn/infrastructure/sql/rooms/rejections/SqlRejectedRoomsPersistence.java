@@ -5,9 +5,9 @@ import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 public class SqlRejectedRoomsPersistence {
 
     private final RejectedRoomDao dao;
-    private final RejectedRoomsMapper mapper;
+    private final RejectedRoomsPersistenceMapper mapper;
 
-    public SqlRejectedRoomsPersistence(RejectedRoomDao dao, RejectedRoomsMapper mapper) {
+    public SqlRejectedRoomsPersistence(RejectedRoomDao dao, RejectedRoomsPersistenceMapper mapper) {
         this.dao = dao;
         this.mapper = mapper;
     }

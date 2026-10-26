@@ -32,7 +32,7 @@ class SqlTravellersPersistenceTest {
     private StayDao stayDao;
 
     @Mock
-    private TravellersMapper mapper;
+    private TravellersPersistenceMapper mapper;
 
     @InjectMocks
     private SqlTravellersPersistence persistence;

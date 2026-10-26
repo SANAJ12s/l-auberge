@@ -6,9 +6,9 @@ public class SqlRoomsPersistence {
 
     private final RoomDao roomDao;
     private final OccupantDao occupantDao;
-    private final RoomsMapper mapper;
+    private final RoomsPersistenceMapper mapper;
 
-    public SqlRoomsPersistence(RoomDao roomDao, OccupantDao occupantDao, RoomsMapper mapper) {
+    public SqlRoomsPersistence(RoomDao roomDao, OccupantDao occupantDao, RoomsPersistenceMapper mapper) {
         this.roomDao = roomDao;
         this.occupantDao = occupantDao;
         this.mapper = mapper;

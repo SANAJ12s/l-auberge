@@ -15,7 +15,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerName;
 
-public class RoomsMapper {
+public class RoomsPersistenceMapper {
 
     public Rooms toDomain(List<RoomRow> roomRows, List<OccupantRow> occupantRows) {
         Rooms rooms = new Rooms();
@@ -23,7 +23,7 @@ public class RoomsMapper {
             Room room = toRoom(roomRow);
             occupantRows.stream()
                     .filter(occupantRow -> occupantRow.roomNumber() == roomRow.roomNumber())
-                    .map(RoomsMapper::toOccupant)
+                    .map(RoomsPersistenceMapper::toOccupant)
                     .forEach(room::addOccupant);
             rooms.configure(room);
         }
@@ -31,11 +31,11 @@ public class RoomsMapper {
     }
 
     public List<RoomRow> toRoomRows(Rooms rooms) {
-        return rooms.values().stream().map(RoomsMapper::toRoomRow).toList();
+        return rooms.values().stream().map(RoomsPersistenceMapper::toRoomRow).toList();
     }
 
     public List<OccupantRow> toOccupantRows(Rooms rooms) {
-        return rooms.values().stream().flatMap(RoomsMapper::occupantRowsOf).toList();
+        return rooms.values().stream().flatMap(RoomsPersistenceMapper::occupantRowsOf).toList();
     }
 
     private static Room toRoom(RoomRow row) {

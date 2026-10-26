@@ -6,9 +6,9 @@ public class SqlTravellersPersistence {
 
     private final TravellerDao travellerDao;
     private final StayDao stayDao;
-    private final TravellersMapper mapper;
+    private final TravellersPersistenceMapper mapper;
 
-    public SqlTravellersPersistence(TravellerDao travellerDao, StayDao stayDao, TravellersMapper mapper) {
+    public SqlTravellersPersistence(TravellerDao travellerDao, StayDao stayDao, TravellersPersistenceMapper mapper) {
         this.travellerDao = travellerDao;
         this.stayDao = stayDao;
         this.mapper = mapper;

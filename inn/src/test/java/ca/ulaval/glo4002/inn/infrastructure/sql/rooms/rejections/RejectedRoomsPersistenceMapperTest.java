@@ -13,7 +13,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class RejectedRoomsMapperTest {
+class RejectedRoomsPersistenceMapperTest {
 
     private static final RejectedRoom A_REJECTED_ROOM = new RejectedRoom(new RoomNumber(7), Operation.SETUP,
             Reason.ROOM_NUMBER_ALREADY_USED, 3);
@@ -22,11 +22,11 @@ class RejectedRoomsMapperTest {
             Operation.RECONFIGURE, Reason.ROOM_NOT_EMPTY, 5);
     private static final RejectedRoomRow ANOTHER_ROW = new RejectedRoomRow(12, "RECONFIGURE", "ROOM_NOT_EMPTY", 5);
 
-    private RejectedRoomsMapper mapper;
+    private RejectedRoomsPersistenceMapper mapper;
 
     @BeforeEach
     void setUp() {
-        mapper = new RejectedRoomsMapper();
+        mapper = new RejectedRoomsPersistenceMapper();
     }
 
     @Test

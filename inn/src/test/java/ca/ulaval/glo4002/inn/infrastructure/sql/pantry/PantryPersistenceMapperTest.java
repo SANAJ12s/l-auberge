@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class PantryMapperTest {
+class PantryPersistenceMapperTest {
 
     private static final String PLANT = FoodType.PLANT.name();
     private static final String MEAT = FoodType.MEAT.name();
@@ -69,11 +69,11 @@ class PantryMapperTest {
     private static final List<ProcessedOrder> NO_ORDERS = List.of();
     private static final List<Subscription> NO_SUBSCRIPTIONS = List.of();
 
-    private PantryMapper mapper;
+    private PantryPersistenceMapper mapper;
 
     @BeforeEach
     void setUp() {
-        mapper = new PantryMapper();
+        mapper = new PantryPersistenceMapper();
     }
 
     @Test

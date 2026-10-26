@@ -28,7 +28,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.stays.Stays;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-class TravellersMapperTest {
+class TravellersPersistenceMapperTest {
 
     private static final ExistanceNumber AN_EXISTANCE_NUMBER = new ExistanceNumber("EX-1");
     private static final ExistanceNumber ANOTHER_EXISTANCE_NUMBER = new ExistanceNumber("EX-2");
@@ -51,11 +51,11 @@ class TravellersMapperTest {
             Status.BOOKED.name(), 6, RoomPackage.COMFORT.name(), 1, 3, 7, 7, null, 0f);
     private static final List<StayRow> NO_STAY_ROWS = List.of();
 
-    private TravellersMapper mapper;
+    private TravellersPersistenceMapper mapper;
 
     @BeforeEach
     void setUp() {
-        mapper = new TravellersMapper();
+        mapper = new TravellersPersistenceMapper();
     }
 
     @Test
