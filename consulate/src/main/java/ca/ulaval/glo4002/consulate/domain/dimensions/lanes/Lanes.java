@@ -1,8 +1,8 @@
 package ca.ulaval.glo4002.consulate.domain.dimensions.lanes;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Set;
 
 public class Lanes extends HashMap<LaneEntryType, Lane> {
@@ -19,7 +19,7 @@ public class Lanes extends HashMap<LaneEntryType, Lane> {
         }
     }
 
-    public void putLanes(ArrayList<Lane> lanes) {
+    public void putLanes(List<Lane> lanes) {
         HashMap<LaneEntryType, Lane> newLanes = new HashMap<>();
         lanes.forEach(lane -> newLanes.put(lane.getLaneEntryType(), lane));
 
@@ -29,8 +29,9 @@ public class Lanes extends HashMap<LaneEntryType, Lane> {
     }
 
     private void closeOmittedLanes(Set<LaneEntryType> newEntryTypes) {
-        this.entrySet().stream()
-                .filter(entry -> !(newEntryTypes.contains(entry.getKey())))
+        this.entrySet()
+                .stream()
+                .filter(entry -> !newEntryTypes.contains(entry.getKey()))
                 .forEach(entry -> entry.getValue().closeLane());
     }
 }

@@ -9,6 +9,7 @@ public class ApplicationBinder extends AbstractBinder {
 
     @Override
     protected void configure() {
-        bind(new DimensionEntryRulesService(new DimensionEntryRules())).to(DimensionEntryRulesService.class);
+        bindAsContract(DimensionEntryRulesService.class);
+        bindAsContract(DimensionEntryRules.class);
     }
 }

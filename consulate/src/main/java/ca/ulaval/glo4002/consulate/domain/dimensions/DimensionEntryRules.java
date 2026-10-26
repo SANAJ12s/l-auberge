@@ -1,10 +1,10 @@
 package ca.ulaval.glo4002.consulate.domain.dimensions;
 
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
-
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
+
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 
 public class DimensionEntryRules {
 
