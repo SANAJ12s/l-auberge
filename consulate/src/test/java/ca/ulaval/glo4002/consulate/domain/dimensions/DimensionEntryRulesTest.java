@@ -1,7 +1,13 @@
 package ca.ulaval.glo4002.consulate.domain.dimensions;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -11,8 +17,8 @@ class DimensionEntryRulesTest {
 
     private static final Dimension SALARIA = Dimension.SALARIA;
     private static final Dimension NIMBE = Dimension.NIMBE;
-    private static final EntryRules SOME_RULES = createRules(4, "500.00");
-    private static final EntryRules SOME_OTHER_RULES = createRules(3, "600.00");
+    private static final Lanes SOME_RULES = createRules(4, "500.00");
+    private static final Lanes SOME_OTHER_RULES = createRules(3, "600.00");
 
     private DimensionEntryRules dimensionEntryRules;
 
@@ -89,7 +95,10 @@ class DimensionEntryRulesTest {
         dimensionEntryRules.submitRules(SALARIA, createRules(6, "300.00"));
         dimensionEntryRules.applyPendingRules();
 
-        EntryRules effectiveRules = dimensionEntryRules.getEffectiveRules(SALARIA);
+        EntryRules effectiveRules = dimensionEntryRules
+                .getEffectiveRules(SALARIA)
+                .get(LaneEntryType.PORTAL)
+                .getEntryRules();
 
         assertEquals(6, effectiveRules.getEntryQuota());
         assertEquals(new BigDecimal("300.00"), effectiveRules.getCrossingFee());
@@ -97,8 +106,8 @@ class DimensionEntryRulesTest {
 
     @Test
     void givenDifferentDimensions_whenApplying_thenEachKeepsItsOwnRules() {
-        EntryRules salariaRules = createRules(4, "500.00");
-        EntryRules nimbeRules = createRules(2, "100.00");
+        Lanes salariaRules = createRules(4, "500.00");
+        Lanes nimbeRules = createRules(2, "100.00");
 
         dimensionEntryRules.submitRules(SALARIA, salariaRules);
         dimensionEntryRules.submitRules(NIMBE, nimbeRules);
@@ -112,7 +121,7 @@ class DimensionEntryRulesTest {
 
     @Test
     void whenApplyingNewRulesForAnotherDimension_thenOtherDimensionRulesRemainUnchanged() {
-        EntryRules salariaRules = createRules(4, "500.00");
+        Lanes salariaRules = createRules(4, "500.00");
         dimensionEntryRules.submitRules(SALARIA, salariaRules);
         dimensionEntryRules.applyPendingRules();
 
@@ -132,7 +141,10 @@ class DimensionEntryRulesTest {
         assertSame(SOME_RULES, dimensionEntryRules.getEffectiveRules(SALARIA));
     }
 
-    private static EntryRules createRules(int quota, String fee) {
-        return new EntryRules(quota, new BigDecimal(fee));
+    private static Lanes createRules(int quota, String fee) {
+        EntryRules entryRules = new EntryRules(quota, new BigDecimal(fee));
+        Lane lane = new Lane(LaneEntryType.PORTAL, entryRules);
+
+        return new Lanes(new ArrayList<>(List.of(lane)));
     }
 }

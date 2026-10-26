@@ -1,9 +1,9 @@
-package ca.ulaval.glo4002.consulate.interfaces.rest.dto;
+package ca.ulaval.glo4002.consulate.interfaces.rest.dto.response;
 
 import java.math.BigDecimal;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
-import ca.ulaval.glo4002.consulate.domain.dimensions.EntryRules;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 
 public class EntryRulesResponse {
 
