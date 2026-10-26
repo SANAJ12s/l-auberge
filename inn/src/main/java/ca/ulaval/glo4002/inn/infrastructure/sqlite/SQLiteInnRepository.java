@@ -6,6 +6,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+import ca.ulaval.glo4002.inn.domain.Dormitory;
 import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.InnRepository;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
@@ -66,7 +67,7 @@ public class SQLiteInnRepository implements InnRepository {
                     int currentNight = resultSet.getInt("current_night");
                     Pantry pantry = pantryPersistence.load();
                     Departures departures = new Departures();
-                    return new Inn(currentNight, pantry, new Travellers(),
+                    return new Inn(currentNight, pantry, new Dormitory(), new Travellers(),
                             new LastNightSummarySnapshotter(pantry, departures));
                 }
             }

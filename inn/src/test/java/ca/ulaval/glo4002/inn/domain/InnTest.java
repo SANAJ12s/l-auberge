@@ -15,6 +15,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
+import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
@@ -67,6 +68,12 @@ class InnTest {
     @Mock
     private Pantry pantry;
     @Mock
+    private Dormitory dormitory;
+    @Mock
+    private Rooms rooms;
+    @Mock
+    private Room room;
+    @Mock
     private Travellers travellers;
     @Mock
     private Action anAction;
@@ -81,7 +88,7 @@ class InnTest {
 
     @BeforeEach
     void setUp() {
-        inn = new Inn(A_NIGHT, pantry, travellers, snapshotter);
+        inn = new Inn(A_NIGHT, pantry, dormitory, travellers, snapshotter);
     }
 
     @Test
@@ -93,7 +100,7 @@ class InnTest {
 
     @Test
     void whenExecuteNight_thenNightNumberIncrements() {
-        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, travellers, snapshotter);
+        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, dormitory, travellers, snapshotter);
 
         int night1 = innFirstNight.executeNight();
         int night2 = innFirstNight.executeNight();
@@ -152,13 +159,15 @@ class InnTest {
 
     @Test
     void whenExecuteNight_thenConsequencesAreProcessedInOrder() {
+        when(dormitory.getRooms()).thenReturn(rooms);
+
         inn.executeNight();
 
         verify(travellers).checkinWaitingTravellers(eq(THE_NEXT_NIGHT), any(Departures.class));
         verify(pantry).stockDeliveries(THE_NEXT_NIGHT);
         verify(pantry).discardExpired(THE_NEXT_NIGHT);
         verify(travellers).serveOccupants(pantry, THE_NEXT_NIGHT);
-        verify(travellers).checkoutOccupants(eq(THE_NEXT_NIGHT), any(Rooms.class), any(Departures.class));
+        verify(travellers).checkoutOccupants(eq(THE_NEXT_NIGHT), eq(rooms), any(Departures.class));
         verify(travellers).billOccupants(THE_NEXT_NIGHT);
     }
 
@@ -260,12 +269,26 @@ class InnTest {
     }
 
     @Test
-    void whenRequestAStay_thenStayIsGivenToTheRegisteredTraveller() {
+    void whenRequestAStay_thenDormitoryBooksTheStayForTheRegisteredTraveller() {
         when(travellers.findOrCreateTraveller(A_TRAVELLER_INFO)).thenReturn(knownTraveller);
 
         inn.requestAStay(A_TRAVELLER_INFO, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
-        verify(knownTraveller).addStay(any());
+        verify(dormitory).requestAStay(A_NIGHT, knownTraveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+    }
+
+    @Test
+    void whenConfigureRoom_thenDormitorySetsItUpAtCurrentNight() {
+        inn.configureRoom(room);
+
+        verify(dormitory).configureARoom(A_NIGHT, room);
+    }
+
+    @Test
+    void whenReconfigureRoom_thenDormitoryReconfiguresItAtCurrentNight() {
+        inn.reconfigureRoom(room);
+
+        verify(dormitory).reconfigureARoom(A_NIGHT, room);
     }
 
     @Test

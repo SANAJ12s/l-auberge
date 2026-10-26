@@ -18,19 +18,20 @@ import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
 public class Inn {
 
     private final FrontDesk frontDesk = new FrontDesk();
-    private final Dormitory dormitory = new Dormitory();
 
     private int currentNight;
     private final Pantry pantry;
+    private final Dormitory dormitory;
     private final Travellers travellers;
     private final Departures departures = new Departures();
     private LastNightSummary lastNightSummary;
     private final LastNightSummarySnapshotter lastNightSummarySnapshotter;
 
-    public Inn(int currentNight, Pantry pantry, Travellers travellers,
+    public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers,
             LastNightSummarySnapshotter lastNightSummarySnapshotter) {
         this.currentNight = currentNight;
         this.pantry = pantry;
+        this.dormitory = dormitory;
         this.travellers = travellers;
         this.lastNightSummarySnapshotter = lastNightSummarySnapshotter;
     }
@@ -38,6 +39,7 @@ public class Inn {
     public Inn() {
         this.currentNight = 0;
         this.pantry = new Pantry();
+        this.dormitory = new Dormitory();
         this.travellers = new Travellers();
         this.lastNightSummarySnapshotter = new LastNightSummarySnapshotter(pantry, departures);
     }
