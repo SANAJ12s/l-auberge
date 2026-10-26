@@ -7,7 +7,7 @@ import java.util.List;
 
 import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
 import ca.ulaval.glo4002.consulate.domain.DepartureFact;
-import ca.ulaval.glo4002.consulate.domain.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 
 public class PassageFiles extends HashMap<String, List<PassageFile>> {
 

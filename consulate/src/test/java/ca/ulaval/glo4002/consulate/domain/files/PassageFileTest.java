@@ -2,7 +2,7 @@ package ca.ulaval.glo4002.consulate.domain.files;
 
 import org.junit.jupiter.api.Test;
 
-import ca.ulaval.glo4002.consulate.domain.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 
 import static org.junit.jupiter.api.Assertions.*;
 

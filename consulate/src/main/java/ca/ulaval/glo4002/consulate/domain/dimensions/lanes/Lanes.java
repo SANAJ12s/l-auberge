@@ -13,9 +13,11 @@ public class Lanes extends HashMap<LaneEntryType, Lane> {
 
     private void setupDefaultLanes() {
         for (LaneEntryType laneType : LaneEntryType.values()) {
-            Lane lane = new Lane(laneType, new EntryRules(0, new BigDecimal(0.00)));
-            lane.closeLane();
-            this.put(laneType, lane);
+            if (laneType != LaneEntryType.INVALID) {
+                Lane lane = new Lane(laneType, new EntryRules(0, new BigDecimal(0.00)));
+                lane.closeLane();
+                this.put(laneType, lane);
+            }
         }
     }
 

@@ -8,8 +8,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ca.ulaval.glo4002.consulate.application.dimensions.DimensionEntryRulesService;
-import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
+import ca.ulaval.glo4002.consulate.application.ConsulateService;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.request.EntryRulesRequest;
 import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.EntryRulesMapper;
@@ -22,13 +22,13 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class DimensionEntryRulesResourceTest {
 
-    private static final Dimension ANY_DIMENSION = Dimension.SALARIA;
+    private static final HomeDimension ANY_DIMENSION = HomeDimension.SALARIA;
     private static final EntryRulesRequest AN_ENTRY_RULES_REQUEST = new EntryRulesRequest(List.of());
 
     private static final Lanes CORRESPONDING_LANES = new Lanes();
 
     @Mock
-    private DimensionEntryRulesService service;
+    private ConsulateService service;
 
     @Mock
     private EntryRulesMapper mapper;

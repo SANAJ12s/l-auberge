@@ -1,8 +1,12 @@
 package ca.ulaval.glo4002.consulate.application;
 
+import java.util.Map;
+
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateRepository;
 import ca.ulaval.glo4002.consulate.domain.NightLog;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 import jakarta.inject.Inject;
 
@@ -43,6 +47,21 @@ public class ConsulateService {
     public PassageFile getVisitPassageFile(String existenceNumber, int visit) {
         Consulate consulate = repository.getConsulate();
         return consulate.getVisitPassageFile(existenceNumber, visit);
+    }
+
+    public void submitRules(HomeDimension dimension, Lanes lanes) {
+        Consulate consulate = repository.getConsulate();
+        consulate.submitRules(dimension, lanes);
+    }
+
+    public Map<HomeDimension, Lanes> getEffectiveRules() {
+        Consulate consulate = repository.getConsulate();
+        return consulate.getEffectiveRules();
+    }
+
+    public void applyPendingRules() {
+        Consulate consulate = repository.getConsulate();
+        consulate.applyPendingRules();
     }
 
 }

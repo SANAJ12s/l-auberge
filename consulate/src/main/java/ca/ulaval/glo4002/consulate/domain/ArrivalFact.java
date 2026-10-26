@@ -1,5 +1,7 @@
 package ca.ulaval.glo4002.consulate.domain;
 
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+
 public class ArrivalFact extends Fact {
 
     private String existenceNumber;

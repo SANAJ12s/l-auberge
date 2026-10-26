@@ -1,5 +1,7 @@
 package ca.ulaval.glo4002.consulate.application;
 
+import java.util.Map;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -9,7 +11,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateRepository;
-import ca.ulaval.glo4002.consulate.domain.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -22,6 +25,8 @@ class ConsulateServiceTest {
     private static final int A_VISIT = 5;
     private static final PassageFile CORRESPONDING_PASSAGE_FILE = new PassageFile(AN_EXISTENCE_NUMBER, A_VISIT,
             HomeDimension.BOUCANIA, 100, 2);
+    private static final HomeDimension A_DIMENSION = HomeDimension.BOUCANIA;
+    private static final Lanes SOME_RULES = new Lanes();
     private static final int A_HEARING_NUMBER = 1;
 
     @Mock
@@ -84,5 +89,26 @@ class ConsulateServiceTest {
         consulateService.executeHearing();
 
         verify(repository).save(consulate);
+    }
+
+    @Test
+    void whenSubmittingRulesThenDelegatesToDimensionEntryRules() {
+        consulateService.submitRules(A_DIMENSION, SOME_RULES);
+
+        verify(consulate).submitRules(A_DIMENSION, SOME_RULES);
+    }
+
+    @Test
+    void givenEffectiveRulesWhenGettingThenReturnsThem() {
+        when(consulate.getEffectiveRules()).thenReturn(Map.of(A_DIMENSION, SOME_RULES));
+
+        assertSame(SOME_RULES, consulateService.getEffectiveRules().get(A_DIMENSION));
+    }
+
+    @Test
+    void whenApplyingPendingRulesThenDelegatesToDimensionEntryRules() {
+        consulateService.applyPendingRules();
+
+        verify(consulate).applyPendingRules();
     }
 }

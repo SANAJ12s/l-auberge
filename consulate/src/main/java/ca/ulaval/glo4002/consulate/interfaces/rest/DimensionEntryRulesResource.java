@@ -1,7 +1,7 @@
 package ca.ulaval.glo4002.consulate.interfaces.rest;
 
-import ca.ulaval.glo4002.consulate.application.dimensions.DimensionEntryRulesService;
-import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
+import ca.ulaval.glo4002.consulate.application.ConsulateService;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.request.EntryRulesRequest;
 import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.EntryRulesMapper;
@@ -18,11 +18,11 @@ import jakarta.ws.rs.core.Response;
 @Produces(MediaType.APPLICATION_JSON)
 public class DimensionEntryRulesResource {
 
-    private final DimensionEntryRulesService service;
+    private final ConsulateService service;
     private final EntryRulesMapper mapper;
 
     @Inject
-    public DimensionEntryRulesResource(DimensionEntryRulesService service, EntryRulesMapper mapper) {
+    public DimensionEntryRulesResource(ConsulateService service, EntryRulesMapper mapper) {
         this.service = service;
         this.mapper = mapper;
     }
@@ -30,7 +30,7 @@ public class DimensionEntryRulesResource {
     @PUT
     @Consumes(MediaType.APPLICATION_JSON)
     public Response submitRules(
-            @PathParam("dimension") Dimension dimension,
+            @PathParam("dimension") HomeDimension dimension,
             EntryRulesRequest request) {
 
         Lanes rules = mapper.toDomain(request);

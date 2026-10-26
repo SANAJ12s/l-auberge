@@ -3,7 +3,7 @@ package ca.ulaval.glo4002.consulate.interfaces.rest.mappers;
 import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
 import ca.ulaval.glo4002.consulate.domain.DepartureFact;
 import ca.ulaval.glo4002.consulate.domain.Fact;
-import ca.ulaval.glo4002.consulate.domain.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.request.FactItemRequest;
 
 public class FactMapper {
