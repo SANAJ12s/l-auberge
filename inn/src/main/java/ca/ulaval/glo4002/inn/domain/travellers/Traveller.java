@@ -56,7 +56,7 @@ public class Traveller {
         stays.addStay(stay);
     }
 
-    public ExistenceNumber getExistanceNumber() {
+    public ExistenceNumber getExistenceNumber() {
         return existenceNumber;
     }
 

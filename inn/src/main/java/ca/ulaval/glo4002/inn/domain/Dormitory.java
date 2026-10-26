@@ -78,7 +78,7 @@ public class Dormitory {
             status = Status.REFUSED;
         } else {
             roomNumber = room.getRoomNumber();
-            room.addOccupant(new Occupant(traveller.getExistanceNumber(), traveller.getTravellerName()));
+            room.addOccupant(new Occupant(traveller.getExistenceNumber(), traveller.getTravellerName()));
         }
 
         traveller.addStay(new Stay(

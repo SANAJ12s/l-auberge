@@ -18,7 +18,7 @@ public class TravellerMapper {
 
     public TravellerResponse toResponse(Traveller traveller) {
         return new TravellerResponse(
-                traveller.getExistanceNumber().value(),
+                traveller.getExistenceNumber().value(),
                 traveller.getTravellerName(),
                 traveller.getSpecies().toString(),
                 traveller.getTravellerMassKg(),
@@ -37,7 +37,7 @@ public class TravellerMapper {
 
     private PresentTravellerResponse toPresentResponse(Traveller traveller) {
         return new PresentTravellerResponse(
-                traveller.getExistanceNumber().value(),
+                traveller.getExistenceNumber().value(),
                 traveller.getTravellerName(),
                 traveller.getSpecies().toString(),
                 traveller.getCurrentRoomNumber().roomNumber(),

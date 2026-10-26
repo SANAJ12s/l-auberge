@@ -64,7 +64,7 @@ class TravellersTest {
     @BeforeEach
     void setUp() {
         travellers = new Travellers();
-        when(traveller.getExistanceNumber()).thenReturn(existenceNumber);
+        when(traveller.getExistenceNumber()).thenReturn(existenceNumber);
     }
 
     @Test
@@ -109,7 +109,7 @@ class TravellersTest {
 
         Traveller createdTraveller = travellers.findOrCreateTraveller(A_TRAVELLER_INFO);
 
-        assertEquals(AN_EXISTENCE_NUMBER, createdTraveller.getExistanceNumber());
+        assertEquals(AN_EXISTENCE_NUMBER, createdTraveller.getExistenceNumber());
     }
 
     @Test
@@ -211,7 +211,7 @@ class TravellersTest {
     void givenTravellersWithSameRoomPackage_whenPresentOrderByRoomPackage_thenTheyAreOrderedByName() {
         when(traveller.getCurrentRoomPackage()).thenReturn(A_ROOM_PACKAGE);
         when(traveller.getTravellerName()).thenReturn(A_TRAVELLER_NAME);
-        when(anotherTraveller.getExistanceNumber()).thenReturn(ANOTHER_EXISTENCE_NUMBER);
+        when(anotherTraveller.getExistenceNumber()).thenReturn(ANOTHER_EXISTENCE_NUMBER);
         when(anotherTraveller.getCurrentRoomPackage()).thenReturn(A_ROOM_PACKAGE);
         when(anotherTraveller.getTravellerName()).thenReturn(A_NAME_LATER_IN_ALPHABET);
         travellers.createTraveller(anotherTraveller);

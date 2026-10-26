@@ -24,7 +24,7 @@ public class Travellers extends HashMap<ExistenceNumber, Traveller> {
     }
 
     public void createTraveller(Traveller traveller) {
-        this.put(traveller.getExistanceNumber(), traveller);
+        this.put(traveller.getExistenceNumber(), traveller);
     }
 
     public Traveller findOrCreateTraveller(TravellerInfo travellerInfo) {
@@ -59,7 +59,7 @@ public class Travellers extends HashMap<ExistenceNumber, Traveller> {
             if (stay != null) {
                 departures.addDeparture(traveller.getDeparture());
                 stay.setStatus(Status.ENDED);
-                rooms.get(stay.getRoomNumber()).releasePlace(traveller.getExistanceNumber());
+                rooms.get(stay.getRoomNumber()).releasePlace(traveller.getExistenceNumber());
             }
         }
     }
@@ -87,7 +87,7 @@ public class Travellers extends HashMap<ExistenceNumber, Traveller> {
                 .sorted(Comparator
                         .comparing(Traveller::getCurrentRoomPackage)
                         .thenComparing(Traveller::getTravellerName)
-                        .thenComparing(traveller -> traveller.getExistanceNumber().value()))
+                        .thenComparing(traveller -> traveller.getExistenceNumber().value()))
                 .toList();
     }
 
