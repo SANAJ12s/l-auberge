@@ -57,7 +57,7 @@ class DimensionEntryRulesTest {
 
         dimensionEntryRules.applyPendingRules();
 
-        assertSame(rules, dimensionEntryRules.getEffectiveRules(SALARIA));
+        assertSame(SOME_RULES, dimensionEntryRules.getEffectiveRules(SALARIA));
     }
 
     @Test
@@ -132,7 +132,7 @@ class DimensionEntryRulesTest {
         assertSame(SOME_RULES, dimensionEntryRules.getEffectiveRules(SALARIA));
     }
 
-    private EntryRules createRules(int quota, String fee) {
+    private static EntryRules createRules(int quota, String fee) {
         return new EntryRules(quota, new BigDecimal(fee));
     }
 }
