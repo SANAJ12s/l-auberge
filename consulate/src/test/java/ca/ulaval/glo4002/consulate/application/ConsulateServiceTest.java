@@ -9,7 +9,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateRepository;
-import ca.ulaval.glo4002.consulate.domain.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -21,7 +21,7 @@ class ConsulateServiceTest {
     private static final String AN_EXISTENCE_NUMBER = "EX-01";
     private static final int A_VISIT = 5;
     private static final PassageFile CORRESPONDING_PASSAGE_FILE = new PassageFile(AN_EXISTENCE_NUMBER, A_VISIT,
-            HomeDimension.BOUCANIA, 100, 2);
+            Dimension.BOUCANIA, 100, 2);
     private static final int A_HEARING_NUMBER = 1;
 
     @Mock

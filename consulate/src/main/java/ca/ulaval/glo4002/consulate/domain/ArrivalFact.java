@@ -1,15 +1,17 @@
 package ca.ulaval.glo4002.consulate.domain;
 
+import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
+
 public class ArrivalFact extends Fact {
 
     private String existenceNumber;
-    private HomeDimension homeDimension;
+    private Dimension dimension;
     private int massKg;
 
-    public ArrivalFact(String existenceNumber, HomeDimension homeDimension, int massKg) {
+    public ArrivalFact(String existenceNumber, Dimension dimension, int massKg) {
         super(FactType.TRAVELLER_ADMITTED);
         this.existenceNumber = existenceNumber;
-        this.homeDimension = homeDimension;
+        this.dimension = dimension;
         this.massKg = massKg;
     }
 
@@ -17,8 +19,8 @@ public class ArrivalFact extends Fact {
         return existenceNumber;
     }
 
-    public HomeDimension getHomeDimension() {
-        return homeDimension;
+    public Dimension getDimension() {
+        return dimension;
     }
 
     public int getMassKg() {

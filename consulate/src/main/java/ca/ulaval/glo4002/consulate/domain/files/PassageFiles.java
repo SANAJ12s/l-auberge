@@ -7,7 +7,7 @@ import java.util.List;
 
 import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
 import ca.ulaval.glo4002.consulate.domain.DepartureFact;
-import ca.ulaval.glo4002.consulate.domain.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
 
 public class PassageFiles extends HashMap<String, List<PassageFile>> {
 
@@ -56,7 +56,7 @@ public class PassageFiles extends HashMap<String, List<PassageFile>> {
             PassageFile newFile = new PassageFile(
                     existenceNumber,
                     1,
-                    arrivalFact.getHomeDimension(),
+                    arrivalFact.getDimension(),
                     arrivalFact.getMassKg(),
                     currentHearing);
             files.add(newFile);
@@ -70,14 +70,14 @@ public class PassageFiles extends HashMap<String, List<PassageFile>> {
             PassageFile newFile = new PassageFile(
                     existenceNumber,
                     nextVisit,
-                    arrivalFact.getHomeDimension(),
+                    arrivalFact.getDimension(),
                     arrivalFact.getMassKg(),
                     currentHearing);
             files.add(newFile);
             return;
         }
         currentFile.updateTravellerInformation(
-                arrivalFact.getHomeDimension(),
+                arrivalFact.getDimension(),
                 arrivalFact.getMassKg());
     }
 
@@ -87,7 +87,7 @@ public class PassageFiles extends HashMap<String, List<PassageFile>> {
         currentFile.changeStatus(FileStatus.TO_BOARD);
     }
 
-    public List<PassageFile> getPassageFilesReadyToBoard(HomeDimension dimension) {
+    public List<PassageFile> getPassageFilesReadyToBoard(Dimension dimension) {
         List<PassageFile> readyToBoard = new ArrayList<>();
         for (List<PassageFile> files : this.values()) {
             for (PassageFile file : files) {
