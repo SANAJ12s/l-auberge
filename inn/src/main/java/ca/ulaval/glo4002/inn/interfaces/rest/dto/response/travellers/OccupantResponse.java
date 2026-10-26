@@ -11,7 +11,7 @@ public class OccupantResponse {
     @JsonCreator
     public OccupantResponse(
             @JsonProperty(value = "existenceNumber", required = true) String existenceNumber,
-            @JsonProperty(value = "value", required = true) String travellerName) {
+            @JsonProperty(value = "travellerName", required = true) String travellerName) {
         this.existenceNumber = existenceNumber;
         this.travellerName = travellerName;
     }
