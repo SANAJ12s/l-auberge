@@ -7,8 +7,6 @@
 </template>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
-
 .entering-inn {
   position: fixed;
   inset: 0;
@@ -20,9 +18,9 @@
 }
 .entering-text {
   margin: 0;
-  font-family: 'Press Start 2P', monospace;
+  font-family: var(--font-title);
   color: #ffffff;
-  font-size: 1.5rem;
+  font-size: 51px;
   letter-spacing: 0.1em;
 }
 .dots span {

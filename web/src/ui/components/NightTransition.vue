@@ -18,8 +18,6 @@ defineProps({
 </template>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
-
 .night-transition {
   position: fixed;
   inset: 0;
@@ -59,9 +57,8 @@ defineProps({
 .night-label {
   position: relative;
   text-align: center;
-  font-family: 'Press Start 2P', monospace;
+  font-family: var(--font-title-outline);
   color: #ffffff;
-  -webkit-text-stroke: 2px #ffffff;
   text-shadow:
     4px 4px 0 #2e222f,
     -2px -2px 0 #2e222f,
@@ -71,13 +68,13 @@ defineProps({
 }
 .night-caption {
   margin: 0 0 1.5rem;
-  font-size: 1.5rem;
+  font-size: 40px; /* 2 x 20 */
   letter-spacing: 0.4em;
   text-transform: uppercase;
 }
 .night-number {
   margin: 0;
-  font-size: 6rem;
+  font-size: 120px; /* 6 x 20 */
   color: #ffffff;
 }
 @keyframes pop-in {

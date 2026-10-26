@@ -13,7 +13,6 @@ import InnGame from './components/InnGame.vue'
 import NightTransition from './components/NightTransition.vue'
 import OrderForm from './components/OrderForm.vue'
 import OrdersTable from './components/OrdersTable.vue'
-import PantryTable from './components/PantryTable.vue'
 import RoomPlanTable from './components/RoomPlanTable.vue'
 import RejectedRoomsTable from './components/RejectedRoomsTable.vue'
 import RoomConfigureForm from './components/RoomConfigureForm.vue'
@@ -78,11 +77,6 @@ function goToViewOrders() {
 
 function goToOrderFood() {
   activePanel.value = 'order-food'
-}
-
-function goToPantry() {
-  activePanel.value = 'pantry'
-  refreshPantry()
 }
 
 function goToRoomPlan() {
@@ -167,7 +161,10 @@ onMounted(checkHeartbeat)
         @view-orders="goToViewOrders"
         @order-food="goToOrderFood"
         @next-night="onExecuteNight"
-        @pantry="goToPantry"
+        @pantry="refreshPantry"
+        :pantry-items="pantryItems"
+        :is-pantry-loading="isPantryLoading"
+        :pantry-error="pantryError"
         @room-plan="goToRoomPlan"
         @rejected-rooms="goToRejectedRooms"
         @configure-room="goToConfigureRoom"
@@ -188,13 +185,6 @@ onMounted(checkHeartbeat)
             :is-submitting="isSubmitting"
             :error="ordersError"
             @submit="onPlaceOrder"
-          />
-
-          <PantryTable
-            v-else-if="activePanel === 'pantry'"
-            :items="pantryItems"
-            :is-loading="isPantryLoading"
-            :error="pantryError"
           />
 
           <RoomPlanTable
@@ -236,8 +226,6 @@ onMounted(checkHeartbeat)
 </template>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
-
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.8s ease;
@@ -250,7 +238,7 @@ onMounted(checkHeartbeat)
   position: fixed;
   top: 0.5rem;
   left: 0.5rem;
-  font-size: 0.75rem;
+  font-size: 12px;
   opacity: 0.6;
   z-index: 20;
 }
@@ -274,9 +262,9 @@ onMounted(checkHeartbeat)
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
-  font-family: 'Press Start 2P', monospace;
+  font-family: var(--font-title);
   color: #ffffff;
-  font-size: 1rem;
+  font-size: 34px;
   text-shadow: 3px 3px 0 #2e222f;
   pointer-events: none;
   animation: prompt-blink 1.4s steps(2, end) infinite;
@@ -377,7 +365,7 @@ onMounted(checkHeartbeat)
   border: 3px solid #6e2727;
   background: #e6904e;
   color: #ffffff;
-  font-size: 1.25rem;
+  font-size: 24px;
   line-height: 1;
   cursor: pointer;
   box-shadow: 0 3px 0 #4c3e24;
@@ -390,6 +378,6 @@ onMounted(checkHeartbeat)
   align-items: center;
   justify-content: center;
   height: 90vh;
-  font-size: 1.25rem;
+  font-size: 24px;
 }
 </style>
