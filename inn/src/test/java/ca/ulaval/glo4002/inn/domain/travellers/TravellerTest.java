@@ -11,7 +11,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.LastNight;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,9 +23,9 @@ import static org.mockito.Mockito.*;
 class TravellerTest {
 
     private static final ExistenceNumber AN_EXISTANCE_NUMBER = new ExistenceNumber("EX-4417-Q");
-    private static final TravellerName A_NAME = new TravellerName("Aliqua");
+    private static final String A_NAME = "Aliqua";
     private static final Species A_SPECIES = Species.QUIDAM;
-    private static final TravellerMassKg A_MASS = new TravellerMassKg(100);
+    private static final int A_MASS = 100;
     private static final HomeDimension A_HOME_DIMENSION = HomeDimension.SALARIA;
     private static final int A_NIGHT = 6;
     private static final FoodType A_FOOD_TYPE = A_SPECIES.getSuitableFoodTypes().get(0);
@@ -115,7 +114,7 @@ class TravellerTest {
         traveller.addStay(stay);
         when(stay.isActive()).thenReturn(true);
         when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
-        when(stay.getLastNight()).thenReturn(new LastNight(A_NIGHT + 1));
+        when(stay.getLastNight()).thenReturn(A_NIGHT + 1);
         when(pantry.sendFoodToOccupant(any(), anyInt())).thenAnswer(invocation -> invocation.getArgument(1));
         when(pantry.sendFoodToOccupant(eq(A_FOOD_TYPE), anyInt())).thenReturn(0);
 
@@ -130,7 +129,7 @@ class TravellerTest {
         traveller.resetDeparture();
         when(stay.isActive()).thenReturn(true);
         when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
-        when(stay.getLastNight()).thenReturn(new LastNight(A_NIGHT));
+        when(stay.getLastNight()).thenReturn(A_NIGHT);
         when(pantry.sendFoodToOccupant(any(), anyInt())).thenReturn(0);
 
         traveller.serveTraveller(pantry, A_NIGHT);
@@ -142,7 +141,7 @@ class TravellerTest {
     void givenStaySpentTonight_whenFinishingStayEarly_thenStayIsEnded() {
         traveller.addStay(stay);
         when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
-        when(stay.getLastNight()).thenReturn(new LastNight(A_NIGHT + 1));
+        when(stay.getLastNight()).thenReturn(A_NIGHT + 1);
 
         traveller.finishStayEarly(A_NIGHT);
 

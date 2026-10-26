@@ -29,23 +29,19 @@ public class StayMapper {
                 stay.getStatus() != null
                         ? stay.getStatus().toString()
                         : null,
-                stay.getReservedAtNight() != null
-                        ? stay.getReservedAtNight().night()
-                        : 0,
+                stay.getReservedAtNight(),
                 stay.getRoomPackage() != null
                         ? stay.getRoomPackage().toString()
                         : null,
-                stay.getStayDuration() != null
-                        ? stay.getStayDuration().nights()
-                        : 0,
+                stay.getStayDuration(),
                 stay.getRoomNumber() != null
                         ? stay.getRoomNumber().roomNumber()
                         : null,
                 stay.getFirstNight() != null
-                        ? stay.getFirstNight().night()
+                        ? stay.getFirstNight()
                         : null,
                 stay.getLastNight() != null
-                        ? stay.getLastNight().night()
+                        ? stay.getLastNight()
                         : null,
                 stay.getRefusalReason() != null
                         ? stay.getRefusalReason().toString()

@@ -52,9 +52,9 @@ class InnServiceTest {
 
     private static final String AN_EXISTANCE_STRING_NUMBER = "EX-4417-Q";
     private static final ExistenceNumber AN_EXISTANCE_NUMBER = new ExistenceNumber(AN_EXISTANCE_STRING_NUMBER);
-    private static final TravellerName A_TRAVELLER_NAME = new TravellerName("Aliqua");
+    private static final String A_TRAVELLER_NAME = "Aliqua";
     private static final Species A_SPECIES = Species.ONDIN;
-    private static final TravellerMassKg A_MASS = new TravellerMassKg(A_NUMBER);
+    private static final int A_MASS = A_NUMBER;
     private static final HomeDimension A_HOME_DIMENSION = HomeDimension.BOUCANIA;
     private static final Traveller A_TRAVELLER = new Traveller(AN_EXISTANCE_NUMBER, A_TRAVELLER_NAME, A_SPECIES, A_MASS,
             A_HOME_DIMENSION);

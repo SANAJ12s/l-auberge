@@ -20,8 +20,8 @@ class RoomsTest {
     private static final int A_SMALLER_NUMBER = 1;
     private static final int A_BIGGER_NUMBER = 2;
     private static final RoomNumber A_SMALLER_ROOM_NUMBER = new RoomNumber(A_SMALLER_NUMBER);
-    private static final RoomFreeSpaces ONE_FREE_PLACE = new RoomFreeSpaces(1);
-    private static final RoomFreeSpaces TWO_FREE_PLACES = new RoomFreeSpaces(2);
+    private static final int ONE_FREE_PLACE = 1;
+    private static final int TWO_FREE_PLACES = 2;
 
     @Mock
     private Room room;
@@ -163,7 +163,7 @@ class RoomsTest {
         assertNull(chosenRoom);
     }
 
-    private void givenSuitableRoom(Room suitableRoom, RoomFreeSpaces freePlaces) {
+    private void givenSuitableRoom(Room suitableRoom, int freePlaces) {
         when(suitableRoom.isSuitableFor(A_SPECIES)).thenReturn(true);
         when(suitableRoom.hasFreePlace()).thenReturn(true);
         when(suitableRoom.getRoomFreeSpaces()).thenReturn(freePlaces);
@@ -176,3 +176,251 @@ class RoomsTest {
         return newSettings;
     }
 }
+
+/*
+ *
+ * @Test void givenInvalidRoom_whenConfigureRoom_thenNothingHappens() {
+ * when(room.isValidRoom()).thenReturn(false);
+ *
+ * inn.configureRoom(room);
+ *
+ * verifyNoInteractions(rooms, rejectedRooms); }
+ *
+ * @Test void
+ * givenValidNonRejectableRoom_whenConfigureRoom_thenRoomIsConfigured() {
+ * when(room.isValidRoom()).thenReturn(true);
+ *
+ * inn.configureRoom(room);
+ *
+ * verify(rooms).configure(room); }
+ *
+ * @Test void
+ * givenValidNonRejectableRoom_whenConfigureRoom_thenRoomIsNotRejected() {
+ * when(room.isValidRoom()).thenReturn(true);
+ *
+ * inn.configureRoom(room);
+ *
+ * verifyNoInteractions(rejectedRooms); }
+ *
+ * @Test void
+ * givenRejectableRoom_whenConfigureRoom_thenRoomIsRejectedWithReason() {
+ * givenConfigRejectableRoom();
+ *
+ * inn.configureRoom(room);
+ *
+ * verify(rejectedRooms).reject(room, A_NIGHT, Operation.SETUP,
+ * Reason.ROOM_NUMBER_ALREADY_USED); }
+ *
+ * @Test void givenRejectableRoom_whenConfigureRoom_thenRoomIsNotConfigured() {
+ * givenConfigRejectableRoom();
+ *
+ * inn.configureRoom(room);
+ *
+ * verify(rooms, never()).configure(room); }
+ *
+ * @Test void givenInvalidRoom_whenReconfigureRoom_thenNothingHappens() {
+ * when(room.isValidRoom()).thenReturn(false);
+ *
+ * inn.reconfigureRoom(room);
+ *
+ * verifyNoInteractions(rooms, rejectedRooms); }
+ *
+ * @Test void
+ * givenValidNonRejectableRoom_whenReconfigureRoom_thenRoomIsReconfigured() {
+ * when(room.isValidRoom()).thenReturn(true);
+ *
+ * inn.reconfigureRoom(room);
+ *
+ * verify(rooms).reconfigure(room); }
+ *
+ * @Test void
+ * givenValidNonRejectableRoom_whenReconfigureRoom_thenRoomIsNotRejected() {
+ * when(room.isValidRoom()).thenReturn(true);
+ *
+ * inn.reconfigureRoom(room);
+ *
+ * verifyNoInteractions(rejectedRooms); }
+ *
+ * @Test void
+ * givenRoomNotEmpty_whenReconfigureRoom_thenRoomIsRejectedWithReason() {
+ * givenReconfigRejectableRoom(Reason.ROOM_NOT_EMPTY);
+ *
+ * inn.reconfigureRoom(room);
+ *
+ * verify(rejectedRooms).reject(room, A_NIGHT, Operation.RECONFIGURE,
+ * Reason.ROOM_NOT_EMPTY); }
+ *
+ * @Test void
+ * givenRejectableRoom_whenReconfigureRoom_thenRoomIsNotReconfigured() {
+ * givenReconfigRejectableRoom(Reason.ROOM_NOT_EMPTY);
+ *
+ * inn.reconfigureRoom(room);
+ *
+ * verify(rooms, never()).reconfigure(any()); }
+ *
+ * @Test void
+ * givenNonExistingRoom_whenReconfigureRoom_thenRejectedWithRoomNotFound() {
+ * givenReconfigRejectableRoom(Reason.ROOM_NOT_FOUND);
+ *
+ * inn.reconfigureRoom(room);
+ *
+ * verify(rejectedRooms).reject(room, A_NIGHT, Operation.RECONFIGURE,
+ * Reason.ROOM_NOT_FOUND); }
+ *
+ * private void givenConfigRejectableRoom() {
+ * when(room.isValidRoom()).thenReturn(true);
+ * when(rooms.configIsRejectable(room)).thenReturn(true); }
+ *
+ * private void givenReconfigRejectableRoom(Reason reason) {
+ * when(room.isValidRoom()).thenReturn(true);
+ * when(rooms.reconfigIsRejectable(room)).thenReturn(true);
+ * when(rooms.rejectionReason(room)).thenReturn(reason); }
+ *
+ * @Test void whenRequestAStay_thenStayIsAddedToTheTraveller() {
+ * when(travellers.findOrCreateTraveller(A_TRAVELLER)).thenReturn(knownTraveller
+ * );
+ *
+ * // inn.requestAStay(A_TRAVELLER, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+ *
+ * verify(knownTraveller).addStay(any()); }
+ *
+ * @Test void whenRequestAStay_thenStayIsReservedAtCurrentNight() {
+ * when(travellers.findOrCreateTraveller(A_TRAVELLER)).thenReturn(knownTraveller
+ * );
+ *
+ * // inn.requestAStay(A_TRAVELLER, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+ *
+ * assertEquals(A_NIGHT, addedStay().getReservedAtNight().night()); }
+ *
+ * @Test void givenZeroNights_whenRequestAStay_thenTravellerIsNotRegistered() {
+ * // inn.requestAStay(A_TRAVELLER, A_ROOM_PACKAGE, ZERO_NIGHTS);
+ *
+ * verify(travellers, never()).findOrCreateTraveller(any()); }
+ *
+ * @Test void
+ * givenNullRoomPackage_whenRequestAStay_thenTravellerIsNotRegistered() { //
+ * inn.requestAStay(A_TRAVELLER, null, A_NUMBER_OF_NIGHTS);
+ *
+ * verify(travellers, never()).findOrCreateTraveller(any()); }
+ *
+ * @Test void givenSuitableRoom_whenRequestAStay_thenStayIsBookedInThatRoom() {
+ * givenSuitableRoomForKnownTraveller();
+ * when(room.getRoomNumber()).thenReturn(A_ROOM_NUMBER);
+ *
+ * // inn.requestAStay(A_TRAVELLER, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+ *
+ * Stay stay = addedStay(); assertEquals(Status.BOOKED, stay.getStatus());
+ * assertEquals(A_ROOM_NUMBER, stay.getRoomNumber()); }
+ *
+ * @Test void
+ * givenSuitableRoom_whenRequestAStay_thenPlaceIsRetainedForTheTraveller() {
+ * givenSuitableRoomForKnownTraveller();
+ * when(room.getRoomNumber()).thenReturn(A_ROOM_NUMBER);
+ *
+ * // inn.requestAStay(A_TRAVELLER, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+ *
+ * verify(room).addOccupant(THE_TRAVELLER_AS_OCCUPANT); }
+ *
+ * @Test void
+ * givenNoSuitableRoom_whenRequestAStay_thenStayIsRefusedForNoCompatibleRoom() {
+ * when(travellers.findOrCreateTraveller(A_TRAVELLER)).thenReturn(knownTraveller
+ * );
+ *
+ * // inn.requestAStay(A_TRAVELLER, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+ *
+ * Stay stay = addedStay(); assertEquals(Status.REFUSED, stay.getStatus());
+ * assertEquals(RefusalReason.NO_COMPATIBLE_ROOM, stay.getRefusalReason()); }
+ *
+ * @Test void
+ * givenTravellerIsAlreadyStaying_whenRequestAStay_thenStayIsRefusedForAlreadyStaying
+ * () { givenSuitableRoomForKnownTraveller();
+ * when(knownTraveller.hasAlreadyBookedAStay()).thenReturn(true);
+ *
+ * // inn.requestAStay(A_TRAVELLER, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+ *
+ * Stay stay = addedStay(); assertEquals(Status.REFUSED, stay.getStatus());
+ * assertEquals(RefusalReason.ALREADY_STAYING, stay.getRefusalReason()); }
+ *
+ * @Test void
+ * givenTravellerIsAlreadyStaying_whenRequestAStay_thenNoPlaceIsRetained() {
+ * givenSuitableRoomForKnownTraveller();
+ * when(knownTraveller.hasAlreadyBookedAStay()).thenReturn(true);
+ *
+ * // inn.requestAStay(A_TRAVELLER, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+ *
+ * verify(room, never()).addOccupant(any()); }
+ *
+ * @Test void whenRequestAStay_thenStayIsAddedToTheTraveller() {
+ * when(travellers.findOrCreateTraveller(A_TRAVELLER)).thenReturn(knownTraveller
+ * );
+ *
+ * // inn.requestAStay(A_TRAVELLER, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+ *
+ * verify(knownTraveller).addStay(any()); }
+ *
+ * @Test void whenRequestAStay_thenStayIsReservedAtCurrentNight() {
+ * when(travellers.findOrCreateTraveller(A_TRAVELLER)).thenReturn(knownTraveller
+ * );
+ *
+ * // inn.requestAStay(A_TRAVELLER, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+ *
+ * assertEquals(A_NIGHT, addedStay().getReservedAtNight().night()); }
+ *
+ * @Test void givenZeroNights_whenRequestAStay_thenTravellerIsNotRegistered() {
+ * // inn.requestAStay(A_TRAVELLER, A_ROOM_PACKAGE, ZERO_NIGHTS);
+ *
+ * verify(travellers, never()).findOrCreateTraveller(any()); }
+ *
+ * @Test void
+ * givenNullRoomPackage_whenRequestAStay_thenTravellerIsNotRegistered() { //
+ * inn.requestAStay(A_TRAVELLER, null, A_NUMBER_OF_NIGHTS);
+ *
+ * verify(travellers, never()).findOrCreateTraveller(any()); }
+ *
+ * @Test void givenSuitableRoom_whenRequestAStay_thenStayIsBookedInThatRoom() {
+ * givenSuitableRoomForKnownTraveller();
+ * when(room.getRoomNumber()).thenReturn(A_ROOM_NUMBER);
+ *
+ * // inn.requestAStay(A_TRAVELLER, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+ *
+ * Stay stay = addedStay(); assertEquals(Status.BOOKED, stay.getStatus());
+ * assertEquals(A_ROOM_NUMBER, stay.getRoomNumber()); }
+ *
+ * @Test void
+ * givenSuitableRoom_whenRequestAStay_thenPlaceIsRetainedForTheTraveller() {
+ * givenSuitableRoomForKnownTraveller();
+ * when(room.getRoomNumber()).thenReturn(A_ROOM_NUMBER);
+ *
+ * // inn.requestAStay(A_TRAVELLER, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+ *
+ * verify(room).addOccupant(THE_TRAVELLER_AS_OCCUPANT); }
+ *
+ * @Test void
+ * givenNoSuitableRoom_whenRequestAStay_thenStayIsRefusedForNoCompatibleRoom() {
+ * when(travellers.findOrCreateTraveller(A_TRAVELLER)).thenReturn(knownTraveller
+ * );
+ *
+ * // inn.requestAStay(A_TRAVELLER, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+ *
+ * Stay stay = addedStay(); assertEquals(Status.REFUSED, stay.getStatus());
+ * assertEquals(RefusalReason.NO_COMPATIBLE_ROOM, stay.getRefusalReason()); }
+ *
+ * @Test void
+ * givenTravellerIsAlreadyStaying_whenRequestAStay_thenStayIsRefusedForAlreadyStaying
+ * () { givenSuitableRoomForKnownTraveller();
+ * when(knownTraveller.hasAlreadyBookedAStay()).thenReturn(true);
+ *
+ * // inn.requestAStay(A_TRAVELLER, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+ *
+ * Stay stay = addedStay(); assertEquals(Status.REFUSED, stay.getStatus());
+ * assertEquals(RefusalReason.ALREADY_STAYING, stay.getRefusalReason()); }
+ *
+ * @Test void
+ * givenTravellerIsAlreadyStaying_whenRequestAStay_thenNoPlaceIsRetained() {
+ * givenSuitableRoomForKnownTraveller();
+ * when(knownTraveller.hasAlreadyBookedAStay()).thenReturn(true);
+ *
+ * // inn.requestAStay(A_TRAVELLER, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+ *
+ * verify(room, never()).addOccupant(any()); }
+ */

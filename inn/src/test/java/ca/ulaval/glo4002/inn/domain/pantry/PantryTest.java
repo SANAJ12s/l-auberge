@@ -46,14 +46,14 @@ public class PantryTest {
     private static final int A_PERIOD = 4;
     private static final int AN_EXECUTION_NIGHT = 1;
     private static final int A_SUBSCRIPTION_DELIVERY_NIGHT = AN_EXECUTION_NIGHT + A_PERIOD;
-    private static final Subscription A_SUBSCRIPTION = new Subscription(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY,
-            A_PERIOD, AN_EXECUTION_NIGHT);
     private static final List<ProcessedOrder> EMPTY_ORDER_LIST = List.of();
     private static final List<Subscription> EMPTY_SUBSCRIPTION_LIST = List.of();
 
     private static final ExistenceNumber AN_EXISTANCE_NUMBER = new ExistenceNumber("EX-4417-Q");
     private static final Serving A_SERVING = new Serving(AN_EXISTANCE_NUMBER, A_FOOD_TYPE, A_QUANTITY,
             A_RECEIVED_QUANTITY);
+    private Subscription aSubscription;
+
     @Mock
     private FoodReserve aFoodReserve;
     @Mock
@@ -64,6 +64,8 @@ public class PantryTest {
     void setUp() {
         pantry = new Pantry(new EnumMap<>(Map.of(A_FOOD_TYPE, aFoodReserve, ANOTHER_FOOD_TYPE, anotherFoodReserve)),
                 EMPTY_ORDER_LIST, EMPTY_SUBSCRIPTION_LIST);
+        aSubscription = new Subscription(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY,
+                A_PERIOD, AN_EXECUTION_NIGHT);
     }
 
     @Test
@@ -147,53 +149,53 @@ public class PantryTest {
 
     @Test
     void whenSubscriptionIsAdded_thenSubscriptionIsSaved() {
-        pantry.addSubscription(A_SUBSCRIPTION);
+        pantry.addSubscription(aSubscription);
 
-        assertEquals(List.of(A_SUBSCRIPTION), pantry.getSubscriptions());
+        assertEquals(List.of(aSubscription), pantry.getSubscriptions());
     }
 
     @Test
     void givenActiveSubscription_whenCancellingSubscription_thenSubscriptionIsCancelled() {
-        pantry.addSubscription(A_SUBSCRIPTION);
+        pantry.addSubscription(aSubscription);
 
         pantry.cancelSubscription(A_SUBSCRIPTION_NAME);
 
-        assertEquals(SubscriptionStatus.CANCELLED, A_SUBSCRIPTION.getStatus());
+        assertEquals(SubscriptionStatus.CANCELLED, aSubscription.getStatus());
     }
 
     @Test
     void givenNoSubscriptionWithThatName_whenCancellingSubscription_thenNothingIsCancelled() {
-        pantry.addSubscription(A_SUBSCRIPTION);
+        pantry.addSubscription(aSubscription);
 
         pantry.cancelSubscription(AN_UNKNOWN_SUBSCRIPTION_NAME);
 
-        assertEquals(SubscriptionStatus.ACTIVE, A_SUBSCRIPTION.getStatus());
+        assertEquals(SubscriptionStatus.ACTIVE, aSubscription.getStatus());
     }
 
     @Test
     void givenCancelledSubscription_whenCancellingSubscription_thenSubscriptionStaysCancelled() {
-        pantry.addSubscription(A_SUBSCRIPTION);
-        A_SUBSCRIPTION.cancel();
+        pantry.addSubscription(aSubscription);
+        aSubscription.cancel();
 
         pantry.cancelSubscription(A_SUBSCRIPTION_NAME);
 
-        assertEquals(SubscriptionStatus.CANCELLED, A_SUBSCRIPTION.getStatus());
-        assertNull(A_SUBSCRIPTION.getNextDeliveryNight());
+        assertEquals(SubscriptionStatus.CANCELLED, aSubscription.getStatus());
+        assertNull(aSubscription.getNextDeliveryNight());
     }
 
     @Test
     void givenSubscriptionDueTonight_whenStockingDeliveries_thenItIsNoLongerDueTonight() {
-        pantry.addSubscription(A_SUBSCRIPTION);
+        pantry.addSubscription(aSubscription);
 
         pantry.stockDeliveries(A_SUBSCRIPTION_DELIVERY_NIGHT);
 
-        assertFalse(A_SUBSCRIPTION.isDueAt(A_SUBSCRIPTION_DELIVERY_NIGHT));
+        assertFalse(aSubscription.isDueAt(A_SUBSCRIPTION_DELIVERY_NIGHT));
     }
 
     @Test
     void givenCancelledSubscription_whenStockingDeliveriesOnItsDeliveryNight_thenNothingIsStocked() {
-        pantry.addSubscription(A_SUBSCRIPTION);
-        A_SUBSCRIPTION.cancel();
+        pantry.addSubscription(aSubscription);
+        aSubscription.cancel();
 
         pantry.stockDeliveries(A_SUBSCRIPTION_DELIVERY_NIGHT);
 
@@ -202,15 +204,15 @@ public class PantryTest {
 
     @Test
     void givenActiveSubscription_whenCheckingIfNameIsUsed_thenNameIsUsed() {
-        pantry.addSubscription(A_SUBSCRIPTION);
+        pantry.addSubscription(aSubscription);
 
         assertTrue(pantry.hasActiveSubscription(A_SUBSCRIPTION_NAME));
     }
 
     @Test
     void givenCancelledSubscription_whenCheckingIfNameIsUsed_thenNameIsFree() {
-        pantry.addSubscription(A_SUBSCRIPTION);
-        A_SUBSCRIPTION.cancel();
+        pantry.addSubscription(aSubscription);
+        aSubscription.cancel();
 
         assertFalse(pantry.hasActiveSubscription(A_SUBSCRIPTION_NAME));
     }
@@ -219,8 +221,8 @@ public class PantryTest {
     void givenRenewedSubscriptionName_whenCancellingSubscription_thenActiveSubscriptionIsCancelled() {
         Subscription renewedSubscription = new Subscription(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY, A_PERIOD,
                 AN_EXECUTION_NIGHT);
-        pantry.addSubscription(A_SUBSCRIPTION);
-        A_SUBSCRIPTION.cancel();
+        pantry.addSubscription(aSubscription);
+        aSubscription.cancel();
         pantry.addSubscription(renewedSubscription);
 
         pantry.cancelSubscription(A_SUBSCRIPTION_NAME);
@@ -230,12 +232,12 @@ public class PantryTest {
 
     @Test
     void givenRefusedSubscription_whenCancellingSubscription_thenSubscriptionStaysRefused() {
-        pantry.addSubscription(A_SUBSCRIPTION);
-        A_SUBSCRIPTION.refuse(Subscription.NAME_ALREADY_USED);
+        pantry.addSubscription(aSubscription);
+        aSubscription.refuse(Subscription.NAME_ALREADY_USED);
 
         pantry.cancelSubscription(A_SUBSCRIPTION_NAME);
 
-        assertEquals(SubscriptionStatus.REFUSED, A_SUBSCRIPTION.getStatus());
+        assertEquals(SubscriptionStatus.REFUSED, aSubscription.getStatus());
     }
 
     @Test
@@ -292,3 +294,93 @@ public class PantryTest {
         assertTrue(snapshot.isEmpty());
     }
 }
+
+/*
+ * @Test void
+ * givenValidSubscription_whenSubscribe_thenAddedSubscriptionIsActive() {
+ * inn.subscribe(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY, A_PERIOD);
+ *
+ * assertEquals(SubscriptionStatus.ACTIVE, addedSubscription().getStatus()); }
+ *
+ * @Test void
+ * givenValidSubscription_whenSubscribe_thenAddedSubscriptionCarriesTheDetails()
+ * { inn.subscribe(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY, A_PERIOD);
+ *
+ * Subscription subscription = addedSubscription();
+ * assertEquals(A_SUBSCRIPTION_NAME, subscription.getName());
+ * assertEquals(A_FOOD_TYPE, subscription.getFoodType());
+ * assertEquals(A_QUANTITY, subscription.getQuantity()); assertEquals(A_PERIOD,
+ * subscription.getPeriod()); }
+ *
+ * @Test void
+ * givenValidSubscription_whenSubscribe_thenFirstDeliveryIsOnePeriodAfterCurrentNight
+ * () { inn.subscribe(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY, A_PERIOD);
+ *
+ * assertEquals(A_NIGHT + A_PERIOD, addedSubscription().getNextDeliveryNight());
+ * }
+ *
+ *
+ *
+ * @Test void
+ * givenValidOrder_whenPlaceOrder_thenOrderIsAddedToPantryAtCurrentNight() {
+ * inn.placeOrder(A_FOOD_TYPE, A_QUANTITY, A_DELIVERY_DELAY);
+ *
+ * verify(pantry).addOrder(A_PROCESSED_ORDER); }
+ *
+ * @Test void
+ * givenNameAlreadyUsed_whenSubscribe_thenAddedSubscriptionIsRefused() {
+ * when(pantry.hasActiveSubscription(A_SUBSCRIPTION_NAME)).thenReturn(true);
+ *
+ * inn.subscribe(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY, A_PERIOD);
+ *
+ * assertEquals(SubscriptionStatus.REFUSED, addedSubscription().getStatus()); }
+ *
+ * @Test void
+ * givenNameAlreadyUsed_whenSubscribe_thenRefusalReasonIsNameAlreadyUsed() {
+ * when(pantry.hasActiveSubscription(A_SUBSCRIPTION_NAME)).thenReturn(true);
+ *
+ * inn.subscribe(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY, A_PERIOD);
+ *
+ * assertEquals(Subscription.NAME_ALREADY_USED,
+ * addedSubscription().getRefusalReason()); }
+ *
+ * @Test void givenInvalidFoodType_whenSubscribe_thenNoSubscriptionIsAdded() {
+ * inn.subscribe(A_SUBSCRIPTION_NAME, FoodType.INVALID, A_QUANTITY, A_PERIOD);
+ *
+ * verify(pantry, never()).addSubscription(any()); }
+ *
+ * @Test void givenNegativeQuantity_whenSubscribe_thenNoSubscriptionIsAdded() {
+ * inn.subscribe(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_NEGATIVE_QUANTITY,
+ * A_PERIOD);
+ *
+ * verify(pantry, never()).addSubscription(any()); }
+ *
+ * @Test void givenNegativePeriod_whenSubscribe_thenNoSubscriptionIsAdded() {
+ * inn.subscribe(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY,
+ * A_NEGATIVE_PERIOD);
+ *
+ * verify(pantry, never()).addSubscription(any()); }
+ *
+ * @Test void givenZeroPeriod_whenSubscribe_thenNoSubscriptionIsAdded() {
+ * inn.subscribe(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY, A_ZERO_PERIOD);
+ *
+ * verify(pantry, never()).addSubscription(any()); }
+ *
+ * @Test void givenInvalidFoodType_whenPlaceOrder_thenOrderIsIgnored() {
+ * inn.placeOrder(FoodType.INVALID, A_QUANTITY, A_DELIVERY_DELAY);
+ *
+ * verify(pantry, never()).addOrder(any()); }
+ *
+ * @Test void givenNegativeQuantity_whenPlaceOrder_thenOrderIsIgnored() {
+ * inn.placeOrder(A_FOOD_TYPE, A_NEGATIVE_QUANTITY, A_DELIVERY_DELAY);
+ *
+ * verify(pantry, never()).addOrder(any()); }
+ *
+ * @Test void givenNegativeDeliveryDelay_whenPlaceOrder_thenOrderIsIgnored() {
+ * inn.placeOrder(A_FOOD_TYPE, A_QUANTITY, A_NEGATIVE_DELIVERY_DELAY);
+ *
+ * verify(pantry, never()).addOrder(any()); } private Subscription
+ * addedSubscription() {
+ * verify(pantry).addSubscription(subscriptionCaptor.capture()); return
+ * subscriptionCaptor.getValue(); }
+ */

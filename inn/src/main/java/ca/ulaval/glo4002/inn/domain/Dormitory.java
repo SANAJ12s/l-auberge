@@ -11,9 +11,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.RefusalReason;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.ReservedAtNight;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.StayDuration;
 
 public class Dormitory {
 
@@ -89,9 +87,9 @@ public class Dormitory {
 
         traveller.addStay(new Stay(
                 status,
-                new ReservedAtNight(currentNight),
+                currentNight,
                 roomPackage,
-                new StayDuration(stayDuration),
+                stayDuration,
                 roomNumber,
                 refusalReason));
     }

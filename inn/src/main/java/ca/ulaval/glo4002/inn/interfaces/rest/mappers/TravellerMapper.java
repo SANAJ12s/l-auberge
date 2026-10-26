@@ -26,9 +26,9 @@ public class TravellerMapper {
     public TravellerResponse toResponse(Traveller traveller) {
         return new TravellerResponse(
                 traveller.getExistanceNumber().value(),
-                traveller.getTravellerName().value(),
+                traveller.getTravellerName(),
                 traveller.getSpecies().toString(),
-                traveller.getTravellerMassKg().massKg(),
+                traveller.getTravellerMassKg(),
                 traveller.getHomeDimension().toString(),
                 traveller.getStays()
                         .stream()

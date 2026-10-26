@@ -27,7 +27,7 @@ public class Inn {
     private LastNightSummary lastNightSummary;
     private final LastNightSummarySnapshotter lastNightSummarySnapshotter;
 
-    public Inn(int currentNight, Pantry pantry, Rooms rooms, RejectedRooms rejectedRooms, Travellers travellers,
+    public Inn(int currentNight, Pantry pantry, Travellers travellers,
             LastNightSummarySnapshotter lastNightSummarySnapshotter) {
         this.currentNight = currentNight;
         this.pantry = pantry;
@@ -39,7 +39,7 @@ public class Inn {
         this.currentNight = 0;
         this.pantry = new Pantry();
         this.travellers = new Travellers();
-        this.lastNightSummarySnapshotter = new LastNightSummarySnapshotter(pantry, departures, currentNight);
+        this.lastNightSummarySnapshotter = new LastNightSummarySnapshotter(pantry, departures);
     }
 
     public int getCurrentNight() {
@@ -108,7 +108,8 @@ public class Inn {
     }
 
     public void subscribe(String subscriptionName, FoodType foodType, int quantity, int period) {
-        Subscription subscription = new Subscription(subscriptionName, foodType, quantity, period, currentNight);
+        Subscription subscription = new Subscription(subscriptionName, foodType, quantity, period,
+                currentNight);
         pantry.addSubscription(subscription);
     }
 
@@ -135,9 +136,9 @@ public class Inn {
     private Traveller registerTraveller(TravellerInfo travellerInfo) {
         return new Traveller(
                 new ExistenceNumber(travellerInfo.existenceNumber()),
-                new TravellerName(travellerInfo.travellerName()),
+                travellerInfo.travellerName(),
                 Species.fromString(travellerInfo.species()),
-                new TravellerMassKg(travellerInfo.massKg()),
+                travellerInfo.massKg(),
                 HomeDimension.fromString(travellerInfo.homeDimension()));
     }
 }

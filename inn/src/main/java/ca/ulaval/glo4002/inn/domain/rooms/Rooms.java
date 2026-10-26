@@ -43,7 +43,7 @@ public class Rooms extends HashMap<RoomNumber, Room> {
                 .stream()
                 .filter(room -> room.isSuitableFor(species))
                 .filter(Room::hasFreePlace)
-                .min(Comparator.comparingInt((Room room) -> room.getRoomFreeSpaces().roomFreeSpaces())
+                .min(Comparator.comparingInt(Room::getRoomFreeSpaces)
                         .thenComparingInt(room -> room.getRoomNumber().roomNumber()))
                 .orElse(null);
     }

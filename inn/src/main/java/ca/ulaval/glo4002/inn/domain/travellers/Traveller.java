@@ -13,18 +13,18 @@ import ca.ulaval.glo4002.inn.domain.travellers.stays.*;
 public class Traveller {
 
     private ExistenceNumber existenceNumber;
-    private TravellerName travellerName;
+    private String travellerName;
     private Species species;
-    private TravellerMassKg travellerMassKg;
+    private int travellerMassKg;
     private HomeDimension homeDimension;
     private Stays stays;
     private Departure departure;
 
     public Traveller(
             ExistenceNumber existenceNumber,
-            TravellerName travellerName,
+            String travellerName,
             Species species,
-            TravellerMassKg travellerMassKg,
+            int travellerMassKg,
             HomeDimension homeDimension) {
         this.existenceNumber = existenceNumber;
         this.travellerName = travellerName;
@@ -37,9 +37,9 @@ public class Traveller {
 
     public Traveller(
             ExistenceNumber existenceNumber,
-            TravellerName travellerName,
+            String travellerName,
             Species species,
-            TravellerMassKg travellerMassKg,
+            int travellerMassKg,
             HomeDimension homeDimension,
             Stays stays) {
         this.existenceNumber = existenceNumber;
@@ -58,7 +58,7 @@ public class Traveller {
         return existenceNumber;
     }
 
-    public TravellerName getTravellerName() {
+    public String getTravellerName() {
         return travellerName;
     }
 
@@ -66,7 +66,7 @@ public class Traveller {
         return species;
     }
 
-    public TravellerMassKg getTravellerMassKg() {
+    public int getTravellerMassKg() {
         return travellerMassKg;
     }
 
@@ -120,7 +120,7 @@ public class Traveller {
     }
 
     public int calculerPortion(int numberOfFoodTypes) {
-        return (int) Math.ceil(Math.ceil((double) travellerMassKg.massKg() / 40) / numberOfFoodTypes);
+        return (int) Math.ceil(Math.ceil((double) travellerMassKg / 40) / numberOfFoodTypes);
     }
 
     public void serveTraveller(Pantry pantry, int night) {
@@ -145,7 +145,7 @@ public class Traveller {
     public void finishStayEarly(int night) {
         Stay stay = findStaySpentAt(night);
         if (stay != null) {
-            boolean stayWasAlreadyCompletingTonight = stay.getLastNight().night() == night;
+            boolean stayWasAlreadyCompletingTonight = stay.getLastNight() == night;
             stay.endStayEarly(night);
             if (!stayWasAlreadyCompletingTonight) {
                 departure = new Departure(existenceNumber, Cause.UNDERFED);

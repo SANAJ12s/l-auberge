@@ -5,13 +5,13 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.function.Executable;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
-import ca.ulaval.glo4002.inn.domain.rooms.RoomCapacity;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
@@ -20,14 +20,11 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundException;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.RefusalReason;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.ReservedAtNight;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.StayDuration;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -36,14 +33,14 @@ class TravellersTest {
     private static final ExistenceNumber UNUSED_EXISTENCE_NUMBER = new ExistenceNumber("EX-6769-P");
     private static final ExistenceNumber ANOTHER_EXISTENCE_NUMBER = new ExistenceNumber("EX-1234-A");
     private static final int A_NIGHT = 5;
-    private static final ReservedAtNight A_RESERVATION_NIGHT = new ReservedAtNight(A_NIGHT - 1);
-    private static final StayDuration A_STAY_DURATION = new StayDuration(3);
+    private static final int A_RESERVATION_NIGHT = A_NIGHT - 1;
+    private static final int A_STAY_DURATION = 3;
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
     private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(1);
-    private static final RoomCapacity A_ROOM_CAPACITY = new RoomCapacity(2);
+    private static final int A_ROOM_CAPACITY = 2;
     private static final Ambiance AN_AMBIANCE = new Ambiance(Atmosphere.HUMID, Gravity.HEAVY, Temperature.COLD);
-    private static final TravellerName A_TRAVELLER_NAME = new TravellerName("Aliqua");
-    private static final TravellerName A_NAME_LATER_IN_ALPHABET = new TravellerName("Zeta");
+    private static final String A_TRAVELLER_NAME = "Aliqua";
+    private static final String A_NAME_LATER_IN_ALPHABET = "Zeta";
     private static final RefusalReason NO_REFUSAL_REASON = null;
     private static final Departures ANY_DEPARTURES = new Departures();
 
@@ -75,12 +72,12 @@ class TravellersTest {
     }
 
     @Test
-    void givenNoSuchTravellerInMap_whenFindTraveller_thenReturnsNull() {
+    void givenNoSuchTraveller_whenFindTraveller_thenThrowsException() {
         travellers.createTraveller(traveller);
 
-        Traveller foundTraveller = travellers.findTraveller(UNUSED_EXISTENCE_NUMBER);
+        Executable findTraveller = () -> travellers.findTraveller(UNUSED_EXISTENCE_NUMBER);
 
-        assertEquals(null, foundTraveller);
+        assertThrows(TravellerNotFoundException.class, findTraveller);
     }
 
     @Test

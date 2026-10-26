@@ -15,15 +15,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class StayTest {
 
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.ROYAL;
-    private static final StayDuration A_STAY_DURATION = new StayDuration(55);
+    private static final int A_STAY_DURATION = 55;
     private static final Piece AN_AMOUNT = new Piece(225);
     private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(1);
     private static final RoomNumber NO_ROOM = null;
-    private static final ReservedAtNight A_RESERVED_AT_NIGHT = new ReservedAtNight(4);
+    private static final int A_RESERVED_AT_NIGHT = 4;
     private static final RefusalReason NO_REFUSAL_REASON = null;
     private static final RefusalReason A_REFUSAL_REASON = RefusalReason.NO_COMPATIBLE_ROOM;
-    private static final int THE_FIRST_NIGHT = A_RESERVED_AT_NIGHT.night() + 1;
-    private static final int THE_LAST_NIGHT = THE_FIRST_NIGHT + A_STAY_DURATION.nights() - 1;
+    private static final int THE_FIRST_NIGHT = A_RESERVED_AT_NIGHT + 1;
+    private static final int THE_LAST_NIGHT = THE_FIRST_NIGHT + A_STAY_DURATION - 1;
     private static final int THE_NIGHT_BEFORE_LAST = THE_LAST_NIGHT - 1;
     private static final int THE_NIGHT_AFTER_LAST = THE_LAST_NIGHT + 1;
 
@@ -52,7 +52,7 @@ class StayTest {
 
     @Test
     void givenBookedStay_whenCheckingItsReservationNight_thenItDoesNotStart() {
-        assertFalse(stay.startsAt(A_RESERVED_AT_NIGHT.night()));
+        assertFalse(stay.startsAt(A_RESERVED_AT_NIGHT));
     }
 
     @Test
