@@ -1,27 +1,22 @@
 package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
-import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
-import ca.ulaval.glo4002.inn.domain.travellers.actions.DemandStayAction;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
+import ca.ulaval.glo4002.inn.domain.travellers.Species;
+import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
+import ca.ulaval.glo4002.inn.domain.travellers.actions.RequestStayAction;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StayRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.travellers.StayResponse;
-import jakarta.inject.Inject;
 
 public class StayMapper {
 
-    private final TravellerMapper travellerMapper;
-
-    @Inject
-    public StayMapper(TravellerMapper travellerMapper) {
-        this.travellerMapper = travellerMapper;
-    }
-
-    public DemandStayAction toAction(StayRequest stayRequest) {
-        Traveller traveller = travellerMapper.toDomain(stayRequest);
+    public RequestStayAction toAction(StayRequest stayRequest) {
+        TravellerInfo travellerInfo = toTravellerInfo(stayRequest);
         RoomPackage roomPackage = RoomPackage.fromString(stayRequest.roomPackage);
         int stayDuration = stayRequest.nights;
-        return new DemandStayAction(traveller, roomPackage, stayDuration);
+        return new RequestStayAction(travellerInfo, roomPackage, stayDuration);
     }
 
     public StayResponse toResponse(Stay stay) {
@@ -29,23 +24,19 @@ public class StayMapper {
                 stay.getStatus() != null
                         ? stay.getStatus().toString()
                         : null,
-                stay.getReservedAtNight() != null
-                        ? stay.getReservedAtNight().night()
-                        : 0,
+                stay.getReservedAtNight(),
                 stay.getRoomPackage() != null
                         ? stay.getRoomPackage().toString()
                         : null,
-                stay.getStayDuration() != null
-                        ? stay.getStayDuration().nights()
-                        : 0,
+                stay.getStayDuration(),
                 stay.getRoomNumber() != null
                         ? stay.getRoomNumber().roomNumber()
                         : null,
                 stay.getFirstNight() != null
-                        ? stay.getFirstNight().night()
+                        ? stay.getFirstNight()
                         : null,
                 stay.getLastNight() != null
-                        ? stay.getLastNight().night()
+                        ? stay.getLastNight()
                         : null,
                 stay.getRefusalReason() != null
                         ? stay.getRefusalReason().toString()
@@ -53,5 +44,14 @@ public class StayMapper {
                 stay.getTotalBilledAmount() != null
                         ? stay.getTotalBilledAmount().getAmount()
                         : 0);
+    }
+
+    private TravellerInfo toTravellerInfo(StayRequest stayRequest) {
+        return new TravellerInfo(
+                new ExistenceNumber(stayRequest.existenceNumber),
+                stayRequest.travellerName,
+                Species.fromString(stayRequest.species),
+                stayRequest.massKg,
+                HomeDimension.fromString(stayRequest.homeDimension));
     }
 }

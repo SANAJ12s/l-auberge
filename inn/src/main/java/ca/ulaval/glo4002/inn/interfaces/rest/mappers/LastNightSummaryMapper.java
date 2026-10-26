@@ -13,7 +13,7 @@ public class LastNightSummaryMapper {
         List<ServingResponse> servings = nightSummary.servings()
                 .stream()
                 .map(serving -> new ServingResponse(
-                        serving.existanceNumber().existanceNumber(),
+                        serving.existenceNumber().value(),
                         serving.foodType().name(),
                         serving.required(),
                         serving.received()))
@@ -22,7 +22,7 @@ public class LastNightSummaryMapper {
         List<DepartureResponse> departures = nightSummary.departures()
                 .stream()
                 .map(departure -> new DepartureResponse(
-                        departure.existanceNumber().existanceNumber(),
+                        departure.existenceNumber().value(),
                         departure.cause().name()))
                 .toList();
 

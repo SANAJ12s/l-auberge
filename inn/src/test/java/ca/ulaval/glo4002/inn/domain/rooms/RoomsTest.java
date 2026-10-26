@@ -20,8 +20,8 @@ class RoomsTest {
     private static final int A_SMALLER_NUMBER = 1;
     private static final int A_BIGGER_NUMBER = 2;
     private static final RoomNumber A_SMALLER_ROOM_NUMBER = new RoomNumber(A_SMALLER_NUMBER);
-    private static final RoomFreeSpaces ONE_FREE_PLACE = new RoomFreeSpaces(1);
-    private static final RoomFreeSpaces TWO_FREE_PLACES = new RoomFreeSpaces(2);
+    private static final int ONE_FREE_PLACE = 1;
+    private static final int TWO_FREE_PLACES = 2;
 
     @Mock
     private Room room;
@@ -163,7 +163,7 @@ class RoomsTest {
         assertNull(chosenRoom);
     }
 
-    private void givenSuitableRoom(Room suitableRoom, RoomFreeSpaces freePlaces) {
+    private void givenSuitableRoom(Room suitableRoom, int freePlaces) {
         when(suitableRoom.isSuitableFor(A_SPECIES)).thenReturn(true);
         when(suitableRoom.hasFreePlace()).thenReturn(true);
         when(suitableRoom.getRoomFreeSpaces()).thenReturn(freePlaces);

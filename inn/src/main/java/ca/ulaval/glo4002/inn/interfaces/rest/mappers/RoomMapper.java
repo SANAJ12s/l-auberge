@@ -51,7 +51,7 @@ public class RoomMapper {
                 Gravity.fromString(gravity),
                 Temperature.fromString(temperature));
 
-        return new Room(new RoomNumber(roomNumber), ambiance, new RoomCapacity(capacity));
+        return new Room(new RoomNumber(roomNumber), ambiance, capacity);
     }
 
     public List<RoomsResponse> toResponse(Rooms rooms) {
@@ -67,10 +67,10 @@ public class RoomMapper {
     private RoomsResponse toResponse(Room room) {
         List<OccupantResponse> occupants = room.getOccupants()
                 .stream()
-                .sorted(Comparator.comparing(occupant -> occupant.existanceNumber().existanceNumber()))
+                .sorted(Comparator.comparing(occupant -> occupant.existenceNumber().value()))
                 .map(occupant -> new OccupantResponse(
-                        occupant.existanceNumber().existanceNumber(),
-                        occupant.travellerName().travellerName()))
+                        occupant.existenceNumber().value(),
+                        occupant.travellerName()))
                 .toList();
 
         return new RoomsResponse(
@@ -78,8 +78,8 @@ public class RoomMapper {
                 room.getAmbiance().atmosphere().toString(),
                 room.getAmbiance().gravity().toString(),
                 room.getAmbiance().temperature().toString(),
-                room.getRoomCapacity().capacity(),
-                room.getRoomFreeSpaces().roomFreeSpaces(),
+                room.getRoomCapacity(),
+                room.getRoomFreeSpaces(),
                 occupants);
     }
 
