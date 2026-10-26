@@ -6,7 +6,7 @@ import java.nio.file.Paths;
 import org.glassfish.hk2.utilities.binding.AbstractBinder;
 
 import ca.ulaval.glo4002.inn.domain.InnRepository;
-import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteInnRepository;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteInnRepositoryFactory;
 
 public class InfrastructureBinder extends AbstractBinder {
 
@@ -26,7 +26,7 @@ public class InfrastructureBinder extends AbstractBinder {
         return switch (persistence) {
             case MEMORY_PERSISTENCE -> new InnRepositoryInMemory();
 
-            case SQLITE_PERSISTENCE -> new SQLiteInnRepository(SQLITE_DATABASE_PATH);
+            case SQLITE_PERSISTENCE -> SQLiteInnRepositoryFactory.create(SQLITE_DATABASE_PATH);
             default -> throw new IllegalArgumentException("Unknown persistence mode: " + persistence);
         };
     }
