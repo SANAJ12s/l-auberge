@@ -23,7 +23,7 @@ import static org.mockito.Mockito.*;
 class DimensionEntryRulesServiceTest {
 
     private static final Dimension A_DIMENSION = Dimension.SALARIA;
-    private static final Lanes SOME_RULES = new Lanes(new ArrayList<>());
+    private static final Lanes SOME_RULES = new Lanes();
 
     @Mock
     private DimensionEntryRules dimensionEntryRules;
