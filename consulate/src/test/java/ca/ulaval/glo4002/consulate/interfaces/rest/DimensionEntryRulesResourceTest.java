@@ -31,13 +31,7 @@ class DimensionEntryRulesResourceTest {
     private static final EntryRulesRequest AN_ENTRY_RULES_REQUEST =
             new EntryRulesRequest(List.of());
 
-    private static final Lanes CORRESPONDING_LANES =
-            new Lanes(new ArrayList<>(List.of(
-                    new Lane(
-                            LaneEntryType.PORTAL,
-                            new EntryRules(4, new BigDecimal("500.00"))
-                    )
-            )));
+    private static final Lanes CORRESPONDING_LANES = new Lanes();
 
     @Mock
     private DimensionEntryRulesService service;

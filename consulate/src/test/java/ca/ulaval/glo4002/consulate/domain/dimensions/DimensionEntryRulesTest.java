@@ -145,6 +145,6 @@ class DimensionEntryRulesTest {
         EntryRules entryRules = new EntryRules(quota, new BigDecimal(fee));
         Lane lane = new Lane(LaneEntryType.PORTAL, entryRules);
 
-        return new Lanes(new ArrayList<>(List.of(lane)));
+        return new Lanes();
     }
 }
