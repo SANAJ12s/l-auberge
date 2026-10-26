@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 public class EntryRulesRequest {
 
     private int entryQuota;
-    private BigDecimal crossingFee;
+    private float crossingFee;
 
     public EntryRulesRequest() {
     }
@@ -18,7 +18,7 @@ public class EntryRulesRequest {
         this.entryQuota = entryQuota;
     }
 
-    public BigDecimal getCrossingFee() {
+    public float getCrossingFee() {
         return crossingFee;
     }
 
