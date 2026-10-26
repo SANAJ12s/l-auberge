@@ -57,7 +57,7 @@ public class StayMapper {
                         ? stay.getRefusalReason().toString()
                         : null,
                 stay.getTotalBilledAmount() != null
-                        ? stay.getTotalBilledAmount().getAmount()
+                        ? stay.getTotalBilledAmount().toFloat()
                         : 0);
     }
 }

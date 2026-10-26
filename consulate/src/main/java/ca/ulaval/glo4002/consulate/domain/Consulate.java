@@ -26,7 +26,7 @@ public class Consulate {
         this.dimensionEntryRules = new DimensionEntryRules();
 
         this.currentHearing = 0;
-        this.lastReadNight = -1; // currentNight 0
+        this.lastReadNight = 0;
     }
 
     public void addNightLog(NightLog nightLog) {
@@ -113,14 +113,14 @@ public class Consulate {
             return;
         }
 
-        BigDecimal individualFee = feeToPayPerTraveller(rules.getCrossingFee(), chosenPassengers.size());
+        Piece individualFee = feeToPayPerTraveller(rules.getCrossingFee(), chosenPassengers.size());
 
         chosenPassengers.forEach(passageFile -> passageFile
                 .markAsBoarded(currentHearing, individualFee));
     }
 
-    private BigDecimal feeToPayPerTraveller(BigDecimal dimensionOpeningFee, int boardedCount) {
-        return dimensionOpeningFee.divide(BigDecimal.valueOf(boardedCount), 2, RoundingMode.HALF_EVEN);
+    private Piece feeToPayPerTraveller(Piece dimensionOpeningFee, int boardedCount) {
+        return dimensionOpeningFee.divide(boardedCount);
     }
 
     public void submitEntryRules(Dimension dimension, EntryRules rules) {

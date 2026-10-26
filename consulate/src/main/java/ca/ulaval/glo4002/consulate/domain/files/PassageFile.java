@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.consulate.domain.files;
 
 import java.math.BigDecimal;
 
+import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
 
 public class PassageFile implements Comparable<PassageFile> {
@@ -14,7 +15,7 @@ public class PassageFile implements Comparable<PassageFile> {
 
     private FileStatus status;
     private Integer boardedAtHearing;
-    private BigDecimal feePaid;
+    private Piece feePaid;
 
     public PassageFile(String existenceNumber, int visit, Dimension dimension, int massKg, int openedAtHearing) {
         this.existenceNumber = existenceNumber;
@@ -41,7 +42,7 @@ public class PassageFile implements Comparable<PassageFile> {
         }
     }
 
-    public void markAsBoarded(int hearing, BigDecimal fee) {
+    public void markAsBoarded(int hearing, Piece fee) {
         if (status != FileStatus.TO_BOARD) {
             return;
         }
@@ -74,7 +75,7 @@ public class PassageFile implements Comparable<PassageFile> {
         return boardedAtHearing;
     }
 
-    public BigDecimal getFeePaid() {
+    public Piece getFeePaid() {
         return feePaid;
     }
 

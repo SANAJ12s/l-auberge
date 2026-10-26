@@ -1,14 +1,14 @@
 package ca.ulaval.glo4002.consulate.domain.dimensions;
 
-import java.math.BigDecimal;
+import ca.ulaval.glo4002.consulate.domain.Piece;
 import java.util.Objects;
 
 public final class EntryRules {
 
     private final int entryQuota;
-    private final BigDecimal crossingFee;
+    private final Piece crossingFee;
 
-    public EntryRules(int entryQuota, BigDecimal crossingFee) {
+    public EntryRules(int entryQuota, Piece crossingFee) {
         this.entryQuota = entryQuota;
         this.crossingFee = Objects.requireNonNull(crossingFee);
     }
@@ -17,7 +17,7 @@ public final class EntryRules {
         return entryQuota;
     }
 
-    public BigDecimal getCrossingFee() {
+    public Piece getCrossingFee() {
         return crossingFee;
     }
 }

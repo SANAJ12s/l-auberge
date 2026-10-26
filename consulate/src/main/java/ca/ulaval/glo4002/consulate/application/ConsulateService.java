@@ -12,6 +12,7 @@ public class ConsulateService {
 
     private ConsulateRepository repository;
 
+
     @Inject
     public ConsulateService(ConsulateRepository repository) {
         this.repository = repository;
@@ -26,6 +27,9 @@ public class ConsulateService {
         // throw new NightOutOfOrderException(lastNightRecieved,
         // newNightLog.getNight());
         // }
+
+
+
         consulate.addNightLog(newNightLog);
         repository.save(consulate);
     }

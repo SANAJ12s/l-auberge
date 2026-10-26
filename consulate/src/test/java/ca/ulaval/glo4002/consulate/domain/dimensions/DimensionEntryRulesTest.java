@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.consulate.domain.dimensions;
 
 import java.math.BigDecimal;
 
+import ca.ulaval.glo4002.consulate.domain.Piece;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -137,9 +138,8 @@ class DimensionEntryRulesTest {
 
         assertSame(rules, dimensionEntryRules.getEffectiveRules(SALARIA));
     }
-
     private EntryRules createRules(int quota, String fee) {
-        return new EntryRules(quota, new BigDecimal(fee));
+        return new EntryRules(quota, new Piece(new BigDecimal(fee)));
     }
 
     // givenSubmittedRules_WhenGettingBeforeHearing…, givenMultipleSubmissions… et

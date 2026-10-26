@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.consulate.interfaces.rest;
 
 import java.math.BigDecimal;
 
+import ca.ulaval.glo4002.consulate.domain.Piece;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -27,7 +28,7 @@ class DimensionEntryRulesResourceTest {
 
     private static final Dimension SALARIA = Dimension.SALARIA;
     private static final int QUOTA = 4;
-    private static final BigDecimal FEE = new BigDecimal("500.00");
+    private static final Piece FEE = new Piece(new BigDecimal("500.00"));
     private static final EntryRules ENTRY_RULES = new EntryRules(QUOTA, FEE);
 
     @Mock
@@ -102,7 +103,7 @@ class DimensionEntryRulesResourceTest {
         return new NoEntryRulesExceptionMapper().toResponse(exception);
     }
 
-    private EntryRulesRequest createRequest(int quota, BigDecimal fee) {
+    private EntryRulesRequest createRequest(int quota, Piece fee) {
         EntryRulesRequest request = new EntryRulesRequest();
         request.setEntryQuota(quota);
         request.setCrossingFee(fee);
