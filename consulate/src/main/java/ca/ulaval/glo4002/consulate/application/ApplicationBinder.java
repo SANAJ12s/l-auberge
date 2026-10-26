@@ -10,6 +10,8 @@ public class ApplicationBinder extends AbstractBinder {
 
     @Override
     protected void configure() {
+        bindAsContract(DimensionEntryRulesService.class);
+        bindAsContract(DimensionEntryRules.class);
         bind(ConsulateService.class)
                 .to(ConsulateService.class)
                 .in(Singleton.class);

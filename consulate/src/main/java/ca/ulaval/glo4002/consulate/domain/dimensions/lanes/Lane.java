@@ -1,6 +1,7 @@
 package ca.ulaval.glo4002.consulate.domain.dimensions.lanes;
 
 public class Lane {
+
     private LaneEntryType laneEntryType;
     private LaneStatus laneStatus;
     private EntryRules entryRules;

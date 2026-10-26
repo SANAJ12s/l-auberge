@@ -1,12 +1,12 @@
 package ca.ulaval.glo4002.consulate.interfaces;
 
-import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.*;
 import org.glassfish.hk2.utilities.binding.AbstractBinder;
 
 import ca.ulaval.glo4002.consulate.interfaces.rest.DimensionEntryRulesResource;
 import ca.ulaval.glo4002.consulate.interfaces.rest.HearingResource;
 import ca.ulaval.glo4002.consulate.interfaces.rest.NightLogsResource;
 import ca.ulaval.glo4002.consulate.interfaces.rest.PassageFilesResource;
+import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.*;
 
 public class InterfacesBinder extends AbstractBinder {
 

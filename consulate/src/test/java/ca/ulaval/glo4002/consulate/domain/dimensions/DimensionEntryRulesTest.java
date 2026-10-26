@@ -1,15 +1,15 @@
 package ca.ulaval.glo4002.consulate.domain.dimensions;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -145,6 +145,8 @@ class DimensionEntryRulesTest {
         EntryRules entryRules = new EntryRules(quota, new BigDecimal(fee));
         Lane lane = new Lane(LaneEntryType.PORTAL, entryRules);
 
-        return new Lanes();
+        Lanes lanes = new Lanes();
+        lanes.putLanes(List.of(lane));
+        return lanes;
     }
 }

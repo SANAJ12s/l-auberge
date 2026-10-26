@@ -2,13 +2,14 @@ package ca.ulaval.glo4002.consulate.application.dimensions;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
+import jakarta.inject.Inject;
 
 public class DimensionEntryRulesService {
 
     private final DimensionEntryRules dimensionEntryRules;
 
+    @Inject
     public DimensionEntryRulesService(
             DimensionEntryRules dimensionEntryRules) {
         this.dimensionEntryRules = dimensionEntryRules;

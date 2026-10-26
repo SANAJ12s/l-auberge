@@ -1,10 +1,5 @@
 package ca.ulaval.glo4002.consulate.application.dimensions;
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
-
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -13,8 +8,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.NoEntryRulesException;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
