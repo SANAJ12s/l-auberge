@@ -5,6 +5,7 @@ import ca.ulaval.glo4002.consulate.domain.ConsulateRepository;
 import ca.ulaval.glo4002.consulate.domain.ConsulateStatus;
 import ca.ulaval.glo4002.consulate.domain.NightLog;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
+import ca.ulaval.glo4002.consulate.domain.hearing.HearingReport;
 import jakarta.inject.Inject;
 
 public class ConsulateService {
@@ -49,6 +50,11 @@ public class ConsulateService {
     public ConsulateStatus getStatus() {
         Consulate consulate = repository.getConsulate();
         return consulate.getStatus();
+    }
+
+    public HearingReport getLastHearingReport() {
+        Consulate consulate = repository.getConsulate();
+        return consulate.getLastHearingReport();
     }
 
 }

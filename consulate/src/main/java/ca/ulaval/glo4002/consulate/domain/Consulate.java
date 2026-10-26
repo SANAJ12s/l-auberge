@@ -4,6 +4,8 @@ import java.util.Comparator;
 
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
+import ca.ulaval.glo4002.consulate.domain.hearing.HearingReport;
+import ca.ulaval.glo4002.consulate.domain.hearing.NoHearingHeldException;
 
 public class Consulate {
 
@@ -11,6 +13,7 @@ public class Consulate {
     private final PassageFiles passageFiles;
     private int currentHearing;
     private int lastReadNight;
+    private HearingReport lastHearingReport;
 
     public Consulate() {
         this.nightLogs = new NightLogs();
@@ -18,6 +21,7 @@ public class Consulate {
 
         this.currentHearing = 0;
         this.lastReadNight = -1; // currentNight 0
+        this.lastHearingReport = null;
     }
 
     public void addNightLog(NightLog nightLog) {
@@ -90,5 +94,12 @@ public class Consulate {
                 .orElse(0);
 
         return new ConsulateStatus(currentHearing, lastReceivedNight, lastReadNight);
+    }
+
+    public HearingReport getLastHearingReport() {
+        if (lastHearingReport == null) {
+            throw new NoHearingHeldException();
+        }
+        return lastHearingReport;
     }
 }
