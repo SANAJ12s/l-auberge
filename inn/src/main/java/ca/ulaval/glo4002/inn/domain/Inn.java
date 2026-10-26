@@ -114,6 +114,10 @@ public class Inn {
         return rejectedRooms;
     }
 
+    public Travellers getTravellers() {
+        return travellers;
+    }
+
     public Traveller getTraveller(ExistanceNumber existanceNumber) {
         Traveller traveller = travellers.findTraveller(existanceNumber);
         if (traveller == null) {
