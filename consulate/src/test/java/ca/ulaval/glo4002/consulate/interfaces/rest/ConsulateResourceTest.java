@@ -21,8 +21,8 @@ class ConsulateResourceTest {
     private static final int A_CURRENT_HEARING = 3;
     private static final int A_LAST_RECEIVED_NIGHT = 12;
     private static final int A_LAST_READ_NIGHT = 7;
-    private static final ConsulateStatus A_STATUS =
-            new ConsulateStatus(A_CURRENT_HEARING, A_LAST_RECEIVED_NIGHT, A_LAST_READ_NIGHT);
+    private static final ConsulateStatus A_STATUS = new ConsulateStatus(A_CURRENT_HEARING, A_LAST_RECEIVED_NIGHT,
+            A_LAST_READ_NIGHT);
 
     @Mock
     private ConsulateService consulateService;
