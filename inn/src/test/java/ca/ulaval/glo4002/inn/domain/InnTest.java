@@ -47,7 +47,7 @@ class InnTest {
     private static final int A_PERIOD = 4;
     private static final int AN_EXECUTION_NIGHT = 1;
     private static final ProcessedOrder A_PROCESSED_ORDER = new ProcessedOrder(A_FOOD_TYPE, A_QUANTITY,
-            A_NIGHT, A_NIGHT + A_DELIVERY_DELAY);;
+            A_NIGHT, A_NIGHT + A_DELIVERY_DELAY);
     private static final List<ProcessedOrder> A_PROCESSED_ORDER_LIST = List.of(A_PROCESSED_ORDER, A_PROCESSED_ORDER);
     private static final Subscription A_SUBSCRIPTION = new Subscription(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY,
             A_PERIOD, AN_EXECUTION_NIGHT);
@@ -63,13 +63,10 @@ class InnTest {
     private static final int ZERO_NIGHTS = 0;
 
     private FrontDesk frontDesk;
-    @InjectMocks
     private Inn inn;
 
     @Mock
     private Pantry pantry;
-    @Mock
-    private Rooms rooms;
     @Mock
     private Travellers travellers;
     @Mock
@@ -93,7 +90,7 @@ class InnTest {
     void givenNewInn_whenGetNight_thenNightNumber0() {
         Inn newInn = new Inn();
 
-        assertEquals(new Night().getNightNumber(), newInn.getCurrentNight());
+        assertEquals(FIRST_NIGHT, newInn.getCurrentNight());
     }
 
     @Test
