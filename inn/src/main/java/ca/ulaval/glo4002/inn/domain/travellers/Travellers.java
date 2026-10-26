@@ -17,7 +17,7 @@ public class Travellers extends HashMap<ExistenceNumber, Traveller> {
         Traveller traveller = get(existenceNumber);
 
         if (traveller == null) {
-            throw new TravellerNotFoundException(existenceNumber.toString());
+            throw new TravellerNotFoundException(existenceNumber.value());
         }
 
         return traveller;
@@ -27,15 +27,22 @@ public class Travellers extends HashMap<ExistenceNumber, Traveller> {
         this.put(traveller.getExistanceNumber(), traveller);
     }
 
-    public Traveller findOrCreateTraveller(Traveller traveller) {
-        if (!this.containsKey(traveller.getExistanceNumber())) {
-            createTraveller(traveller);
+    public Traveller findOrCreateTraveller(TravellerInfo travellerInfo) {
+        ExistenceNumber existenceNumber = travellerInfo.existenceNumber();
+
+        if (!containsKey(existenceNumber)) {
+            put(existenceNumber, new Traveller(
+                    existenceNumber,
+                    travellerInfo.travellerName(),
+                    travellerInfo.species(),
+                    travellerInfo.massKg(),
+                    travellerInfo.homeDimension()));
         }
 
-        return findTraveller(traveller.getExistanceNumber());
+        return get(existenceNumber);
     }
 
-    public void welcomeWaitingTravellers(int night, Departures departures) {
+    public void checkinWaitingTravellers(int night, Departures departures) {
         departures.clear();
         for (Traveller traveller : values()) {
             traveller.resetDeparture();

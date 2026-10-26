@@ -47,14 +47,13 @@ public class Inn {
     }
 
     public int executeNight() {
-        lastNightSummary = snapshotLastNightSummary();
         currentNight++;
 
-        for (Action action : frontDesk.actionsToExecute()) {
-            action.execute(this);
-        }
-
+        executePendingActions();
         processConsequences();
+
+        lastNightSummary = snapshotLastNightSummary();
+
         return currentNight;
     }
 
@@ -62,8 +61,14 @@ public class Inn {
         return lastNightSummarySnapshotter.snapshotLastNightSummary(currentNight);
     }
 
+    private void executePendingActions() {
+        for (Action action : frontDesk.actionsToExecute()) {
+            action.execute(this);
+        }
+    }
+
     private void processConsequences() {
-        travellers.welcomeWaitingTravellers(currentNight, departures);
+        travellers.checkinWaitingTravellers(currentNight, departures);
         pantry.stockDeliveries(currentNight);
         pantry.discardExpired(currentNight);
         travellers.serveOccupants(pantry, currentNight);
@@ -128,17 +133,8 @@ public class Inn {
     }
 
     public void requestAStay(TravellerInfo travellerInfo, RoomPackage roomPackage, int stayDuration) {
-        Traveller traveller = registerTraveller(travellerInfo);
+        Traveller traveller = travellers.findOrCreateTraveller(travellerInfo);
 
         dormitory.requestAStay(currentNight, traveller, roomPackage, stayDuration);
-    }
-
-    private Traveller registerTraveller(TravellerInfo travellerInfo) {
-        return new Traveller(
-                new ExistenceNumber(travellerInfo.existenceNumber()),
-                travellerInfo.travellerName(),
-                Species.fromString(travellerInfo.species()),
-                travellerInfo.massKg(),
-                HomeDimension.fromString(travellerInfo.homeDimension()));
     }
 }

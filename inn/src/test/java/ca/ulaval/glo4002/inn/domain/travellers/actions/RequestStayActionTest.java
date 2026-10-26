@@ -7,6 +7,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
@@ -18,8 +19,8 @@ class RequestStayActionTest {
 
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
     private static final int A_NUMBER_OF_NIGHTS = 3;
-    private static final TravellerInfo TRAVELLER_INFO = new TravellerInfo("EX-01", "Bob", Species.ONDIN.toString(), 100,
-            HomeDimension.BOUCANIA.toString());
+    private static final TravellerInfo TRAVELLER_INFO = new TravellerInfo(new ExistenceNumber("EX-01"), "Bob",
+            Species.ONDIN, 100, HomeDimension.BOUCANIA);
 
     @Mock
     private Inn inn;

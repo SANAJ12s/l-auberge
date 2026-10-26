@@ -43,7 +43,12 @@ class StayResourceTest {
             A_NUMBER_OF_NIGHTS);
 
     private static final RequestStayAction A_DEMAND_STAY_ACTION = new RequestStayAction(
-            new TravellerInfo(AN_EXISTANCE_NUMBER, A_TRAVELLER_NAME, A_SPECIES, A_MASS, A_HOME_DIMENSION),
+            new TravellerInfo(
+                    new ExistenceNumber(AN_EXISTANCE_NUMBER),
+                    A_TRAVELLER_NAME,
+                    Species.fromString(A_SPECIES),
+                    A_MASS,
+                    HomeDimension.fromString(A_HOME_DIMENSION)),
             RoomPackage.fromString(A_ROOM_PACKAGE),
             A_NUMBER_OF_NIGHTS);
 

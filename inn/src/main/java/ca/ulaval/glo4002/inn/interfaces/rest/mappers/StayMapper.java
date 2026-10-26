@@ -1,24 +1,19 @@
 package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
+import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.RequestStayAction;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StayRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.travellers.StayResponse;
-import jakarta.inject.Inject;
 
 public class StayMapper {
 
-    private final TravellerMapper travellerMapper;
-
-    @Inject
-    public StayMapper(TravellerMapper travellerMapper) {
-        this.travellerMapper = travellerMapper;
-    }
-
     public RequestStayAction toAction(StayRequest stayRequest) {
-        TravellerInfo travellerInfo = travellerMapper.toDomain(stayRequest);
+        TravellerInfo travellerInfo = toTravellerInfo(stayRequest);
         RoomPackage roomPackage = RoomPackage.fromString(stayRequest.roomPackage);
         int stayDuration = stayRequest.nights;
         return new RequestStayAction(travellerInfo, roomPackage, stayDuration);
@@ -49,5 +44,14 @@ public class StayMapper {
                 stay.getTotalBilledAmount() != null
                         ? stay.getTotalBilledAmount().getAmount()
                         : 0);
+    }
+
+    private TravellerInfo toTravellerInfo(StayRequest stayRequest) {
+        return new TravellerInfo(
+                new ExistenceNumber(stayRequest.existenceNumber),
+                stayRequest.travellerName,
+                Species.fromString(stayRequest.species),
+                stayRequest.massKg,
+                HomeDimension.fromString(stayRequest.homeDimension));
     }
 }

@@ -32,6 +32,7 @@ class TravellersTest {
 
     private static final ExistenceNumber UNUSED_EXISTENCE_NUMBER = new ExistenceNumber("EX-6769-P");
     private static final ExistenceNumber ANOTHER_EXISTENCE_NUMBER = new ExistenceNumber("EX-1234-A");
+    private static final ExistenceNumber AN_EXISTENCE_NUMBER = new ExistenceNumber("EX-4417-Q");
     private static final int A_NIGHT = 5;
     private static final int A_RESERVATION_NIGHT = A_NIGHT - 1;
     private static final int A_STAY_DURATION = 3;
@@ -41,6 +42,8 @@ class TravellersTest {
     private static final Ambiance AN_AMBIANCE = new Ambiance(Atmosphere.HUMID, Gravity.HEAVY, Temperature.COLD);
     private static final String A_TRAVELLER_NAME = "Aliqua";
     private static final String A_NAME_LATER_IN_ALPHABET = "Zeta";
+    private static final TravellerInfo A_TRAVELLER_INFO = new TravellerInfo(AN_EXISTENCE_NUMBER, A_TRAVELLER_NAME,
+            Species.QUIDAM, 100, HomeDimension.SALARIA);
     private static final RefusalReason NO_REFUSAL_REASON = null;
     private static final Departures ANY_DEPARTURES = new Departures();
 
@@ -81,6 +84,17 @@ class TravellersTest {
     }
 
     @Test
+    void givenNoSuchTraveller_whenFindTraveller_thenMessageNamesTheExistenceNumber() {
+        travellers.createTraveller(traveller);
+        Executable findTraveller = () -> travellers.findTraveller(UNUSED_EXISTENCE_NUMBER);
+
+        TravellerNotFoundException exception = assertThrows(TravellerNotFoundException.class, findTraveller);
+
+        assertEquals("traveller with existence number " + UNUSED_EXISTENCE_NUMBER.value() + " not found",
+                exception.getMessage());
+    }
+
+    @Test
     void givenTravellerInMap_whenFindTraveller_thenReturnsTraveller() {
         travellers.createTraveller(traveller);
 
@@ -90,28 +104,32 @@ class TravellersTest {
     }
 
     @Test
-    void givenNoSuchTravellerInMap_whenFindOrCreateTraveller_thenGetsAddedToMap() {
-        travellers.findOrCreateTraveller(traveller);
-
-        Traveller travellerFound = travellers.findTraveller(existenceNumber);
-
-        assertEquals(traveller, travellerFound);
-    }
-
-    @Test
-    void givenNoSuchTravellerInMap_whenFindOrCreateTraveller_thenReturnsTraveller() {
-        Traveller travellerFound = travellers.findOrCreateTraveller(traveller);
-
-        assertEquals(traveller, travellerFound);
-    }
-
-    @Test
-    void givenTravellerInMap_whenFindOrCreateTraveller_thenReturnsTraveller() {
+    void givenNoSuchTraveller_whenFindOrCreateTraveller_thenTravellerIsCreatedWithTheExistenceNumber() {
         travellers.createTraveller(traveller);
 
-        Traveller travellerFound = travellers.findOrCreateTraveller(traveller);
+        Traveller createdTraveller = travellers.findOrCreateTraveller(A_TRAVELLER_INFO);
 
-        assertEquals(traveller, travellerFound);
+        assertEquals(AN_EXISTENCE_NUMBER, createdTraveller.getExistanceNumber());
+    }
+
+    @Test
+    void givenNoSuchTraveller_whenFindOrCreateTraveller_thenTravellerCanBeFoundAfterwards() {
+        travellers.createTraveller(traveller);
+        Traveller createdTraveller = travellers.findOrCreateTraveller(A_TRAVELLER_INFO);
+
+        Traveller travellerFound = travellers.findTraveller(AN_EXISTENCE_NUMBER);
+
+        assertSame(createdTraveller, travellerFound);
+    }
+
+    @Test
+    void givenTravellerWithThatExistenceNumber_whenFindOrCreateTraveller_thenExistingTravellerIsReturned() {
+        travellers.createTraveller(traveller);
+        Traveller existingTraveller = travellers.findOrCreateTraveller(A_TRAVELLER_INFO);
+
+        Traveller travellerFound = travellers.findOrCreateTraveller(A_TRAVELLER_INFO);
+
+        assertSame(existingTraveller, travellerFound);
     }
 
     @Test
@@ -120,7 +138,7 @@ class TravellersTest {
         when(traveller.findStayStartingAt(A_NIGHT)).thenReturn(stay);
         travellers.createTraveller(traveller);
 
-        travellers.welcomeWaitingTravellers(A_NIGHT, ANY_DEPARTURES);
+        travellers.checkinWaitingTravellers(A_NIGHT, ANY_DEPARTURES);
 
         assertEquals(Status.ACTIVE, stay.getStatus());
     }

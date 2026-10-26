@@ -16,6 +16,12 @@ import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
+import ca.ulaval.glo4002.inn.domain.travellers.Species;
+import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
+import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
 
@@ -49,6 +55,10 @@ class InnTest {
     private static final Servings ANY_SERVINGS = new Servings();
     private static final LastNightSummary A_SUMMARY = new LastNightSummary(FIRST_NIGHT, ANY_SERVINGS,
             new Departures());
+    private static final TravellerInfo A_TRAVELLER_INFO = new TravellerInfo(new ExistenceNumber("EX-4417-Q"), "Aliqua",
+            Species.QUIDAM, 100, HomeDimension.SALARIA);
+    private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
+    private static final int A_NUMBER_OF_NIGHTS = 3;
 
     private FrontDesk frontDesk;
     @InjectMocks
@@ -66,6 +76,8 @@ class InnTest {
     private Action anotherAction;
     @Mock
     private LastNightSummarySnapshotter snapshotter;
+    @Mock
+    private Traveller knownTraveller;
 
     @BeforeEach
     void setUp() {
@@ -136,19 +148,37 @@ class InnTest {
         inn.executeNight();
 
         verify(anAction).execute(inn);
-        verify(travellers).welcomeWaitingTravellers(eq(THE_NEXT_NIGHT), any(Departures.class));
+        verify(travellers).checkinWaitingTravellers(eq(THE_NEXT_NIGHT), any(Departures.class));
     }
 
     @Test
     void whenExecuteNight_thenConsequencesAreProcessedInOrder() {
         inn.executeNight();
 
-        verify(travellers).welcomeWaitingTravellers(eq(THE_NEXT_NIGHT), any(Departures.class));
+        verify(travellers).checkinWaitingTravellers(eq(THE_NEXT_NIGHT), any(Departures.class));
         verify(pantry).stockDeliveries(THE_NEXT_NIGHT);
         verify(pantry).discardExpired(THE_NEXT_NIGHT);
         verify(travellers).serveOccupants(pantry, THE_NEXT_NIGHT);
         verify(travellers).checkoutOccupants(eq(THE_NEXT_NIGHT), any(Rooms.class), any(Departures.class));
         verify(travellers).billOccupants(THE_NEXT_NIGHT);
+    }
+
+    @Test
+    void whenExecuteNight_thenLastNightSummaryIsSnapshotAfterTheConsequences() {
+        inn.executeNight();
+
+        InOrder inOrder = inOrder(travellers, snapshotter);
+        inOrder.verify(travellers).billOccupants(THE_NEXT_NIGHT);
+        inOrder.verify(snapshotter).snapshotLastNightSummary(THE_NEXT_NIGHT);
+    }
+
+    @Test
+    void whenExecuteNight_thenLastNightSummaryIsTheOneOfTheExecutedNight() {
+        when(snapshotter.snapshotLastNightSummary(THE_NEXT_NIGHT)).thenReturn(A_SUMMARY);
+
+        inn.executeNight();
+
+        assertEquals(A_SUMMARY, inn.getLastNightSummary());
     }
 
     @Test
@@ -206,4 +236,21 @@ class InnTest {
         verify(pantry).cancelSubscription(A_SUBSCRIPTION_NAME);
     }
 
+    @Test
+    void whenRequestAStay_thenTravellerIsRegisteredFromTheTravellerInfo() {
+        when(travellers.findOrCreateTraveller(A_TRAVELLER_INFO)).thenReturn(knownTraveller);
+
+        inn.requestAStay(A_TRAVELLER_INFO, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+
+        verify(travellers).findOrCreateTraveller(A_TRAVELLER_INFO);
+    }
+
+    @Test
+    void whenRequestAStay_thenStayIsGivenToTheRegisteredTraveller() {
+        when(travellers.findOrCreateTraveller(A_TRAVELLER_INFO)).thenReturn(knownTraveller);
+
+        inn.requestAStay(A_TRAVELLER_INFO, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+
+        verify(knownTraveller).addStay(any());
+    }
 }
