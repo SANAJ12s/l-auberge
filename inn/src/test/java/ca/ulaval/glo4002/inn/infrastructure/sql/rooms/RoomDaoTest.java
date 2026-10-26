@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.inn.infrastructure.sql.rooms;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,12 +36,12 @@ class RoomDaoTest {
     }
 
     @Test
-    void givenInsertedRooms_whenFindAll_thenReturnsThemOrderedByRoomNumber() {
+    void givenInsertedRooms_whenFindAll_thenReturnsThemAll() {
         dao.insertAll(List.of(ROOM_12, ROOM_3));
 
         List<RoomRow> rows = dao.findAll();
 
-        assertEquals(List.of(ROOM_3, ROOM_12), rows);
+        assertEquals(Set.of(ROOM_12, ROOM_3), Set.copyOf(rows));
     }
 
     @Test

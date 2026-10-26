@@ -80,14 +80,14 @@ class RoomsMapperTest {
     }
 
     @Test
-    void givenRoomsInAnyOrder_whenToRoomRows_thenReturnsOneRowPerRoomOrderedByRoomNumber() {
+    void givenRooms_whenToRoomRows_thenReturnsOneRowPerRoom() {
         Rooms rooms = new Rooms();
         rooms.configure(new Room(ROOM_NUMBER_12, ROOM_12_AMBIANCE, ROOM_12_CAPACITY));
         rooms.configure(new Room(ROOM_NUMBER_3, ROOM_3_AMBIANCE, ROOM_3_CAPACITY));
 
         List<RoomRow> rows = mapper.toRoomRows(rooms);
 
-        assertEquals(List.of(ROOM_3_ROW, ROOM_12_ROW), rows);
+        assertEquals(Set.of(ROOM_12_ROW, ROOM_3_ROW), Set.copyOf(rows));
     }
 
     @Test
@@ -103,7 +103,7 @@ class RoomsMapperTest {
 
         List<OccupantRow> rows = mapper.toOccupantRows(rooms);
 
-        assertEquals(List.of(AN_OCCUPANT_ROW_OF_ROOM_3, AN_OCCUPANT_ROW_OF_ROOM_12, ANOTHER_OCCUPANT_ROW_OF_ROOM_12),
-                rows);
+        assertEquals(Set.of(AN_OCCUPANT_ROW_OF_ROOM_12, ANOTHER_OCCUPANT_ROW_OF_ROOM_12, AN_OCCUPANT_ROW_OF_ROOM_3),
+                Set.copyOf(rows));
     }
 }

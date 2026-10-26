@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.inn.infrastructure.sql.pantry;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,12 +36,12 @@ class FoodReserveDaoTest {
     }
 
     @Test
-    void givenInsertedReserves_whenFindAll_thenReturnsThemOrderedByFoodType() {
+    void givenInsertedReserves_whenFindAll_thenReturnsThemAll() {
         dao.insertAll(List.of(MINERAL_RESERVE, MEAT_RESERVE));
 
         List<FoodReserveRow> rows = dao.findAll();
 
-        assertEquals(List.of(MEAT_RESERVE, MINERAL_RESERVE), rows);
+        assertEquals(Set.of(MINERAL_RESERVE, MEAT_RESERVE), Set.copyOf(rows));
     }
 
     @Test

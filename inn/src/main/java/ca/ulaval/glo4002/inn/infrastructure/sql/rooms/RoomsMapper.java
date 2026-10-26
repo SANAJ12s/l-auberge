@@ -1,6 +1,5 @@
 package ca.ulaval.glo4002.inn.infrastructure.sql.rooms;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -32,17 +31,11 @@ public class RoomsMapper {
     }
 
     public List<RoomRow> toRoomRows(Rooms rooms) {
-        return sortedRooms(rooms).map(RoomsMapper::toRoomRow).toList();
+        return rooms.values().stream().map(RoomsMapper::toRoomRow).toList();
     }
 
     public List<OccupantRow> toOccupantRows(Rooms rooms) {
-        return sortedRooms(rooms).flatMap(RoomsMapper::occupantRowsOf).toList();
-    }
-
-    private static Stream<Room> sortedRooms(Rooms rooms) {
-        return rooms.values()
-                .stream()
-                .sorted(Comparator.comparingInt((Room room) -> room.getRoomNumber().roomNumber()));
+        return rooms.values().stream().flatMap(RoomsMapper::occupantRowsOf).toList();
     }
 
     private static Room toRoom(RoomRow row) {

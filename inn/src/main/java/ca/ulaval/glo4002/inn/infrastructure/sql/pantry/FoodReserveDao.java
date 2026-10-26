@@ -10,7 +10,7 @@ import ca.ulaval.glo4002.inn.infrastructure.sql.SqlStatementExecutor;
 public class FoodReserveDao {
 
     private static final String SELECT_ALL_SQL = "SELECT food_type, max_capacity, stocked_quantity, total_discarded,"
-            + " total_overflowed FROM food_reserves ORDER BY food_type";
+            + " total_overflowed FROM food_reserves";
     private static final String DELETE_ALL_SQL = "DELETE FROM food_reserves";
     private static final String INSERT_SQL = "INSERT INTO food_reserves (food_type, max_capacity, stocked_quantity,"
             + " total_discarded, total_overflowed) VALUES (?, ?, ?, ?, ?)";

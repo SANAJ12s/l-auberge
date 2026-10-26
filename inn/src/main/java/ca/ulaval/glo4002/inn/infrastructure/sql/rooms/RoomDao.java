@@ -10,7 +10,7 @@ import ca.ulaval.glo4002.inn.infrastructure.sql.SqlStatementExecutor;
 public class RoomDao {
 
     private static final String SELECT_ALL_SQL = "SELECT room_number, atmosphere, gravity, temperature, room_capacity"
-            + " FROM rooms ORDER BY room_number";
+            + " FROM rooms";
     private static final String DELETE_ALL_SQL = "DELETE FROM rooms";
     private static final String INSERT_SQL = "INSERT INTO rooms (room_number, atmosphere, gravity, temperature,"
             + " room_capacity) VALUES (?, ?, ?, ?, ?)";
