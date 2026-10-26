@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import ca.ulaval.glo4002.inn.infrastructure.sql.SqlStatementExecutor;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteTestDatabase;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -16,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ShipmentDaoTest {
 
     private static final String A_FOOD_TYPE = "PLANT";
+    private static final FoodReserveRow THE_RESERVE = new FoodReserveRow(A_FOOD_TYPE, 40, 0, 0, 0);
     private static final ShipmentRow A_DISCARDED_SHIPMENT = new ShipmentRow(A_FOOD_TYPE, 12, 1, 4);
     private static final ShipmentRow A_STOCKED_SHIPMENT = new ShipmentRow(A_FOOD_TYPE, 10, 3, null);
 
@@ -26,7 +28,9 @@ class ShipmentDaoTest {
 
     @BeforeEach
     void setUp() {
-        dao = new ShipmentDao(SQLiteTestDatabase.initializedExecutor(temporaryDirectory));
+        SqlStatementExecutor executor = SQLiteTestDatabase.initializedExecutor(temporaryDirectory);
+        new FoodReserveDao(executor).insertAll(List.of(THE_RESERVE));
+        dao = new ShipmentDao(executor);
     }
 
     @Test

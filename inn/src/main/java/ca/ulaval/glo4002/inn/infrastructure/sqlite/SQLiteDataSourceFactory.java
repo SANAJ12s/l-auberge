@@ -21,6 +21,7 @@ public final class SQLiteDataSourceFactory {
 
         SQLiteDataSource dataSource = new SQLiteDataSource();
         dataSource.setUrl(JDBC_URL_PREFIX + absoluteDatabasePath);
+        dataSource.setEnforceForeignKeys(true);
         return dataSource;
     }
 

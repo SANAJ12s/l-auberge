@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import ca.ulaval.glo4002.inn.infrastructure.sql.SqlStatementExecutor;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteTestDatabase;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -14,8 +15,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OccupantDaoTest {
 
-    private static final OccupantRow AN_OCCUPANT = new OccupantRow(7, "EX-123", "Alice");
-    private static final OccupantRow ANOTHER_OCCUPANT_OF_THE_SAME_ROOM = new OccupantRow(7, "EX-456", "Bob");
+    private static final int A_ROOM_NUMBER = 7;
+    private static final RoomRow THE_ROOM = new RoomRow(A_ROOM_NUMBER, "STANDARD", "NORMAL", "TEMPERATE", 2);
+    private static final OccupantRow AN_OCCUPANT = new OccupantRow(A_ROOM_NUMBER, "EX-123", "Alice");
+    private static final OccupantRow ANOTHER_OCCUPANT_OF_THE_SAME_ROOM = new OccupantRow(A_ROOM_NUMBER, "EX-456",
+            "Bob");
 
     @TempDir
     private Path temporaryDirectory;
@@ -24,7 +28,9 @@ class OccupantDaoTest {
 
     @BeforeEach
     void setUp() {
-        dao = new OccupantDao(SQLiteTestDatabase.initializedExecutor(temporaryDirectory));
+        SqlStatementExecutor executor = SQLiteTestDatabase.initializedExecutor(temporaryDirectory);
+        new RoomDao(executor).insertAll(List.of(THE_ROOM));
+        dao = new OccupantDao(executor);
     }
 
     @Test

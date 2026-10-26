@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import ca.ulaval.glo4002.inn.infrastructure.sql.SqlStatementExecutor;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteTestDatabase;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -16,6 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class StayDaoTest {
 
     private static final String A_TRAVELLER_EXISTANCE_NUMBER = "EX-1";
+    private static final TravellerRow THE_TRAVELLER = new TravellerRow(A_TRAVELLER_EXISTANCE_NUMBER, "Alice", "QUIDAM",
+            70, "SALARIA");
     private static final StayRow AN_ACTIVE_STAY = new StayRow(
             A_TRAVELLER_EXISTANCE_NUMBER, "ACTIVE", 1, "ROYAL", 3, 7, 2, 4, null, 450f);
     private static final StayRow A_REFUSED_STAY = new StayRow(
@@ -28,7 +31,9 @@ class StayDaoTest {
 
     @BeforeEach
     void setUp() {
-        dao = new StayDao(SQLiteTestDatabase.initializedExecutor(temporaryDirectory));
+        SqlStatementExecutor executor = SQLiteTestDatabase.initializedExecutor(temporaryDirectory);
+        new TravellerDao(executor).insertAll(List.of(THE_TRAVELLER));
+        dao = new StayDao(executor);
     }
 
     @Test
