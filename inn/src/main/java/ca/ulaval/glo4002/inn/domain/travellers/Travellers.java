@@ -79,8 +79,8 @@ public class Travellers extends HashMap<ExistenceNumber, Traveller> {
                 .filter(traveller -> traveller.getCurrentRoomPackage() != null)
                 .sorted(Comparator
                         .comparing(Traveller::getCurrentRoomPackage)
-                        .thenComparing(traveller -> traveller.getTravellerName().travellerName())
-                        .thenComparing(traveller -> traveller.getExistanceNumber().existanceNumber()))
+                        .thenComparing(traveller -> traveller.getTravellerName().value())
+                        .thenComparing(traveller -> traveller.getExistanceNumber().value()))
                 .toList();
     }
 

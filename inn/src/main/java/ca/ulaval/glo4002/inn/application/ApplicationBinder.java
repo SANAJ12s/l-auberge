@@ -7,5 +7,7 @@ public class ApplicationBinder extends AbstractBinder {
     @Override
     protected void configure() {
         bindAsContract(InnService.class);
+        bindAsContract(FoodService.class);
+        bindAsContract(RoomService.class);
     }
 }

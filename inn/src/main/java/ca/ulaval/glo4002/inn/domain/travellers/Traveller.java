@@ -7,9 +7,7 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
-import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.*;
 
 public class Traveller {

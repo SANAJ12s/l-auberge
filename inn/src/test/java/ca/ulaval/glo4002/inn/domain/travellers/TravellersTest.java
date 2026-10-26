@@ -33,8 +33,8 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class TravellersTest {
 
-    private static final ExistenceNumber UNUSED_EXISTANCE_NUMBER = new ExistenceNumber("EX-6769-P");
-    private static final ExistenceNumber ANOTHER_EXISTANCE_NUMBER = new ExistenceNumber("EX-1234-A");
+    private static final ExistenceNumber UNUSED_EXISTENCE_NUMBER = new ExistenceNumber("EX-6769-P");
+    private static final ExistenceNumber ANOTHER_EXISTENCE_NUMBER = new ExistenceNumber("EX-1234-A");
     private static final int A_NIGHT = 5;
     private static final ReservedAtNight A_RESERVATION_NIGHT = new ReservedAtNight(A_NIGHT - 1);
     private static final StayDuration A_STAY_DURATION = new StayDuration(3);
@@ -78,7 +78,7 @@ class TravellersTest {
     void givenNoSuchTravellerInMap_whenFindTraveller_thenReturnsNull() {
         travellers.createTraveller(traveller);
 
-        Traveller foundTraveller = travellers.findTraveller(UNUSED_EXISTANCE_NUMBER);
+        Traveller foundTraveller = travellers.findTraveller(UNUSED_EXISTENCE_NUMBER);
 
         assertEquals(null, foundTraveller);
     }
@@ -196,7 +196,7 @@ class TravellersTest {
     void givenTravellersWithSameRoomPackage_whenOrderByRoomPackage_thenTheyAreOrderedByName() {
         when(traveller.getCurrentRoomPackage()).thenReturn(A_ROOM_PACKAGE);
         when(traveller.getTravellerName()).thenReturn(A_TRAVELLER_NAME);
-        when(anotherTraveller.getExistanceNumber()).thenReturn(ANOTHER_EXISTANCE_NUMBER);
+        when(anotherTraveller.getExistanceNumber()).thenReturn(ANOTHER_EXISTENCE_NUMBER);
         when(anotherTraveller.getCurrentRoomPackage()).thenReturn(A_ROOM_PACKAGE);
         when(anotherTraveller.getTravellerName()).thenReturn(A_NAME_LATER_IN_ALPHABET);
         travellers.createTraveller(anotherTraveller);

@@ -1,29 +1,34 @@
 package ca.ulaval.glo4002.inn.application;
 
+import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.InnFoodService;
 import ca.ulaval.glo4002.inn.domain.InnRepository;
-import ca.ulaval.glo4002.inn.domain.FrontDesk;
 import ca.ulaval.glo4002.inn.domain.pantry.actions.CancelSubscriptionAction;
 import ca.ulaval.glo4002.inn.domain.pantry.actions.PlaceOrderAction;
 import ca.ulaval.glo4002.inn.domain.pantry.actions.SubscribeAction;
 
 public class FoodService implements InnFoodService {
 
-    private final FrontDesk frontDesk;
+    private final InnRepository repository;
+    private final Inn inn;
 
     public FoodService(InnRepository repository) {
-        frontDesk = repository.getInn().getFrontDesk();
+        this.repository = repository;
+        this.inn = repository.getInn();
     }
 
     public void processOrder(PlaceOrderAction order) {
-        frontDesk.addFoodAction(order);
+        inn.getFrontDesk().addFoodAction(order);
+        repository.save(inn);
     }
 
     public void createSubscription(SubscribeAction subscription) {
-        frontDesk.addFoodAction(subscription);
+        inn.getFrontDesk().addFoodAction(subscription);
+        repository.save(inn);
     }
 
     public void cancelSubscription(CancelSubscriptionAction cancellation) {
-        frontDesk.addFoodAction(cancellation);
+        inn.getFrontDesk().addFoodAction(cancellation);
+        repository.save(inn);
     }
 }

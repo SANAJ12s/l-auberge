@@ -1,7 +1,6 @@
 package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
-import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.RequestStayAction;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;

@@ -28,7 +28,7 @@ public class Inn {
     private final LastNightSummarySnapshotter lastNightSummarySnapshotter;
 
     public Inn(int currentNight, Pantry pantry, Rooms rooms, RejectedRooms rejectedRooms, Travellers travellers,
-               LastNightSummarySnapshotter lastNightSummarySnapshotter) {
+            LastNightSummarySnapshotter lastNightSummarySnapshotter) {
         this.currentNight = currentNight;
         this.pantry = pantry;
         this.travellers = travellers;
@@ -113,7 +113,8 @@ public class Inn {
     }
 
     public void placeOrder(FoodType foodType, int quantity, int deliveryDelay) {
-        ProcessedOrder processedOrder = new ProcessedOrder(foodType, quantity, currentNight, currentNight + deliveryDelay);
+        ProcessedOrder processedOrder = new ProcessedOrder(foodType, quantity, currentNight,
+                currentNight + deliveryDelay);
         pantry.addOrder(processedOrder);
     }
 
@@ -137,7 +138,6 @@ public class Inn {
                 new TravellerName(travellerInfo.travellerName()),
                 Species.fromString(travellerInfo.species()),
                 new TravellerMassKg(travellerInfo.massKg()),
-                HomeDimension.fromString(travellerInfo.homeDimension())
-        );
+                HomeDimension.fromString(travellerInfo.homeDimension()));
     }
 }

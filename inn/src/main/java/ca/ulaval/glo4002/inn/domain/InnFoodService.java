@@ -5,6 +5,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.actions.PlaceOrderAction;
 import ca.ulaval.glo4002.inn.domain.pantry.actions.SubscribeAction;
 
 public interface InnFoodService {
+
     void processOrder(PlaceOrderAction order);
 
     void createSubscription(SubscribeAction subscription);

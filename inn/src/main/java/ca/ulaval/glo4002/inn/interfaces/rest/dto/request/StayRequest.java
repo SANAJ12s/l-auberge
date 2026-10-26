@@ -14,7 +14,7 @@ public class StayRequest {
 
     public StayRequest(
             @JsonProperty(value = "existenceNumber", required = true) String existenceNumber,
-            @JsonProperty(value = "travellerName", required = true) String travellerName,
+            @JsonProperty(value = "value", required = true) String travellerName,
             @JsonProperty(value = "species", required = true) String species,
             @JsonProperty(value = "massKg", required = true) int massKg,
             @JsonProperty(value = "homeDimension", required = true) String homeDimension,

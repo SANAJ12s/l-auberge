@@ -22,7 +22,7 @@ public class Pantry {
     private final Servings servings = new Servings();
 
     public Pantry(Map<FoodType, FoodReserve> foodReserves, List<ProcessedOrder> orders,
-                  List<Subscription> subscriptions) {
+            List<Subscription> subscriptions) {
         this.orders = new ArrayList<>(orders);
         this.subscriptions = new ArrayList<>(subscriptions);
         this.foodReserves = new EnumMap<>(foodReserves);
@@ -38,7 +38,8 @@ public class Pantry {
     }
 
     public void addOrder(ProcessedOrder processedOrder) {
-        if (processedOrder.foodType() == FoodType.INVALID || processedOrder.quantity() <= 0 || processedOrder.deliveryNight() - processedOrder.orderedAtNight() < 0) {
+        if (processedOrder.foodType() == FoodType.INVALID || processedOrder.quantity() <= 0
+                || processedOrder.deliveryNight() - processedOrder.orderedAtNight() < 0) {
             return;
         }
 
@@ -90,7 +91,8 @@ public class Pantry {
     }
 
     public void addSubscription(Subscription subscription) {
-        if (subscription.getFoodType() == FoodType.INVALID || subscription.getQuantity() <= 0 || subscription.getPeriod() <= 0) {
+        if (subscription.getFoodType() == FoodType.INVALID || subscription.getQuantity() <= 0
+                || subscription.getPeriod() <= 0) {
             return;
         }
 

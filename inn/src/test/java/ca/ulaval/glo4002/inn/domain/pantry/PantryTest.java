@@ -46,7 +46,8 @@ public class PantryTest {
     private static final int A_PERIOD = 4;
     private static final int AN_EXECUTION_NIGHT = 1;
     private static final int A_SUBSCRIPTION_DELIVERY_NIGHT = AN_EXECUTION_NIGHT + A_PERIOD;
-    private static final Subscription A_SUBSCRIPTION = new Subscription(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY, A_PERIOD, AN_EXECUTION_NIGHT);
+    private static final Subscription A_SUBSCRIPTION = new Subscription(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY,
+            A_PERIOD, AN_EXECUTION_NIGHT);
     private static final List<ProcessedOrder> EMPTY_ORDER_LIST = List.of();
     private static final List<Subscription> EMPTY_SUBSCRIPTION_LIST = List.of();
 

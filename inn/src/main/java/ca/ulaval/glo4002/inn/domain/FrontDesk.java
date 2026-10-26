@@ -19,7 +19,8 @@ public class FrontDesk {
 
     public List<Action> actionsToExecute() {
         List<Action> actionsToExecute = Stream.of(foodActions, roomActions, employmentActions)
-                .flatMap(Collection::stream).toList();
+                .flatMap(Collection::stream)
+                .toList();
 
         clearActions();
 

@@ -5,6 +5,5 @@ public record TravellerInfo(
         String travellerName,
         String species,
         int massKg,
-        String homeDimension
-) {
+        String homeDimension) {
 }

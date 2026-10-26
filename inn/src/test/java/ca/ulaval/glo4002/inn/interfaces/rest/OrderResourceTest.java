@@ -2,13 +2,13 @@ package ca.ulaval.glo4002.inn.interfaces.rest;
 
 import java.util.List;
 
-import ca.ulaval.glo4002.inn.application.FoodService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ca.ulaval.glo4002.inn.application.FoodService;
 import ca.ulaval.glo4002.inn.application.InnService;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
