@@ -10,6 +10,7 @@ import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.DepartureFact;
 import ca.ulaval.glo4002.consulate.domain.Facts;
 import ca.ulaval.glo4002.consulate.domain.NightLog;
+import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
@@ -31,6 +32,7 @@ class HearingReportQueryTest {
     private static final String AN_EXISTENCE_NUMBER = "EX-01";
     private static final int AN_ENTRY_QUOTA = 2;
     private static final BigDecimal A_CROSSING_FEE = new BigDecimal("100.00");
+    private static final Species A_SPECIES = Species.MENHIR;
 
     private final Consulate consulate = new Consulate();
 
@@ -93,7 +95,7 @@ class HearingReportQueryTest {
     @Test
     void givenReadyTravellerFromConfiguredDimension_whenExecutingHearing_thenIncludesTravellerInCrossing() {
         Facts facts = new Facts();
-        facts.addFact(new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.SALARIA, 75));
+        facts.addFact(new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.SALARIA, 75, A_SPECIES));
         facts.addFact(new DepartureFact(AN_EXISTENCE_NUMBER));
         consulate.addNightLog(new NightLog(FIRST_NIGHT, facts));
         consulate.submitRules(

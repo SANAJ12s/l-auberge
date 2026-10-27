@@ -27,25 +27,19 @@ public class DimensionCrossing {
 
     public CrossingReport execute(List<PassageFile> readyToBoard, int hearingNumber) {
         List<PassageFile> boardedFiles = selectBoardedFiles(readyToBoard);
-        BigDecimal feePerUnit = calculateFeePerUnit(boardedFiles.size());
 
-        boardTravellers(boardedFiles, hearingNumber, feePerUnit);
-
-        FeeUnit feeUnit = getFeeUnit();
         int quotaUsed = calculateQuotaUsed(boardedFiles);
-        return new CrossingReport(
-                dimension,
-                lane,
-                entryRules.getEntryQuota(),
-                quotaUsed,
+
+        BigDecimal feePerUnit = calculateFeePerUnit(quotaUsed);
+        boardTravellers(boardedFiles, hearingNumber, feePerUnit);
+        FeeUnit feeUnit = getFeeUnit();
+
+        return new CrossingReport(dimension, lane, entryRules.getEntryQuota(), quotaUsed,
                 entryRules.getEntryQuota() - quotaUsed,
                 boardedFiles.stream()
                         .map(PassageFile::getExistenceNumber)
                         .toList(),
-                entryRules.getCrossingFee(),
-                feeUnit,
-                feePerUnit,
-                calculateCollectedAmount(feePerUnit, quotaUsed));
+                entryRules.getCrossingFee(), feeUnit, feePerUnit, calculateCollectedAmount(feePerUnit, quotaUsed));
     }
 
     private BigDecimal calculateFeePerUnit(int quotaUsed) {
@@ -75,11 +69,11 @@ public class DimensionCrossing {
         });
     }
 
-    private BigDecimal calculateCollectedAmount(BigDecimal feePerTraveller, int travellerCount) {
-        if (feePerTraveller == null) {
+    private BigDecimal calculateCollectedAmount(BigDecimal feePerUnit, int quotaUsed) {
+        if (feePerUnit == null) {
             return null;
         }
-        return feePerTraveller.multiply(BigDecimal.valueOf(travellerCount));
+        return feePerUnit.multiply(BigDecimal.valueOf(quotaUsed));
     }
 
     private FeeUnit getFeeUnit() {
@@ -91,10 +85,27 @@ public class DimensionCrossing {
     }
 
     private List<PassageFile> selectBoardedFiles(List<PassageFile> readyToBoard) {
-        if (lane != LaneEntryType.CURRENT) {
+
+        if (lane == LaneEntryType.PORTAL) {
             return readyToBoard.stream()
                     .limit(entryRules.getEntryQuota())
                     .toList();
+        }
+
+        if (lane == LaneEntryType.CONVOY) {
+            int capacity = entryRules.getEntryQuota();
+            if (capacity == 0) {
+                return List.of();
+            }
+
+            List<PassageFile> selectedFiles = readyToBoard.stream().limit(capacity).toList();
+
+            int minimumTravellers = Math.max(1, (capacity + 1) / 2);
+
+            if (selectedFiles.size() < minimumTravellers) {
+                return List.of();
+            }
+            return selectedFiles;
         }
 
         List<PassageFile> boardedFiles = new ArrayList<>();
@@ -106,7 +117,6 @@ public class DimensionCrossing {
                 quotaUsed += file.getMassKg();
             }
         }
-
         return boardedFiles;
     }
 

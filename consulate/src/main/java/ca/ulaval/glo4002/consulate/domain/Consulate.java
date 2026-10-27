@@ -100,7 +100,8 @@ public class Consulate {
                 lane.getLaneEntryType(),
                 entryRules)
                 .execute(
-                        passageFiles.getPassageFilesReadyToBoard(dimension),
+                        passageFiles.getPassageFilesReadyToBoard(dimension,
+                                lane.getLaneEntryType()),
                         currentHearing);
     }
 

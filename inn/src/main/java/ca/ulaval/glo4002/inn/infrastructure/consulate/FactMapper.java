@@ -11,8 +11,8 @@ public class FactMapper {
         String existenceNumber = fact.getExistenceNumber().value();
         if (fact instanceof ArrivalFact arrivalFact) {
             return new FactItemRequest(type, existenceNumber, arrivalFact.getHomeDimension().name(),
-                    arrivalFact.getTravellerMassKg());
+                    arrivalFact.getTravellerMassKg(), arrivalFact.getSpecies().name());
         }
-        return new FactItemRequest(type, existenceNumber, null, null);
+        return new FactItemRequest(type, existenceNumber, null, null, null);
     }
 }
