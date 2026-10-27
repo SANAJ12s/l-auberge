@@ -5,6 +5,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
 
+import ca.ulaval.glo4002.consulate.domain.Species;
+
 public class Lanes extends HashMap<LaneEntryType, Lane> {
 
     public Lanes() {
@@ -35,5 +37,14 @@ public class Lanes extends HashMap<LaneEntryType, Lane> {
                 .stream()
                 .filter(entry -> !newEntryTypes.contains(entry.getKey()))
                 .forEach(entry -> entry.getValue().closeLane());
+    }
+
+    public Lane findValidLaneFor(Species species) {
+        Lane lane = this.get(species.toLaneEntryType());
+        if (lane.isOpen()) {
+            return lane;
+        } else {
+            return null;
+        }
     }
 }
