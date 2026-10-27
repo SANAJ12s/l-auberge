@@ -67,7 +67,7 @@ class LaneTest {
     }
 
     @Test
-    void givenClosedLane_whenIsOpen_thenFalse() {
+    void givenClosedLane_whenCheckingIfOpen_thenFalse() {
         lane.closeLane();
 
         boolean result = lane.isOpen();
@@ -76,7 +76,7 @@ class LaneTest {
     }
 
     @Test
-    void givenOpenLane_whenIsOpen_thenTrue() {
+    void givenOpenLane_whenCheckingIfOpen_thenTrue() {
         lane.setLaneStatus(LaneStatus.SERVED);
 
         boolean result = lane.isOpen();
