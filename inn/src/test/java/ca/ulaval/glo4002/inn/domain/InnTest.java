@@ -13,6 +13,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummarySnapshotter;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Shift;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
@@ -57,7 +58,7 @@ class InnTest {
     private static final List<Subscription> A_SUBSCRIPTION_LIST = List.of(A_SUBSCRIPTION);
     private static final Servings ANY_SERVINGS = new Servings();
     private static final LastNightSummary A_SUMMARY = new LastNightSummary(FIRST_NIGHT, ANY_SERVINGS,
-            new Departures());
+            new Departures(), null);
     private static final TravellerInfo A_TRAVELLER_INFO = new TravellerInfo(new ExistenceNumber("EX-4417-Q"), "Aliqua",
             Species.QUIDAM, 100, HomeDimension.SALARIA);
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
@@ -182,12 +183,12 @@ class InnTest {
 
         InOrder inOrder = inOrder(travellers, snapshotter);
         inOrder.verify(travellers).billOccupants(THE_NEXT_NIGHT);
-        inOrder.verify(snapshotter).snapshotLastNightSummary(THE_NEXT_NIGHT);
+        inOrder.verify(snapshotter).snapshotLastNightSummary(eq(THE_NEXT_NIGHT), any(Shift.class));
     }
 
     @Test
     void whenExecuteNight_thenLastNightSummaryIsTheOneOfTheExecutedNight() {
-        when(snapshotter.snapshotLastNightSummary(THE_NEXT_NIGHT)).thenReturn(A_SUMMARY);
+        when(snapshotter.snapshotLastNightSummary(eq(THE_NEXT_NIGHT), any(Shift.class))).thenReturn(A_SUMMARY);
 
         inn.executeNight(A_STAFFING_POLICY);
 
@@ -230,12 +231,12 @@ class InnTest {
     void whenSnapshotLastNightSummary_thenDeligateToLastNightSummarySnapshoter() {
         inn.snapshotLastNightSummary();
 
-        verify(snapshotter).snapshotLastNightSummary(A_NIGHT);
+        verify(snapshotter).snapshotLastNightSummary(eq(A_NIGHT), any(Shift.class));
     }
 
     @Test
     void whenSnapshotLastNightSummary_thenReturnNightSummarySnapshot() {
-        when(snapshotter.snapshotLastNightSummary(A_NIGHT)).thenReturn(A_SUMMARY);
+        when(snapshotter.snapshotLastNightSummary(eq(A_NIGHT), any(Shift.class))).thenReturn(A_SUMMARY);
 
         LastNightSummary summary = inn.snapshotLastNightSummary();
 

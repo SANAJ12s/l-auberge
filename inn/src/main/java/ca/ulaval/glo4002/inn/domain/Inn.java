@@ -1,9 +1,12 @@
 package ca.ulaval.glo4002.inn.domain;
 
+import java.util.Comparator;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.FreshnessPolicy;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummarySnapshotter;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Shift;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
@@ -12,6 +15,9 @@ import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
+import ca.ulaval.glo4002.inn.domain.staff.Employee;
+import ca.ulaval.glo4002.inn.domain.staff.EmployeeDispatcher;
+import ca.ulaval.glo4002.inn.domain.staff.HouseKeeper;
 import ca.ulaval.glo4002.inn.domain.staff.Staff;
 import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
@@ -29,6 +35,8 @@ public class Inn {
     private final LastNightSummarySnapshotter lastNightSummarySnapshotter;
     private final Staff staff;
     private LastNightSummary lastNightSummary;
+    private EmployeeDispatcher employeeManager = new EmployeeDispatcher();
+    private Shift shift = new Shift(null, null, List.of(), List.of(), List.of(), List.of());
 
     public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers,
             LastNightSummarySnapshotter lastNightSummarySnapshotter, Staff staff) {
@@ -57,7 +65,7 @@ public class Inn {
         currentNight++;
 
         executePendingActions();
-        processConsequences();
+        processConsequences(policy);
 
         lastNightSummary = snapshotLastNightSummary();
 
@@ -65,7 +73,7 @@ public class Inn {
     }
 
     public LastNightSummary snapshotLastNightSummary() {
-        return lastNightSummarySnapshotter.snapshotLastNightSummary(currentNight);
+        return lastNightSummarySnapshotter.snapshotLastNightSummary(currentNight, shift);
     }
 
     private void executePendingActions() {
@@ -74,8 +82,9 @@ public class Inn {
         }
     }
 
-    private void processConsequences() {
+    private void processConsequences(StaffingPolicy policy) {
         travellers.checkinWaitingTravellers(currentNight, departures);
+        assignEmployees(policy);
         pantry.stockDeliveries(currentNight);
         pantry.discardExpired(currentNight);
         travellers.serveOccupants(pantry, currentNight);
@@ -163,4 +172,37 @@ public class Inn {
     public void hireEmployee(String staffName, Species species){
         staff.addEmployee(staffName, species);
     }
+
+    public void assignEmployees(StaffingPolicy policy) {
+        staff.forEach(Employee::startNight);
+        List<String> exhausted = staff.stream()
+                .filter(Employee::isExhausted)
+                .map(Employee::getName)
+                .sorted()
+                .toList();
+        List<Employee> available = staff.getAvailableEmployees();
+        available.sort(Comparator.comparing(Employee::getName));
+        Rooms rooms = dormitory.getRooms();
+        List<HouseKeeper> housekeeping = List.of();
+        FreshnessPolicy freshnessPolicy = null;
+        switch (policy) {
+            case HOUSEKEEPING_FIRST -> {
+                housekeeping = employeeManager.assignHousekeeping(available, rooms);
+                freshnessPolicy = employeeManager.assignKitchen(available, pantry, currentNight, travellers);
+            }
+            case KITCHEN_FIRST -> {
+                freshnessPolicy = employeeManager.assignKitchen(available, pantry, currentNight, travellers);
+                housekeeping = employeeManager.assignHousekeeping(available, rooms);
+            }
+        }
+        List<String> resting = available.stream().map(Employee::getName).toList();
+        staff.forEach(Employee::endNight);
+
+        StaffingPolicy staffingPolicy = policy == StaffingPolicy.INVALID ? null : policy;
+        shift = new Shift(staffingPolicy, freshnessPolicy, housekeeping, List.of(), resting, exhausted);
+    }
+
+
+
+
 }

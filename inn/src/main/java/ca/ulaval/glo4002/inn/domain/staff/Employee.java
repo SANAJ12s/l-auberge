@@ -1,6 +1,7 @@
 package ca.ulaval.glo4002.inn.domain.staff;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
 public class Employee {
@@ -40,5 +41,40 @@ public class Employee {
 
     public FoodType getCurrentFoodType() {
         return currentFoodType;
+    }
+
+    public void assignPost (Post post, FoodType foodType) {
+        this.currentPost = post;
+        this.currentFoodType = foodType;
+    }
+
+    public void endNight() {
+        consecutiveNights++;
+        if (currentPost == null) {
+            consecutiveNights = 0;
+            exhausted = false;
+        }
+        if (consecutiveNights >= 3) {
+            exhausted = true;
+            currentPost = null;
+            currentFoodType = null;
+        }
+    }
+
+    public void startNight() {
+        currentPost = null;
+        currentFoodType = null;
+    }
+
+    public boolean isSuitableAmbiance(Ambiance ambiance) {
+        return species.getSuitableAmbiance().equals(ambiance);
+    }
+
+    public boolean produces(FoodType foodType) {
+        return species.produces(foodType);
+    }
+
+    public int producedQuantity(FoodType foodType) {
+        return species.producedQuantity().get(foodType);
     }
 }

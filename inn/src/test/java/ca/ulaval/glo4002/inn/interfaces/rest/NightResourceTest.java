@@ -1,6 +1,8 @@
 package ca.ulaval.glo4002.inn.interfaces.rest;
 
 import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.OrderRequest;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StaffingPolicyRequest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -20,6 +22,9 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class NightResourceTest {
 
+    private static final StaffingPolicy A_STAFFING_POLICY = StaffingPolicy.KITCHEN_FIRST;
+    private static final StaffingPolicyRequest A_STAFFING_POLICY_REQUEST = new StaffingPolicyRequest(A_STAFFING_POLICY.toString());
+
     @Mock
     private InnService service;
     @Mock
@@ -30,18 +35,17 @@ class NightResourceTest {
     private LastNightResponse lastNightResponse;
     @InjectMocks
     private NightResource resource;
-    private static final StaffingPolicy A_STAFFING_POLICY = StaffingPolicy.KITCHEN_FIRST;
 
     @Test
     void whenExecuteNight_thenIncrementsNightByOne() {
-        resource.executeNight();
+        resource.executeNight(A_STAFFING_POLICY_REQUEST);
 
         verify(service).executeNight(A_STAFFING_POLICY);
     }
 
     @Test
     void whenExecuteNight_thenReturnsOkStatus() {
-        Response response = resource.executeNight();
+        Response response = resource.executeNight(A_STAFFING_POLICY_REQUEST);
 
         assertEquals(Response.Status.OK.getStatusCode(), response.getStatus());
     }

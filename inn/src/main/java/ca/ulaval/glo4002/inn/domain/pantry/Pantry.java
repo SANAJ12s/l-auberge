@@ -7,8 +7,10 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
+import ca.ulaval.glo4002.inn.domain.staff.Employee;
 
 public class Pantry {
 
@@ -129,4 +131,52 @@ public class Pantry {
             servingsSnapshot.addAll(servings);
         }
     }
+
+    public boolean halfOrMoreExpires(int night) {
+        int totalStock = 0;
+        int totalExpiring = 0;
+        for (FoodReserve reserve : foodReserves.values()) {
+            totalStock += reserve.getStockedQuantity();
+            totalExpiring += reserve.expiringQuantityAt(night);
+        }
+        if (totalStock == 0) {
+            return false;
+        }
+        return totalExpiring * 2 >= totalStock;
+    }
+    public boolean hasExpiringReserveAt(FoodType foodType, int currentNight) {
+        FoodReserve reserve = foodReserves.get(foodType);
+        return reserve.hasExpiringAt(currentNight);
+    }
+
+    public void resetCooks() {
+        foodReserves.values().forEach(FoodReserve::resetCooks);
+    }
+
+    public void addCook(FoodType foodType, Employee bestCook) {
+        foodReserves.get(foodType).addCook(bestCook);
+    }
+
+    public void resetFreshness() {
+        foodReserves.values().forEach(FoodReserve::resetFreshness);
+    }
+
+    public void keepFresh(FoodType foodType, String employeeName) {
+        foodReserves.get(foodType).keepFresh(employeeName);
+    }
+
+    public void setDemand(FoodType foodType, int demand) {
+        foodReserves.get(foodType).setDemand(demand);
+    }
+
+    public void recordStockAtServiceTime() {
+        foodReserves.values().forEach(FoodReserve::recordStockAtServiceTime);
+    }
+
+    public List<ReserveSummary> summarizeReserves() {
+        return foodReserves.values().stream()
+                .map(FoodReserve::summarize)
+                .toList();
+    }
+
 }

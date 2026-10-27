@@ -75,6 +75,7 @@ public class RoomMapper {
 
         return new RoomsResponse(
                 room.getRoomNumber().roomNumber(),
+                room.getCleanedLastNight(),
                 room.getAmbiance().atmosphere().toString(),
                 room.getAmbiance().gravity().toString(),
                 room.getAmbiance().temperature().toString(),

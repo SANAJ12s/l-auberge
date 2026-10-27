@@ -13,11 +13,18 @@ public class LastNightSummarySnapshotter {
         this.departures = departures;
     }
 
-    public LastNightSummary snapshotLastNightSummary(int currentNight) {
+    public LastNightSummary snapshotLastNightSummary(int currentNight, Shift shift) {
         Servings servingsSnapshot = new Servings();
         pantry.addServingSnapshot(servingsSnapshot);
         Departures departuresSnapshot = new Departures();
         departuresSnapshot.addAll(departures);
-        return new LastNightSummary(currentNight, servingsSnapshot, departuresSnapshot);
+        Shift shiftSnapshot = new Shift(
+                shift.staffingPolicy(),
+                shift.freshnessPolicy(),
+                shift.houseKeeping(),
+                pantry.summarizeReserves(),
+                shift.resting(),
+                shift.exhausted());
+        return new LastNightSummary(currentNight, servingsSnapshot, departuresSnapshot, shiftSnapshot);
     }
 }

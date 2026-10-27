@@ -9,5 +9,6 @@ public class ApplicationBinder extends AbstractBinder {
         bindAsContract(InnService.class);
         bindAsContract(FoodService.class);
         bindAsContract(RoomService.class);
+        bindAsContract(StaffService.class);
     }
 }

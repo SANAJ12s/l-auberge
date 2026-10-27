@@ -3,6 +3,8 @@ package ca.ulaval.glo4002.inn.domain.staff;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class Staff extends ArrayList<Employee> {
     public void addEmployee(String staffName, Species species){
@@ -14,10 +16,16 @@ public class Staff extends ArrayList<Employee> {
 
     private boolean employeeAlreadyExists(String staffName){
         for (Employee employee: this){
-            if (employee.getName() == staffName){
+            if (employee.getName().equals(staffName)){
                 return true;
             }
         }
         return false;
+    }
+
+    public List<Employee> getAvailableEmployees() {
+        return this.stream()
+                .filter(e -> !e.isExhausted())
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 }

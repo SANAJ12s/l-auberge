@@ -14,6 +14,7 @@ public class Room {
     private Ambiance ambiance;
     private int roomCapacity;
     private final List<Occupant> occupants;
+    private Boolean cleanedLastNight = null;
 
     public Room(RoomNumber roomNumber, Ambiance ambiance, int roomCapacity) {
         this.roomNumber = roomNumber;
@@ -65,4 +66,13 @@ public class Room {
     public boolean isSuitableFor(Species species) {
         return ambiance.equals(species.getSuitableAmbiance());
     }
+
+    public void markCleaned()   { cleanedLastNight = true; }
+    public void markUncleaned() { cleanedLastNight = false; }
+
+    public boolean isDirty() {
+        return !isEmpty() && !Boolean.TRUE.equals(cleanedLastNight);
+    }
+
+    public Boolean getCleanedLastNight() { return cleanedLastNight; }
 }

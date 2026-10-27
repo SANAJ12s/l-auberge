@@ -63,7 +63,7 @@ class InnServiceTest {
 
     private static final Departures ANY_DEPARTURES = new Departures();
     private static final Servings ANY_SERVINGS = new Servings();
-    private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, ANY_SERVINGS, ANY_DEPARTURES);
+    private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, ANY_SERVINGS, ANY_DEPARTURES, null);
     private static final StaffingPolicy A_POLICY = StaffingPolicy.KITCHEN_FIRST;
 
     @Mock
