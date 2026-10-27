@@ -6,6 +6,8 @@ import java.util.List;
 
 import ca.ulaval.glo4002.consulate.domain.Species;
 
+import ca.ulaval.glo4002.consulate.domain.Species;
+
 public class Lanes extends HashMap<LaneEntryType, Lane> {
 
     public Lanes() {
