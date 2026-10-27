@@ -3,10 +3,10 @@ package ca.ulaval.glo4002.consulate.domain.hearing;
 import java.math.BigDecimal;
 import java.util.List;
 
-import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 
 public record CrossingReport(
-        Dimension dimension,
+        HomeDimension dimension,
         int entryQuota,
         int quotaUsed,
         int quotaLost,

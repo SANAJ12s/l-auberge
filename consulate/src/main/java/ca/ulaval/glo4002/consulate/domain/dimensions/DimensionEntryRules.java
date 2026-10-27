@@ -2,24 +2,37 @@ package ca.ulaval.glo4002.consulate.domain.dimensions;
 
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.Optional;
+
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 
 public class DimensionEntryRules {
 
-    private final Map<Dimension, EntryRules> pendingRules = new EnumMap<>(Dimension.class);
+    private final Map<HomeDimension, Lanes> pendingRules = new EnumMap<>(HomeDimension.class);
 
-    private final Map<Dimension, EntryRules> effectiveRules = new EnumMap<>(Dimension.class);
+    private final Map<HomeDimension, Lanes> effectiveRules = new EnumMap<>(HomeDimension.class);
 
-    public void submitRules(Dimension dimension, EntryRules rules) {
-        pendingRules.put(dimension, rules);
+    public DimensionEntryRules() {
+        setupDefaultEffectiveRules();
     }
 
-    public EntryRules getEffectiveRules(Dimension dimension) {
-        return findEffectiveRules(dimension).orElseThrow(() -> new NoEntryRulesException(dimension));
+    private void setupDefaultEffectiveRules() {
+        for (HomeDimension dimension : HomeDimension.values()) {
+            if (dimension != HomeDimension.INVALID) {
+                effectiveRules.put(dimension, new Lanes());
+            }
+        }
     }
 
-    public Optional<EntryRules> findEffectiveRules(Dimension dimension) {
-        return Optional.ofNullable(effectiveRules.get(dimension));
+    public void submitRules(HomeDimension dimension, Lanes lanes) {
+        pendingRules.put(dimension, lanes);
+    }
+
+    public Map<HomeDimension, Lanes> getEffectiveRules() {
+        return Map.copyOf(effectiveRules);
+    }
+
+    public Lanes findEffectiveRulesByDimension(HomeDimension dimension) {
+        return effectiveRules.get(dimension);
     }
 
     public void applyPendingRules() {

@@ -9,10 +9,12 @@ import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.DepartureFact;
 import ca.ulaval.glo4002.consulate.domain.Facts;
-import ca.ulaval.glo4002.consulate.domain.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.NightLog;
-import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
-import ca.ulaval.glo4002.consulate.domain.dimensions.EntryRules;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -73,15 +75,15 @@ class HearingReportQueryTest {
 
     @Test
     void givenConfiguredDimensionWithoutReadyTraveller_whenExecutingHearing_thenReportsEmptyCrossing() {
-        consulate.submitEntryRules(
-                Dimension.SALARIA,
-                new EntryRules(AN_ENTRY_QUOTA, A_CROSSING_FEE));
+        consulate.submitRules(
+                HomeDimension.SALARIA,
+                createLanes());
 
         consulate.executeHearing();
 
         CrossingReport crossing = consulate.getLastHearingReport().crossings().getFirst();
         assertAll(
-                () -> assertEquals(Dimension.SALARIA, crossing.dimension()),
+                () -> assertEquals(HomeDimension.SALARIA, crossing.dimension()),
                 () -> assertEquals(0, crossing.quotaUsed()),
                 () -> assertEquals(AN_ENTRY_QUOTA, crossing.quotaLost()),
                 () -> assertNull(crossing.feePerTraveller()),
@@ -94,9 +96,9 @@ class HearingReportQueryTest {
         facts.addFact(new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.SALARIA, 75));
         facts.addFact(new DepartureFact(AN_EXISTENCE_NUMBER));
         consulate.addNightLog(new NightLog(FIRST_NIGHT, facts));
-        consulate.submitEntryRules(
-                Dimension.SALARIA,
-                new EntryRules(AN_ENTRY_QUOTA, A_CROSSING_FEE));
+        consulate.submitRules(
+                HomeDimension.SALARIA,
+                createLanes());
 
         consulate.executeHearing();
 
@@ -106,5 +108,16 @@ class HearingReportQueryTest {
                 () -> assertEquals(1, crossing.quotaUsed()),
                 () -> assertEquals(new BigDecimal("100.00"), crossing.feePerTraveller()),
                 () -> assertEquals(new BigDecimal("100.00"), crossing.collected()));
+    }
+
+    private Lanes createLanes() {
+        Lanes lanes = new Lanes();
+
+        lanes.putLanes(List.of(
+                new Lane(
+                        LaneEntryType.CONVOY,
+                        new EntryRules(AN_ENTRY_QUOTA, A_CROSSING_FEE))));
+
+        return lanes;
     }
 }

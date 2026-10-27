@@ -2,7 +2,7 @@ package ca.ulaval.glo4002.consulate.domain.files;
 
 import java.math.BigDecimal;
 
-import ca.ulaval.glo4002.consulate.domain.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 
 public class PassageFile implements Comparable<PassageFile> {
 
