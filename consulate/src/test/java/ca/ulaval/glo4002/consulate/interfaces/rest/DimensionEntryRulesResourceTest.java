@@ -81,8 +81,6 @@ class DimensionEntryRulesResourceTest {
         assertEquals(200, response.getStatus());
     }
 
-
-
     private Response getEffectiveRulesThroughErrorMapping(Dimension dimension) {
         NoEntryRulesException exception = assertThrows(
                 NoEntryRulesException.class,

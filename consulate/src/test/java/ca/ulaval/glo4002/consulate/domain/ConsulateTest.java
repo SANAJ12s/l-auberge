@@ -1,15 +1,13 @@
 package ca.ulaval.glo4002.consulate.domain;
 
-import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
-import ca.ulaval.glo4002.consulate.domain.dimensions.EntryRules;
+import java.math.BigDecimal;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 
-import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
-
-import java.math.BigDecimal;
+import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.EntryRules;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -69,26 +67,25 @@ class ConsulateTest {
     }
 
     @Test
-    @Disabled("TODO")
+    @Disabled("TODO: givenTravellerToBoard_whenExecutingHearingWithRules_thenPassageFileIsClosed")
     void givenTravellerToBoard_whenExecutingHearingWithRules_thenPassageFileIsClosed() {
 
     }
 
     @Test
-    @Disabled("TODO")
+    @Disabled("TODO: givenNoRulesForDimension_whenExecutingHearing_thenTravellerIsNotBoarded")
     void givenNoRulesForDimension_whenExecutingHearing_thenTravellerIsNotBoarded() {
 
     }
 
     @Test
-    @Disabled("TODO")
+    @Disabled("TODO: givenDiemensionOpeningFeeAndTravellersToBoard_whenExecuteHearing_thenReturnFeeToPayPerTraveller")
     void givenDiemensionOpeningFeeAndTravellersToBoard_whenExecuteHearing_thenReturnFeeToPayPerTraveller() {
 
     }
 
-
     @Test
-    @Disabled("TODO")
+    @Disabled("TODO: givenMoreTravellersToBoardThanQuota_whenExecuteHearing_thenOldestFileWithSmallerExistenceNumberBoard")
     void givenMoreTravellersToBoardThanQuota_whenExecuteHearing_thenOldestFileWithSmallerExistenceNumberBoard() {
 
     }
