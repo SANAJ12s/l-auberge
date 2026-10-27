@@ -4,18 +4,18 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 
-import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
-import ca.ulaval.glo4002.consulate.domain.dimensions.EntryRules;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 
 public class DimensionCrossing {
 
     private static final int MONETARY_SCALE = 2;
 
-    private final Dimension dimension;
+    private final HomeDimension dimension;
     private final EntryRules entryRules;
 
-    public DimensionCrossing(Dimension dimension, EntryRules entryRules) {
+    public DimensionCrossing(HomeDimension dimension, EntryRules entryRules) {
         this.dimension = dimension;
         this.entryRules = entryRules;
     }

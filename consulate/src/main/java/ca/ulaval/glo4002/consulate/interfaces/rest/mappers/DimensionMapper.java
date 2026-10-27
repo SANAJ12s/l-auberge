@@ -6,7 +6,6 @@ import java.util.Map;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.DimensionResponse;
-import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.EntryRulesMapper;
 import jakarta.inject.Inject;
 
 public class DimensionMapper {
@@ -23,8 +22,7 @@ public class DimensionMapper {
                 .stream()
                 .map(entry -> new DimensionResponse(
                         entry.getKey().name(),
-                        entryRulesMapper.toResponse(entry.getValue())
-                ))
+                        entryRulesMapper.toResponse(entry.getValue())))
                 .toList();
     }
 }

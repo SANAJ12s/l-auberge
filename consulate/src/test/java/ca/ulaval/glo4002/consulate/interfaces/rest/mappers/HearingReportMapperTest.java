@@ -5,7 +5,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.hearing.CrossingReport;
 import ca.ulaval.glo4002.consulate.domain.hearing.HearingReport;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.hearing.CrossingResponse;
@@ -18,7 +18,7 @@ class HearingReportMapperTest {
 
     private static final int A_HEARING_NUMBER = 5;
     private static final List<Integer> NIGHTS_READ = List.of(4, 5, 6, 7);
-    private static final Dimension A_DIMENSION = Dimension.SALARIA;
+    private static final HomeDimension A_DIMENSION = HomeDimension.SALARIA;
     private static final int AN_ENTRY_QUOTA = 4;
     private static final int NO_QUOTA_USED = 0;
     private static final int ALL_QUOTA_LOST = AN_ENTRY_QUOTA;

@@ -27,7 +27,6 @@ public class LaneMapper {
                         ? null
                         : lane.getEntryRules().getCrossingFee().floatValue(),
                 lane.getWaitingTravellers(),
-                lane.getDepartureThreshold()
-        );
+                lane.getDepartureThreshold());
     }
 }

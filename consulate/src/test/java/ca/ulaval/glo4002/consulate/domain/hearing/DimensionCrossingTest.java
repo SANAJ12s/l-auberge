@@ -5,9 +5,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import ca.ulaval.glo4002.consulate.domain.HomeDimension;
-import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
-import ca.ulaval.glo4002.consulate.domain.dimensions.EntryRules;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.files.FileStatus;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 
@@ -15,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class DimensionCrossingTest {
 
-    private static final Dimension A_DIMENSION = Dimension.SALARIA;
+    private static final HomeDimension A_DIMENSION = HomeDimension.SALARIA;
     private static final int A_HEARING_NUMBER = 4;
     private static final int AN_ENTRY_QUOTA = 4;
     private static final BigDecimal A_CROSSING_FEE = new BigDecimal("100.00");

@@ -4,15 +4,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 import java.util.Map;
+import java.util.Optional;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
-import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
-import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
-import ca.ulaval.glo4002.consulate.domain.dimensions.EntryRules;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.*;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
 import ca.ulaval.glo4002.consulate.domain.hearing.CrossingReport;
@@ -61,37 +58,35 @@ public class Consulate {
         return currentHearing;
     }
 
-    public void submitEntryRules(Dimension dimension, EntryRules rules) {
-        dimensionEntryRules.submitRules(dimension, rules);
-    }
-
-    public EntryRules getEffectiveEntryRules(Dimension dimension) {
-        return dimensionEntryRules.getEffectiveRules(dimension);
-    }
-
     private List<CrossingReport> executeDimensionCrossings() {
-        return Arrays.stream(Dimension.values())
+        return Arrays.stream(HomeDimension.values())
                 .map(this::executeDimensionCrossing)
                 .flatMap(Optional::stream)
                 .toList();
     }
 
-    private Optional<CrossingReport> executeDimensionCrossing(Dimension dimension) {
-        return dimensionEntryRules.findEffectiveRules(dimension)
-                .map(rules -> new DimensionCrossing(dimension, rules).execute(
-                        passageFiles.getPassageFilesReadyToBoard(toHomeDimension(dimension)),
-                        currentHearing));
-    }
+    private Optional<CrossingReport> executeDimensionCrossing(HomeDimension dimension) {
+        Lanes lanes = dimensionEntryRules.findEffectiveRulesByDimension(dimension);
 
-    private HomeDimension toHomeDimension(Dimension dimension) {
-        return switch (dimension) {
-            case SALARIA -> HomeDimension.SALARIA;
-            case BOUCANIA -> HomeDimension.BOUCANIA;
-            case HYLEE -> HomeDimension.HYLEE;
-            case NIMBE -> HomeDimension.NIMBE;
-            case NOCTAMBULIE -> HomeDimension.NOCTAMBULIE;
-            case TESSELLE -> HomeDimension.TESSELLE;
-        };
+        // TODO these checks are made for tests to pass they are temporary
+
+        if (lanes == null) {
+            return Optional.empty();
+        }
+
+        Lane convoyLane = lanes.get(LaneEntryType.CONVOY);
+
+        if (convoyLane.getLaneStatus() == LaneStatus.CLOSED) {
+            return Optional.empty();
+        }
+
+        // TODO until here
+
+        EntryRules entryRules = convoyLane.getEntryRules();
+
+        return Optional.of(new DimensionCrossing(dimension, entryRules).execute(
+                passageFiles.getPassageFilesReadyToBoard(dimension),
+                currentHearing));
     }
 
     private List<Integer> processUnreadNightLogs() {

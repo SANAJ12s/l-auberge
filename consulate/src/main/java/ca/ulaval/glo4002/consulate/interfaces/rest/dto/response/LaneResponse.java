@@ -1,6 +1,7 @@
 package ca.ulaval.glo4002.consulate.interfaces.rest.dto.response;
 
 public class LaneResponse {
+
     public String lane;
     public String status;
     public Integer entryQuota;
@@ -14,8 +15,7 @@ public class LaneResponse {
             Integer entryQuota,
             Float crossingFee,
             int waitingTravellers,
-            Integer departureThreshold
-    ) {
+            Integer departureThreshold) {
         this.lane = lane;
         this.status = status;
         this.entryQuota = entryQuota;
