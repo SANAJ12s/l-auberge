@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.files.FileStatus;
@@ -18,6 +19,7 @@ class DimensionCrossingTest {
     private static final int A_HEARING_NUMBER = 4;
     private static final int AN_ENTRY_QUOTA = 4;
     private static final BigDecimal A_CROSSING_FEE = new BigDecimal("100.00");
+    private static final Species A_SPECIES = Species.QUIDAM;
 
     @Test
     void givenNoTravellerReady_whenExecutingCrossing_thenReportsUnusedQuotaAndNoCollectedFee() {
@@ -89,7 +91,7 @@ class DimensionCrossingTest {
     }
 
     private PassageFile createReadyFile(String existenceNumber) {
-        PassageFile file = new PassageFile(existenceNumber, 1, HomeDimension.SALARIA, 75, 1);
+        PassageFile file = new PassageFile(existenceNumber, 1, HomeDimension.SALARIA, A_SPECIES, 75, 1);
         file.changeStatus(FileStatus.TO_BOARD);
         return file;
     }

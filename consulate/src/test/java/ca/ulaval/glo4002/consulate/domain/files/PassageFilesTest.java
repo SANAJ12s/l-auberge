@@ -1,12 +1,16 @@
 package ca.ulaval.glo4002.consulate.domain.files;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
+import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
+import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -17,10 +21,15 @@ class PassageFilesTest {
     private static final String AN_EXISTENCE_NUMBER = "EX-01";
     private static final int A_WRONG_VISIT_NUMBER = 3;
     private static final int A_VISIT = 2;
+    private static final int FIRST_VISIT = 1;
+    private static final int FIRST_HEARING = 1;
+    private static final int SECOND_HEARING = 2;
+    private static final int A_MASS_KG = 75;
+    private static final Species A_SPECIES = Species.QUIDAM;
     private static final PassageFile CORRESPONDING_VISIT_PASSAGE_FILE = new PassageFile(AN_EXISTENCE_NUMBER, A_VISIT,
-            HomeDimension.BOUCANIA, 100, 45);
+            HomeDimension.BOUCANIA, A_SPECIES, 100, 45);
     private static final PassageFile CORRESPONDING_CURRENT_PASSAGE_FILE = new PassageFile(AN_EXISTENCE_NUMBER, 6,
-            HomeDimension.BOUCANIA, 100, 56);
+            HomeDimension.BOUCANIA, A_SPECIES, 100, 56);
 
     private PassageFiles passageFiles;
 
@@ -89,9 +98,9 @@ class PassageFilesTest {
     @Test
     void whenGettingReadyFiles_thenExcludesOtherDimensionsAndStatuses() {
         PassageFile readyForBoucania = createReadyFile("EX-01", 1);
-        PassageFile readyForSalaria = new PassageFile("EX-02", 1, HomeDimension.SALARIA, 75, 1);
+        PassageFile readyForSalaria = new PassageFile("EX-02", 1, HomeDimension.SALARIA, A_SPECIES, 75, 1);
         readyForSalaria.changeStatus(FileStatus.TO_BOARD);
-        PassageFile stayingInBoucania = new PassageFile("EX-03", 1, HomeDimension.BOUCANIA, 75, 1);
+        PassageFile stayingInBoucania = new PassageFile("EX-03", 1, HomeDimension.BOUCANIA, A_SPECIES, 75, 1);
         passageFiles.put(readyForBoucania.getExistenceNumber(), List.of(readyForBoucania));
         passageFiles.put(readyForSalaria.getExistenceNumber(), List.of(readyForSalaria));
         passageFiles.put(stayingInBoucania.getExistenceNumber(), List.of(stayingInBoucania));
@@ -101,8 +110,29 @@ class PassageFilesTest {
         assertEquals(List.of(readyForBoucania), readyFiles);
     }
 
+    @Test
+    void givenClosedVisit_whenProcessingNewArrival_thenPreservesSpeciesAndLaneOfClosedVisit() {
+        ArrivalFact firstArrival =
+                new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.BOUCANIA, A_MASS_KG, Species.QUIDAM);
+        ArrivalFact secondArrival =
+                new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.BOUCANIA, A_MASS_KG, Species.MENHIR);
+        passageFiles.processTravellerArrival(firstArrival, FIRST_HEARING);
+        passageFiles.getCurrentPassageFile(AN_EXISTENCE_NUMBER).markAsBoarded(FIRST_HEARING, BigDecimal.ZERO);
+
+        passageFiles.processTravellerArrival(secondArrival, SECOND_HEARING);
+
+        PassageFile closedVisit = passageFiles.getVisitPassageFile(AN_EXISTENCE_NUMBER, FIRST_VISIT);
+        PassageFile currentVisit = passageFiles.getCurrentPassageFile(AN_EXISTENCE_NUMBER);
+        assertAll(
+                () -> assertEquals(Species.QUIDAM, closedVisit.getSpecies()),
+                () -> assertEquals(LaneEntryType.PORTAL, closedVisit.getLane()),
+                () -> assertEquals(Species.MENHIR, currentVisit.getSpecies()),
+                () -> assertEquals(LaneEntryType.CONVOY, currentVisit.getLane()));
+    }
+
     private PassageFile createReadyFile(String existenceNumber, int openedAtHearing) {
-        PassageFile file = new PassageFile(existenceNumber, 1, HomeDimension.BOUCANIA, 75, openedAtHearing);
+        PassageFile file =
+                new PassageFile(existenceNumber, 1, HomeDimension.BOUCANIA, A_SPECIES, 75, openedAtHearing);
         file.changeStatus(FileStatus.TO_BOARD);
         return file;
     }

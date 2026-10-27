@@ -2,13 +2,16 @@ package ca.ulaval.glo4002.consulate.domain.files;
 
 import java.math.BigDecimal;
 
+import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 
 public class PassageFile implements Comparable<PassageFile> {
 
     private final String existenceNumber;
     private final int visit;
     private HomeDimension dimension; // not final dimensions and
+    private Species species;
     private int massKg; // could change ...
     private final int openedAtHearing;
 
@@ -16,10 +19,17 @@ public class PassageFile implements Comparable<PassageFile> {
     private Integer boardedAtHearing;
     private BigDecimal feePaid;
 
-    public PassageFile(String existenceNumber, int visit, HomeDimension dimension, int massKg, int openedAtHearing) {
+    public PassageFile(
+            String existenceNumber,
+            int visit,
+            HomeDimension dimension,
+            Species species,
+            int massKg,
+            int openedAtHearing) {
         this.existenceNumber = existenceNumber;
         this.visit = visit;
         this.dimension = dimension;
+        this.species = species;
         this.massKg = massKg;
         this.openedAtHearing = openedAtHearing;
         this.status = FileStatus.IN_STAY;
@@ -34,9 +44,10 @@ public class PassageFile implements Comparable<PassageFile> {
     }
 
     public void updateTravellerInformation(
-            HomeDimension dimension, int massKg) {
+            HomeDimension dimension, Species species, int massKg) {
         if (notArchived()) {
             this.dimension = dimension;
+            this.species = species;
             this.massKg = massKg;
         }
     }
@@ -59,6 +70,14 @@ public class PassageFile implements Comparable<PassageFile> {
 
     public HomeDimension getDimension() {
         return dimension;
+    }
+
+    public Species getSpecies() {
+        return species;
+    }
+
+    public LaneEntryType getLane() {
+        return species.toLaneEntryType();
     }
 
     public int getMassKg() {

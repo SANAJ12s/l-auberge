@@ -57,6 +57,7 @@ public class PassageFiles extends HashMap<String, List<PassageFile>> {
                     existenceNumber,
                     1,
                     arrivalFact.getHomeDimension(),
+                    arrivalFact.getSpecies(),
                     arrivalFact.getMassKg(),
                     currentHearing);
             files.add(newFile);
@@ -71,6 +72,7 @@ public class PassageFiles extends HashMap<String, List<PassageFile>> {
                     existenceNumber,
                     nextVisit,
                     arrivalFact.getHomeDimension(),
+                    arrivalFact.getSpecies(),
                     arrivalFact.getMassKg(),
                     currentHearing);
             files.add(newFile);
@@ -78,6 +80,7 @@ public class PassageFiles extends HashMap<String, List<PassageFile>> {
         }
         currentFile.updateTravellerInformation(
                 arrivalFact.getHomeDimension(),
+                arrivalFact.getSpecies(),
                 arrivalFact.getMassKg());
     }
 

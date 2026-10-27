@@ -10,6 +10,8 @@ public class PassageFileMapper {
                 passageFile.getExistenceNumber(),
                 passageFile.getVisit(),
                 passageFile.getDimension(),
+                passageFile.getSpecies(),
+                passageFile.getLane(),
                 passageFile.getMassKg(),
                 passageFile.getStatus(),
                 passageFile.getOpenedAtHearing(),
