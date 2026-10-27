@@ -9,8 +9,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.application.InnService;
+import ca.ulaval.glo4002.inn.application.RoomService;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
-import ca.ulaval.glo4002.inn.domain.rooms.RoomCapacity;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.ConfigureRoomAction;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.ReconfigureRoomAction;
@@ -47,7 +47,7 @@ public class RoomRessourceTest {
     private static final Room A_ROOM = new Room(
             new RoomNumber(A_ROOM_NUMBER),
             new Ambiance(Atmosphere.HUMID, Gravity.HEAVY, Temperature.COLD),
-            new RoomCapacity(A_CAPACITY));
+            A_CAPACITY);
     private static final ConfigureRoomAction A_ROOM_CONFIGURATION = new ConfigureRoomAction(A_ROOM);
     private static final ReconfigureRoomAction A_ROOM_RECONFIGURATION = new ReconfigureRoomAction(A_ROOM);
     private static final String AN_EXISTENCE_NUMBER = "existence-1";
@@ -69,6 +69,8 @@ public class RoomRessourceTest {
     @Mock
     private InnService service;
     @Mock
+    private RoomService roomService;
+    @Mock
     private RoomMapper mapper;
     @InjectMocks
     private RoomResource resource;
@@ -79,7 +81,7 @@ public class RoomRessourceTest {
 
         resource.configureRoom(A_ROOM_REQUEST);
 
-        verify(service).addRoom(A_ROOM_CONFIGURATION);
+        verify(roomService).setUpRoom(A_ROOM_CONFIGURATION);
     }
 
     @Test
@@ -95,7 +97,7 @@ public class RoomRessourceTest {
 
         resource.reconfigureRoom(A_ROOM_NUMBER, A_ROOM_RECONFIGURATION_REQUEST);
 
-        verify(service).reconfigureRoom(A_ROOM_RECONFIGURATION);
+        verify(roomService).reconfigureRoom(A_ROOM_RECONFIGURATION);
     }
 
     @Test

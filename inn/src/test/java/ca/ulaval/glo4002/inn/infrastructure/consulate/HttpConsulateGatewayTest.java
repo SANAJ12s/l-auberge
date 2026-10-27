@@ -12,7 +12,7 @@ import com.sun.net.httpserver.HttpServer;
 import ca.ulaval.glo4002.inn.domain.nightLog.DepartureFact;
 import ca.ulaval.glo4002.inn.domain.nightLog.Facts;
 import ca.ulaval.glo4002.inn.domain.nightLog.NightLog;
-import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -72,7 +72,7 @@ class HttpConsulateGatewayTest {
 
     private NightLog aNightLogWithADeparture() {
         Facts facts = new Facts();
-        facts.addFact(new DepartureFact(new ExistanceNumber(A_LEAVING_TRAVELLER)));
+        facts.addFact(new DepartureFact(new ExistenceNumber(A_LEAVING_TRAVELLER)));
         return new NightLog(A_NIGHT, facts);
     }
 }

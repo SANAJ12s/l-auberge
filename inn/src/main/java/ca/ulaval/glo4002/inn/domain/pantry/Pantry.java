@@ -37,8 +37,13 @@ public class Pantry {
                 FoodType.MINERAL, new FoodReserve(FoodType.MINERAL, MINERAL_MAX_CAPACITY)));
     }
 
-    public void addOrder(ProcessedOrder order) {
-        this.orders.add(order);
+    public void addOrder(ProcessedOrder processedOrder) {
+        if (processedOrder.foodType() == FoodType.INVALID || processedOrder.quantity() <= 0
+                || processedOrder.deliveryNight() - processedOrder.orderedAtNight() < 0) {
+            return;
+        }
+
+        orders.add(processedOrder);
     }
 
     public void stockDeliveries(int night) {
@@ -85,8 +90,17 @@ public class Pantry {
         return subscriptions;
     }
 
-    public void addSubscription(Subscription newSubscription) {
-        subscriptions.add(newSubscription);
+    public void addSubscription(Subscription subscription) {
+        if (subscription.getFoodType() == FoodType.INVALID || subscription.getQuantity() <= 0
+                || subscription.getPeriod() <= 0) {
+            return;
+        }
+
+        if (hasActiveSubscription(subscription.getName())) {
+            subscription.refuse(Subscription.NAME_ALREADY_USED);
+        }
+
+        subscriptions.add(subscription);
     }
 
     public boolean hasActiveSubscription(String subscriptionName) {

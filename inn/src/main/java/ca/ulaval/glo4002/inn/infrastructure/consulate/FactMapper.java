@@ -8,10 +8,10 @@ public class FactMapper {
 
     public FactItemRequest toRequest(Fact fact) {
         String type = fact.getFactType().name();
-        String existenceNumber = fact.getExistanceNumber().existanceNumber();
+        String existenceNumber = fact.getExistenceNumber().value();
         if (fact instanceof ArrivalFact arrivalFact) {
             return new FactItemRequest(type, existenceNumber, arrivalFact.getHomeDimension().name(),
-                    arrivalFact.getTravellerMassKg().massKg());
+                    arrivalFact.getTravellerMassKg());
         }
         return new FactItemRequest(type, existenceNumber, null, null);
     }

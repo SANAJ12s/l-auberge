@@ -7,4 +7,5 @@ public class Departures extends ArrayList<Departure> {
     public void addDeparture(Departure departure) {
         add(departure);
     }
+
 }

@@ -1,16 +1,15 @@
 package ca.ulaval.glo4002.inn.domain.nightLog;
 
-import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
-import ca.ulaval.glo4002.inn.domain.travellers.TravellerMassKg;
 
 public class ArrivalFact extends Fact {
 
     private final HomeDimension homeDimension;
-    private final TravellerMassKg travellerMassKg;
+    private final int travellerMassKg;
 
-    public ArrivalFact(ExistanceNumber existanceNumber, HomeDimension homeDimension, TravellerMassKg travellerMassKg) {
-        super(FactType.TRAVELLER_ADMITTED, existanceNumber);
+    public ArrivalFact(ExistenceNumber existenceNumber, HomeDimension homeDimension, int travellerMassKg) {
+        super(FactType.TRAVELLER_ADMITTED, existenceNumber);
         this.homeDimension = homeDimension;
         this.travellerMassKg = travellerMassKg;
     }
@@ -19,7 +18,7 @@ public class ArrivalFact extends Fact {
         return homeDimension;
     }
 
-    public TravellerMassKg getTravellerMassKg() {
+    public int getTravellerMassKg() {
         return travellerMassKg;
     }
 }

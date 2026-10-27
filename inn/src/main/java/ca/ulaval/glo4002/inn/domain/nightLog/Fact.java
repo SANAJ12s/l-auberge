@@ -1,22 +1,22 @@
 package ca.ulaval.glo4002.inn.domain.nightLog;
 
-import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 
 public abstract class Fact {
 
     private final FactType factType;
-    private final ExistanceNumber existanceNumber;
+    private final ExistenceNumber existenceNumber;
 
-    protected Fact(FactType factType, ExistanceNumber existanceNumber) {
+    protected Fact(FactType factType, ExistenceNumber existenceNumber) {
         this.factType = factType;
-        this.existanceNumber = existanceNumber;
+        this.existenceNumber = existenceNumber;
     }
 
     public FactType getFactType() {
         return factType;
     }
 
-    public ExistanceNumber getExistanceNumber() {
-        return existanceNumber;
+    public ExistenceNumber getExistenceNumber() {
+        return existenceNumber;
     }
 }

@@ -12,9 +12,8 @@ import ca.ulaval.glo4002.inn.domain.nightLog.ArrivalFact;
 import ca.ulaval.glo4002.inn.domain.nightLog.DepartureFact;
 import ca.ulaval.glo4002.inn.domain.nightLog.Facts;
 import ca.ulaval.glo4002.inn.domain.nightLog.NightLog;
-import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
-import ca.ulaval.glo4002.inn.domain.travellers.TravellerMassKg;
 import ca.ulaval.glo4002.inn.infrastructure.consulate.dto.FactItemRequest;
 import ca.ulaval.glo4002.inn.infrastructure.consulate.dto.NightLogsRequest;
 
@@ -28,9 +27,9 @@ class NightLogsMapperTest {
     private static final String AN_ARRIVING_TRAVELLER = "EX-4417-Q";
     private static final String A_LEAVING_TRAVELLER = "EX-1234-A";
     private static final int A_MASS_KG = 100;
-    private static final ArrivalFact AN_ARRIVAL_FACT = new ArrivalFact(new ExistanceNumber(AN_ARRIVING_TRAVELLER),
-            HomeDimension.SALARIA, new TravellerMassKg(A_MASS_KG));
-    private static final DepartureFact A_DEPARTURE_FACT = new DepartureFact(new ExistanceNumber(A_LEAVING_TRAVELLER));
+    private static final ArrivalFact AN_ARRIVAL_FACT = new ArrivalFact(new ExistenceNumber(AN_ARRIVING_TRAVELLER),
+            HomeDimension.SALARIA, A_MASS_KG);
+    private static final DepartureFact A_DEPARTURE_FACT = new DepartureFact(new ExistenceNumber(A_LEAVING_TRAVELLER));
     private static final FactItemRequest AN_ARRIVAL_REQUEST = new FactItemRequest("TRAVELLER_ADMITTED",
             AN_ARRIVING_TRAVELLER, "SALARIA", A_MASS_KG);
     private static final FactItemRequest A_DEPARTURE_REQUEST = new FactItemRequest("TRAVELLER_LEFT",

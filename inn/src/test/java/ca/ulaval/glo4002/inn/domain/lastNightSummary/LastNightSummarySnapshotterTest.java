@@ -18,7 +18,8 @@ public class LastNightSummarySnapshotterTest {
     private static final Departures ANY_DEPARTURES = new Departures();
     private static final Servings ANY_SERVINGS = new Servings();
     private static final int A_NIGHT = 67;
-    private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, ANY_SERVINGS, ANY_DEPARTURES);
+    private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, ANY_SERVINGS,
+            ANY_DEPARTURES);
 
     @Mock
     Pantry pantry;
@@ -27,7 +28,7 @@ public class LastNightSummarySnapshotterTest {
 
     @BeforeEach
     public void setUp() {
-        lastNightSummarySnapshotter = new LastNightSummarySnapshotter(pantry, ANY_DEPARTURES, A_NIGHT);
+        lastNightSummarySnapshotter = new LastNightSummarySnapshotter(pantry, ANY_DEPARTURES);
     }
 
     @Test

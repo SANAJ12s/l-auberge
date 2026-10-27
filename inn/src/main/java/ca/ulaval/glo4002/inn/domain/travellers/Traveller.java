@@ -1,49 +1,50 @@
 package ca.ulaval.glo4002.inn.domain.travellers;
 
 import java.util.List;
+import java.util.Optional;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.Stays;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.*;
 
 public class Traveller {
 
-    private ExistanceNumber existanceNumber;
-    private TravellerName travellerName;
+    private ExistenceNumber existenceNumber;
+    private String travellerName;
     private Species species;
-    private TravellerMassKg travellerMassKg;
+    private int travellerMassKg;
     private HomeDimension homeDimension;
     private Stays stays;
     private Departure departure;
 
     public Traveller(
-            ExistanceNumber existanceNumber,
-            TravellerName travellerName,
+            ExistenceNumber existenceNumber,
+            String travellerName,
             Species species,
-            TravellerMassKg travellerMassKg,
+            int travellerMassKg,
             HomeDimension homeDimension) {
-        this.existanceNumber = existanceNumber;
+        this.existenceNumber = existenceNumber;
         this.travellerName = travellerName;
         this.species = species;
         this.travellerMassKg = travellerMassKg;
         this.homeDimension = homeDimension;
         this.stays = new Stays();
-        this.departure = new Departure(existanceNumber, Cause.STAY_COMPLETED);
+        this.departure = new Departure(existenceNumber, Cause.STAY_COMPLETED);
     }
 
     public Traveller(
-            ExistanceNumber existanceNumber,
-            TravellerName travellerName,
+            ExistenceNumber existenceNumber,
+            String travellerName,
             Species species,
-            TravellerMassKg travellerMassKg,
+            int travellerMassKg,
             HomeDimension homeDimension,
             Stays stays) {
-        this.existanceNumber = existanceNumber;
+        this.existenceNumber = existenceNumber;
         this.travellerName = travellerName;
         this.species = species;
         this.travellerMassKg = travellerMassKg;
@@ -55,11 +56,11 @@ public class Traveller {
         stays.addStay(stay);
     }
 
-    public ExistanceNumber getExistanceNumber() {
-        return existanceNumber;
+    public ExistenceNumber getExistenceNumber() {
+        return existenceNumber;
     }
 
-    public TravellerName getTravellerName() {
+    public String getTravellerName() {
         return travellerName;
     }
 
@@ -67,7 +68,7 @@ public class Traveller {
         return species;
     }
 
-    public TravellerMassKg getTravellerMassKg() {
+    public int getTravellerMassKg() {
         return travellerMassKg;
     }
 
@@ -88,11 +89,27 @@ public class Traveller {
     }
 
     public RoomPackage getCurrentRoomPackage() {
-        return stays.stream()
-                .filter(Stay::isActive)
-                .findFirst()
+        return findCurrentStay()
                 .map(Stay::getRoomPackage)
                 .orElse(null);
+    }
+
+    public RoomNumber getCurrentRoomNumber() {
+        return findCurrentStay()
+                .map(Stay::getRoomNumber)
+                .orElse(null);
+    }
+
+    public Boolean getLastMealSatisfied() {
+        return findCurrentStay()
+                .map(Stay::getLastMealSatisfied)
+                .orElse(null);
+    }
+
+    private Optional<Stay> findCurrentStay() {
+        return stays.stream()
+                .filter(Stay::isActiveOrBooked)
+                .findFirst();
     }
 
     public Stay findStayStartingAt(int night) {
@@ -121,35 +138,47 @@ public class Traveller {
     }
 
     public int calculerPortion(int numberOfFoodTypes) {
-        return (int) Math.ceil(Math.ceil((double) travellerMassKg.massKg() / 40) / numberOfFoodTypes);
+        return (int) Math.ceil(Math.ceil((double) travellerMassKg / 40) / numberOfFoodTypes);
     }
 
     public void serveTraveller(Pantry pantry, int night) {
-        if (occupiesARoom()) {
-            List<FoodType> suitableFoodTypes = findSuitableFoodTypes();
-            int quantity = calculerPortion(suitableFoodTypes.size());
-            for (FoodType foodType : suitableFoodTypes) {
-                int receivedQuantity = pantry.sendFoodToOccupant(foodType, quantity);
-                Serving serving = new Serving(existanceNumber, foodType, quantity, receivedQuantity);
-                pantry.addServings(serving);
-                if (quantity > receivedQuantity) {
-                    finishStayEarly(night);
-                }
-            }
+        if (!occupiesARoom()) {
+            return;
+        }
+
+        boolean mealSatisfied = takeMealFrom(pantry);
+        findStaySpentAt(night).recordMeal(mealSatisfied);
+        if (!mealSatisfied) {
+            finishStayEarly(night);
         }
     }
 
+    private boolean takeMealFrom(Pantry pantry) {
+        List<FoodType> suitableFoodTypes = findSuitableFoodTypes();
+        int quantity = calculerPortion(suitableFoodTypes.size());
+        boolean mealSatisfied = true;
+        for (FoodType foodType : suitableFoodTypes) {
+            int receivedQuantity = pantry.sendFoodToOccupant(foodType, quantity);
+            Serving serving = new Serving(existenceNumber, foodType, quantity, receivedQuantity);
+            pantry.addServings(serving);
+            if (quantity > receivedQuantity) {
+                mealSatisfied = false;
+            }
+        }
+        return mealSatisfied;
+    }
+
     public void resetDeparture() {
-        departure = new Departure(existanceNumber, Cause.STAY_COMPLETED);
+        departure = new Departure(existenceNumber, Cause.STAY_COMPLETED);
     }
 
     public void finishStayEarly(int night) {
         Stay stay = findStaySpentAt(night);
         if (stay != null) {
-            boolean stayWasAlreadyCompletingTonight = stay.getLastNight().night() == night;
+            boolean stayWasAlreadyCompletingTonight = stay.getLastNight() == night;
             stay.endStayEarly(night);
             if (!stayWasAlreadyCompletingTonight) {
-                departure = new Departure(existanceNumber, Cause.UNDERFED);
+                departure = new Departure(existenceNumber, Cause.UNDERFED);
             }
         }
     }
