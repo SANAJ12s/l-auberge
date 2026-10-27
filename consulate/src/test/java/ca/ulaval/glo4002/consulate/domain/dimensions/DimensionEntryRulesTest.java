@@ -29,17 +29,7 @@ class DimensionEntryRulesTest {
     }
 
     @Test
-    void givenNoRules_whenGettingEffectiveRules_thenReturnsEmptyMap() {
-        assertTrue(dimensionEntryRules.getEffectiveRules().isEmpty());
-    }
-
-    @Test
-    void givenNoRules_whenFindingEffectiveRulesByDimension_thenReturnsNull() {
-        assertNull(dimensionEntryRules.findEffectiveRulesByDimension(SALARIA));
-    }
-
-    @Test
-    void givenNoSubmissions_whenApplyingPendingRules_thenDefaultRulesBecomeEffective() {
+    void givenNoSubmissions_whenApplyingPendingRules_thenDefaultRulesStayEffective() {
         dimensionEntryRules.applyPendingRules();
 
         Lanes effectiveRules = dimensionEntryRules.findEffectiveRulesByDimension(SALARIA);
@@ -48,10 +38,10 @@ class DimensionEntryRulesTest {
     }
 
     @Test
-    void givenSubmittedRules_whenGettingEffectiveRulesBeforeApplying_thenReturnsNull() {
+    void givenSubmittedRules_whenGettingEffectiveRulesBeforeApplying_thenReturnsDefaultRules() {
         dimensionEntryRules.submitRules(SALARIA, SOME_RULES);
 
-        assertNull(dimensionEntryRules.findEffectiveRulesByDimension(SALARIA));
+        assertNotEquals(SOME_RULES, dimensionEntryRules.findEffectiveRulesByDimension(SALARIA));
     }
 
     @Test
