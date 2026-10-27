@@ -29,7 +29,7 @@ public class Lane {
     public void updateRules(Integer entryQuota, BigDecimal crossingFee) {
         setLaneStatus(LaneStatus.SERVED);
         setEntryRules(new EntryRules(entryQuota, crossingFee));
-        setDepartureThreshold(calculateDepartureTreshold());
+        setDepartureThreshold(calculateDepartureThreshold());
     }
 
     public void addWaitingTraveller() {
