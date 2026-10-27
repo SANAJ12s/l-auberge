@@ -7,24 +7,24 @@ public enum Species {
     QUIDAM,
     PYROPHORE,
     PLANTAGENET,
-    ONDIN,
+    MERFOLK,
     MENHIR,
     INVALID;
 
     public static Species fromString(String value) {
         for (Species species : Species.values()) {
-            if (species.toString().equalsIgnoreCase(value)) {
+            if (species.name().equalsIgnoreCase(value)) {
                 return species;
             }
         }
-        return Species.INVALID;
+        return INVALID;
     }
 
     public LaneEntryType toLaneEntryType() {
         switch (this) {
             case QUIDAM, PYROPHORE :
                 return LaneEntryType.PORTAL;
-            case PLANTAGENET, ONDIN :
+            case PLANTAGENET, MERFOLK :
                 return LaneEntryType.CURRENT;
             case MENHIR :
                 return LaneEntryType.CONVOY;
@@ -32,5 +32,4 @@ public enum Species {
 
         return LaneEntryType.INVALID;
     }
-
 }

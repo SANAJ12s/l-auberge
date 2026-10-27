@@ -7,6 +7,7 @@ import ca.ulaval.glo4002.inn.domain.nightLog.ArrivalFact;
 import ca.ulaval.glo4002.inn.domain.nightLog.DepartureFact;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
+import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.infrastructure.consulate.dto.FactItemRequest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -16,7 +17,7 @@ class FactMapperTest {
     private static final String AN_ARRIVING_TRAVELLER = "EX-4417-Q";
     private static final int A_MASS_KG = 100;
     private static final ArrivalFact AN_ARRIVAL_FACT = new ArrivalFact(new ExistenceNumber(AN_ARRIVING_TRAVELLER),
-            HomeDimension.SALARIA, A_MASS_KG);
+            HomeDimension.SALARIA, Species.ONDIN, A_MASS_KG);
     private static final String A_LEAVING_TRAVELLER = "EX-1234-A";
     private static final DepartureFact A_DEPARTURE_FACT = new DepartureFact(new ExistenceNumber(A_LEAVING_TRAVELLER));
 
@@ -28,16 +29,17 @@ class FactMapperTest {
     }
 
     @Test
-    void givenArrivalFact_whenToRequest_thenFactItemRequestHasDimensionAndMass() {
+    void givenOndinArrivalFact_whenToRequest_thenFactItemRequestUsesMerfolkApiValue() {
         FactItemRequest request = factMapper.toRequest(AN_ARRIVAL_FACT);
 
-        assertEquals(new FactItemRequest("TRAVELLER_ADMITTED", AN_ARRIVING_TRAVELLER, "SALARIA", A_MASS_KG), request);
+        assertEquals(new FactItemRequest("TRAVELLER_ADMITTED", AN_ARRIVING_TRAVELLER, "SALARIA", "MERFOLK",
+                A_MASS_KG), request);
     }
 
     @Test
     void givenDepartureFact_whenToRequest_thenFactItemRequestHasNoDimensionNorMass() {
         FactItemRequest request = factMapper.toRequest(A_DEPARTURE_FACT);
 
-        assertEquals(new FactItemRequest("TRAVELLER_LEFT", A_LEAVING_TRAVELLER, null, null), request);
+        assertEquals(new FactItemRequest("TRAVELLER_LEFT", A_LEAVING_TRAVELLER, null, null, null), request);
     }
 }

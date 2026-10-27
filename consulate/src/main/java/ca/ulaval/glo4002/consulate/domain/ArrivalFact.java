@@ -25,6 +25,10 @@ public class ArrivalFact extends Fact {
         return homeDimension;
     }
 
+    public Species getSpecies() {
+        return species;
+    }
+
     public int getMassKg() {
         return massKg;
     }

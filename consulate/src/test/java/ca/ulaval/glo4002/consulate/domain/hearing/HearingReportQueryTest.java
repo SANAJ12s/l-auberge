@@ -27,7 +27,7 @@ class HearingReportQueryTest {
     private static final String AN_EXISTENCE_NUMBER = "EX-01";
     private static final int AN_ENTRY_QUOTA = 2;
     private static final BigDecimal A_CROSSING_FEE = new BigDecimal("100.00");
-    private static final Species A_SPECIES = Species.ONDIN;
+    private static final Species A_SPECIES = Species.MERFOLK;
 
     private final Consulate consulate = new Consulate();
 
