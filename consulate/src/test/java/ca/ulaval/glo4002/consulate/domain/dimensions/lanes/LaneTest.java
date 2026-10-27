@@ -65,4 +65,22 @@ class LaneTest {
 
         assertEquals(AN_AMOUNT + 1, lane.getWaitingTravellers());
     }
+
+    @Test
+    void givenClosedLane_whenCheckingIfOpen_thenFalse() {
+        lane.closeLane();
+
+        boolean result = lane.isOpen();
+
+        assertFalse(result);
+    }
+
+    @Test
+    void givenOpenLane_whenCheckingIfOpen_thenTrue() {
+        lane.setLaneStatus(LaneStatus.SERVED);
+
+        boolean result = lane.isOpen();
+
+        assertTrue(result);
+    }
 }

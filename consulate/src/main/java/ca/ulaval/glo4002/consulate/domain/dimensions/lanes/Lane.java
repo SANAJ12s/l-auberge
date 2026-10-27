@@ -15,10 +15,10 @@ public class Lane {
         this.entryRules = entryRules;
         this.laneStatus = LaneStatus.SERVED;
         this.waitingTravellers = 0;
-        this.departureThreshold = calculateDepartureTreshold();
+        this.departureThreshold = calculateDepartureThreshold();
     }
 
-    private Integer calculateDepartureTreshold() {
+    private Integer calculateDepartureThreshold() {
         if (laneEntryType.equals(LaneEntryType.CONVOY)) {
             return entryRules.calculateThreshold();
         } else {
@@ -29,7 +29,7 @@ public class Lane {
     public void updateRules(Integer entryQuota, BigDecimal crossingFee) {
         setLaneStatus(LaneStatus.SERVED);
         setEntryRules(new EntryRules(entryQuota, crossingFee));
-        setDepartureThreshold(calculateDepartureTreshold());
+        setDepartureThreshold(calculateDepartureThreshold());
     }
 
     public void addWaitingTraveller() {
@@ -80,5 +80,9 @@ public class Lane {
         setLaneStatus(LaneStatus.CLOSED);
         entryRules.setEntryQuota(null);
         entryRules.setCrossingFee(null);
+    }
+
+    public boolean isOpen() {
+        return laneStatus == LaneStatus.SERVED;
     }
 }
