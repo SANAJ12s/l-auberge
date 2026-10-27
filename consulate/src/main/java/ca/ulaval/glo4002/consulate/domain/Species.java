@@ -7,29 +7,26 @@ public enum Species {
     QUIDAM,
     PYROPHORE,
     PLANTAGENET,
-    MERFOLK,
+    ONDIN,
     MENHIR,
     INVALID;
 
-    public static Species fromString(String value) {
+    public LaneEntryType getLaneEntryType() {
+        return switch (this) {
+            case QUIDAM, PYROPHORE -> LaneEntryType.PORTAL;
+            case PLANTAGENET, ONDIN -> LaneEntryType.CURRENT;
+            case MENHIR -> LaneEntryType.CONVOY;
+            case INVALID -> LaneEntryType.INVALID;
+        };
+    }
+
+    public static Species fromString(String string) {
         for (Species species : Species.values()) {
-            if (species.name().equalsIgnoreCase(value)) {
+            if (species.name().equalsIgnoreCase(string)) {
                 return species;
             }
         }
+
         return INVALID;
-    }
-
-    public LaneEntryType toLaneEntryType() {
-        switch (this) {
-            case QUIDAM, PYROPHORE :
-                return LaneEntryType.PORTAL;
-            case PLANTAGENET, MERFOLK :
-                return LaneEntryType.CURRENT;
-            case MENHIR :
-                return LaneEntryType.CONVOY;
-        }
-
-        return LaneEntryType.INVALID;
     }
 }

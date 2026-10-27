@@ -28,9 +28,8 @@ class ConsulateServiceTest {
 
     private static final String AN_EXISTENCE_NUMBER = "EX-01";
     private static final int A_VISIT = 5;
-    private static final Species A_SPECIES = Species.QUIDAM;
     private static final PassageFile CORRESPONDING_PASSAGE_FILE = new PassageFile(AN_EXISTENCE_NUMBER, A_VISIT,
-            HomeDimension.BOUCANIA, A_SPECIES, 100, 2);
+            HomeDimension.BOUCANIA, 100, Species.QUIDAM, 2);
     private static final HomeDimension A_DIMENSION = HomeDimension.BOUCANIA;
     private static final Lanes SOME_RULES = new Lanes();
     private static final int A_HEARING_NUMBER = 1;

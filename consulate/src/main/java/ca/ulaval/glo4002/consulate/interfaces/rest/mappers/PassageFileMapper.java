@@ -11,7 +11,7 @@ public class PassageFileMapper {
                 passageFile.getVisit(),
                 passageFile.getDimension(),
                 passageFile.getSpecies(),
-                passageFile.getLane(),
+                passageFile.getLaneEntryType(),
                 passageFile.getMassKg(),
                 passageFile.getStatus(),
                 passageFile.getOpenedAtHearing(),

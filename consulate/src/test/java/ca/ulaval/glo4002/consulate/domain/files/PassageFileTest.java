@@ -17,10 +17,10 @@ class PassageFileTest {
     private static final int A_MASS_KG = 75;
     private static final int AN_OPENING_HEARING = 1;
     private static final Species A_SPECIES = Species.QUIDAM;
-    private static final PassageFile SMALLER_VISIT_FILE = new PassageFile("test", 2, HomeDimension.BOUCANIA, A_SPECIES,
-            100, 45);
-    private static final PassageFile BIGGER_VISIT_FILE = new PassageFile("test", 5, HomeDimension.BOUCANIA, A_SPECIES,
-            100, 45);
+    private static final PassageFile SMALLER_VISIT_FILE = new PassageFile("test", 2, HomeDimension.BOUCANIA, 100,
+            A_SPECIES, 45);
+    private static final PassageFile BIGGER_VISIT_FILE = new PassageFile("test", 5, HomeDimension.BOUCANIA, 100,
+            A_SPECIES, 45);
     private static final int LESSER_THAN = -1;
 
     @Test
@@ -34,8 +34,8 @@ class PassageFileTest {
                 AN_EXISTENCE_NUMBER,
                 A_VISIT,
                 HomeDimension.SALARIA,
-                A_SPECIES,
                 A_MASS_KG,
+                A_SPECIES,
                 AN_OPENING_HEARING);
         BigDecimal fee = new BigDecimal("33.33");
 
@@ -48,13 +48,13 @@ class PassageFileTest {
     }
 
     @Test
-    void whenGettingLane_thenDerivesItFromSpecies() {
+    void whenGettingLaneEntryType_thenDerivesItFromSpecies() {
         assertAll(
-                () -> assertEquals(LaneEntryType.PORTAL, createPassageFile(Species.QUIDAM).getLane()),
-                () -> assertEquals(LaneEntryType.PORTAL, createPassageFile(Species.PYROPHORE).getLane()),
-                () -> assertEquals(LaneEntryType.CURRENT, createPassageFile(Species.PLANTAGENET).getLane()),
-                () -> assertEquals(LaneEntryType.CURRENT, createPassageFile(Species.MERFOLK).getLane()),
-                () -> assertEquals(LaneEntryType.CONVOY, createPassageFile(Species.MENHIR).getLane()));
+                () -> assertEquals(LaneEntryType.PORTAL, createPassageFile(Species.QUIDAM).getLaneEntryType()),
+                () -> assertEquals(LaneEntryType.PORTAL, createPassageFile(Species.PYROPHORE).getLaneEntryType()),
+                () -> assertEquals(LaneEntryType.CURRENT, createPassageFile(Species.PLANTAGENET).getLaneEntryType()),
+                () -> assertEquals(LaneEntryType.CURRENT, createPassageFile(Species.ONDIN).getLaneEntryType()),
+                () -> assertEquals(LaneEntryType.CONVOY, createPassageFile(Species.MENHIR).getLaneEntryType()));
     }
 
     private PassageFile createPassageFile(Species species) {
@@ -62,8 +62,8 @@ class PassageFileTest {
                 AN_EXISTENCE_NUMBER,
                 A_VISIT,
                 HomeDimension.SALARIA,
-                species,
                 A_MASS_KG,
+                species,
                 AN_OPENING_HEARING);
     }
 }

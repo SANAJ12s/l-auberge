@@ -10,27 +10,22 @@ public class PassageFile implements Comparable<PassageFile> {
 
     private final String existenceNumber;
     private final int visit;
-    private HomeDimension dimension; // not final dimensions and
-    private Species species;
-    private int massKg; // could change ...
+    private HomeDimension dimension;
+    private int massKg;
     private final int openedAtHearing;
+    private Species species;
 
     private FileStatus status;
     private Integer boardedAtHearing;
     private BigDecimal feePaid;
 
-    public PassageFile(
-            String existenceNumber,
-            int visit,
-            HomeDimension dimension,
-            Species species,
-            int massKg,
+    public PassageFile(String existenceNumber, int visit, HomeDimension dimension, int massKg, Species species,
             int openedAtHearing) {
         this.existenceNumber = existenceNumber;
         this.visit = visit;
         this.dimension = dimension;
-        this.species = species;
         this.massKg = massKg;
+        this.species = species;
         this.openedAtHearing = openedAtHearing;
         this.status = FileStatus.IN_STAY;
         this.boardedAtHearing = null;
@@ -44,11 +39,12 @@ public class PassageFile implements Comparable<PassageFile> {
     }
 
     public void updateTravellerInformation(
-            HomeDimension dimension, Species species, int massKg) {
+            HomeDimension dimension, int massKg, Species species) {
+
         if (notArchived()) {
             this.dimension = dimension;
-            this.species = species;
             this.massKg = massKg;
+            this.species = species;
         }
     }
 
@@ -70,14 +66,6 @@ public class PassageFile implements Comparable<PassageFile> {
 
     public HomeDimension getDimension() {
         return dimension;
-    }
-
-    public Species getSpecies() {
-        return species;
-    }
-
-    public LaneEntryType getLane() {
-        return species.toLaneEntryType();
     }
 
     public int getMassKg() {
@@ -102,6 +90,14 @@ public class PassageFile implements Comparable<PassageFile> {
 
     private boolean notArchived() {
         return status != FileStatus.CLOSED;
+    }
+
+    public Species getSpecies() {
+        return species;
+    }
+
+    public LaneEntryType getLaneEntryType() {
+        return species.getLaneEntryType();
     }
 
     @Override

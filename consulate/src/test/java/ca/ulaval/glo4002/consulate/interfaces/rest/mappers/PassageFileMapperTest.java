@@ -26,8 +26,8 @@ class PassageFileMapperTest {
                 AN_EXISTENCE_NUMBER,
                 A_VISIT,
                 HomeDimension.SALARIA,
-                Species.MENHIR,
                 A_MASS_KG,
+                Species.MENHIR,
                 AN_OPENING_HEARING);
 
         PassageFileResponse response = mapper.toResponse(passageFile);

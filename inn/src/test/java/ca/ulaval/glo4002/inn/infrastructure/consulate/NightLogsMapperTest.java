@@ -28,11 +28,12 @@ class NightLogsMapperTest {
     private static final String AN_ARRIVING_TRAVELLER = "EX-4417-Q";
     private static final String A_LEAVING_TRAVELLER = "EX-1234-A";
     private static final int A_MASS_KG = 100;
+    private static final Species A_SPECIES = Species.QUIDAM;
     private static final ArrivalFact AN_ARRIVAL_FACT = new ArrivalFact(new ExistenceNumber(AN_ARRIVING_TRAVELLER),
-            HomeDimension.SALARIA, Species.QUIDAM, A_MASS_KG);
+            HomeDimension.SALARIA, A_MASS_KG, A_SPECIES);
     private static final DepartureFact A_DEPARTURE_FACT = new DepartureFact(new ExistenceNumber(A_LEAVING_TRAVELLER));
     private static final FactItemRequest AN_ARRIVAL_REQUEST = new FactItemRequest("TRAVELLER_ADMITTED",
-            AN_ARRIVING_TRAVELLER, "SALARIA", "QUIDAM", A_MASS_KG);
+            AN_ARRIVING_TRAVELLER, "SALARIA", A_MASS_KG, A_SPECIES.name());
     private static final FactItemRequest A_DEPARTURE_REQUEST = new FactItemRequest("TRAVELLER_LEFT",
             A_LEAVING_TRAVELLER, null, null, null);
 

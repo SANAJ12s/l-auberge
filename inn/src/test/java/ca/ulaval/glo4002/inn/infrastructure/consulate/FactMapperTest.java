@@ -16,8 +16,9 @@ class FactMapperTest {
 
     private static final String AN_ARRIVING_TRAVELLER = "EX-4417-Q";
     private static final int A_MASS_KG = 100;
+    private static final Species A_SPECIES = Species.QUIDAM;
     private static final ArrivalFact AN_ARRIVAL_FACT = new ArrivalFact(new ExistenceNumber(AN_ARRIVING_TRAVELLER),
-            HomeDimension.SALARIA, Species.ONDIN, A_MASS_KG);
+            HomeDimension.SALARIA, A_MASS_KG, A_SPECIES);
     private static final String A_LEAVING_TRAVELLER = "EX-1234-A";
     private static final DepartureFact A_DEPARTURE_FACT = new DepartureFact(new ExistenceNumber(A_LEAVING_TRAVELLER));
 
@@ -29,11 +30,11 @@ class FactMapperTest {
     }
 
     @Test
-    void givenOndinArrivalFact_whenToRequest_thenFactItemRequestUsesMerfolkApiValue() {
+    void givenArrivalFact_whenToRequest_thenFactItemRequestHasDimensionAndMass() {
         FactItemRequest request = factMapper.toRequest(AN_ARRIVAL_FACT);
 
-        assertEquals(new FactItemRequest("TRAVELLER_ADMITTED", AN_ARRIVING_TRAVELLER, "SALARIA", "MERFOLK",
-                A_MASS_KG), request);
+        assertEquals(new FactItemRequest("TRAVELLER_ADMITTED", AN_ARRIVING_TRAVELLER, "SALARIA", A_MASS_KG,
+                A_SPECIES.name()), request);
     }
 
     @Test

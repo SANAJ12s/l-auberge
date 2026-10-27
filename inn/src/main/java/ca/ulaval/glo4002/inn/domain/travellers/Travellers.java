@@ -53,8 +53,7 @@ public class Travellers extends HashMap<ExistenceNumber, Traveller> {
             if (stay != null) {
                 stay.setStatus(Status.ACTIVE);
                 facts.addFact(new ArrivalFact(traveller.getExistenceNumber(), traveller.getHomeDimension(),
-                        traveller.getSpecies(),
-                        traveller.getTravellerMassKg()));
+                        traveller.getTravellerMassKg(), traveller.getSpecies()));
             }
         }
     }
