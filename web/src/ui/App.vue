@@ -54,16 +54,14 @@ const {
 } = useSubscriptions()
 const { summary: lastNight, error: lastNightError, isLoading: isLastNightLoading, refresh: refreshLastNight } = useLastNight()
 const {
-  presentTravellers,
-  presentError,
-  isPresentLoading,
+  travellersInInn,
   traveller,
   hasLookedUp,
   travellerError,
   isTravellerLoading,
   bookError,
   isBooking,
-  refreshPresent,
+  refreshInInn,
   lookUp,
   bookStay,
 } = useStays()
@@ -82,7 +80,7 @@ function wait(ms) {
 
 async function enterInn() {
   isEnteringInn.value = true
-  await Promise.all([refreshInnState(), wait(ENTER_INN_MIN_DURATION_MS)])
+  await Promise.all([refreshInnState(), refreshInInn(), wait(ENTER_INN_MIN_DURATION_MS)])
   screen.value = 'inn-menu'
   isEnteringInn.value = false
 }
@@ -114,7 +112,7 @@ async function onExecuteNight() {
         refreshPantry(),
         refreshSubscriptions(),
         refreshLastNight(),
-        refreshPresent(),
+        refreshInInn(),
         wait(NIGHT_TRANSITION_MIN_DURATION_MS),
       ])
     }
@@ -176,16 +174,13 @@ onMounted(checkHeartbeat)
         :last-night="lastNight"
         :is-last-night-loading="isLastNightLoading"
         :last-night-error="lastNightError"
-        :present-travellers="presentTravellers"
-        :is-present-loading="isPresentLoading"
-        :present-error="presentError"
+        :travellers-in-inn="travellersInInn"
         :traveller="traveller"
         :has-looked-up="hasLookedUp"
         :is-traveller-loading="isTravellerLoading"
         :traveller-error="travellerError"
         :is-booking="isBooking"
         :book-error="bookError"
-        @present-travellers="refreshPresent"
         @look-up="lookUp"
         @book-stay="bookStay"
         @last-night="refreshLastNight"

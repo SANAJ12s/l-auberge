@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import kaplay from 'kaplay'
-import innBg from '../../assets/inn_480x270.png'
+import InnScene from './InnScene.vue'
 import gauntletCursor from '../../assets/RPG UI pack (by Franuka)/Individual files/2x/Cursors/Gauntlet.png'
 import gauntletMagicCursor from '../../assets/RPG UI pack (by Franuka)/Individual files/2x/Cursors/Gauntlet_Magic.png'
 
@@ -9,6 +9,10 @@ import nextNightNormal from '../../assets/RPG UI pack (by Franuka)/Individual fi
 import nextNightSelected from '../../assets/RPG UI pack (by Franuka)/Individual files/3x/Buttons/Button_03A_Selected.png'
 import nextNightPressed from '../../assets/RPG UI pack (by Franuka)/Individual files/3x/Buttons/Button_03A_Pressed.png'
 import nightBanner from '../../assets/RPG UI pack (by Franuka)/Individual files/3x/Title banners/BannerSmall_01A.png'
+import scroll from '../../assets/pngaaa-2624905-795x1012.png'
+import scrollFont from '../../assets/fonts/Almendra-Bold.ttf' // smooth serif: the pixel fonts are hard to read at this size
+// Species sprite sheets, keyed by file name, e.g. quidam_sheet; the scroll crops each one's head.
+const speciesSheets = import.meta.glob('../../assets/carrefour_sprites/*_sheet.png', { eager: true, query: '?url', import: 'default' })
 
 import bookOpening from '../../assets/RPG UI pack (by Franuka)/Individual files/2x/Spellbook & Tabs/Spellbook_Opening.png'
 import bookClosing from '../../assets/RPG UI pack (by Franuka)/Individual files/2x/Spellbook & Tabs/Spellbook_Closing.png'
@@ -68,9 +72,7 @@ const props = defineProps({
   lastNight: { type: Object, default: null },
   isLastNightLoading: { type: Boolean, default: false },
   lastNightError: { type: String, default: null },
-  presentTravellers: { type: Array, default: () => [] },
-  isPresentLoading: { type: Boolean, default: false },
-  presentError: { type: String, default: null },
+  travellersInInn: { type: Array, default: () => [] }, // the guests the scene shows walking around
   traveller: { type: Object, default: null },
   hasLookedUp: { type: Boolean, default: false },
   isTravellerLoading: { type: Boolean, default: false },
@@ -91,7 +93,6 @@ const emit = defineEmits([
   'subscribe',
   'cancel-subscription',
   'last-night',
-  'present-travellers',
   'look-up',
   'book-stay',
 ])
@@ -117,24 +118,16 @@ const BUTTON_EDGE = [110, 39, 39] // #6E2727
 const BUTTON_SHADOW = [76, 62, 36] // #4C3E24
 const BUTTON_TEXT = [255, 255, 255] // #FFFFFF
 
-// No bold/weight option on Kaplay's text(), so fake it by stamping the glyphs
-// several times at 1px offsets, the way pixel-art engines usually fake bold text.
-const BOLD_TEXT_OFFSETS = [
-  [0, 0],
-  [1, 0],
-  [0, 1],
-]
-
-function addBoldText(parent, label, w, color = BUTTON_TEXT, origin = [0, 0]) {
-  return BOLD_TEXT_OFFSETS.map(([dx, dy]) =>
-    parent.add([
-      k.text(label, { size: 24, font: 'rpg', align: 'center', width: w - 24 }),
-      k.pos(origin[0] + dx, origin[1] + dy),
-      k.anchor('center'),
-      k.color(...color),
-      k.z(6),
-    ]),
-  )
+// Button labels use the title font at its native size, like the other in-game labels,
+// so the glyphs stay crisp instead of being smudged by a stamped fake bold.
+function addButtonText(parent, label, w, color = BUTTON_TEXT, origin = [0, 0], z = 6) {
+  return parent.add([
+    k.text(label, { size: 17, font: 'rpgTitle', align: 'center', width: w - 24 }),
+    k.pos(...origin),
+    k.anchor('center'),
+    k.color(...color),
+    k.z(z),
+  ])
 }
 
 function setDisabled(btn, disabled) {
@@ -164,8 +157,8 @@ function makeNextNightButton(label) {
   btn.isSpriteButton = true
   btn.disabled = false
   const labelOrigin = [-w / 2, -h / 2]
-  const labelParts = addBoldText(btn, label, w, NEXT_NIGHT_LABEL_COLOR, labelOrigin)
-  const nudgeLabel = (dy) => labelParts.forEach((part, i) => (part.pos.y = labelOrigin[1] + BOLD_TEXT_OFFSETS[i][1] + dy))
+  const labelText = addButtonText(btn, label, w, NEXT_NIGHT_LABEL_COLOR, labelOrigin)
+  const nudgeLabel = (dy) => (labelText.pos.y = labelOrigin[1] + dy)
 
   btn.onHover(() => {
     if (btn.disabled) return
@@ -246,7 +239,7 @@ const BOOK_SECTIONS = [
   { id: 'pantry', tab: 'Tab03', label: 'Pantry' }, // green
   { id: 'rooms', tab: 'Tab05', label: 'Rooms' }, // blue
   { id: 'subscriptions', tab: 'Tab04', label: 'Subs' }, // orange
-  { id: 'stays', tab: 'Tab02', label: 'Stays' }, // purple
+  { id: 'stays', tab: 'Tab02', label: 'Stays', title: 'Book stay' }, // purple: the booking form
 ]
 const CLOSE_TAB = { id: 'close', tab: 'Tab01', label: 'Close', pos: [72, 456], bottom: true, keep: true, icon: true } // red
 // Bottom bookmarks, by the group of pages they belong to. `pos` is the ribbon centre; `title` heads the page.
@@ -259,14 +252,12 @@ const BOTTOM_TABS = {
   ],
   stays: [
     { id: 'traveller', tab: 'Tab01', label: 'Traveller', title: 'Traveller', pos: [120, 456], bottom: true }, // red
-    { id: 'book-stay', tab: 'Tab03', label: 'Book stay', title: 'Book stay', pos: [300, 456], bottom: true }, // green
   ],
   subscriptions: [{ id: 'subscribe', tab: 'Tab05', label: 'Subscribe', title: 'New sub', pos: [300, 456], bottom: true }], // blue
 }
 const PAGE_GROUP = {
   stays: 'stays',
   traveller: 'stays',
-  'book-stay': 'stays',
   subscriptions: 'subscriptions',
   subscribe: 'subscriptions',
   orders: 'orders',
@@ -543,12 +534,25 @@ function drawFoodCard(item, x, y) {
 const TEXT_BOX_WIDTH = 170
 const textBoxHeight = (lines) => Math.max(40, 18 + lines.length * 20) // the frame's 9-slice breaks below this
 
-function addTextBox(x, y, lines) {
+// A species' headshot: the sprite sheet key and the crop of its first idle frame (see SPECIES, which is defined later).
+function speciesHead(species) {
+  return SPECIES.find((sp) => sp.key === String(species).toLowerCase()) ?? null
+}
+
+// `face` is a species name: when it has a headshot, the box shows it on the left with the text beside it.
+function addTextBox(x, y, lines, face = null) {
   const h = textBoxHeight(lines)
+  const head = face && speciesHead(face)
+  const textIndent = head ? HEAD_CROP * HEAD_SCALE + 20 : 22 // with a headshot, the text starts to its right
   addBookObj(x - 12, y - 12, [k.sprite('foodCard', { width: TEXT_BOX_WIDTH + 24, height: h + 24 }), k.z(11)])
+  if (head) {
+    const size = HEAD_CROP * HEAD_SCALE
+    const quad = k.quad(head.head[0] / SPECIES_SHEET[0], head.head[1] / SPECIES_SHEET[1], HEAD_CROP / SPECIES_SHEET[0], HEAD_CROP / SPECIES_SHEET[1])
+    addBookObj(x + 8, y + (h - size) / 2, [k.sprite(`${head.key}Sheet`, { quad }), k.scale(HEAD_SCALE), k.z(12)])
+  }
   lines.forEach((text, i) => {
     const textY = y + (h - lines.length * 20) / 2 + 10 + i * 20
-    addBookText(x + 22, textY, text, 17, text.startsWith(' ') ? PAGE_SUB : PAGE_BODY, 'rpgTitle', -2)
+    addBookText(x + textIndent, textY, text, 17, text.startsWith(' ') ? PAGE_SUB : PAGE_BODY, 'rpgTitle', -2)
   })
 }
 
@@ -790,15 +794,7 @@ function addBookButton(x, y, label, onPick, busy = () => false) {
     k.area(),
     k.z(12),
   ])
-  ;[0, 1].forEach((o) =>
-    btn.add([
-      k.text(label, { size: 24, font: 'rpg', align: 'center', width: w - 24 }),
-      k.pos(o, busy() ? 3 : 0),
-      k.anchor('center'),
-      k.color(...NEXT_NIGHT_LABEL_COLOR),
-      k.z(13),
-    ]),
-  )
+  addButtonText(btn, label, w, NEXT_NIGHT_LABEL_COLOR, [0, busy() ? PRESSED_LABEL_NUDGE : 0], 13)
   btn.onHover(() => {
     if (!busy()) btn.sprite = 'nextNightSelected'
     k.setCursor(CURSOR_CLICKABLE)
@@ -886,6 +882,7 @@ function showOrdersList() {
 const MAX_OCCUPANT_LINES = 8
 const MAX_REASON_LINES = 8
 const BOX_CHARS = 14 // a text box holds about this many characters of the page font
+const FACE_BOX_CHARS = 11 // the headshot takes some of the box's width
 let recordSpread = 0
 
 // Shows one record per spread and the arrows to turn between them.
@@ -1197,37 +1194,6 @@ const lookupForm = { existenceNumber: '' }
 let stayPending = false // a booking is still awaiting the app's answer
 let stayMessage = null // { text, error } shown under the booking form
 
-const mealLabel = (satisfied) => (satisfied === true ? 'yes' : satisfied === false ? 'no' : '-')
-
-function showPresentTravellers() {
-  if (props.isPresentLoading) return addPageNote('Loading...')
-  if (props.presentError) return addPageNote(props.presentError)
-  if (!props.presentTravellers.length) return addPageNote('Nobody is staying.')
-  showRecordSpreads(
-    props.presentTravellers,
-    (x, top, guest) => {
-      addBookText(x + 14, top + 14, 'Guest', 17, TITLE_GOLD, 'rpgTitle')
-      const nameLines = wrapLines(guest.travellerName)
-      const shownName = nameLines.length > 3 ? [...nameLines.slice(0, 2), '...'] : nameLines
-      addTextBox(x, top + 36, shownName)
-      addTextBox(x, top + 36 + textBoxHeight(shownName) + 6, [guest.species, `Room ${guest.roomNumber}`])
-    },
-    (x, top, guest) => {
-      addBookText(x + 14, top + 14, 'Details', 17, TITLE_GOLD, 'rpgTitle')
-      const lines = [`#${guest.existenceNumber.slice(0, BOX_CHARS - 1)}`, `Fed: ${mealLabel(guest.lastMealSatisfied)}`]
-      addTextBox(x, top + 36, lines)
-      addBookButton(376, top + 36 + textBoxHeight(lines) + 36, 'Stays', () => openTraveller(guest.existenceNumber))
-    },
-  )
-}
-
-function openTraveller(existenceNumber) {
-  lookupForm.existenceNumber = existenceNumber
-  emit('look-up', existenceNumber)
-  recordSpread = 0
-  selectBookSection(SECTIONS_BY_ID.traveller)
-}
-
 function sendLookUp() {
   focusedField = null
   recordSpread = 0
@@ -1253,7 +1219,7 @@ function showTravellerPage() {
     return
   }
   const { travellerName, species, massKg, homeDimension, stays } = props.traveller
-  addTextBox(BOOK_PAGES_X[0], 336, [travellerName.slice(0, BOX_CHARS), species, `${massKg} kg`])
+  addTextBox(BOOK_PAGES_X[0], 336, [travellerName.slice(0, FACE_BOX_CHARS), species, `${massKg} kg`], species)
   const x = PANTRY_CONTENT_X[1]
   const top = PANTRY_PAGE_TOP[1]
   if (!stays.length) {
@@ -1324,9 +1290,8 @@ function showBookPage(section) {
   if (section.id === 'view-orders') return showOrdersList()
   if (section.id === 'subscriptions') return showSubscriptions()
   if (section.id === 'subscribe') return showSubscribeForm()
-  if (section.id === 'stays') return showPresentTravellers()
+  if (section.id === 'stays') return showBookStayForm()
   if (section.id === 'traveller') return showTravellerPage()
-  if (section.id === 'book-stay') return showBookStayForm()
   if (section.id === 'rooms') return showRoomPlan()
   if (section.id === 'rejected-rooms') return showRejectedRooms()
   showRoomForm(section.id)
@@ -1370,12 +1335,8 @@ function selectBookSection(section) {
     emit('subscriptions') // ask the app to refresh the subscriptions
   }
   if (section.id === 'subscribe') subMessage = null
-  if (section.id === 'stays') {
-    recordSpread = 0
-    emit('present-travellers') // ask the app to refresh who is at the inn
-  }
+  if (section.id === 'stays') stayMessage = null
   if (section.id === 'traveller') recordSpread = 0
-  if (section.id === 'book-stay') stayMessage = null
   refreshBookTabs()
   if (sameSection) showBookPage(section)
   else turnToPage(section, direction)
@@ -1403,6 +1364,7 @@ function clearBookMenu() {
 
 function openBook() {
   if (bookState !== 'closed') return
+  closeScroll()
   bookState = 'opening'
   bookLabel.hidden = true
   book.sprite = 'bookOpening'
@@ -1467,12 +1429,139 @@ function makeBook() {
   listenForTyping()
 }
 
+// Species scroll: a parchment scroll in the top-left corner that grows to the centre of the canvas when
+// clicked, like the book. It is tall and narrow, so each species gets a block: headshot, name, two lines of traits.
+const SPECIES = [
+  { key: 'quidam', name: 'Quidam', atmosphere: 'Standard', gravity: 'Normal', temperature: 'Temperate', diet: 'Omnivore', head: [7, 2] },
+  { key: 'pyrophore', name: 'Pyrophore', atmosphere: 'Standard', gravity: 'Normal', temperature: 'Hot', diet: 'Meat', head: [9, 0] },
+  { key: 'plantagenet', name: 'Plantagenêt', atmosphere: 'Humid', gravity: 'Normal', temperature: 'Hot', diet: 'Plant', head: [7, 1] },
+  { key: 'ondin', name: 'Ondin', atmosphere: 'Humid', gravity: 'Light', temperature: 'Cold', diet: 'Plant', head: [8, 2] },
+  { key: 'menhir', name: 'Menhir', atmosphere: 'Standard', gravity: 'Heavy', temperature: 'Cold', diet: 'Mineral', head: [10, 1] },
+]
+const SPECIES_SHEET = [192, 64] // sprite sheets: 6 x 2 frames of 32 x 32; the headshot is a 16 x 16 crop of the first idle frame
+const HEAD_CROP = 16
+const HEAD_SCALE = 3
+const SCROLL_IMAGE_SIZE = [795, 1012]
+const SCROLL_CLOSED_SCALE = 0.1
+const SCROLL_OPEN_SCALE = 0.5 // 397 x 506: fits the 540 high canvas
+const SCROLL_ANIM_SECONDS = 0.4
+// The scroll's flat parchment, measured from its left edge: its border curves inward near the bottom-left
+// and the curls take the right side, so everything stays inside this box.
+const SCROLL_BODY_LEFT = 46
+const SCROLL_BODY_WIDTH = 284
+const SCROLL_TITLE_Y = 52
+const SCROLL_LEGEND_Y = 98
+const SCROLL_FIRST_BLOCK_Y = 146
+const SCROLL_BLOCK_STEP = 64
+const SCROLL_TEXT_X = HEAD_CROP * HEAD_SCALE + 14 // text column, right of the headshots
+const SCROLL_TEXT_DARK = INK
+
+let scrollIcon = null
+let scrollPanel = null
+let scrollState = 'closed' // closed | opening | open | closing
+let scrollObjs = []
+
+function scrollIconCentre() {
+  const [w, h] = SCROLL_IMAGE_SIZE
+  return k.vec2(NEXT_NIGHT_MARGIN + (w * SCROLL_CLOSED_SCALE) / 2, NEXT_NIGHT_MARGIN + (h * SCROLL_CLOSED_SCALE) / 2)
+}
+
+function placeScroll(t) {
+  const from = scrollIconCentre()
+  const to = k.vec2(k.width() / 2, k.height() / 2)
+  const s = SCROLL_CLOSED_SCALE + (SCROLL_OPEN_SCALE - SCROLL_CLOSED_SCALE) * t
+  scrollPanel.scale = k.vec2(s, s)
+  scrollPanel.pos = k.vec2(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t)
+}
+
+// Everything on the open scroll is a separate object, not a child of the panel, so it keeps its own size
+// instead of inheriting the panel's scale.
+function addScrollObj(comps) {
+  scrollObjs.push(k.add([...comps, k.z(15)]))
+}
+
+function addScrollText(x, y, label, size, color, anchor = 'left') {
+  addScrollObj([k.text(label, { size, font: 'scroll' }), k.pos(x, y), k.anchor(anchor), k.color(...color)])
+}
+
+function addSpeciesBlocks() {
+  const [w, h] = SCROLL_IMAGE_SIZE
+  const left = k.width() / 2 - (w * SCROLL_OPEN_SCALE) / 2 + SCROLL_BODY_LEFT
+  const top = k.height() / 2 - (h * SCROLL_OPEN_SCALE) / 2
+  const textX = left + SCROLL_TEXT_X
+  const headSize = HEAD_CROP * HEAD_SCALE
+
+  ;[1, 0].forEach((o) =>
+    addScrollText(left + SCROLL_BODY_WIDTH / 2 + o, top + SCROLL_TITLE_Y + o, 'Species', 40, o ? SCROLL_TEXT_DARK : NIGHT_TEXT, 'center'),
+  )
+  addScrollText(textX, top + SCROLL_LEGEND_Y, 'Atmosphere, Gravity', 18, PAGE_HEADING)
+  addScrollText(textX, top + SCROLL_LEGEND_Y + 20, 'Temperature, Diet', 18, PAGE_HEADING)
+
+  SPECIES.forEach((sp, i) => {
+    const y = top + SCROLL_FIRST_BLOCK_Y + i * SCROLL_BLOCK_STEP
+    const [cropX, cropY] = sp.head
+    const quad = k.quad(cropX / SPECIES_SHEET[0], cropY / SPECIES_SHEET[1], HEAD_CROP / SPECIES_SHEET[0], HEAD_CROP / SPECIES_SHEET[1])
+    addScrollObj([k.sprite(`${sp.key}Sheet`, { quad }), k.pos(left, y + (SCROLL_BLOCK_STEP - headSize) / 2 - 6), k.scale(HEAD_SCALE)])
+    addScrollText(textX, y + 2, sp.name, 24, SCROLL_TEXT_DARK)
+    addScrollText(textX, y + 24, `${sp.atmosphere}, ${sp.gravity}`, 18, WOOD_FRAME_DARK)
+    addScrollText(textX, y + 42, `${sp.temperature}, ${sp.diet}`, 18, WOOD_FRAME_DARK)
+  })
+}
+
+function openScroll() {
+  if (scrollState !== 'closed') return
+  if (bookState === 'open') closeBook()
+  scrollState = 'opening'
+  scrollIcon.hidden = true
+  scrollPanel = k.add([
+    k.sprite('scroll'),
+    k.pos(scrollIconCentre()),
+    k.anchor('center'),
+    k.scale(SCROLL_CLOSED_SCALE),
+    k.area(),
+    k.z(14),
+  ])
+  scrollPanel.onClick(() => closeScroll())
+  scrollPanel.onHover(() => scrollState === 'open' && k.setCursor(CURSOR_CLICKABLE))
+  scrollPanel.onHoverEnd(() => k.setCursor(CURSOR_DEFAULT))
+  k.tween(0, 1, SCROLL_ANIM_SECONDS, placeScroll, k.easings.easeInOutQuad).onEnd(() => {
+    scrollState = 'open'
+    addSpeciesBlocks()
+  })
+}
+
+function closeScroll() {
+  if (scrollState !== 'open') return
+  scrollState = 'closing'
+  scrollObjs.forEach((obj) => obj.destroy())
+  scrollObjs = []
+  k.setCursor(CURSOR_DEFAULT)
+  k.tween(1, 0, SCROLL_ANIM_SECONDS, placeScroll, k.easings.easeInOutQuad).onEnd(() => {
+    scrollPanel.destroy()
+    scrollPanel = null
+    scrollIcon.hidden = false
+    scrollState = 'closed'
+  })
+}
+
+function makeScroll() {
+  scrollIcon = k.add([
+    k.sprite('scroll'),
+    k.pos(NEXT_NIGHT_MARGIN, NEXT_NIGHT_MARGIN),
+    k.scale(SCROLL_CLOSED_SCALE),
+    k.area(),
+    k.z(9),
+  ])
+  scrollIcon.onHover(() => k.setCursor(CURSOR_CLICKABLE))
+  scrollIcon.onHoverEnd(() => k.setCursor(CURSOR_DEFAULT))
+  scrollIcon.onClick(openScroll)
+  k.onKeyPress('escape', closeScroll)
+}
+
 function buildScene() {
   const width = k.width()
   const height = k.height()
   const wallHeight = height * 0.6
-
-  k.add([k.sprite('innBg', { width, height }), k.pos(0, 0), k.z(0)])
 
   const [bannerW, bannerH] = NIGHT_BANNER_SIZE
   const nightPanel = k.add([
@@ -1499,6 +1588,7 @@ function buildScene() {
   ])
 
   makeBook()
+  makeScroll()
   nextNightBtn = makeNextNightButton('Next Night')
 
   nextNightBtn.onClick(() => {
@@ -1528,17 +1618,18 @@ onMounted(async () => {
     letterbox: true,
     crisp: true,
     pixelDensity: 1,
-    background: '2E222F',
+    background: [0, 0, 0, 0], // transparent: InnScene's canvas draws the inn underneath
     loadingScreen: false, // no progress bar while the sprites load
     root: container.value,
     global: false,
   })
   k.setCursor(CURSOR_DEFAULT)
-  k.loadSprite('innBg', innBg)
   k.loadSprite('nextNightNormal', nextNightNormal)
   k.loadSprite('nextNightSelected', nextNightSelected)
   k.loadSprite('nextNightPressed', nextNightPressed)
   k.loadSprite('nightBanner', nightBanner)
+  k.loadSprite('scroll', scroll)
+  Object.entries(speciesSheets).forEach(([path, url]) => k.loadSprite(path.split('/').pop().replace('_sheet.png', 'Sheet'), url))
   Object.entries(packButtons).forEach(([path, url]) => k.loadSprite(path.split('/').pop().replace('.png', ''), url))
   Object.entries(pageArrows).forEach(([path, url]) => k.loadSprite(path.split('/').pop().replace('.png', ''), url))
   k.loadSprite('closeIcon', closeIcon)
@@ -1546,6 +1637,7 @@ onMounted(async () => {
   Object.entries(pantryParts).forEach(([path, url]) => k.loadSprite(path.split('/').pop().replace('.png', ''), url))
   k.loadSprite('divider', divider)
   k.loadFont('rpg', fontBlobUrl, { filter: 'nearest' })
+  k.loadFont('scroll', scrollFont)
   k.loadFont('rpgTitle', titleBlobUrl, { filter: 'nearest' })
   const bookStrip = (from, to) => ({ sliceX: 8, sliceY: 1, anims: { run: { from, to, speed: 16 } } })
   k.loadSprite('bookOpening', bookOpening, bookStrip(0, 7))
@@ -1577,7 +1669,6 @@ watch(
   },
 )
 watch(() => [props.lastNight, props.isLastNightLoading, props.lastNightError], () => refreshPageOf('last-night'))
-watch(() => [props.presentTravellers, props.isPresentLoading, props.presentError], () => refreshPageOf('stays'))
 watch(() => [props.traveller, props.hasLookedUp, props.isTravellerLoading, props.travellerError], () => refreshPageOf('traveller'))
 watch(
   () => props.isBooking,
@@ -1585,7 +1676,7 @@ watch(
     if (isBooking || !stayPending) return
     stayPending = false
     stayMessage = props.bookError ? { text: props.bookError, error: true } : { text: 'Stay queued!' }
-    refreshPageOf('book-stay')
+    refreshPageOf('stays')
   },
 )
 watch(() => [props.subscriptions, props.isSubscriptionsLoading, props.subscriptionsError], () => refreshPageOf('subscriptions'))
@@ -1628,7 +1719,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="container" class="inn-game"></div>
+  <div ref="container" class="inn-game">
+    <InnScene :travellers="travellersInInn" />
+  </div>
 </template>
 
 <style scoped>
@@ -1637,8 +1730,12 @@ onBeforeUnmount(() => {
   inset: 0;
   width: 100vw;
   height: 100vh;
+  background: #2e222f;
 }
+/* InnScene's canvas comes first, so Kaplay's canvas (appended after it) stacks on top. */
 .inn-game :deep(canvas) {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;

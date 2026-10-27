@@ -3,6 +3,7 @@ import { stayService } from '../../infrastructure/container.js'
 
 export function useStays() {
   const presentTravellers = ref([])
+  const travellersInInn = ref([]) // present travellers whose stay is ACTIVE, i.e. actually inside
   const presentError = ref(null)
   const isPresentLoading = ref(false)
   const traveller = ref(null) // the traveller last looked up, null when unknown
@@ -21,6 +22,14 @@ export function useStays() {
       presentError.value = e.message
     } finally {
       isPresentLoading.value = false
+    }
+  }
+
+  async function refreshInInn() {
+    try {
+      travellersInInn.value = await stayService.getTravellersInInn()
+    } catch {
+      // Only the inn scene uses this; it keeps the guests it already shows.
     }
   }
 
@@ -53,6 +62,7 @@ export function useStays() {
 
   return {
     presentTravellers,
+    travellersInInn,
     presentError,
     isPresentLoading,
     traveller,
@@ -62,6 +72,7 @@ export function useStays() {
     bookError,
     isBooking,
     refreshPresent,
+    refreshInInn,
     lookUp,
     bookStay,
   }
