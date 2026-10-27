@@ -7,6 +7,8 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.FreshnessPolicy;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummarySnapshotter;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Shift;
+import ca.ulaval.glo4002.inn.domain.nightLog.Facts;
+import ca.ulaval.glo4002.inn.domain.nightLog.NightLog;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
@@ -37,6 +39,7 @@ public class Inn {
     private LastNightSummary lastNightSummary;
     private EmployeeDispatcher employeeManager = new EmployeeDispatcher();
     private Shift shift = new Shift(null, null, List.of(), List.of(), List.of(), List.of());
+    private NightLog lastNightLog;
 
     public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers,
             LastNightSummarySnapshotter lastNightSummarySnapshotter, Staff staff) {
@@ -61,6 +64,10 @@ public class Inn {
         return currentNight;
     }
 
+    public NightLog getLastNightLog() {
+        return lastNightLog;
+    }
+
     public int executeNight(StaffingPolicy policy) {
         currentNight++;
 
@@ -83,13 +90,15 @@ public class Inn {
     }
 
     private void processConsequences(StaffingPolicy policy) {
-        travellers.checkinWaitingTravellers(currentNight, departures);
+        Facts facts = new Facts();
+        travellers.checkinWaitingTravellers(currentNight, departures, facts);
         assignEmployees(policy);
         pantry.stockDeliveries(currentNight);
         pantry.discardExpired(currentNight);
         travellers.serveOccupants(pantry, currentNight);
-        travellers.checkoutOccupants(currentNight, dormitory.getRooms(), departures);
+        travellers.checkoutOccupants(currentNight, dormitory.getRooms(), departures, facts);
         travellers.billOccupants(currentNight);
+        lastNightLog = new NightLog(currentNight, facts);
     }
 
     public void addFoodAction(Action action) {

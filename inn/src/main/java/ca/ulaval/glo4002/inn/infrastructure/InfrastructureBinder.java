@@ -6,6 +6,8 @@ import java.nio.file.Paths;
 import org.glassfish.hk2.utilities.binding.AbstractBinder;
 
 import ca.ulaval.glo4002.inn.domain.InnRepository;
+import ca.ulaval.glo4002.inn.domain.nightLog.ConsulateGateway;
+import ca.ulaval.glo4002.inn.infrastructure.consulate.HttpConsulateGateway;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteInnRepository;
 
 public class InfrastructureBinder extends AbstractBinder {
@@ -14,10 +16,14 @@ public class InfrastructureBinder extends AbstractBinder {
     private static final String MEMORY_PERSISTENCE = "memory";
     private static final String SQLITE_PERSISTENCE = "sqlite";
     private static final Path SQLITE_DATABASE_PATH = Paths.get("inn.db");
+    private static final String CONSULATE_URL_PROPERTY = "consulate.url";
+    private static final String DEFAULT_CONSULATE_URL = "http://localhost:9092";
 
     @Override
     protected void configure() {
         bind(createInnRepository()).to(InnRepository.class);
+        bind(new HttpConsulateGateway(System.getProperty(CONSULATE_URL_PROPERTY, DEFAULT_CONSULATE_URL)))
+                .to(ConsulateGateway.class);
     }
 
     private InnRepository createInnRepository() {

@@ -1,5 +1,7 @@
 package ca.ulaval.glo4002.consulate.domain.files;
 
+import java.math.BigDecimal;
+
 import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.consulate.domain.HomeDimension;
@@ -15,5 +17,18 @@ class PassageFileTest {
     @Test
     void whenComparingTwoFiles_thenFileWithSmallerVisitInInferiorToTheOther() {
         assertEquals(LESSER_THAN, SMALLER_VISIT_FILE.compareTo(BIGGER_VISIT_FILE));
+    }
+
+    @Test
+    void whenMarkingFileAsBoarded_thenClosesFileWithHearingAndExactFee() {
+        PassageFile file = new PassageFile("EX-01", 1, HomeDimension.SALARIA, 75, 1);
+        BigDecimal fee = new BigDecimal("33.33");
+
+        file.markAsBoarded(4, fee);
+
+        assertAll(
+                () -> assertEquals(FileStatus.CLOSED, file.getStatus()),
+                () -> assertEquals(4, file.getBoardedAtHearing()),
+                () -> assertEquals(fee, file.getFeePaid()));
     }
 }

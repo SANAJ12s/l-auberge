@@ -14,6 +14,7 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummarySnapshotter;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Shift;
+import ca.ulaval.glo4002.inn.domain.nightLog.Facts;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
@@ -30,6 +31,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
@@ -159,8 +161,10 @@ class InnTest {
 
         inn.executeNight(A_STAFFING_POLICY);
 
-        verify(anAction).execute(inn);
-        verify(travellers).checkinWaitingTravellers(eq(THE_NEXT_NIGHT), any(Departures.class));
+        InOrder inOrder = inOrder(anAction, travellers);
+        inOrder.verify(anAction).execute(inn);
+        inOrder.verify(travellers)
+                .checkinWaitingTravellers(eq(THE_NEXT_NIGHT), any(Departures.class), any(Facts.class));
     }
 
     @Test
@@ -169,12 +173,15 @@ class InnTest {
 
         inn.executeNight(A_STAFFING_POLICY);
 
-        verify(travellers).checkinWaitingTravellers(eq(THE_NEXT_NIGHT), any(Departures.class));
-        verify(pantry).stockDeliveries(THE_NEXT_NIGHT);
-        verify(pantry).discardExpired(THE_NEXT_NIGHT);
-        verify(travellers).serveOccupants(pantry, THE_NEXT_NIGHT);
-        verify(travellers).checkoutOccupants(eq(THE_NEXT_NIGHT), eq(rooms), any(Departures.class));
-        verify(travellers).billOccupants(THE_NEXT_NIGHT);
+        InOrder inOrder = inOrder(travellers, pantry);
+        inOrder.verify(travellers)
+                .checkinWaitingTravellers(eq(THE_NEXT_NIGHT), any(Departures.class), any(Facts.class));
+        inOrder.verify(pantry).stockDeliveries(THE_NEXT_NIGHT);
+        inOrder.verify(pantry).discardExpired(THE_NEXT_NIGHT);
+        inOrder.verify(travellers).serveOccupants(pantry, THE_NEXT_NIGHT);
+        inOrder.verify(travellers)
+                .checkoutOccupants(eq(THE_NEXT_NIGHT), eq(rooms), any(Departures.class), any(Facts.class));
+        inOrder.verify(travellers).billOccupants(THE_NEXT_NIGHT);
     }
 
     @Test
@@ -193,6 +200,25 @@ class InnTest {
         inn.executeNight(A_STAFFING_POLICY);
 
         assertEquals(A_SUMMARY, inn.getLastNightSummary());
+    }
+
+    @Test
+    void whenExecuteNight_thenLastNightLogIsForTheExecutedNight() {
+        inn.executeNight(A_STAFFING_POLICY);
+
+        assertEquals(THE_NEXT_NIGHT, inn.getLastNightLog().night());
+    }
+
+    @Test
+    void whenExecuteNight_thenLastNightLogHoldsFactsRecordedByTravellers() {
+        when(dormitory.getRooms()).thenReturn(rooms);
+
+        inn.executeNight(A_STAFFING_POLICY);
+
+        ArgumentCaptor<Facts> recordedFacts = ArgumentCaptor.forClass(Facts.class);
+        verify(travellers).checkoutOccupants(eq(THE_NEXT_NIGHT), eq(rooms), any(Departures.class),
+                recordedFacts.capture());
+        assertSame(recordedFacts.getValue(), inn.getLastNightLog().facts());
     }
 
     @Test
