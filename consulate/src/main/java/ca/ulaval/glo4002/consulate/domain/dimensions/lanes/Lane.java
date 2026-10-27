@@ -1,5 +1,7 @@
 package ca.ulaval.glo4002.consulate.domain.dimensions.lanes;
 
+import java.math.BigDecimal;
+
 public class Lane {
 
     private LaneEntryType laneEntryType;
@@ -13,15 +15,21 @@ public class Lane {
         this.entryRules = entryRules;
         this.laneStatus = LaneStatus.SERVED;
         this.waitingTravellers = 0;
-        this.departureThreshold = calculateDepartureTreshold();
+        this.departureThreshold = calculateDepartureThreshold();
     }
 
-    private Integer calculateDepartureTreshold() {
+    private Integer calculateDepartureThreshold() {
         if (laneEntryType.equals(LaneEntryType.CONVOY)) {
             return entryRules.calculateThreshold();
         } else {
             return null;
         }
+    }
+
+    public void updateRules(Integer entryQuota, BigDecimal crossingFee) {
+        setLaneStatus(LaneStatus.SERVED);
+        setEntryRules(new EntryRules(entryQuota, crossingFee));
+        setDepartureThreshold(calculateDepartureThreshold());
     }
 
     public void addWaitingTraveller() {
@@ -64,7 +72,7 @@ public class Lane {
         return departureThreshold;
     }
 
-    public void setDepartureThreshold(int departureThreshold) {
+    public void setDepartureThreshold(Integer departureThreshold) {
         this.departureThreshold = departureThreshold;
     }
 
@@ -72,5 +80,9 @@ public class Lane {
         setLaneStatus(LaneStatus.CLOSED);
         entryRules.setEntryQuota(null);
         entryRules.setCrossingFee(null);
+    }
+
+    public boolean isOpen() {
+        return laneStatus == LaneStatus.SERVED;
     }
 }

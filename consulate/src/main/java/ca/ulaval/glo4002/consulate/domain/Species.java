@@ -7,14 +7,14 @@ public enum Species {
     QUIDAM,
     PYROPHORE,
     PLANTAGENET,
-    MERFOLK,
+    ONDIN,
     MENHIR,
     INVALID;
 
     public LaneEntryType getLaneEntryType() {
         return switch (this) {
             case QUIDAM, PYROPHORE -> LaneEntryType.PORTAL;
-            case PLANTAGENET, MERFOLK -> LaneEntryType.CURRENT;
+            case PLANTAGENET, ONDIN -> LaneEntryType.CURRENT;
             case MENHIR -> LaneEntryType.CONVOY;
             case INVALID -> LaneEntryType.INVALID;
         };

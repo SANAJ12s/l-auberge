@@ -1,6 +1,5 @@
 package ca.ulaval.glo4002.consulate.interfaces.rest.mappers;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
@@ -18,15 +17,14 @@ public class EntryRulesMapper {
         this.laneMapper = laneMapper;
     }
 
-    public Lanes toDomain(EntryRulesRequest request) {
-        List<Lane> lanesList = new ArrayList<Lane>();
-        request.lanes.stream()
+    public Lanes toDomain(EntryRulesRequest request, Lanes existingLanes) {
+        List<Lane> lanesList = request.lanes.stream()
                 .map(laneMapper::toDomain)
-                .forEach(lanesList::add);
+                .toList();
 
-        Lanes lanes = new Lanes();
-        lanes.putLanes(lanesList);
-        return lanes;
+        existingLanes.updateLaneRules(lanesList);
+
+        return existingLanes;
     }
 
     public List<LaneResponse> toResponse(Lanes lanes) {

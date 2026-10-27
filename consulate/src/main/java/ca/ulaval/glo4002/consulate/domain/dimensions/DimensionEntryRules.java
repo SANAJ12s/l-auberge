@@ -12,13 +12,13 @@ public class DimensionEntryRules {
     private final Map<HomeDimension, Lanes> effectiveRules = new EnumMap<>(HomeDimension.class);
 
     public DimensionEntryRules() {
-        setupDefaultPendingRules();
+        setupDefaultEffectiveRules();
     }
 
-    private void setupDefaultPendingRules() {
+    private void setupDefaultEffectiveRules() {
         for (HomeDimension dimension : HomeDimension.values()) {
             if (dimension != HomeDimension.INVALID) {
-                pendingRules.put(dimension, new Lanes());
+                effectiveRules.put(dimension, new Lanes());
             }
         }
     }
