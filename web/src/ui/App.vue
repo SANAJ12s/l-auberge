@@ -13,6 +13,7 @@ import { useStays } from './composables/useStays.js'
 import EnteringInn from './components/EnteringInn.vue'
 import HeartbeatPanel from './components/HeartbeatPanel.vue'
 import InnGame from './components/InnGame.vue'
+import ConsulateScreen from './components/ConsulateScreen.vue'
 import NightTransition from './components/NightTransition.vue'
 import nightBg from '../assets/night bg1.png'
 
@@ -134,10 +135,14 @@ onMounted(checkHeartbeat)
 
   <section v-if="screen === 'landing'" class="landing">
     <img :src="nightBg" alt="The inn at night" class="landing-bg" />
-    <button class="inn-hotspot" aria-label="Enter the inn" @click="enterInn">
+    <button class="hotspot inn-hotspot" aria-label="Enter the inn" @click="enterInn">
       <span class="sparkle sparkle-1"></span>
       <span class="sparkle sparkle-2"></span>
       <span class="sparkle sparkle-3"></span>
+    </button>
+    <button class="hotspot consulate-hotspot" aria-label="Enter the consulate" @click="screen = 'consulate'">
+      <span class="sparkle sparkle-1"></span>
+      <span class="sparkle sparkle-2"></span>
     </button>
     <p class="landing-prompt">Press Inn to Enter</p>
   </section>
@@ -193,6 +198,8 @@ onMounted(checkHeartbeat)
         @reconfigure-room="onReconfigureRoom"
       />
     </template>
+
+    <ConsulateScreen v-if="screen === 'consulate'" @leave="screen = 'landing'" />
 
     <NightTransition v-if="isTransitioningNight && transitionNightNumber !== null" :night="transitionNightNumber" />
     <div v-else-if="isTransitioningNight" class="loading-screen">
@@ -255,15 +262,24 @@ onMounted(checkHeartbeat)
     opacity: 0;
   }
 }
-.inn-hotspot {
+.hotspot {
   all: unset;
   position: absolute;
+  cursor: pointer;
+  outline: none;
+}
+.inn-hotspot {
   left: 42%;
   top: 35%;
   width: 16%;
   height: 33%;
-  cursor: pointer;
-  outline: none;
+}
+/* The floating city on the left of the landing picture. */
+.consulate-hotspot {
+  left: 2%;
+  top: 45%;
+  width: 14%;
+  height: 28%;
 }
 .sparkle {
   position: absolute;
@@ -294,7 +310,7 @@ onMounted(checkHeartbeat)
   height: 6px;
   animation-delay: 1.2s;
 }
-.inn-hotspot:hover .sparkle {
+.hotspot:hover .sparkle {
   animation-duration: 0.9s;
 }
 @keyframes sparkle-twinkle {
