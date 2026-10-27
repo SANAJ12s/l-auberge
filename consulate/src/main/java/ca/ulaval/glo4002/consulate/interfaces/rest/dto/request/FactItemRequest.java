@@ -9,17 +9,20 @@ public class FactItemRequest {
     public String existenceNumber;
     public String dimension;
     public int massKg;
+    public String species;
 
     @JsonCreator
     public FactItemRequest(
             @JsonProperty(value = "type", required = true) String type,
             @JsonProperty(value = "existenceNumber", required = true) String existenceNumber,
             @JsonProperty("dimension") String dimension,
-            @JsonProperty("massKg") int massKg) {
+            @JsonProperty("massKg") int massKg,
+            @JsonProperty("species") String species) {
         this.type = type;
         this.existenceNumber = existenceNumber;
         this.dimension = dimension;
         this.massKg = massKg;
+        this.species = species;
     }
 
     public FactItemRequest(
