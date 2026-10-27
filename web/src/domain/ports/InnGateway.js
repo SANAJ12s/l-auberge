@@ -36,6 +36,34 @@ export class InnGateway {
     throw new Error('not implemented')
   }
 
+  async getSubscriptions() {
+    throw new Error('not implemented')
+  }
+
+  async subscribe(_subscription) {
+    throw new Error('not implemented')
+  }
+
+  async cancelSubscription(_subscriptionName) {
+    throw new Error('not implemented')
+  }
+
+  async getPresentTravellers() {
+    throw new Error('not implemented')
+  }
+
+  async getTraveller(_existenceNumber) {
+    throw new Error('not implemented')
+  }
+
+  async bookStay(_stay) {
+    throw new Error('not implemented')
+  }
+
+  async getLastNight() {
+    throw new Error('not implemented')
+  }
+
   async executeNight() {
     throw new Error('not implemented')
   }

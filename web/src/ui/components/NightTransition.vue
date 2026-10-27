@@ -43,7 +43,7 @@ defineProps({
   position: absolute;
   inset: 0;
   background: #ffffff;
-  animation: flash-fade 2.4s ease-out forwards;
+  animation: flash-fade 1s ease-out forwards;
   pointer-events: none;
 }
 @keyframes flash-fade {
@@ -64,7 +64,7 @@ defineProps({
     -2px -2px 0 #2e222f,
     2px -2px 0 #2e222f,
     -2px 2px 0 #2e222f;
-  animation: pop-in 2s ease-out 1s both;
+  animation: pop-in 0.9s ease-out 0.3s both;
 }
 .night-caption {
   margin: 0 0 1.5rem;

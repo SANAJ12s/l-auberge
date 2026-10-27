@@ -12,6 +12,8 @@ import nightBanner from '../../assets/RPG UI pack (by Franuka)/Individual files/
 
 import bookOpening from '../../assets/RPG UI pack (by Franuka)/Individual files/2x/Spellbook & Tabs/Spellbook_Opening.png'
 import bookClosing from '../../assets/RPG UI pack (by Franuka)/Individual files/2x/Spellbook & Tabs/Spellbook_Closing.png'
+import pageNextAnim from '../../assets/RPG UI pack (by Franuka)/Individual files/2x/Spellbook & Tabs/Spellbook_NextPage.png'
+import pagePrevAnim from '../../assets/RPG UI pack (by Franuka)/Individual files/2x/Spellbook & Tabs/Spellbook_PreviousPage.png'
 import foodCard from '../../assets/RPG UI pack (by Franuka)/Individual files/2x/Background boxes/BGbox_01A.png'
 import closeIcon from '../../assets/RPG UI pack (by Franuka)/Individual files/2x/Mini icons/Icon_32.png'
 import divider from '../../assets/RPG UI pack (by Franuka)/Individual files/2x/Dividers/Divider_01.png'
@@ -48,8 +50,33 @@ const props = defineProps({
   pantryItems: { type: Array, default: () => [] },
   isPantryLoading: { type: Boolean, default: false },
   pantryError: { type: String, default: null },
+  orders: { type: Array, default: () => [] },
   isOrdering: { type: Boolean, default: false },
   orderError: { type: String, default: null },
+  rooms: { type: Array, default: () => [] },
+  isRoomsLoading: { type: Boolean, default: false },
+  isRoomSubmitting: { type: Boolean, default: false },
+  roomsError: { type: String, default: null },
+  rejectedRooms: { type: Array, default: () => [] },
+  isRejectedRoomsLoading: { type: Boolean, default: false },
+  rejectedRoomsError: { type: String, default: null },
+  subscriptions: { type: Array, default: () => [] },
+  isSubscriptionsLoading: { type: Boolean, default: false },
+  isSubscriptionSubmitting: { type: Boolean, default: false },
+  subscriptionsError: { type: String, default: null },
+  subscriptionSubmitError: { type: String, default: null },
+  lastNight: { type: Object, default: null },
+  isLastNightLoading: { type: Boolean, default: false },
+  lastNightError: { type: String, default: null },
+  presentTravellers: { type: Array, default: () => [] },
+  isPresentLoading: { type: Boolean, default: false },
+  presentError: { type: String, default: null },
+  traveller: { type: Object, default: null },
+  hasLookedUp: { type: Boolean, default: false },
+  isTravellerLoading: { type: Boolean, default: false },
+  travellerError: { type: String, default: null },
+  isBooking: { type: Boolean, default: false },
+  bookError: { type: String, default: null },
 })
 const emit = defineEmits([
   'view-orders',
@@ -60,6 +87,13 @@ const emit = defineEmits([
   'rejected-rooms',
   'configure-room',
   'reconfigure-room',
+  'subscriptions',
+  'subscribe',
+  'cancel-subscription',
+  'last-night',
+  'present-travellers',
+  'look-up',
+  'book-stay',
 ])
 
 const container = ref(null)
@@ -201,35 +235,64 @@ function addBookTitle(x, y, label) {
   )
 }
 
-// Real-book layout: three bookmarks stick out of the right edge. Rooms turns to its page of entries,
-// Pantry lists the stock right in the book, Close shuts the book. Orders hangs from the foot of the book
-// like the food bookmarks and opens the order form. Coordinates are local to the open-book frame.
-const ORDERS_SECTION = { id: 'orders', tab: 'Tab02', label: 'Orders', bottom: true } // purple
+// Real-book layout: five bookmarks stick out of the right edge. Orders opens the order form, Rooms the room
+// plan, Pantry lists the stock, Subs the standing orders, Stays the travellers at the inn. Everything is shown
+// inside the book. Orders, Rooms, Subs and Stays also hang bookmarks from the foot of the book (like the food
+// ones) for their other pages: view orders; rejected rooms, add room and reconfigure room; subscribe;
+// traveller and book stay. The X that shuts the book hangs at the bottom left and is always there.
+// Coordinates are local to the open-book frame.
 const BOOK_SECTIONS = [
+  { id: 'orders', tab: 'Tab01', label: 'Orders' }, // red
   { id: 'pantry', tab: 'Tab03', label: 'Pantry' }, // green
-  {
-    id: 'rooms',
-    tab: 'Tab05', // blue
-    label: 'Rooms',
-    entries: [
-      ['Room plan', 'room-plan'],
-      ['Rejected', 'rejected-rooms'],
-      ['Configure', 'configure-room'],
-      ['Reconfigure', 'reconfigure-room'],
-    ],
-  },
-  { id: 'close', tab: 'Tab02', label: 'Close' }, // purple
+  { id: 'rooms', tab: 'Tab05', label: 'Rooms' }, // blue
+  { id: 'subscriptions', tab: 'Tab04', label: 'Subs' }, // orange
+  { id: 'stays', tab: 'Tab02', label: 'Stays' }, // purple
 ]
+const CLOSE_TAB = { id: 'close', tab: 'Tab01', label: 'Close', pos: [72, 456], bottom: true, keep: true, icon: true } // red
+// Bottom bookmarks, by the group of pages they belong to. `pos` is the ribbon centre; `title` heads the page.
+const BOTTOM_TABS = {
+  orders: [{ id: 'view-orders', tab: 'Tab02', label: 'View orders', title: 'Orders', pos: [120, 456], bottom: true }], // purple
+  rooms: [
+    { id: 'rejected-rooms', tab: 'Tab01', label: 'Rejected', title: 'Rejected', pos: [120, 456], bottom: true }, // red
+    { id: 'configure-room', tab: 'Tab03', label: 'Add room', title: 'Add room', pos: [300, 456], bottom: true }, // green
+    { id: 'reconfigure-room', tab: 'Tab04', label: 'Reconfigure', title: 'Reconfigure', pos: [354, 456], bottom: true }, // orange
+  ],
+  stays: [
+    { id: 'traveller', tab: 'Tab01', label: 'Traveller', title: 'Traveller', pos: [120, 456], bottom: true }, // red
+    { id: 'book-stay', tab: 'Tab03', label: 'Book stay', title: 'Book stay', pos: [300, 456], bottom: true }, // green
+  ],
+  subscriptions: [{ id: 'subscribe', tab: 'Tab05', label: 'Subscribe', title: 'New sub', pos: [300, 456], bottom: true }], // blue
+}
+const PAGE_GROUP = {
+  stays: 'stays',
+  traveller: 'stays',
+  'book-stay': 'stays',
+  subscriptions: 'subscriptions',
+  subscribe: 'subscriptions',
+  orders: 'orders',
+  'view-orders': 'orders',
+  rooms: 'rooms',
+  'rejected-rooms': 'rooms',
+  'configure-room': 'rooms',
+  'reconfigure-room': 'rooms',
+}
+// The page the book opens on: no bookmark, titled with the night it summarises.
+const LAST_NIGHT_SECTION = {
+  id: 'last-night',
+  get title() {
+    return props.lastNight ? `Night ${props.lastNight.night}` : 'Last night'
+  },
+}
+const SECTIONS_BY_ID = Object.fromEntries(
+  [LAST_NIGHT_SECTION, ...BOOK_SECTIONS, CLOSE_TAB, ...Object.values(BOTTOM_TABS).flat()].map((sec) => [sec.id, sec]),
+)
 const BOOK_TAB_X = 492 // flag center, over the book's right edge
-const BOOK_TAB_Y = [196, 246, 296]
+const BOOK_TAB_Y = [196, 246, 296, 346, 396]
 const BOOK_TAB_HITBOX = [44, 28]
 const PAGE_HEADING = WOOD_FRAME
 const PAGE_BODY = WOOD_FRAME_DARK
 const PAGE_SUB = [110, 39, 39]
-const BOOK_ENTRY_SIZE = [170, 32]
 const BOOK_PAGES_X = [62, 284] // left / right page text start
-const BOOK_ENTRY_Y = 250
-const BOOK_ENTRY_STEP = 48
 
 let bookSection = null
 let bookTabs = []
@@ -242,20 +305,36 @@ function refreshBookTabs() {
   })
 }
 
-// Hanging bookmark for the order form, on the left page at the foot of the book.
-const ORDERS_TAB_POS = [120, 456]
+// Bottom bookmarks are created once per group and kept outside bookMenu while the group is open:
+// rebuilding them with the page would put new ones under the cursor, where they would receive the very
+// click being dispatched and loop forever.
+let bottomGroup = null
+let bottomTabObjs = []
 
-function addOrdersTab() {
+function removeBottomTabs() {
+  bottomTabObjs.forEach((obj) => obj.destroy())
+  bottomTabObjs = []
+  bottomGroup = null
+  bookTabs = bookTabs.filter((t) => !t.section.bottom || t.section.keep)
+}
+
+function addBottomTabs(group) {
+  bottomGroup = group
+  BOTTOM_TABS[group].forEach((section) => bottomTabObjs.push(addBottomTab(section)))
+}
+
+function addBottomTab(section) {
   const [w, h] = FOOD_TAB_HITBOX
   const obj = k.add([
-    k.pos(BOOK_OPEN_POS[0] + ORDERS_TAB_POS[0], BOOK_OPEN_POS[1] + ORDERS_TAB_POS[1]),
+    k.pos(BOOK_OPEN_POS[0] + section.pos[0], BOOK_OPEN_POS[1] + section.pos[1]),
     k.area({ shape: new k.Rect(k.vec2(-w / 2, -h / 2 + 5), w, h) }),
     k.z(12),
   ])
-  const ribbon = obj.add([k.sprite(`${ORDERS_SECTION.tab}_Bottom_Normal`), k.pos(0, 0), k.anchor('center'), k.z(12)])
+  const ribbon = obj.add([k.sprite(`${section.tab}_Bottom_Normal`), k.pos(0, 0), k.anchor('center'), k.z(12)])
+  if (section.icon) ribbon.add([k.sprite('closeIcon'), k.pos(0, -4), k.anchor('center'), k.z(13)])
   const hint = [1, 0].map((o) =>
     obj.add([
-      k.text(ORDERS_SECTION.label, { size: 34, font: 'rpgTitle' }),
+      k.text(section.label, { size: 34, font: 'rpgTitle' }),
       k.pos(o, 44 + o),
       k.anchor('top'),
       k.color(...(o ? INK : NIGHT_TEXT)),
@@ -263,7 +342,7 @@ function addOrdersTab() {
       k.opacity(0),
     ]),
   )
-  const tab = { section: ORDERS_SECTION, flag: ribbon, hovered: false }
+  const tab = { section, flag: ribbon, hovered: false }
   obj.onHover(() => {
     tab.hovered = true
     hint.forEach((t) => (t.opacity = 1))
@@ -276,9 +355,9 @@ function addOrdersTab() {
     refreshBookTabs()
     k.setCursor(CURSOR_DEFAULT)
   })
-  obj.onClick(() => selectBookSection(ORDERS_SECTION))
-  bookMenu.push(obj)
+  obj.onClick(() => selectBookSection(section))
   bookTabs.push(tab)
+  return obj
 }
 
 function addBookTab(section, y) {
@@ -289,7 +368,6 @@ function addBookTab(section, y) {
     k.z(12),
   ])
   const flag = obj.add([k.sprite(`${section.tab}_Right_Normal`), k.pos(0, 0), k.anchor('center'), k.z(12)])
-  if (section.id === 'close') flag.add([k.sprite('closeIcon'), k.pos(-4, -2), k.anchor('center'), k.z(13)])
   // Bookmarks carry no text, so the name appears beside the flag on hover.
   const hint = [1, 0].map((o) =>
     obj.add([
@@ -317,32 +395,6 @@ function addBookTab(section, y) {
   obj.onClick(() => selectBookSection(section))
   bookMenu.push(obj)
   bookTabs.push(tab)
-}
-
-function addBookEntry(x, y, label, onPick, size = 26, font = 'rpgTitle') {
-  const [w, h] = BOOK_ENTRY_SIZE
-  const row = k.add([
-    k.pos(BOOK_OPEN_POS[0] + x, BOOK_OPEN_POS[1] + y),
-    k.area({ shape: new k.Rect(k.vec2(0, -h / 2), w, h) }),
-    k.z(12),
-  ])
-  const text = row.add([
-    k.text(label, { size, font }),
-    k.pos(0, 0),
-    k.anchor('left'),
-    k.color(...WOOD_FRAME_DARK),
-    k.z(13),
-  ])
-  row.onHover(() => {
-    text.color = k.rgb(...BUTTON_EDGE)
-    k.setCursor(CURSOR_CLICKABLE)
-  })
-  row.onHoverEnd(() => {
-    text.color = k.rgb(...WOOD_FRAME_DARK)
-    k.setCursor(CURSOR_DEFAULT)
-  })
-  row.onClick(() => onPick())
-  bookMenu.push(row)
 }
 
 // Page-turn arrow: a pointing hand (dir = 'Left' | 'Right') centred on (x, y) in book coordinates.
@@ -438,7 +490,7 @@ function addFoodTab(item, index) {
   obj.onClick(() => {
     pantryFood = chosen() ? null : item.foodType // click again to go back to the overview
     pantrySpread = 0
-    rebuildPantryPage()
+    rebuildBookPage('next')
   })
   bookMenu.push(obj)
 }
@@ -593,23 +645,62 @@ function showPantryPages() {
   ;[0, 1].forEach((side) => {
     ;(pages[pantrySpread * 2 + side] ?? []).forEach(({ y, draw }) => draw(PANTRY_CONTENT_X[side], PANTRY_PAGE_TOP[side] + y))
   })
-  if (spreads > 1) {
-    if (pantrySpread > 0) addPageArrow(PANTRY_ARROW_X[0], PANTRY_NAV_Y, 'Left', () => turnPantry(-1))
-    if (pantrySpread < spreads - 1) addPageArrow(PANTRY_ARROW_X[1], PANTRY_NAV_Y, 'Right', () => turnPantry(1))
-  }
+  addSpreadArrows(pantrySpread, spreads, turnPantry)
+}
+
+// Prev / next arrows at the foot of the book, only where there is a spread to turn to.
+function addSpreadArrows(spread, spreads, turn) {
+  if (spread > 0) addPageArrow(PANTRY_ARROW_X[0], PANTRY_NAV_Y, 'Left', () => turn(-1))
+  if (spread < spreads - 1) addPageArrow(PANTRY_ARROW_X[1], PANTRY_NAV_Y, 'Right', () => turn(1))
+}
+
+// Page-turn animation (2x pack strips): the old page is cleared, the book's own page-turn plays over it,
+// then the new page is drawn. Frames are 512x352 with the book's bottom 128px higher than in the opening
+// strip, hence the drop. While it plays, other page changes are ignored.
+const PAGE_TURN_FPS = 24
+const PAGE_TURN_DROP = 128
+let pageAnim = null
+
+const turnDirection = (delta) => (delta > 0 ? 'next' : 'prev')
+
+function turnToPage(section, direction) {
+  if (bookState !== 'open' || pageAnim) return
+  bookMenu.splice(bookPageStart).forEach((obj) => obj.destroy())
+  k.setCursor(CURSOR_DEFAULT)
+  const anim = k.add([
+    k.sprite(direction === 'next' ? 'pageNext' : 'pagePrev'),
+    k.pos(BOOK_OPEN_POS[0], BOOK_OPEN_POS[1] + PAGE_TURN_DROP),
+    k.z(9), // over the book, under the bookmarks and page content
+  ])
+  pageAnim = anim
+  anim.play('run', {
+    onEnd: () => {
+      if (pageAnim !== anim) return // the book was closed meanwhile
+      stopPageTurn()
+      if (bookState === 'open' && bookSection === section.id) showBookPage(section)
+    },
+  })
+}
+
+function stopPageTurn() {
+  pageAnim?.destroy()
+  pageAnim = null
 }
 
 // Rebuilt on the next frame: the new bookmarks/links appear under the cursor and would otherwise
-// receive the very click that is still being dispatched, rebuilding forever.
-function rebuildPantryPage() {
+// receive the very click that is still being dispatched, rebuilding forever. Pass a direction when
+// the rebuild is a page change, to play the page turn.
+function rebuildBookPage(direction = null) {
   k.wait(0, () => {
-    if (bookState === 'open' && bookSection === 'pantry') showBookPage(BOOK_SECTIONS.find((sec) => sec.id === 'pantry'))
+    if (bookState !== 'open' || !bookSection || pageAnim) return
+    if (direction) turnToPage(SECTIONS_BY_ID[bookSection], direction)
+    else showBookPage(SECTIONS_BY_ID[bookSection])
   })
 }
 
 function turnPantry(delta) {
   pantrySpread += delta
-  rebuildPantryPage()
+  rebuildBookPage(turnDirection(delta))
 }
 
 // Order form: pick a food on the left page, set quantity and delivery delay with the hand arrows on
@@ -618,12 +709,15 @@ const ORDER_FOODS = ['PLANT', 'MEAT', 'MINERAL']
 const ORDER_FOOD_TOP = 232
 const ORDER_FOOD_STEP = 46
 const ORDER_FOOD_SIZE = [170, 40]
-const ORDER_STEPPER_X = [306, 376, 446] // minus hand, value, plus hand
-const ORDER_QUANTITY_Y = 222 // label; the stepper sits 32 below
+const STEPPER_X = [
+  [82, 152, 222], // left page: previous hand, value, next hand
+  [306, 376, 446], // right page
+]
+const ORDER_QUANTITY_Y = 222 // stepper label; the stepper itself sits 32 below
 const ORDER_DELAY_Y = 298
 const ORDER_BUTTON_POS = [376, 384]
 const ORDER_STATUS_Y = 372
-const ORDER_MAX = 999
+const STEPPER_MAX = 999
 let orderFood = ORDER_FOODS[0]
 let orderQuantity = 1
 let orderDelay = 0
@@ -649,27 +743,47 @@ function addFoodChoice(type, y) {
   row.onHoverEnd(() => k.setCursor(CURSOR_DEFAULT))
   row.onClick(() => {
     orderFood = type
-    rebuildOrderPage()
+    rebuildBookPage()
   })
 }
 
-function addOrderStepper(label, labelY, value, min, onChange) {
-  const y = labelY + 32
-  addBookText(BOOK_PAGES_X[1], labelY, label, 17, PAGE_HEADING, 'rpgTitle')
-  addPageArrow(ORDER_STEPPER_X[0], y, 'Left', () => onChange(Math.max(min, value - 1)))
-  addBookObj(ORDER_STEPPER_X[1], y, [
-    k.text(String(value), { size: 34, font: 'rpgTitle' }),
+// Label with a hand arrow on each side of the value. `side` is the page (0 left, 1 right).
+function addStepper(side, label, labelY, shown, onPrev, onNext, size = 34, gap = 32) {
+  const [prevX, valueX, nextX] = STEPPER_X[side]
+  const y = labelY + gap
+  addBookText(BOOK_PAGES_X[side], labelY, label, 17, PAGE_HEADING, 'rpgTitle')
+  addPageArrow(prevX, y, 'Left', onPrev)
+  addBookObj(valueX, y, [
+    k.text(String(shown), { size, font: 'rpgTitle', letterSpacing: size < 34 ? -2 : 0 }),
     k.anchor('center'),
     k.color(...PAGE_BODY),
     k.z(13),
   ])
-  addPageArrow(ORDER_STEPPER_X[2], y, 'Right', () => onChange(Math.min(ORDER_MAX, value + 1)))
+  addPageArrow(nextX, y, 'Right', onNext)
 }
 
-// Sign-style button from the pack (same sprites as Next Night). (x, y) = centre.
-function addBookButton(x, y, label, onPick) {
+function addNumberStepper(side, label, labelY, value, min, onChange, gap) {
+  addStepper(
+    side,
+    label,
+    labelY,
+    value,
+    () => onChange(Math.max(min, value - 1)),
+    () => onChange(Math.min(STEPPER_MAX, value + 1)),
+    34,
+    gap,
+  )
+}
+
+// Steps through a fixed list of words, wrapping around at both ends.
+function addChoiceStepper(side, label, labelY, options, current, onChange, gap) {
+  const step = (delta) => onChange(options[(options.indexOf(current) + delta + options.length) % options.length])
+  addStepper(side, label, labelY, current, () => step(-1), () => step(1), 17, gap)
+}
+
+// Sign-style button from the pack (same sprites as Next Night). (x, y) = centre. `busy` greys it out.
+function addBookButton(x, y, label, onPick, busy = () => false) {
   const [w, h] = NEXT_NIGHT_SIZE
-  const busy = () => props.isOrdering
   const btn = addBookObj(x, y, [
     k.sprite(busy() ? 'nextNightPressed' : 'nextNightNormal'),
     k.anchor('center'),
@@ -708,7 +822,7 @@ function placeOrder() {
   orderPending = true
   orderMessage = { text: 'Placing order...' }
   emit('place-order', { foodType: orderFood, quantity: orderQuantity, deliveryDelay: orderDelay })
-  rebuildOrderPage()
+  rebuildBookPage()
 }
 
 function showOrderPage() {
@@ -720,42 +834,516 @@ function showOrderPage() {
       k.z(13),
     ])
   }
-  addOrderStepper('Quantity', ORDER_QUANTITY_Y, orderQuantity, 1, (v) => {
+  addNumberStepper(1, 'Quantity', ORDER_QUANTITY_Y, orderQuantity, 1, (v) => {
     orderQuantity = v
-    rebuildOrderPage()
+    rebuildBookPage()
   })
-  addOrderStepper('Delay (nights)', ORDER_DELAY_Y, orderDelay, 0, (v) => {
+  addNumberStepper(1, 'Delay (nights)', ORDER_DELAY_Y, orderDelay, 0, (v) => {
     orderDelay = v
-    rebuildOrderPage()
+    rebuildBookPage()
   })
-  addBookButton(...ORDER_BUTTON_POS, 'Place order', placeOrder)
-  addBookEntry(BOOK_PAGES_X[1], PANTRY_NAV_Y, 'View orders', () => pickFromBook('view-orders'), 17)
+  addBookButton(...ORDER_BUTTON_POS, 'Place order', placeOrder, () => props.isOrdering)
 }
 
-// Same deferral as the pantry: the rebuilt controls appear under the cursor mid-click.
-function rebuildOrderPage() {
-  k.wait(0, () => {
-    if (bookState === 'open' && bookSection === 'orders') showBookPage(ORDERS_SECTION)
+// Orders placed so far, laid out like the shipments: two boxes per page, flowing over the left and
+// right pages of each spread, each page titled "Orders n/N" when there is more than one.
+const ORDERS_PER_PAGE = 2
+let ordersSpread = 0
+
+function orderLines(order) {
+  // Short lines: a box holds about 14 characters of this font.
+  return [`${order.quantity} ${order.foodType}`, `Night ${order.orderedAtNight} to ${order.deliveryNight}`]
+}
+
+function showOrdersList() {
+  if (props.orderError) return addBookText(BOOK_PAGES_X[0], PANTRY_PAGE_TOP[0] + 12, props.orderError, 17, PAGE_BODY, 'rpgTitle')
+  if (!props.orders.length) return addBookText(BOOK_PAGES_X[0], PANTRY_PAGE_TOP[0] + 12, 'No orders yet.', 17, PAGE_BODY, 'rpgTitle')
+
+  const pageCount = Math.ceil(props.orders.length / ORDERS_PER_PAGE)
+  const spreads = Math.ceil(pageCount / 2)
+  ordersSpread = Math.min(ordersSpread, spreads - 1)
+  ;[0, 1].forEach((side) => {
+    const page = ordersSpread * 2 + side
+    if (page >= pageCount) return
+    const x = PANTRY_CONTENT_X[side]
+    const top = PANTRY_PAGE_TOP[side]
+    addBookText(x + 14, top + 14, pageCount > 1 ? `Orders ${page + 1}/${pageCount}` : 'Orders', 17, TITLE_GOLD, 'rpgTitle')
+    let boxTop = top + 36
+    props.orders.slice(page * ORDERS_PER_PAGE, (page + 1) * ORDERS_PER_PAGE).forEach((order) => {
+      const lines = orderLines(order)
+      addTextBox(x, boxTop, lines)
+      boxTop += textBoxHeight(lines) + 6
+    })
   })
+  addSpreadArrows(ordersSpread, spreads, (delta) => {
+    ordersSpread += delta
+    rebuildBookPage(turnDirection(delta))
+  })
+}
+
+// Rooms: one room per spread (settings and free places on the left, occupants on the right), and the
+// rejected rooms the same way (what was refused on the left, the reason on the right).
+const MAX_OCCUPANT_LINES = 8
+const MAX_REASON_LINES = 8
+const BOX_CHARS = 14 // a text box holds about this many characters of the page font
+let recordSpread = 0
+
+// Shows one record per spread and the arrows to turn between them.
+function showRecordSpreads(records, drawLeft, drawRight) {
+  recordSpread = Math.min(recordSpread, records.length - 1)
+  const record = records[recordSpread]
+  drawLeft(PANTRY_CONTENT_X[0], PANTRY_PAGE_TOP[0], record)
+  drawRight(PANTRY_CONTENT_X[1], PANTRY_PAGE_TOP[1], record)
+  addSpreadArrows(recordSpread, records.length, (delta) => {
+    recordSpread += delta
+    rebuildBookPage(turnDirection(delta))
+  })
+}
+
+function addPageNote(text) {
+  addBookText(BOOK_PAGES_X[0], PANTRY_PAGE_TOP[0] + 12, text, 17, PAGE_BODY, 'rpgTitle')
+}
+
+function occupantLine({ travellerName, existenceNumber }) {
+  const id = ` #${existenceNumber}`
+  return travellerName.slice(0, Math.max(3, BOX_CHARS - id.length)) + id
+}
+
+function showRoomPlan() {
+  if (props.isRoomsLoading) return addPageNote('Loading...')
+  if (props.roomsError) return addPageNote(props.roomsError)
+  if (!props.rooms.length) return addPageNote('No rooms yet.')
+  showRecordSpreads(
+    props.rooms,
+    (x, top, room) => {
+      addBookText(x + 14, top + 14, `Room ${room.roomNumber}`, 17, TITLE_GOLD, 'rpgTitle')
+      addTextBox(x, top + 36, [room.atmosphere, room.gravity, room.temperature])
+      addTextBox(x, top + 120, [`Free ${room.freePlaces}/${room.capacity}`])
+    },
+    (x, top, room) => {
+      addBookText(x + 14, top + 14, 'Occupants', 17, TITLE_GOLD, 'rpgTitle')
+      const names = room.occupants.map(occupantLine)
+      const shown = names.length > MAX_OCCUPANT_LINES ? [...names.slice(0, MAX_OCCUPANT_LINES - 1), `+${names.length - MAX_OCCUPANT_LINES + 1} more`] : names
+      addTextBox(x, top + 36, shown.length ? shown : ['Nobody'])
+    },
+  )
+}
+
+// Breaks a sentence into lines a text box can hold, cutting words that are too long on their own.
+function wrapLines(text) {
+  const lines = []
+  let line = ''
+  text.split(/\s+/).forEach((word) => {
+    for (let rest = word; rest; rest = rest.slice(BOX_CHARS)) {
+      const chunk = rest.slice(0, BOX_CHARS)
+      if (line && line.length + 1 + chunk.length <= BOX_CHARS) line += ` ${chunk}`
+      else {
+        if (line) lines.push(line)
+        line = chunk
+      }
+    }
+  })
+  if (line) lines.push(line)
+  return lines
+}
+
+function showRejectedRooms() {
+  if (props.isRejectedRoomsLoading) return addPageNote('Loading...')
+  if (props.rejectedRoomsError) return addPageNote(props.rejectedRoomsError)
+  if (!props.rejectedRooms.length) return addPageNote('No rejections yet.')
+  showRecordSpreads(
+    props.rejectedRooms,
+    (x, top, rejection) => {
+      addBookText(x + 14, top + 14, `Room ${rejection.roomNumber}`, 17, TITLE_GOLD, 'rpgTitle')
+      addTextBox(x, top + 36, [rejection.operation, `Night ${rejection.rejectedNight}`])
+    },
+    (x, top, rejection) => {
+      addBookText(x + 14, top + 14, 'Reason', 17, TITLE_GOLD, 'rpgTitle')
+      const lines = wrapLines(rejection.reason)
+      const shown = lines.length > MAX_REASON_LINES ? [...lines.slice(0, MAX_REASON_LINES - 1), '...'] : lines
+      addTextBox(x, top + 36, shown)
+    },
+  )
+}
+
+// Room forms (add / reconfigure) share one layout and the values being edited. Left page: number and the
+// first two settings; right page: temperature and capacity, then the button.
+const ROOM_CHOICES = {
+  atmosphere: ['STANDARD', 'HUMID'],
+  gravity: ['LIGHT', 'NORMAL', 'HEAVY'],
+  temperature: ['COLD', 'TEMPERATE', 'HOT'],
+}
+const ROOM_FIELD_Y = [222, 276, 330]
+const ROOM_STATUS_Y = 332
+const ROOM_BUTTON_POS = [376, 394]
+const ROOM_FORMS = {
+  'configure-room': { button: 'Add room', done: 'Room added!' },
+  'reconfigure-room': { button: 'Update', done: 'Room updated!' },
+}
+const roomForm = { roomNumber: 1, atmosphere: 'STANDARD', gravity: 'NORMAL', temperature: 'TEMPERATE', capacity: 1 }
+let roomPendingForm = null // id of the form whose request is still awaiting the app's answer
+let roomMessage = null // { text, error } shown under the fields
+
+function setRoomField(field, value) {
+  roomForm[field] = value
+  rebuildBookPage()
+}
+
+function sendRoomForm(formId) {
+  roomPendingForm = formId
+  roomMessage = { text: 'Sending...' }
+  emit(formId, { ...roomForm })
+  rebuildBookPage()
+}
+
+function showRoomForm(formId) {
+  const [numberY, atmosphereY, gravityY] = ROOM_FIELD_Y
+  addNumberStepper(0, 'Room number', numberY, roomForm.roomNumber, 1, (v) => setRoomField('roomNumber', v))
+  ;[['atmosphere', 'Atmosphere', atmosphereY, 0], ['gravity', 'Gravity', gravityY, 0], ['temperature', 'Temperature', numberY, 1]].forEach(
+    ([field, label, y, side]) =>
+      addChoiceStepper(side, label, y, ROOM_CHOICES[field], roomForm[field], (v) => setRoomField(field, v)),
+  )
+  addNumberStepper(1, 'Capacity', atmosphereY, roomForm.capacity, 1, (v) => setRoomField('capacity', v))
+  if (roomMessage) {
+    addBookObj(BOOK_PAGES_X[1], ROOM_STATUS_Y, [
+      k.text(roomMessage.text, { size: 17, font: 'rpgTitle', width: ORDER_FOOD_SIZE[0], letterSpacing: -2 }),
+      k.color(...(roomMessage.error ? PAGE_SUB : PAGE_BODY)),
+      k.z(13),
+    ])
+  }
+  addBookButton(...ROOM_BUTTON_POS, ROOM_FORMS[formId].button, () => sendRoomForm(formId), () => props.isRoomSubmitting)
+}
+
+// Last night's summary, shown when the book opens: who was served what (left pages) and who left and
+// why (right pages), two boxes per page, with the arrows to turn when there are more.
+const SUMMARY_PER_PAGE = 2
+const SUMMARY_BOX_STEP = 64
+const SUMMARY_SERVING_LINES = (s) => [`#${s.existenceNumber.slice(0, BOX_CHARS - 1)}`, `${s.foodType} ${s.received}/${s.required}`]
+const SUMMARY_DEPARTURE_LINES = (d) => [`#${d.existenceNumber.slice(0, BOX_CHARS - 1)}`, d.cause]
+
+function showLastNight() {
+  if (props.isLastNightLoading) return addPageNote('Loading...')
+  if (props.lastNightError) return addPageNote(props.lastNightError)
+  if (!props.lastNight) return addPageNote('No night yet.')
+
+  const { servings, departures } = props.lastNight
+  const spreads = Math.max(1, Math.ceil(Math.max(servings.length, departures.length) / SUMMARY_PER_PAGE))
+  recordSpread = Math.min(recordSpread, spreads - 1)
+  ;[
+    ['Servings', servings, SUMMARY_SERVING_LINES],
+    ['Departures', departures, SUMMARY_DEPARTURE_LINES],
+  ].forEach(([heading, entries, linesOf], side) => {
+    const x = PANTRY_CONTENT_X[side]
+    const top = PANTRY_PAGE_TOP[side]
+    addBookText(x + 14, top + 14, heading, 17, TITLE_GOLD, 'rpgTitle')
+    const first = recordSpread * SUMMARY_PER_PAGE
+    const shown = entries.slice(first, first + SUMMARY_PER_PAGE)
+    if (!entries.length) addTextBox(x, top + 36, ['None'])
+    shown.forEach((entry, i) => addTextBox(x, top + 36 + i * SUMMARY_BOX_STEP, linesOf(entry)))
+  })
+  addSpreadArrows(recordSpread, spreads, (delta) => {
+    recordSpread += delta
+    rebuildBookPage(turnDirection(delta))
+  })
+}
+
+// Subscriptions: one per spread (what and how often on the left, status on the right, with a Cancel button
+// while it is active), and the "Subscribe" bookmark for a new one. Like orders, both requests are queued by
+// the inn and only take effect when the night runs.
+const SUB_FOODS = ['PLANT', 'MEAT', 'MINERAL']
+const SUB_BUTTON_POS = [376, 394]
+const SUB_STATUS_Y = 332
+const SUB_DONE = { subscribe: 'Subscription queued!', cancel: 'Cancellation queued!' }
+const subForm = { subscriptionName: '', foodType: SUB_FOODS[0], quantity: 1, period: 1 }
+let subPending = null // { kind: 'subscribe' | 'cancel', page } of the request awaiting the app's answer
+let subMessage = null // { text, error } shown under the controls
+
+function addStatusText(x, y, message) {
+  addBookObj(x, y, [
+    k.text(message.text, { size: 17, font: 'rpgTitle', width: ORDER_FOOD_SIZE[0], letterSpacing: -2 }),
+    k.color(...(message.error ? PAGE_SUB : PAGE_BODY)),
+    k.z(13),
+  ])
+}
+
+function showSubscriptions() {
+  if (props.isSubscriptionsLoading) return addPageNote('Loading...')
+  if (props.subscriptionsError) return addPageNote(props.subscriptionsError)
+  if (!props.subscriptions.length) return addPageNote('No subscriptions yet.')
+  showRecordSpreads(
+    props.subscriptions,
+    (x, top, sub) => {
+      addBookText(x + 14, top + 14, 'Subscription', 17, TITLE_GOLD, 'rpgTitle')
+      const nameLines = wrapLines(sub.subscriptionName)
+      const shownName = nameLines.length > 3 ? [...nameLines.slice(0, 2), '...'] : nameLines
+      addTextBox(x, top + 36, shownName)
+      addTextBox(x, top + 36 + textBoxHeight(shownName) + 6, [`${sub.quantity} ${sub.foodType}`, `Period ${sub.period}`])
+    },
+    (x, top, sub) => {
+      addBookText(x + 14, top + 14, 'Status', 17, TITLE_GOLD, 'rpgTitle')
+      const detail = sub.status === 'ACTIVE' ? [`Next night ${sub.nextDeliveryNight}`] : wrapLines(sub.refusalReason ?? '')
+      const lines = [sub.status, ...detail].slice(0, MAX_REASON_LINES)
+      addTextBox(x, top + 36, lines)
+      if (sub.status !== 'ACTIVE') return
+      const buttonY = top + 36 + textBoxHeight(lines) + 36
+      addBookButton(376, buttonY, 'Cancel', () => sendCancelSubscription(sub.subscriptionName), () => props.isSubscriptionSubmitting)
+      if (subMessage) addStatusText(x, buttonY + 34, subMessage)
+    },
+  )
+}
+
+function sendCancelSubscription(name) {
+  subPending = { kind: 'cancel', page: 'subscriptions' }
+  subMessage = { text: 'Sending...' }
+  emit('cancel-subscription', name)
+  rebuildBookPage()
+}
+
+function sendSubscribe() {
+  focusedField = null
+  if (!subForm.subscriptionName.trim()) {
+    subMessage = { text: 'Type a name first.', error: true }
+    return rebuildBookPage()
+  }
+  subPending = { kind: 'subscribe', page: 'subscribe' }
+  subMessage = { text: 'Sending...' }
+  emit('subscribe', { ...subForm, subscriptionName: subForm.subscriptionName.trim() })
+  rebuildBookPage()
+}
+
+// Typed fields. The canvas has no text input, so a clicked field takes the keyboard: characters append,
+// Backspace deletes, Enter or touching any other control lets go. Fields sit on left pages; the label is
+// printed inside the box ahead of the value, and long values scroll so the end stays visible.
+const TEXT_FIELD = { width: 170, height: 40 }
+let focusedField = null // { page, form, key, max, digits } while a field has the keyboard
+
+function setField(form, key, value) {
+  form[key] = value
+  focusedField = null
+  rebuildBookPage()
+}
+
+function addTextField(y, label, form, key, { max = 24, digits = false } = {}) {
+  const { width, height } = TEXT_FIELD
+  const focused = focusedField?.form === form && focusedField.key === key
+  const typed = String(form[key])
+  const field = addBookObj(BOOK_PAGES_X[0], y, [k.area({ shape: new k.Rect(k.vec2(0, 0), width, height) }), k.z(12)])
+  // BGbox_01A has a 12px transparent margin, so the visible frame is the field's rectangle.
+  field.add([k.sprite('foodCard', { width: width + 24, height: height + 24 }), k.pos(-12, -12), k.z(11)])
+  const room = Math.max(1, BOX_CHARS - label.length - 1)
+  const shown = typed || focused ? `${label} ${typed.slice(-room)}${focused ? '_' : ''}` : label
+  field.add([
+    k.text(shown, { size: 17, font: 'rpgTitle', letterSpacing: -2 }),
+    k.pos(16, height / 2),
+    k.anchor('left'),
+    k.color(...(typed || focused ? PAGE_BODY : PAGE_SUB)),
+    k.z(13),
+  ])
+  field.onHover(() => k.setCursor(CURSOR_CLICKABLE))
+  field.onHoverEnd(() => k.setCursor(CURSOR_DEFAULT))
+  field.onClick(() => {
+    focusedField = { page: bookSection, form, key, max, digits }
+    rebuildBookPage()
+  })
+}
+
+// Keyboard for the focused field (registered once, with the book).
+function listenForTyping() {
+  const typing = () => focusedField && focusedField.page === bookSection && bookState === 'open' && !pageAnim
+  const edit = (change) => {
+    if (!typing()) return
+    const { form, key } = focusedField
+    form[key] = change(String(form[key]))
+    rebuildBookPage()
+  }
+  const append = (ch) => (value) => (value.length < focusedField.max && (!focusedField.digits || /\d/.test(ch)) ? value + ch : value)
+  k.onCharInput((ch) => edit(append(ch)))
+  k.onKeyPressRepeat('backspace', () => edit((value) => value.slice(0, -1)))
+  k.onKeyPress('enter', () => {
+    if (!typing()) return
+    focusedField = null
+    rebuildBookPage()
+  })
+}
+
+function showSubscribeForm() {
+  addTextField(236, 'Name', subForm, 'subscriptionName')
+  addChoiceStepper(0, 'Food', 296, SUB_FOODS, subForm.foodType, (v) => setField(subForm, 'foodType', v))
+  addNumberStepper(1, 'Quantity', ROOM_FIELD_Y[0], subForm.quantity, 1, (v) => setField(subForm, 'quantity', v))
+  addNumberStepper(1, 'Period (nights)', ROOM_FIELD_Y[1], subForm.period, 1, (v) => setField(subForm, 'period', v))
+  if (subMessage) addStatusText(BOOK_PAGES_X[1], SUB_STATUS_Y, subMessage)
+  addBookButton(...SUB_BUTTON_POS, 'Subscribe', sendSubscribe, () => props.isSubscriptionSubmitting)
+}
+
+// Stays. "Stays" lists who is at the inn, one guest per spread, with a button to their stay history.
+// "Traveller" looks a traveller up by existence number and pages through their stays. "Book stay" asks for
+// a new one; like orders and subscriptions, it is queued by the inn until the night runs.
+const STAY_SPECIES = ['QUIDAM', 'PYROPHORE', 'PLANTAGENET', 'ONDIN', 'MENHIR']
+const STAY_DIMENSIONS = ['SALARIA', 'BOUCANIA', 'HYLEE', 'NIMBE', 'NOCTAMBULIE', 'TESSELLE']
+const STAY_PACKAGES = ['MODEST', 'COMFORT', 'ROYAL']
+const STAY_GAP = 26 // label to stepper, tighter than usual so the whole form fits the page
+const STAY_STATUS_Y = 340
+const STAY_BUTTON_POS = [376, 392]
+const stayForm = {
+  existenceNumber: '',
+  travellerName: '',
+  massKg: '',
+  species: STAY_SPECIES[0],
+  homeDimension: STAY_DIMENSIONS[0],
+  roomPackage: 'COMFORT',
+  nights: 1,
+}
+const lookupForm = { existenceNumber: '' }
+let stayPending = false // a booking is still awaiting the app's answer
+let stayMessage = null // { text, error } shown under the booking form
+
+const mealLabel = (satisfied) => (satisfied === true ? 'yes' : satisfied === false ? 'no' : '-')
+
+function showPresentTravellers() {
+  if (props.isPresentLoading) return addPageNote('Loading...')
+  if (props.presentError) return addPageNote(props.presentError)
+  if (!props.presentTravellers.length) return addPageNote('Nobody is staying.')
+  showRecordSpreads(
+    props.presentTravellers,
+    (x, top, guest) => {
+      addBookText(x + 14, top + 14, 'Guest', 17, TITLE_GOLD, 'rpgTitle')
+      const nameLines = wrapLines(guest.travellerName)
+      const shownName = nameLines.length > 3 ? [...nameLines.slice(0, 2), '...'] : nameLines
+      addTextBox(x, top + 36, shownName)
+      addTextBox(x, top + 36 + textBoxHeight(shownName) + 6, [guest.species, `Room ${guest.roomNumber}`])
+    },
+    (x, top, guest) => {
+      addBookText(x + 14, top + 14, 'Details', 17, TITLE_GOLD, 'rpgTitle')
+      const lines = [`#${guest.existenceNumber.slice(0, BOX_CHARS - 1)}`, `Fed: ${mealLabel(guest.lastMealSatisfied)}`]
+      addTextBox(x, top + 36, lines)
+      addBookButton(376, top + 36 + textBoxHeight(lines) + 36, 'Stays', () => openTraveller(guest.existenceNumber))
+    },
+  )
+}
+
+function openTraveller(existenceNumber) {
+  lookupForm.existenceNumber = existenceNumber
+  emit('look-up', existenceNumber)
+  recordSpread = 0
+  selectBookSection(SECTIONS_BY_ID.traveller)
+}
+
+function sendLookUp() {
+  focusedField = null
+  recordSpread = 0
+  const id = lookupForm.existenceNumber.trim()
+  if (id) emit('look-up', id)
+  rebuildBookPage()
+}
+
+function stayLines(stay) {
+  const head = [stay.status, `${stay.roomPackage} ${stay.nights}n`]
+  if (stay.refusalReason) return [...head, ...wrapLines(stay.refusalReason).slice(0, 2)]
+  const billed = stay.totalBilledAmount ? [`Billed ${+stay.totalBilledAmount.toFixed(2)}`] : []
+  const nights = stay.firstNight != null ? [`Night ${stay.firstNight}-${stay.lastNight}`] : []
+  return [...head, ...nights, ...billed].slice(0, 4)
+}
+
+function showTravellerPage() {
+  addTextField(224, 'ID', lookupForm, 'existenceNumber')
+  addBookButton(BOOK_PAGES_X[0] + TEXT_FIELD.width / 2, 300, 'Look up', sendLookUp, () => props.isTravellerLoading)
+  const note = props.isTravellerLoading ? 'Looking up...' : props.travellerError ?? (props.hasLookedUp && !props.traveller ? 'Not found.' : null)
+  if (!props.traveller || props.isTravellerLoading || props.travellerError) {
+    if (note) addStatusText(BOOK_PAGES_X[0], 336, { text: note, error: Boolean(props.travellerError) })
+    return
+  }
+  const { travellerName, species, massKg, homeDimension, stays } = props.traveller
+  addTextBox(BOOK_PAGES_X[0], 336, [travellerName.slice(0, BOX_CHARS), species, `${massKg} kg`])
+  const x = PANTRY_CONTENT_X[1]
+  const top = PANTRY_PAGE_TOP[1]
+  if (!stays.length) {
+    addBookText(x + 14, top + 14, 'Stays', 17, TITLE_GOLD, 'rpgTitle')
+    return addTextBox(x, top + 36, ['No stays yet'])
+  }
+  recordSpread = Math.min(recordSpread, stays.length - 1)
+  addBookText(x + 14, top + 14, `Stay ${recordSpread + 1}/${stays.length}`, 17, TITLE_GOLD, 'rpgTitle')
+  const lines = stayLines(stays[recordSpread])
+  addTextBox(x, top + 36, lines)
+  addTextBox(x, top + 36 + textBoxHeight(lines) + 6, [homeDimension])
+  addSpreadArrows(recordSpread, stays.length, (delta) => {
+    recordSpread += delta
+    rebuildBookPage(turnDirection(delta))
+  })
+}
+
+function sendBookStay() {
+  focusedField = null
+  const { existenceNumber, travellerName, massKg } = stayForm
+  const problem = !existenceNumber.trim()
+    ? 'Type an ID first.'
+    : !travellerName.trim()
+      ? 'Type a name first.'
+      : !Number(massKg)
+        ? 'Type the mass.'
+        : null
+  if (problem) {
+    stayMessage = { text: problem, error: true }
+    return rebuildBookPage()
+  }
+  stayPending = true
+  stayMessage = { text: 'Sending...' }
+  emit('book-stay', {
+    ...stayForm,
+    existenceNumber: existenceNumber.trim(),
+    travellerName: travellerName.trim(),
+    massKg: Number(massKg),
+  })
+  rebuildBookPage()
+}
+
+function showBookStayForm() {
+  addTextField(224, 'ID', stayForm, 'existenceNumber')
+  addTextField(270, 'Name', stayForm, 'travellerName')
+  addTextField(316, 'Mass', stayForm, 'massKg', { max: 5, digits: true })
+  addChoiceStepper(0, 'Species', 364, STAY_SPECIES, stayForm.species, (v) => setField(stayForm, 'species', v), STAY_GAP)
+  addChoiceStepper(1, 'Home dimension', 196, STAY_DIMENSIONS, stayForm.homeDimension, (v) => setField(stayForm, 'homeDimension', v), STAY_GAP)
+  addChoiceStepper(1, 'Package', 242, STAY_PACKAGES, stayForm.roomPackage, (v) => setField(stayForm, 'roomPackage', v), STAY_GAP)
+  addNumberStepper(1, 'Nights', 288, stayForm.nights, 1, (v) => setField(stayForm, 'nights', v), STAY_GAP)
+  if (stayMessage) addStatusText(BOOK_PAGES_X[1], STAY_STATUS_Y, stayMessage)
+  addBookButton(...STAY_BUTTON_POS, 'Book', sendBookStay, () => props.isBooking)
 }
 
 function showBookPage(section) {
   bookMenu.splice(bookPageStart).forEach((obj) => obj.destroy())
   k.setCursor(CURSOR_DEFAULT)
-  addBookTitle(147, 200, section.label) // plain golden title, no banner
+  addBookTitle(147, 200, section.title ?? section.label) // plain golden title, no banner
+  const group = PAGE_GROUP[section.id] ?? null
+  if (group !== bottomGroup) {
+    removeBottomTabs()
+    if (group) addBottomTabs(group)
+  }
+  refreshBookTabs()
+  if (section.id === 'last-night') return showLastNight()
   if (section.id === 'pantry') return showPantryPages()
   if (section.id === 'orders') return showOrderPage()
-  const half = Math.ceil(section.entries.length / 2)
-  section.entries.forEach(([label, eventName], i) => {
-    const page = i < half ? 0 : 1
-    const row = i < half ? i : i - half
-    addBookEntry(BOOK_PAGES_X[page], BOOK_ENTRY_Y + row * BOOK_ENTRY_STEP, label, () => pickFromBook(eventName))
-  })
+  if (section.id === 'view-orders') return showOrdersList()
+  if (section.id === 'subscriptions') return showSubscriptions()
+  if (section.id === 'subscribe') return showSubscribeForm()
+  if (section.id === 'stays') return showPresentTravellers()
+  if (section.id === 'traveller') return showTravellerPage()
+  if (section.id === 'book-stay') return showBookStayForm()
+  if (section.id === 'rooms') return showRoomPlan()
+  if (section.id === 'rejected-rooms') return showRejectedRooms()
+  showRoomForm(section.id)
 }
 
+const BOOK_CENTER_X = 256 // the spine, in book coordinates
+
+// A bookmark turns the page on its own side: left of the spine flips back, the right-edge ones and
+// those right of the spine flip forward.
+const turnDirectionOf = (section) => (section.pos && section.pos[0] < BOOK_CENTER_X ? 'prev' : 'next')
+
 function selectBookSection(section) {
-  if (bookState !== 'open') return
+  if (bookState !== 'open' || pageAnim) return
   if (section.id === 'close') return closeBook()
+  const sameSection = bookSection === section.id
+  const direction = turnDirectionOf(section)
+  focusedField = null
   bookSection = section.id
   if (section.id === 'pantry') {
     pantrySpread = 0
@@ -763,26 +1351,50 @@ function selectBookSection(section) {
     emit('pantry') // ask the app to refresh the stock
   }
   if (section.id === 'orders') orderMessage = null
+  if (section.id === 'view-orders') {
+    ordersSpread = 0
+    emit('view-orders') // ask the app to refresh the orders
+  }
+  if (section.id === 'rooms') {
+    recordSpread = 0
+    emit('room-plan')
+  }
+  if (section.id === 'rejected-rooms') {
+    recordSpread = 0
+    emit('rejected-rooms')
+  }
+  if (ROOM_FORMS[section.id]) roomMessage = null
+  if (section.id === 'subscriptions') {
+    recordSpread = 0
+    subMessage = null
+    emit('subscriptions') // ask the app to refresh the subscriptions
+  }
+  if (section.id === 'subscribe') subMessage = null
+  if (section.id === 'stays') {
+    recordSpread = 0
+    emit('present-travellers') // ask the app to refresh who is at the inn
+  }
+  if (section.id === 'traveller') recordSpread = 0
+  if (section.id === 'book-stay') stayMessage = null
   refreshBookTabs()
-  showBookPage(section)
-}
-
-function pickFromBook(eventName) {
-  if (bookState !== 'open') return
-  closeBook()
-  emit(eventName)
+  if (sameSection) showBookPage(section)
+  else turnToPage(section, direction)
 }
 
 function showBookMenu() {
   bookTabs = []
   BOOK_SECTIONS.forEach((section, i) => addBookTab(section, BOOK_TAB_Y[i]))
-  addOrdersTab()
+  bookMenu.push(addBottomTab(CLOSE_TAB))
   bookPageStart = bookMenu.length
-  bookSection = null // pages stay empty until a bookmark is clicked
-  refreshBookTabs()
+  bookSection = LAST_NIGHT_SECTION.id // the book opens on last night's summary until a bookmark is clicked
+  recordSpread = 0
+  emit('last-night') // ask the app to refresh it
+  showBookPage(LAST_NIGHT_SECTION)
 }
 
 function clearBookMenu() {
+  stopPageTurn()
+  removeBottomTabs()
   bookTabs = []
   bookMenu.forEach((obj) => obj.destroy())
   bookMenu = []
@@ -852,6 +1464,7 @@ function makeBook() {
     k.z(9),
   ])
   k.onKeyPress('escape', closeBook)
+  listenForTyping()
 }
 
 function buildScene() {
@@ -900,7 +1513,7 @@ function updateNightText() {
   if (props.innStateError) {
     nightText.text = props.innStateError
   } else {
-    nightText.text = `Night No: ${props.currentNight ?? '?'}`
+    nightText.text = `Night ${props.currentNight ?? '?'}` // "Night No: 13" is too wide for the banner and wraps
   }
 }
 
@@ -916,6 +1529,7 @@ onMounted(async () => {
     crisp: true,
     pixelDensity: 1,
     background: '2E222F',
+    loadingScreen: false, // no progress bar while the sprites load
     root: container.value,
     global: false,
   })
@@ -936,23 +1550,63 @@ onMounted(async () => {
   const bookStrip = (from, to) => ({ sliceX: 8, sliceY: 1, anims: { run: { from, to, speed: 16 } } })
   k.loadSprite('bookOpening', bookOpening, bookStrip(0, 7))
   k.loadSprite('bookClosing', bookClosing, bookStrip(0, 7))
+  const pageStrip = { sliceX: 8, sliceY: 1, anims: { run: { from: 0, to: 7, speed: PAGE_TURN_FPS } } }
+  k.loadSprite('pageNext', pageNextAnim, pageStrip)
+  k.loadSprite('pagePrev', pagePrevAnim, pageStrip)
   buildScene()
 })
 
 watch(() => [props.currentNight, props.innStateError], updateNightText)
-watch(
-  () => [props.pantryItems, props.isPantryLoading, props.pantryError],
-  () => {
-    if (bookState === 'open' && bookSection === 'pantry') showBookPage(BOOK_SECTIONS.find((sec) => sec.id === 'pantry'))
-  },
-)
+// Redraws the open page when the data behind it changes.
+function refreshPageOf(sectionId) {
+  // During a page turn the new page is drawn at its end, from the data as it is by then.
+  if (bookState === 'open' && bookSection === sectionId && !pageAnim) showBookPage(SECTIONS_BY_ID[sectionId])
+}
+
+watch(() => [props.pantryItems, props.isPantryLoading, props.pantryError], () => refreshPageOf('pantry'))
+watch(() => [props.orders, props.orderError], () => refreshPageOf('view-orders'))
+watch(() => [props.rooms, props.isRoomsLoading, props.roomsError], () => refreshPageOf('rooms'))
+watch(() => [props.rejectedRooms, props.isRejectedRoomsLoading, props.rejectedRoomsError], () => refreshPageOf('rejected-rooms'))
 watch(
   () => props.isOrdering,
   (isOrdering) => {
     if (isOrdering || !orderPending) return
     orderPending = false
     orderMessage = props.orderError ? { text: props.orderError, error: true } : { text: 'Order placed!' }
-    if (bookState === 'open' && bookSection === 'orders') showBookPage(ORDERS_SECTION)
+    refreshPageOf('orders')
+  },
+)
+watch(() => [props.lastNight, props.isLastNightLoading, props.lastNightError], () => refreshPageOf('last-night'))
+watch(() => [props.presentTravellers, props.isPresentLoading, props.presentError], () => refreshPageOf('stays'))
+watch(() => [props.traveller, props.hasLookedUp, props.isTravellerLoading, props.travellerError], () => refreshPageOf('traveller'))
+watch(
+  () => props.isBooking,
+  (isBooking) => {
+    if (isBooking || !stayPending) return
+    stayPending = false
+    stayMessage = props.bookError ? { text: props.bookError, error: true } : { text: 'Stay queued!' }
+    refreshPageOf('book-stay')
+  },
+)
+watch(() => [props.subscriptions, props.isSubscriptionsLoading, props.subscriptionsError], () => refreshPageOf('subscriptions'))
+watch(
+  () => props.isSubscriptionSubmitting,
+  (isSubmitting) => {
+    if (isSubmitting || !subPending) return
+    const { kind, page } = subPending
+    subPending = null
+    subMessage = props.subscriptionSubmitError ? { text: props.subscriptionSubmitError, error: true } : { text: SUB_DONE[kind] }
+    refreshPageOf(page)
+  },
+)
+watch(
+  () => props.isRoomSubmitting,
+  (isSubmitting) => {
+    if (isSubmitting || !roomPendingForm) return
+    const formId = roomPendingForm
+    roomPendingForm = null
+    roomMessage = props.roomsError ? { text: props.roomsError, error: true } : { text: ROOM_FORMS[formId].done }
+    refreshPageOf(formId)
   },
 )
 watch(

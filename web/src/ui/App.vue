@@ -7,15 +7,13 @@ import { useNight } from './composables/useNight.js'
 import { usePantry } from './composables/usePantry.js'
 import { useRooms } from './composables/useRooms.js'
 import { useRejectedRooms } from './composables/useRejectedRooms.js'
+import { useSubscriptions } from './composables/useSubscriptions.js'
+import { useLastNight } from './composables/useLastNight.js'
+import { useStays } from './composables/useStays.js'
 import EnteringInn from './components/EnteringInn.vue'
 import HeartbeatPanel from './components/HeartbeatPanel.vue'
 import InnGame from './components/InnGame.vue'
 import NightTransition from './components/NightTransition.vue'
-import OrdersTable from './components/OrdersTable.vue'
-import RoomPlanTable from './components/RoomPlanTable.vue'
-import RejectedRoomsTable from './components/RejectedRoomsTable.vue'
-import RoomConfigureForm from './components/RoomConfigureForm.vue'
-import RoomReconfigureForm from './components/RoomReconfigureForm.vue'
 import nightBg from '../assets/night bg1.png'
 
 const { statuses, isLoading: isCheckingHeartbeat, check: checkHeartbeat } = useHeartbeat()
@@ -44,15 +42,39 @@ const {
   isLoading: isRejectedRoomsLoading,
   refresh: refreshRejectedRooms,
 } = useRejectedRooms()
+const {
+  subscriptions,
+  error: subscriptionsError,
+  submitError: subscriptionSubmitError,
+  isLoading: isSubscriptionsLoading,
+  isSubmitting: isSubscriptionSubmitting,
+  refresh: refreshSubscriptions,
+  subscribe,
+  cancel: cancelSubscription,
+} = useSubscriptions()
+const { summary: lastNight, error: lastNightError, isLoading: isLastNightLoading, refresh: refreshLastNight } = useLastNight()
+const {
+  presentTravellers,
+  presentError,
+  isPresentLoading,
+  traveller,
+  hasLookedUp,
+  travellerError,
+  isTravellerLoading,
+  bookError,
+  isBooking,
+  refreshPresent,
+  lookUp,
+  bookStay,
+} = useStays()
 
 const screen = ref('landing')
 const isEnteringInn = ref(false)
 const isTransitioningNight = ref(false)
 const transitionNightNumber = ref(null)
-const activePanel = ref(null)
 
 const ENTER_INN_MIN_DURATION_MS = 3200
-const NIGHT_TRANSITION_MIN_DURATION_MS = 5200
+const NIGHT_TRANSITION_MIN_DURATION_MS = 2200
 
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
@@ -63,33 +85,6 @@ async function enterInn() {
   await Promise.all([refreshInnState(), wait(ENTER_INN_MIN_DURATION_MS)])
   screen.value = 'inn-menu'
   isEnteringInn.value = false
-}
-
-function closePanel() {
-  activePanel.value = null
-}
-
-function goToViewOrders() {
-  activePanel.value = 'view-orders'
-  refreshOrders()
-}
-
-function goToRoomPlan() {
-  activePanel.value = 'room-plan'
-  refreshRooms()
-}
-
-function goToRejectedRooms() {
-  activePanel.value = 'rejected-rooms'
-  refreshRejectedRooms()
-}
-
-function goToConfigureRoom() {
-  activePanel.value = 'configure-room'
-}
-
-function goToReconfigureRoom() {
-  activePanel.value = 'reconfigure-room'
 }
 
 async function onConfigureRoom(roomInput) {
@@ -117,6 +112,9 @@ async function onExecuteNight() {
         refreshInnState(),
         refreshOrders(),
         refreshPantry(),
+        refreshSubscriptions(),
+        refreshLastNight(),
+        refreshPresent(),
         wait(NIGHT_TRANSITION_MIN_DURATION_MS),
       ])
     }
@@ -153,59 +151,52 @@ onMounted(checkHeartbeat)
         :inn-state-error="innStateError"
         :is-executing="isExecuting"
         :night-error="nightError"
-        @view-orders="goToViewOrders"
+        :orders="orders"
         :is-ordering="isSubmitting"
         :order-error="ordersError"
+        @view-orders="refreshOrders"
         @place-order="onPlaceOrder"
         @next-night="onExecuteNight"
         @pantry="refreshPantry"
         :pantry-items="pantryItems"
         :is-pantry-loading="isPantryLoading"
         :pantry-error="pantryError"
-        @room-plan="goToRoomPlan"
-        @rejected-rooms="goToRejectedRooms"
-        @configure-room="goToConfigureRoom"
-        @reconfigure-room="goToReconfigureRoom"
+        :rooms="rooms"
+        :is-rooms-loading="isRoomsLoading"
+        :is-room-submitting="isRoomSubmitting"
+        :rooms-error="roomsError"
+        :rejected-rooms="rejectedRooms"
+        :is-rejected-rooms-loading="isRejectedRoomsLoading"
+        :rejected-rooms-error="rejectedRoomsError"
+        :subscriptions="subscriptions"
+        :is-subscriptions-loading="isSubscriptionsLoading"
+        :is-subscription-submitting="isSubscriptionSubmitting"
+        :subscriptions-error="subscriptionsError"
+        :subscription-submit-error="subscriptionSubmitError"
+        :last-night="lastNight"
+        :is-last-night-loading="isLastNightLoading"
+        :last-night-error="lastNightError"
+        :present-travellers="presentTravellers"
+        :is-present-loading="isPresentLoading"
+        :present-error="presentError"
+        :traveller="traveller"
+        :has-looked-up="hasLookedUp"
+        :is-traveller-loading="isTravellerLoading"
+        :traveller-error="travellerError"
+        :is-booking="isBooking"
+        :book-error="bookError"
+        @present-travellers="refreshPresent"
+        @look-up="lookUp"
+        @book-stay="bookStay"
+        @last-night="refreshLastNight"
+        @subscriptions="refreshSubscriptions"
+        @subscribe="subscribe"
+        @cancel-subscription="cancelSubscription"
+        @room-plan="refreshRooms"
+        @rejected-rooms="refreshRejectedRooms"
+        @configure-room="onConfigureRoom"
+        @reconfigure-room="onReconfigureRoom"
       />
-
-      <div v-if="activePanel" class="panel-overlay" @click.self="closePanel">
-        <div class="panel">
-          <button class="panel-close" aria-label="Close" @click="closePanel">&times;</button>
-
-          <template v-if="activePanel === 'view-orders'">
-            <OrdersTable :orders="orders" />
-            <p v-if="ordersError" role="alert">{{ ordersError }}</p>
-          </template>
-
-          <RoomPlanTable
-            v-else-if="activePanel === 'room-plan'"
-            :rooms="rooms"
-            :is-loading="isRoomsLoading"
-            :error="roomsError"
-          />
-
-          <RejectedRoomsTable
-            v-else-if="activePanel === 'rejected-rooms'"
-            :rejected-rooms="rejectedRooms"
-            :is-loading="isRejectedRoomsLoading"
-            :error="rejectedRoomsError"
-          />
-
-          <RoomConfigureForm
-            v-else-if="activePanel === 'configure-room'"
-            :is-submitting="isRoomSubmitting"
-            :error="roomsError"
-            @submit="onConfigureRoom"
-          />
-
-          <RoomReconfigureForm
-            v-else-if="activePanel === 'reconfigure-room'"
-            :is-submitting="isRoomSubmitting"
-            :error="roomsError"
-            @submit="onReconfigureRoom"
-          />
-        </div>
-      </div>
     </template>
 
     <NightTransition v-if="isTransitioningNight && transitionNightNumber !== null" :night="transitionNightNumber" />
@@ -323,45 +314,6 @@ onMounted(checkHeartbeat)
 .screen {
   min-height: 90vh;
   padding: 1rem;
-}
-.panel-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 25;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(46, 34, 47, 0.6);
-}
-.panel {
-  position: relative;
-  max-width: 90vw;
-  max-height: 85vh;
-  overflow-y: auto;
-  background: #ab947a;
-  border: 6px solid #4c3e24;
-  border-radius: 16px;
-  padding: 2rem;
-  box-shadow: 0 10px 30px rgba(46, 34, 47, 0.6);
-  color: #2e222f;
-}
-.panel-close {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 50%;
-  border: 3px solid #6e2727;
-  background: #e6904e;
-  color: #ffffff;
-  font-size: 24px;
-  line-height: 1;
-  cursor: pointer;
-  box-shadow: 0 3px 0 #4c3e24;
-}
-.panel-close:hover {
-  background: #fbb954;
 }
 .loading-screen {
   display: flex;
