@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.inn.application;
 
 import java.util.List;
 
+import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -63,6 +64,7 @@ class InnServiceTest {
     private static final Departures ANY_DEPARTURES = new Departures();
     private static final Servings ANY_SERVINGS = new Servings();
     private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, ANY_SERVINGS, ANY_DEPARTURES);
+    private static final StaffingPolicy A_POLICY = StaffingPolicy.KITCHEN_FIRST;
 
     @Mock
     private InnRepository repository;
@@ -78,23 +80,23 @@ class InnServiceTest {
 
     @Test
     void whenExecuteNight_thenDelegatesToInn() {
-        service.executeNight();
+        service.executeNight(A_POLICY);
 
-        verify(inn).executeNight();
+        verify(inn).executeNight(A_POLICY);
     }
 
     @Test
     void whenExecuteNight_thenReturnsCurrentNight() {
-        when(inn.executeNight()).thenReturn(A_NIGHT);
+        when(inn.executeNight(A_POLICY)).thenReturn(A_NIGHT);
 
-        int currentNight = service.executeNight();
+        int currentNight = service.executeNight(A_POLICY);
 
         assertEquals(A_NIGHT, currentNight);
     }
 
     @Test
     void whenExecuteNight_thenSavesInn() {
-        service.executeNight();
+        service.executeNight(A_POLICY);
 
         verify(repository).save(inn);
     }

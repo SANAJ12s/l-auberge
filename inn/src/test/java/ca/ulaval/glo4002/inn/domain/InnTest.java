@@ -2,6 +2,8 @@ package ca.ulaval.glo4002.inn.domain;
 
 import java.util.List;
 
+import ca.ulaval.glo4002.inn.domain.staff.Staff;
+import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -62,6 +64,7 @@ class InnTest {
     private static final RoomPackage NO_ROOM_PACKAGE = null;
     private static final int A_NUMBER_OF_NIGHTS = 3;
     private static final int ZERO_NIGHTS = 0;
+    private static final StaffingPolicy A_STAFFING_POLICY = StaffingPolicy.KITCHEN_FIRST;
 
     private Inn inn;
 
@@ -83,12 +86,14 @@ class InnTest {
     private LastNightSummarySnapshotter snapshotter;
     @Mock
     private Traveller knownTraveller;
+    @Mock
+    private Staff staff;
     @Captor
     private ArgumentCaptor<Subscription> subscriptionCaptor;
 
     @BeforeEach
     void setUp() {
-        inn = new Inn(A_NIGHT, pantry, dormitory, travellers, snapshotter);
+        inn = new Inn(A_NIGHT, pantry, dormitory, travellers, snapshotter, staff);
     }
 
     @Test
@@ -100,10 +105,10 @@ class InnTest {
 
     @Test
     void whenExecuteNight_thenNightNumberIncrements() {
-        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, dormitory, travellers, snapshotter);
+        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, dormitory, travellers, snapshotter, staff);
 
-        int night1 = innFirstNight.executeNight();
-        int night2 = innFirstNight.executeNight();
+        int night1 = innFirstNight.executeNight(A_STAFFING_POLICY);
+        int night2 = innFirstNight.executeNight(A_STAFFING_POLICY);
 
         assertEquals(1, night1);
         assertEquals(2, night2);
@@ -120,7 +125,7 @@ class InnTest {
     void givenPendingAction_whenExecuteNight_thenActionIsExecutedWithInnContext() {
         inn.addFoodAction(anAction);
 
-        inn.executeNight();
+        inn.executeNight(A_STAFFING_POLICY);
 
         verify(anAction).execute(inn);
     }
@@ -130,7 +135,7 @@ class InnTest {
         inn.addFoodAction(anAction);
         inn.addFoodAction(anotherAction);
 
-        inn.executeNight();
+        inn.executeNight(A_STAFFING_POLICY);
 
         InOrder inOrder = inOrder(anAction, anotherAction);
         inOrder.verify(anAction).execute(any());
@@ -141,8 +146,8 @@ class InnTest {
     void givenPendingAction_whenExecuteNightTwice_thenActionIsExecutedOnce() {
         inn.addFoodAction(anAction);
 
-        inn.executeNight();
-        inn.executeNight();
+        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_POLICY);
 
         verify(anAction, times(1)).execute(any());
     }
@@ -151,7 +156,7 @@ class InnTest {
     void givenPendingAction_whenExecuteNight_thenActionIsExecutedBeforeFirstConsequence() {
         inn.addFoodAction(anAction);
 
-        inn.executeNight();
+        inn.executeNight(A_STAFFING_POLICY);
 
         verify(anAction).execute(inn);
         verify(travellers).checkinWaitingTravellers(eq(THE_NEXT_NIGHT), any(Departures.class));
@@ -161,7 +166,7 @@ class InnTest {
     void whenExecuteNight_thenConsequencesAreProcessedInOrder() {
         when(dormitory.getRooms()).thenReturn(rooms);
 
-        inn.executeNight();
+        inn.executeNight(A_STAFFING_POLICY);
 
         verify(travellers).checkinWaitingTravellers(eq(THE_NEXT_NIGHT), any(Departures.class));
         verify(pantry).stockDeliveries(THE_NEXT_NIGHT);
@@ -173,7 +178,7 @@ class InnTest {
 
     @Test
     void whenExecuteNight_thenLastNightSummaryIsSnapshotAfterTheConsequences() {
-        inn.executeNight();
+        inn.executeNight(A_STAFFING_POLICY);
 
         InOrder inOrder = inOrder(travellers, snapshotter);
         inOrder.verify(travellers).billOccupants(THE_NEXT_NIGHT);
@@ -184,7 +189,7 @@ class InnTest {
     void whenExecuteNight_thenLastNightSummaryIsTheOneOfTheExecutedNight() {
         when(snapshotter.snapshotLastNightSummary(THE_NEXT_NIGHT)).thenReturn(A_SUMMARY);
 
-        inn.executeNight();
+        inn.executeNight(A_STAFFING_POLICY);
 
         assertEquals(A_SUMMARY, inn.getLastNightSummary());
     }

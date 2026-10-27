@@ -1,5 +1,6 @@
 package ca.ulaval.glo4002.inn.interfaces.rest;
 
+import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -29,12 +30,13 @@ class NightResourceTest {
     private LastNightResponse lastNightResponse;
     @InjectMocks
     private NightResource resource;
+    private static final StaffingPolicy A_STAFFING_POLICY = StaffingPolicy.KITCHEN_FIRST;
 
     @Test
     void whenExecuteNight_thenIncrementsNightByOne() {
         resource.executeNight();
 
-        verify(service).executeNight();
+        verify(service).executeNight(A_STAFFING_POLICY);
     }
 
     @Test
