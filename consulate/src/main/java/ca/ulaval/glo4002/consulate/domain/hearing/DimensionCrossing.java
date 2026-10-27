@@ -22,7 +22,6 @@ public class DimensionCrossing {
         this.dimension = dimension;
         this.lane = lane;
         this.entryRules = entryRules;
-
     }
 
     public CrossingReport execute(List<PassageFile> readyToBoard, int hearingNumber) {
