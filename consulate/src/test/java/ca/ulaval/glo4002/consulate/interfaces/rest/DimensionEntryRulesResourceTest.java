@@ -13,6 +13,16 @@ import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.request.EntryRulesRequest;
 import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.EntryRulesMapper;
+import ca.ulaval.glo4002.consulate.application.dimensions.DimensionEntryRulesService;
+import ca.ulaval.glo4002.consulate.domain.Consulate;
+import ca.ulaval.glo4002.consulate.domain.ConsulateRepository;
+import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.NoEntryRulesException;
+import ca.ulaval.glo4002.consulate.infrastructure.ConsulateRepositoryInMemory;
+import ca.ulaval.glo4002.consulate.interfaces.rest.dto.EntryRulesRequest;
+import ca.ulaval.glo4002.consulate.interfaces.rest.dto.EntryRulesResponse;
+import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.ExceptionResponse;
+import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.exceptions.NoEntryRulesExceptionMapper;
 import jakarta.ws.rs.core.Response;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

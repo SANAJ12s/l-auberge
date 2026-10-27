@@ -5,6 +5,7 @@ import java.util.List;
 import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.InnRepository;
 import ca.ulaval.glo4002.inn.domain.NoNightExecutedException;
+import ca.ulaval.glo4002.inn.domain.nightLog.ConsulateGateway;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
@@ -18,16 +19,19 @@ import jakarta.inject.Inject;
 public class InnService {
 
     private InnRepository repository;
+    private ConsulateGateway consulateGateway;
 
     @Inject
-    public InnService(InnRepository repository) {
+    public InnService(InnRepository repository, ConsulateGateway consulateGateway) {
         this.repository = repository;
+        this.consulateGateway = consulateGateway;
     }
 
     public int executeNight() {
         Inn inn = repository.getInn();
         int newCurrentNight = inn.executeNight();
         repository.save(inn);
+        consulateGateway.transmitNightLog(inn.getLastNightLog());
 
         return newCurrentNight;
     }
