@@ -23,7 +23,7 @@ class DimensionCrossingTest {
     private static final BigDecimal A_CROSSING_FEE = new BigDecimal("100.00");
     private static final Species A_SPECIES = Species.QUIDAM;
     private static final LaneEntryType CURRENT_LANE = LaneEntryType.CURRENT;
-    private static final Species CURRENT_SPECIES = Species.MERFOLK;
+    private static final Species CURRENT_SPECIES = Species.ONDIN;
     private static final int CONVOY_CAPACITY = 4;
     private static final int CONVOY_MINIMUM_TRAVELLERS = 2;
     private static final int A_TRAVELLER_MASS_KG = 75;

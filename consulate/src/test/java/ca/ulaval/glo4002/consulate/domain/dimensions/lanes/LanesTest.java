@@ -65,7 +65,7 @@ class LanesTest {
 
     @Test
     void givenClosedAssociatedLane_whenFindValidLaneFor_thenFindsNull() {
-        lanes.get(A_SPECIES.toLaneEntryType()).closeLane();
+        lanes.get(A_SPECIES.getLaneEntryType()).closeLane();
 
         Lane result = lanes.findValidLaneFor(A_SPECIES);
 
@@ -74,11 +74,11 @@ class LanesTest {
 
     @Test
     void givenOpenAssociatedLane_whenFindValidLaneFor_thenFindsLane() {
-        lanes.get(A_SPECIES.toLaneEntryType()).setLaneStatus(LaneStatus.SERVED);
+        lanes.get(A_SPECIES.getLaneEntryType()).setLaneStatus(LaneStatus.SERVED);
 
         Lane result = lanes.findValidLaneFor(A_SPECIES);
 
-        assertEquals(lanes.get(A_SPECIES.toLaneEntryType()), result);
+        assertEquals(lanes.get(A_SPECIES.getLaneEntryType()), result);
     }
 
 }
