@@ -9,7 +9,7 @@ services:
           APP: "inn"
     container_name: inn_container
     environment:
-        JAVA_OPTS: "-Dpersistence=memory" # ou sqlite
+        JAVA_OPTS: "-Dpersistence=memory -Dconsulate.url=http://consulate:9092" # ou sqlite
     ports:
       - "9091:9091"
     networks:

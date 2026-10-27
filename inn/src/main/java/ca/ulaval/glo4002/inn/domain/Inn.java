@@ -4,6 +4,8 @@ import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummarySnapshotter;
+import ca.ulaval.glo4002.inn.domain.nightLog.Facts;
+import ca.ulaval.glo4002.inn.domain.nightLog.NightLog;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
@@ -26,6 +28,7 @@ public class Inn {
     private final Departures departures = new Departures();
     private LastNightSummary lastNightSummary;
     private final LastNightSummarySnapshotter lastNightSummarySnapshotter;
+    private NightLog lastNightLog;
 
     public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers,
             LastNightSummarySnapshotter lastNightSummarySnapshotter) {
@@ -46,6 +49,10 @@ public class Inn {
 
     public int getCurrentNight() {
         return currentNight;
+    }
+
+    public NightLog getLastNightLog() {
+        return lastNightLog;
     }
 
     public int executeNight() {
@@ -70,12 +77,14 @@ public class Inn {
     }
 
     private void processConsequences() {
-        travellers.checkinWaitingTravellers(currentNight, departures);
+        Facts facts = new Facts();
+        travellers.checkinWaitingTravellers(currentNight, departures, facts);
         pantry.stockDeliveries(currentNight);
         pantry.discardExpired(currentNight);
         travellers.serveOccupants(pantry, currentNight);
-        travellers.checkoutOccupants(currentNight, dormitory.getRooms(), departures);
+        travellers.checkoutOccupants(currentNight, dormitory.getRooms(), departures, facts);
         travellers.billOccupants(currentNight);
+        lastNightLog = new NightLog(currentNight, facts);
     }
 
     public void addFoodAction(Action action) {

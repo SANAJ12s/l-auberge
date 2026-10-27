@@ -1,5 +1,7 @@
 package ca.ulaval.glo4002.consulate.application;
 
+import java.util.List;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -9,8 +11,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateRepository;
+import ca.ulaval.glo4002.consulate.domain.Facts;
 import ca.ulaval.glo4002.consulate.domain.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.NightLog;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
+import ca.ulaval.glo4002.consulate.domain.hearing.HearingReport;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -23,6 +28,9 @@ class ConsulateServiceTest {
     private static final PassageFile CORRESPONDING_PASSAGE_FILE = new PassageFile(AN_EXISTENCE_NUMBER, A_VISIT,
             HomeDimension.BOUCANIA, 100, 2);
     private static final int A_HEARING_NUMBER = 1;
+    private static final HearingReport A_HEARING_REPORT = new HearingReport(A_HEARING_NUMBER, List.of(), List.of());
+    private static final int A_NIGHT = 3;
+    private static final NightLog A_NIGHT_LOG = new NightLog(A_NIGHT, new Facts());
 
     @Mock
     private ConsulateRepository repository;
@@ -82,6 +90,38 @@ class ConsulateServiceTest {
         when(consulate.executeHearing()).thenReturn(A_HEARING_NUMBER);
 
         consulateService.executeHearing();
+
+        verify(repository).save(consulate);
+    }
+
+    @Test
+    void whenGettingLastHearingReport_thenDelegatesToConsulate() {
+        when(consulate.getLastHearingReport()).thenReturn(A_HEARING_REPORT);
+
+        consulateService.getLastHearingReport();
+
+        verify(consulate).getLastHearingReport();
+    }
+
+    @Test
+    void whenGettingLastHearingReport_thenReturnsLastHearingReport() {
+        when(consulate.getLastHearingReport()).thenReturn(A_HEARING_REPORT);
+
+        HearingReport report = consulateService.getLastHearingReport();
+
+        assertEquals(A_HEARING_REPORT, report);
+    }
+
+    @Test
+    void whenAddNightLog_thenDelegatesToConsulate() {
+        consulateService.addNightLog(A_NIGHT_LOG);
+
+        verify(consulate).addNightLog(A_NIGHT_LOG);
+    }
+
+    @Test
+    void whenAddNightLog_thenSavesConsulate() {
+        consulateService.addNightLog(A_NIGHT_LOG);
 
         verify(repository).save(consulate);
     }
