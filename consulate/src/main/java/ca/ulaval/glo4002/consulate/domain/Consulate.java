@@ -1,51 +1,107 @@
 package ca.ulaval.glo4002.consulate.domain;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
+import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.*;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
+import ca.ulaval.glo4002.consulate.domain.hearing.CrossingReport;
+import ca.ulaval.glo4002.consulate.domain.hearing.DimensionCrossing;
+import ca.ulaval.glo4002.consulate.domain.hearing.HearingReport;
+import ca.ulaval.glo4002.consulate.domain.hearing.NoHearingHeldException;
 
 public class Consulate {
 
     private final NightLogs nightLogs;
     private final PassageFiles passageFiles;
+    private final DimensionEntryRules dimensionEntryRules;
     private int currentHearing;
+    private int lastReceivedNight;
     private int lastReadNight;
+    private HearingReport lastHearingReport;
 
     public Consulate() {
         this.nightLogs = new NightLogs();
         this.passageFiles = new PassageFiles();
+        this.dimensionEntryRules = new DimensionEntryRules();
 
         this.currentHearing = 0;
-        this.lastReadNight = 0; // currentNight 0
+        this.lastReceivedNight = 0;
+        this.lastReadNight = 0;
+        this.lastHearingReport = null;
     }
 
     public void addNightLog(NightLog nightLog) {
+        if (nightLog.getNight() <= lastReceivedNight) {
+            throw new NightOutOfOrderException(nightLog.getNight(), lastReceivedNight);
+        }
         this.nightLogs.add(nightLog);
+        this.lastReceivedNight = nightLog.getNight();
     }
 
     public int executeHearing() {
         currentHearing++;
+        dimensionEntryRules.applyPendingRules();
 
-        processUnreadNightLogs();
+        List<Integer> nightsRead = processUnreadNightLogs();
+        List<CrossingReport> crossings = executeDimensionCrossings();
 
-        // TODO :)
-        // pending entry ru7les
-        // recup les TO_BOARD
-        // ----
+        lastHearingReport = new HearingReport(currentHearing, nightsRead, crossings);
 
         return currentHearing;
     }
 
-    private void processUnreadNightLogs() {
+    private List<CrossingReport> executeDimensionCrossings() {
+        return Arrays.stream(HomeDimension.values())
+                .map(this::executeDimensionCrossing)
+                .flatMap(Optional::stream)
+                .toList();
+    }
+
+    private Optional<CrossingReport> executeDimensionCrossing(HomeDimension dimension) {
+        Lanes lanes = dimensionEntryRules.findEffectiveRulesByDimension(dimension);
+
+        // TODO these checks are made for tests to pass they are temporary
+
+        if (lanes == null) {
+            return Optional.empty();
+        }
+
+        Lane convoyLane = lanes.get(LaneEntryType.CONVOY);
+
+        if (convoyLane.getLaneStatus() == LaneStatus.CLOSED) {
+            return Optional.empty();
+        }
+
+        // TODO until here
+
+        EntryRules entryRules = convoyLane.getEntryRules();
+
+        return Optional.of(new DimensionCrossing(dimension, entryRules).execute(
+                passageFiles.getPassageFilesReadyToBoard(dimension),
+                currentHearing));
+    }
+
+    private List<Integer> processUnreadNightLogs() {
+        List<Integer> nightsRead = new ArrayList<>();
 
         nightLogs.sort(Comparator.comparingInt(NightLog::getNight));
 
         for (NightLog nightLog : nightLogs) {
             if (nightLog.getNight() > lastReadNight) {
                 processNightLog(nightLog);
+                nightsRead.add(nightLog.getNight());
             }
         }
+
+        return nightsRead;
     }
 
     private void processNightLog(NightLog nightLog) {
@@ -81,5 +137,41 @@ public class Consulate {
 
     public int getLastReadNight() {
         return lastReadNight;
+    }
+
+    public void submitRules(HomeDimension dimension, Lanes lanes) {
+        dimensionEntryRules.submitRules(dimension, lanes);
+    }
+
+    public Map<HomeDimension, Lanes> getEffectiveRules() {
+        return dimensionEntryRules.getEffectiveRules();
+    }
+
+    /**
+     * Activates the latest pending entry rules for each dimension.
+     *
+     * Must be called once at the beginning of each hearing, before opening
+     * dimension passages. A dimension without rules must not fail the hearing: the
+     * hearing should rely on DimensionEntryRules#findEffectiveRules.
+     *
+     * TODO: Integrate with Execute a hearing when available.
+     */
+    public void applyPendingRules() {
+        dimensionEntryRules.applyPendingRules();
+    }
+
+    public ConsulateStatus getStatus() {
+        return new ConsulateStatus(currentHearing, lastReceivedNight, lastReadNight);
+    }
+
+    public HearingReport getLastHearingReport() {
+        if (lastHearingReport == null) {
+            throw new NoHearingHeldException();
+        }
+        return lastHearingReport;
+    }
+
+    public int getLastReceivedNight() {
+        return lastReceivedNight;
     }
 }

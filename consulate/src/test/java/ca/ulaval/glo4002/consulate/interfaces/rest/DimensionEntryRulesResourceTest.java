@@ -1,141 +1,73 @@
 package ca.ulaval.glo4002.consulate.interfaces.rest;
 
-import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-import ca.ulaval.glo4002.consulate.application.dimensions.DimensionEntryRulesService;
-import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
-import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
-import ca.ulaval.glo4002.consulate.domain.dimensions.NoEntryRulesException;
-import ca.ulaval.glo4002.consulate.interfaces.rest.dto.EntryRulesRequest;
-import ca.ulaval.glo4002.consulate.interfaces.rest.dto.EntryRulesResponse;
-import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.ExceptionResponse;
-import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.exceptions.NoEntryRulesExceptionMapper;
+import ca.ulaval.glo4002.consulate.application.ConsulateService;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
+import ca.ulaval.glo4002.consulate.interfaces.rest.dto.request.EntryRulesRequest;
+import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.EntryRulesMapper;
 import jakarta.ws.rs.core.Response;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 class DimensionEntryRulesResourceTest {
 
-    private static final Dimension SALARIA = Dimension.SALARIA;
+    private static final HomeDimension ANY_DIMENSION = HomeDimension.SALARIA;
+    private static final EntryRulesRequest AN_ENTRY_RULES_REQUEST = new EntryRulesRequest(List.of());
 
-    private DimensionEntryRules dimensionEntryRules;
+    private static final Lanes CORRESPONDING_LANES = new Lanes();
+    private static final Map<HomeDimension, Lanes> EFFECTIVE_RULES = Map.of(ANY_DIMENSION, CORRESPONDING_LANES);
+
+    @Mock
+    private ConsulateService service;
+
+    @Mock
+    private EntryRulesMapper mapper;
+
+    @InjectMocks
     private DimensionEntryRulesResource resource;
 
-    @BeforeEach
-    void setUp() {
-        dimensionEntryRules = new DimensionEntryRules();
+    @Test
+    void whenSubmitRules_thenDelegatesToMapper() {
+        when(service.getEffectiveRules()).thenReturn(EFFECTIVE_RULES);
+        when(mapper.toDomain(AN_ENTRY_RULES_REQUEST, CORRESPONDING_LANES))
+                .thenReturn(CORRESPONDING_LANES);
 
-        DimensionEntryRulesService service = new DimensionEntryRulesService(dimensionEntryRules);
+        resource.submitRules(ANY_DIMENSION, AN_ENTRY_RULES_REQUEST);
 
-        resource = new DimensionEntryRulesResource(service);
+        verify(mapper).toDomain(AN_ENTRY_RULES_REQUEST, CORRESPONDING_LANES);
     }
 
     @Test
-    void givenValidRulesWhenSubmittingThenReturnsAccepted() {
-        EntryRulesRequest request = createRequest(4, "500.00");
+    void whenSubmitRules_thenDelegatesToService() {
+        when(service.getEffectiveRules()).thenReturn(EFFECTIVE_RULES);
+        when(mapper.toDomain(AN_ENTRY_RULES_REQUEST, CORRESPONDING_LANES))
+                .thenReturn(CORRESPONDING_LANES);
 
-        Response response = resource.submitRules(SALARIA, request);
+        resource.submitRules(ANY_DIMENSION, AN_ENTRY_RULES_REQUEST);
 
-        assertEquals(202, response.getStatus());
+        verify(service).submitRules(ANY_DIMENSION, CORRESPONDING_LANES);
     }
 
     @Test
-    void givenNoEffectiveRulesWhenGettingThenRespondsNotFoundWithNoEntryRulesError() {
-        Response response = getEffectiveRulesThroughErrorMapping(SALARIA);
-        ExceptionResponse error = (ExceptionResponse) response.getEntity();
+    void whenSubmitRules_thenReturnsAcceptedStatus() {
+        when(service.getEffectiveRules()).thenReturn(EFFECTIVE_RULES);
+        when(mapper.toDomain(AN_ENTRY_RULES_REQUEST, CORRESPONDING_LANES))
+                .thenReturn(CORRESPONDING_LANES);
 
-        assertAll(
-                () -> assertEquals(404, response.getStatus()),
-                () -> assertEquals("NO_ENTRY_RULES", error.error),
-                () -> assertEquals(
-                        "dimension SALARIA has no entry rules in effect",
-                        error.description));
-    }
+        Response response = resource.submitRules(ANY_DIMENSION, AN_ENTRY_RULES_REQUEST);
 
-    @Test
-    void givenSubmittedRulesWhenGettingBeforeHearingThenRespondsNotFound() {
-        resource.submitRules(SALARIA, createRequest(4, "500.00"));
-
-        Response response = getEffectiveRulesThroughErrorMapping(SALARIA);
-
-        assertEquals(404, response.getStatus());
-    }
-
-    @Test
-    void givenAppliedRulesWhenGettingThenReturnsOk() {
-        resource.submitRules(SALARIA, createRequest(4, "500.00"));
-        dimensionEntryRules.applyPendingRules();
-
-        Response response = resource.getEffectiveRules(SALARIA);
-
-        assertEquals(200, response.getStatus());
-    }
-
-    @Test
-    void givenAppliedRulesWhenGettingThenReturnsCorrectValues() {
-        resource.submitRules(SALARIA, createRequest(4, "500.00"));
-        dimensionEntryRules.applyPendingRules();
-
-        Response response = resource.getEffectiveRules(SALARIA);
-        EntryRulesResponse result = (EntryRulesResponse) response.getEntity();
-
-        assertAll(
-                () -> assertEquals(SALARIA, result.getDimension()),
-                () -> assertEquals(4, result.getEntryQuota()),
-                () -> assertEquals(
-                        new BigDecimal("500.00"),
-                        result.getCrossingFee()));
-    }
-
-    @Test
-    void givenMultipleSubmissionsWhenApplyingThenLastSubmissionIsReturned() {
-        resource.submitRules(SALARIA, createRequest(4, "500.00"));
-        resource.submitRules(SALARIA, createRequest(6, "300.00"));
-
-        dimensionEntryRules.applyPendingRules();
-
-        Response response = resource.getEffectiveRules(SALARIA);
-        EntryRulesResponse result = (EntryRulesResponse) response.getEntity();
-
-        assertAll(
-                () -> assertEquals(6, result.getEntryQuota()),
-                () -> assertEquals(
-                        new BigDecimal("300.00"),
-                        result.getCrossingFee()));
-    }
-
-    @Test
-    void givenEffectiveRulesWhenSubmittingNewRulesThenOldRulesAreReturned() {
-        resource.submitRules(SALARIA, createRequest(4, "500.00"));
-        dimensionEntryRules.applyPendingRules();
-
-        resource.submitRules(SALARIA, createRequest(6, "300.00"));
-
-        Response response = resource.getEffectiveRules(SALARIA);
-        EntryRulesResponse result = (EntryRulesResponse) response.getEntity();
-
-        assertAll(
-                () -> assertEquals(4, result.getEntryQuota()),
-                () -> assertEquals(
-                        new BigDecimal("500.00"),
-                        result.getCrossingFee()));
-    }
-
-    private Response getEffectiveRulesThroughErrorMapping(Dimension dimension) {
-        NoEntryRulesException exception = assertThrows(
-                NoEntryRulesException.class,
-                () -> resource.getEffectiveRules(dimension));
-
-        return new NoEntryRulesExceptionMapper().toResponse(exception);
-    }
-
-    private EntryRulesRequest createRequest(int quota, String fee) {
-        EntryRulesRequest request = new EntryRulesRequest();
-        request.setEntryQuota(quota);
-        request.setCrossingFee(new BigDecimal(fee));
-        return request;
+        assertEquals(Response.Status.ACCEPTED.getStatusCode(), response.getStatus());
     }
 }

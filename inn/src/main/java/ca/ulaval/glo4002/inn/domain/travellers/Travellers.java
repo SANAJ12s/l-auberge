@@ -5,6 +5,9 @@ import java.util.HashMap;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
+import ca.ulaval.glo4002.inn.domain.nightLog.ArrivalFact;
+import ca.ulaval.glo4002.inn.domain.nightLog.DepartureFact;
+import ca.ulaval.glo4002.inn.domain.nightLog.Facts;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
@@ -42,24 +45,27 @@ public class Travellers extends HashMap<ExistenceNumber, Traveller> {
         return get(existenceNumber);
     }
 
-    public void checkinWaitingTravellers(int night, Departures departures) {
+    public void checkinWaitingTravellers(int night, Departures departures, Facts facts) {
         departures.clear();
         for (Traveller traveller : values()) {
             traveller.resetDeparture();
             Stay stay = traveller.findStayStartingAt(night);
             if (stay != null) {
                 stay.setStatus(Status.ACTIVE);
+                facts.addFact(new ArrivalFact(traveller.getExistenceNumber(), traveller.getHomeDimension(),
+                        traveller.getTravellerMassKg()));
             }
         }
     }
 
-    public void checkoutOccupants(int night, Rooms rooms, Departures departures) {
+    public void checkoutOccupants(int night, Rooms rooms, Departures departures, Facts facts) {
         for (Traveller traveller : values()) {
             Stay stay = traveller.findStayEndingAt(night);
             if (stay != null) {
                 departures.addDeparture(traveller.getDeparture());
                 stay.setStatus(Status.ENDED);
                 rooms.get(stay.getRoomNumber()).releasePlace(traveller.getExistenceNumber());
+                facts.addFact(new DepartureFact(traveller.getExistenceNumber()));
             }
         }
     }

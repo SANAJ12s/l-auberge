@@ -35,9 +35,9 @@
         <module name="IllegalImport"/>
         <module name="ImportOrder">
             <property name="option" value="bottom"/>
-            <property name="ordered" value="true"/>
+            <property name="ordered" value="false"/>
             <property name="separated" value="true"/>
-            <property name="groups" value="java,javax,org,com"/>
+            <property name="groups" value="java,javax,/^(org|com)\./"/>
         </module>
         <module name="SummaryJavadoc">
             <metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="Well formed java docs"/>

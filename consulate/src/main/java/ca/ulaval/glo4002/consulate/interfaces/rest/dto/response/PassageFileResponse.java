@@ -1,9 +1,11 @@
 package ca.ulaval.glo4002.consulate.interfaces.rest.dto.response;
 
+import java.math.BigDecimal;
+
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import ca.ulaval.glo4002.consulate.domain.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.files.FileStatus;
 
 public class PassageFileResponse {
@@ -15,7 +17,7 @@ public class PassageFileResponse {
     public FileStatus status;
     public int openedAtHearing;
     public Integer boardedAtHearing; // peut être null
-    public Float feePaid; // peut être null
+    public BigDecimal feePaid;
 
     @JsonCreator
     public PassageFileResponse(
@@ -26,7 +28,7 @@ public class PassageFileResponse {
             @JsonProperty(value = "status", required = true) FileStatus status,
             @JsonProperty(value = "openedAtHearing", required = true) int openedAtHearing,
             @JsonProperty(value = "boardedAtHearing", required = true) Integer boardedAtHearing,
-            @JsonProperty(value = "feePaid", required = true) Float feePaid) {
+            @JsonProperty(value = "feePaid", required = true) BigDecimal feePaid) {
         this.existenceNumber = existenceNumber;
         this.visit = visit;
         this.dimension = dimension;

@@ -1,6 +1,8 @@
 package ca.ulaval.glo4002.consulate.domain.files;
 
-import ca.ulaval.glo4002.consulate.domain.HomeDimension;
+import java.math.BigDecimal;
+
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 
 public class PassageFile implements Comparable<PassageFile> {
 
@@ -12,7 +14,7 @@ public class PassageFile implements Comparable<PassageFile> {
 
     private FileStatus status;
     private Integer boardedAtHearing;
-    private Float feePaid;
+    private BigDecimal feePaid;
 
     public PassageFile(String existenceNumber, int visit, HomeDimension dimension, int massKg, int openedAtHearing) {
         this.existenceNumber = existenceNumber;
@@ -31,18 +33,6 @@ public class PassageFile implements Comparable<PassageFile> {
         }
     }
 
-    public void boardAtHearing(int boardedAtHearing) {
-        if (notArchived()) {
-            this.boardedAtHearing = boardedAtHearing;
-        }
-    }
-
-    public void payFee(float paidFee) {
-        if (notArchived()) {
-            feePaid = paidFee;
-        }
-    }
-
     public void updateTravellerInformation(
             HomeDimension dimension, int massKg) {
         if (notArchived()) {
@@ -51,7 +41,7 @@ public class PassageFile implements Comparable<PassageFile> {
         }
     }
 
-    public void markAsBoarded(int hearing, float fee) {
+    public void markAsBoarded(int hearing, BigDecimal fee) {
         if (notArchived()) {
             this.status = FileStatus.CLOSED;
             this.boardedAtHearing = hearing;
@@ -83,7 +73,7 @@ public class PassageFile implements Comparable<PassageFile> {
         return boardedAtHearing;
     }
 
-    public Float getFeePaid() {
+    public BigDecimal getFeePaid() {
         return feePaid;
     }
 
