@@ -39,7 +39,6 @@ public class DimensionEntryRulesResource {
 
     @GET
     public Response getEffectiveRules(@PathParam("dimension") Dimension dimension) {
-
         EntryRules rules = service.getEffectiveRules(dimension);
 
         return Response.ok(mapper.toResponse(dimension, rules)).build();

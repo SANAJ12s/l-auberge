@@ -18,7 +18,9 @@ import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.EntryRulesMapper;
 import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.exceptions.NoEntryRulesExceptionMapper;
 import jakarta.ws.rs.core.Response;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -46,7 +48,7 @@ class DimensionEntryRulesResourceTest {
     }
 
     @Test
-    void givenValidRules_whenSubmitting_ThenDelegatesToConsulateService() {
+    void givenValidRules_WhenSubmitting_ThenDelegatesToConsulateService() {
         EntryRulesRequest request = createRequest(QUOTA, FEE);
         when(mapper.toDomain(request)).thenReturn(ENTRY_RULES);
 
@@ -70,61 +72,16 @@ class DimensionEntryRulesResourceTest {
                         error.description));
     }
 
-    /*
-     * @Test void givenSubmittedRulesWhenGettingBeforeHearingThenRespondsNotFound()
-     * { resource.submitRules(SALARIA, createRequest(4, 500.00F));
-     *
-     * Response response = getEffectiveRulesThroughErrorMapping(SALARIA);
-     *
-     * assertEquals(404, response.getStatus()); }
-     */ // dans DimensionEntryRulesTest aussi
-
     @Test
     void givenAppliedRules_WhenGetting_ThenReturnsOk() {
-        when(service.getEffectiveRules(SALARIA)).thenReturn(new EntryRules(QUOTA, BigDecimal.valueOf(FEE)));
+        when(service.getEffectiveRules(SALARIA)).thenReturn(ENTRY_RULES);
 
         Response response = resource.getEffectiveRules(SALARIA);
 
         assertEquals(200, response.getStatus());
     }
 
-    /*
-     * @Test void givenApplied_RulesWhenGetting_ThenReturnsCorrectValues() {
-     * when(service.getEffectiveRules(SALARIA)).thenReturn(new EntryRules(QUOTA,
-     * FEE));
-     *
-     * EntryRulesResponse result = (EntryRulesResponse)
-     * resource.getEffectiveRules(SALARIA).getEntity();
-     *
-     * assertAll( () -> assertEquals(SALARIA, result.getDimension()), () ->
-     * assertEquals(QUOTA, result.getEntryQuota()), () -> assertEquals(FEE,
-     * result.getCrossingFee())); }
-     */
-    /*
-     * @Test void givenMultipleSubmissionsWhenApplyingThenLastSubmissionIsReturned()
-     * { resource.submitRules(SALARIA, createRequest(4, "500.00"));
-     * resource.submitRules(SALARIA, createRequest(6, "300.00"));
-     *
-     * dimensionEntryRules.applyPendingRules();
-     *
-     * Response response = resource.getEffectiveRules(SALARIA); EntryRulesResponse
-     * result = (EntryRulesResponse) response.getEntity();
-     *
-     * assertAll( () -> assertEquals(6, result.getEntryQuota()), () -> assertEquals(
-     * BigDecimal.valueOf(300.00), result.getCrossingFee())); }
-     *
-     * @Test void givenEffectiveRulesWhenSubmittingNewRulesThenOldRulesAreReturned()
-     * { resource.submitRules(SALARIA, createRequest(4, "500.00"));
-     * dimensionEntryRules.applyPendingRules();
-     *
-     * resource.submitRules(SALARIA, createRequest(6, "300.00"));
-     *
-     * Response response = resource.getEffectiveRules(SALARIA); EntryRulesResponse
-     * result = (EntryRulesResponse) response.getEntity();
-     *
-     * assertAll( () -> assertEquals(4, result.getEntryQuota()), () -> assertEquals(
-     * new BigDecimal("500.00"), result.getCrossingFee())); }
-     */ // plus dans DimensionEntryRulesTest
+
 
     private Response getEffectiveRulesThroughErrorMapping(Dimension dimension) {
         NoEntryRulesException exception = assertThrows(
@@ -134,7 +91,7 @@ class DimensionEntryRulesResourceTest {
         return new NoEntryRulesExceptionMapper().toResponse(exception);
     }
 
-    private EntryRulesRequest createRequest(int quota, Float fee) {
+    private EntryRulesRequest createRequest(int quota, float fee) {
         EntryRulesRequest request = new EntryRulesRequest();
         request.setEntryQuota(quota);
         request.setCrossingFee(fee);
