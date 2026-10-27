@@ -28,4 +28,8 @@ public class ArrivalFact extends Fact {
     public int getMassKg() {
         return massKg;
     }
+
+    public Species getSpecies() {
+        return species;
+    }
 }

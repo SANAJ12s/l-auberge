@@ -14,6 +14,7 @@ import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateRepository;
 import ca.ulaval.glo4002.consulate.domain.Facts;
 import ca.ulaval.glo4002.consulate.domain.NightLog;
+import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
@@ -28,7 +29,7 @@ class ConsulateServiceTest {
     private static final String AN_EXISTENCE_NUMBER = "EX-01";
     private static final int A_VISIT = 5;
     private static final PassageFile CORRESPONDING_PASSAGE_FILE = new PassageFile(AN_EXISTENCE_NUMBER, A_VISIT,
-            HomeDimension.BOUCANIA, 100, 2);
+            HomeDimension.BOUCANIA, 100, Species.QUIDAM, 2);
     private static final HomeDimension A_DIMENSION = HomeDimension.BOUCANIA;
     private static final Lanes SOME_RULES = new Lanes();
     private static final int A_HEARING_NUMBER = 1;

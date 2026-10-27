@@ -11,19 +11,24 @@ public class HearingReportMapper {
         return new LastHearingResponse(
                 report.number(),
                 report.nightsRead(),
-                report.crossings().stream().map(this::toResponse).toList(),
+                report.crossings()
+                        .stream()
+                        .map(this::toResponse)
+                        .toList(),
                 report.totalCollected());
     }
 
     private CrossingResponse toResponse(CrossingReport crossing) {
         return new CrossingResponse(
                 crossing.dimension().name(),
+                crossing.lane().name(),
                 crossing.entryQuota(),
                 crossing.quotaUsed(),
                 crossing.quotaLost(),
                 crossing.boardedTravellers(),
                 crossing.crossingFee(),
-                crossing.feePerTraveller(),
+                crossing.feeUnit().name(),
+                crossing.feePerUnit(),
                 crossing.collected());
     }
 }

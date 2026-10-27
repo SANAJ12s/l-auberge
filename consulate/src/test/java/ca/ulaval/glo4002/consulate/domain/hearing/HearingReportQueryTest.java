@@ -5,7 +5,12 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import ca.ulaval.glo4002.consulate.domain.*;
+import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
+import ca.ulaval.glo4002.consulate.domain.Consulate;
+import ca.ulaval.glo4002.consulate.domain.DepartureFact;
+import ca.ulaval.glo4002.consulate.domain.Facts;
+import ca.ulaval.glo4002.consulate.domain.NightLog;
+import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
@@ -27,7 +32,7 @@ class HearingReportQueryTest {
     private static final String AN_EXISTENCE_NUMBER = "EX-01";
     private static final int AN_ENTRY_QUOTA = 2;
     private static final BigDecimal A_CROSSING_FEE = new BigDecimal("100.00");
-    private static final Species A_SPECIES = Species.ONDIN;
+    private static final Species A_SPECIES = Species.MENHIR;
 
     private final Consulate consulate = new Consulate();
 
@@ -83,7 +88,7 @@ class HearingReportQueryTest {
                 () -> assertEquals(HomeDimension.SALARIA, crossing.dimension()),
                 () -> assertEquals(0, crossing.quotaUsed()),
                 () -> assertEquals(AN_ENTRY_QUOTA, crossing.quotaLost()),
-                () -> assertNull(crossing.feePerTraveller()),
+                () -> assertNull(crossing.feePerUnit()),
                 () -> assertNull(crossing.collected()));
     }
 
@@ -103,7 +108,7 @@ class HearingReportQueryTest {
         assertAll(
                 () -> assertEquals(List.of(AN_EXISTENCE_NUMBER), crossing.boardedTravellers()),
                 () -> assertEquals(1, crossing.quotaUsed()),
-                () -> assertEquals(new BigDecimal("100.00"), crossing.feePerTraveller()),
+                () -> assertEquals(new BigDecimal("100.00"), crossing.feePerUnit()),
                 () -> assertEquals(new BigDecimal("100.00"), crossing.collected()));
     }
 
