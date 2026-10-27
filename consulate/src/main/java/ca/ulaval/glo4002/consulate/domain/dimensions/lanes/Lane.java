@@ -1,5 +1,7 @@
 package ca.ulaval.glo4002.consulate.domain.dimensions.lanes;
 
+import java.math.BigDecimal;
+
 public class Lane {
 
     private LaneEntryType laneEntryType;
@@ -22,6 +24,12 @@ public class Lane {
         } else {
             return null;
         }
+    }
+
+    public void updateRules(Integer entryQuota, BigDecimal crossingFee) {
+        setLaneStatus(LaneStatus.SERVED);
+        setEntryRules(new EntryRules(entryQuota, crossingFee));
+        setDepartureThreshold(calculateDepartureTreshold());
     }
 
     public void addWaitingTraveller() {
@@ -64,7 +72,7 @@ public class Lane {
         return departureThreshold;
     }
 
-    public void setDepartureThreshold(int departureThreshold) {
+    public void setDepartureThreshold(Integer departureThreshold) {
         this.departureThreshold = departureThreshold;
     }
 

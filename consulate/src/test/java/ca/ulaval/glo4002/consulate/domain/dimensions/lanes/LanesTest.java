@@ -52,10 +52,10 @@ class LanesTest {
     }
 
     @Test
-    void givenOmittedLanes_whenPuttingLanes_thenClosesUnsetLanes() {
+    void givenOmittedLanes_whenUpdatingLaneRules_thenClosesUnsetLanes() {
         List<Lane> newLanes = List.of(lanePortal);
 
-        lanes.putLanes(newLanes);
+        lanes.updateLaneRules(newLanes);
 
         assertEquals(LaneStatus.CLOSED, lanes.get(CONVOY).getLaneStatus());
     }
