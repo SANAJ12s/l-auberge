@@ -4,7 +4,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -12,6 +11,7 @@ import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import ca.ulaval.glo4002.inn.domain.pantry.SubscriptionStatus;
+import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

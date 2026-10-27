@@ -12,6 +12,7 @@ import ca.ulaval.glo4002.inn.domain.InnRepository;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummarySnapshotter;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.staff.EmployeeDispatcher;
 import ca.ulaval.glo4002.inn.domain.staff.Staff;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.pantry.SQLitePantryPersistence;
@@ -69,7 +70,8 @@ public class SQLiteInnRepository implements InnRepository {
                     Pantry pantry = pantryPersistence.load();
                     Departures departures = new Departures();
                     return new Inn(currentNight, pantry, new Dormitory(), new Travellers(),
-                            new LastNightSummarySnapshotter(pantry, departures), new Staff());
+                            new LastNightSummarySnapshotter(pantry, departures), new Staff(),
+                            new EmployeeDispatcher());
                 }
             }
 

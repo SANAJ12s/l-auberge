@@ -26,6 +26,10 @@ class RoomTest {
     private static final Occupant AN_OCCUPANT = new Occupant(AN_EXISTENCE_NUMBER, "Aliqua");
     private static final Occupant ANOTHER_OCCUPANT = new Occupant(new ExistenceNumber("EX-02"),
             "Cyd");
+    private static final ExistenceNumber A_NOT_YET_ARRIVED_EXISTENCE_NUMBER = new ExistenceNumber("EX-03");
+    private static final String A_TRAVELLER_NAME = "Brann";
+    private static final String ANOTHER_TRAVELLER_NAME = "Ortie";
+    private static final int ONE_PRESENT_OCCUPANT = 1;
 
     @Mock
     private RoomNumber roomNumber;
@@ -134,5 +138,25 @@ class RoomTest {
         room.releasePlace(AN_EXISTENCE_NUMBER);
 
         assertEquals(List.of(ANOTHER_OCCUPANT), room.getOccupants());
+    }
+
+    @Test
+    void givenAnOccupantNotYetArrived_whenHasPresentOccupant_thenItIsFalse() {
+        room.addOccupant(new Occupant(AN_EXISTENCE_NUMBER, A_TRAVELLER_NAME));
+
+        boolean hasPresentOccupant = room.hasPresentOccupant();
+
+        assertFalse(hasPresentOccupant);
+    }
+
+    @Test
+    void givenAnArrivedAndANotYetArrivedOccupant_whenCountPresentOccupants_thenOnlyTheArrivedOneIsCounted() {
+        room.addOccupant(new Occupant(AN_EXISTENCE_NUMBER, A_TRAVELLER_NAME));
+        room.addOccupant(new Occupant(A_NOT_YET_ARRIVED_EXISTENCE_NUMBER, ANOTHER_TRAVELLER_NAME));
+        room.checkIn(AN_EXISTENCE_NUMBER);
+
+        int presentOccupants = room.countPresentOccupants();
+
+        assertEquals(ONE_PRESENT_OCCUPANT, presentOccupants);
     }
 }

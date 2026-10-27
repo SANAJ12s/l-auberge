@@ -1,5 +1,6 @@
 package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 
+import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.staff.Employee;
 import ca.ulaval.glo4002.inn.domain.staff.Staff;
@@ -7,8 +8,6 @@ import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StaffRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.StaffResponse;
-
-import java.util.List;
 
 public class StaffMapper {
 
@@ -39,4 +38,3 @@ public class StaffMapper {
     }
 
 }
-

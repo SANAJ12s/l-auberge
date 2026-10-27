@@ -7,7 +7,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.Species;
 public record HireEmployeeAction(String staffName, Species species) implements Action {
 
     @Override
-    public void execute(Inn inn){
+    public void execute(Inn inn) {
         inn.hireEmployee(staffName, species);
     }
 }

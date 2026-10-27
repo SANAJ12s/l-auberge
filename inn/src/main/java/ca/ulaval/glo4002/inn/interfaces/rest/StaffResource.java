@@ -39,4 +39,3 @@ public class StaffResource {
         return Response.ok(staffMapper.toResponse(staff)).build();
     }
 }
-

@@ -1,8 +1,8 @@
 package ca.ulaval.glo4002.inn.domain.lastNightSummary;
 
-import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-
 import java.util.List;
+
+import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 
 public record ReserveSummary(
         FoodType foodType,
@@ -10,6 +10,5 @@ public record ReserveSummary(
         List<String> cooks,
         int capacity,
         String freshnessKeeper,
-        int stockAtServiceTime
-) {
+        int stockAtServiceTime) {
 }

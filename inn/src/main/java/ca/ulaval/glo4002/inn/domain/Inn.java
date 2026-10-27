@@ -1,10 +1,8 @@
 package ca.ulaval.glo4002.inn.domain;
 
-import java.util.Comparator;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.FreshnessPolicy;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummarySnapshotter;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Shift;
 import ca.ulaval.glo4002.inn.domain.nightLog.Facts;
@@ -17,9 +15,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
-import ca.ulaval.glo4002.inn.domain.staff.Employee;
 import ca.ulaval.glo4002.inn.domain.staff.EmployeeDispatcher;
-import ca.ulaval.glo4002.inn.domain.staff.HouseKeeper;
 import ca.ulaval.glo4002.inn.domain.staff.Staff;
 import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
@@ -37,18 +33,20 @@ public class Inn {
     private final LastNightSummarySnapshotter lastNightSummarySnapshotter;
     private final Staff staff;
     private LastNightSummary lastNightSummary;
-    private EmployeeDispatcher employeeManager = new EmployeeDispatcher();
+    private final EmployeeDispatcher employeeDispatcher;
     private Shift shift = new Shift(null, null, List.of(), List.of(), List.of(), List.of());
     private NightLog lastNightLog;
 
     public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers,
-            LastNightSummarySnapshotter lastNightSummarySnapshotter, Staff staff) {
+            LastNightSummarySnapshotter lastNightSummarySnapshotter, Staff staff,
+            EmployeeDispatcher employeeDispatcher) {
         this.currentNight = currentNight;
         this.pantry = pantry;
         this.dormitory = dormitory;
         this.travellers = travellers;
         this.lastNightSummarySnapshotter = lastNightSummarySnapshotter;
         this.staff = staff;
+        this.employeeDispatcher = employeeDispatcher;
     }
 
     public Inn() {
@@ -58,6 +56,7 @@ public class Inn {
         this.travellers = new Travellers();
         this.lastNightSummarySnapshotter = new LastNightSummarySnapshotter(pantry, departures);
         this.staff = new Staff();
+        this.employeeDispatcher = new EmployeeDispatcher();
     }
 
     public int getCurrentNight() {
@@ -91,8 +90,9 @@ public class Inn {
 
     private void processConsequences(StaffingPolicy policy) {
         Facts facts = new Facts();
-        travellers.checkinWaitingTravellers(currentNight, departures, facts);
-        assignEmployees(policy);
+        travellers.checkinWaitingTravellers(currentNight, dormitory.getRooms(), departures, facts);
+        shift = employeeDispatcher.establishShift(policy, staff, dormitory.getRooms(), pantry, travellers,
+                currentNight);
         pantry.stockDeliveries(currentNight);
         pantry.discardExpired(currentNight);
         travellers.serveOccupants(pantry, currentNight);
@@ -109,7 +109,9 @@ public class Inn {
         frontDesk.addRoomAction(action);
     }
 
-    public void addEmployeeAction(Action action)  { frontDesk.addEmploymentAction(action); }
+    public void addEmployeeAction(Action action) {
+        frontDesk.addEmploymentAction(action);
+    }
 
     public List<ProcessedOrder> getOrders() {
         return pantry.getOrders();
@@ -143,7 +145,9 @@ public class Inn {
         return lastNightSummary;
     }
 
-    public Staff getStaff(){ return staff; }
+    public Staff getStaff() {
+        return staff;
+    }
 
     public void cancelSubscription(String subscriptionName) {
         pantry.cancelSubscription(subscriptionName);
@@ -178,40 +182,8 @@ public class Inn {
         dormitory.requestAStay(currentNight, traveller, roomPackage, stayDuration);
     }
 
-    public void hireEmployee(String staffName, Species species){
+    public void hireEmployee(String staffName, Species species) {
         staff.addEmployee(staffName, species);
     }
-
-    public void assignEmployees(StaffingPolicy policy) {
-        staff.forEach(Employee::startNight);
-        List<String> exhausted = staff.stream()
-                .filter(Employee::isExhausted)
-                .map(Employee::getName)
-                .sorted()
-                .toList();
-        List<Employee> available = staff.getAvailableEmployees();
-        available.sort(Comparator.comparing(Employee::getName));
-        Rooms rooms = dormitory.getRooms();
-        List<HouseKeeper> housekeeping = List.of();
-        FreshnessPolicy freshnessPolicy = null;
-        switch (policy) {
-            case HOUSEKEEPING_FIRST -> {
-                housekeeping = employeeManager.assignHousekeeping(available, rooms);
-                freshnessPolicy = employeeManager.assignKitchen(available, pantry, currentNight, travellers);
-            }
-            case KITCHEN_FIRST -> {
-                freshnessPolicy = employeeManager.assignKitchen(available, pantry, currentNight, travellers);
-                housekeeping = employeeManager.assignHousekeeping(available, rooms);
-            }
-        }
-        List<String> resting = available.stream().map(Employee::getName).toList();
-        staff.forEach(Employee::endNight);
-
-        StaffingPolicy staffingPolicy = policy == StaffingPolicy.INVALID ? null : policy;
-        shift = new Shift(staffingPolicy, freshnessPolicy, housekeeping, List.of(), resting, exhausted);
-    }
-
-
-
 
 }

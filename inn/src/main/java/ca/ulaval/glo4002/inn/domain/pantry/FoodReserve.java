@@ -1,12 +1,12 @@
 package ca.ulaval.glo4002.inn.domain.pantry;
 
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
-import ca.ulaval.glo4002.inn.domain.staff.Employee;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.IntStream;
+
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
+import ca.ulaval.glo4002.inn.domain.staff.Employee;
 
 public class FoodReserve {
 
@@ -16,12 +16,12 @@ public class FoodReserve {
     private int stockedQuantity;
     private int totalDiscarded;
     private int totalOverflowed;
-    private int cookingCapacity = 0;
-    private int totalCookingCapacity = 0;
-    private int demand = 0;
-    private int stockAtServiceTime = 0;
+    private int cookingCapacity;
+    private int totalCookingCapacity;
+    private int demand;
+    private int stockAtServiceTime;
     private List<String> cooks = new ArrayList<>();
-    private String freshnessKeeper = null;
+    private String freshnessKeeper;
 
     public FoodReserve(
             FoodType foodType,
@@ -57,7 +57,7 @@ public class FoodReserve {
     }
 
     public void discardExpired(int night) {
-        if(isKeptFresh()){
+        if (isKeptFresh()) {
             return;
         }
         for (Shipment shipment : shipments) {
@@ -104,16 +104,15 @@ public class FoodReserve {
                 .sorted(Comparator.comparingInt(index -> shipments.get(index).getStockedAtNight()))
                 .toList();
 
-        int availableFood = getAvailableFood(indexesOrderedByExpiry, feedingQuantity);
-
-        int servable = Math.min(availableFood, cookingCapacity);
+        int servable = getAvailableFood(indexesOrderedByExpiry, Math.min(feedingQuantity, cookingCapacity));
 
         stockedQuantity -= servable;
         cookingCapacity -= servable;
         return servable;
     }
 
-    private int getAvailableFood(List<Integer> indexesOrderedByExpiry, int remainingNeeded) {
+    private int getAvailableFood(List<Integer> indexesOrderedByExpiry, int requestedQuantity) {
+        int remainingNeeded = requestedQuantity;
         int totalReceived = 0;
         for (int index : indexesOrderedByExpiry) {
             if (remainingNeeded <= 0) {

@@ -5,6 +5,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
 public class Employee {
+
     private String staffName;
     private Species species;
     private int consecutiveNights;
@@ -12,7 +13,7 @@ public class Employee {
     private Post currentPost;
     private FoodType currentFoodType;
 
-    public Employee(String name, Species species){
+    public Employee(String name, Species species) {
         this.staffName = name;
         this.species = species;
         this.consecutiveNights = 0;
@@ -21,7 +22,9 @@ public class Employee {
         this.currentFoodType = null;
     }
 
-    public String getName() { return staffName; }
+    public String getName() {
+        return staffName;
+    }
 
     public Species getSpecies() {
         return species;
@@ -43,7 +46,7 @@ public class Employee {
         return currentFoodType;
     }
 
-    public void assignPost (Post post, FoodType foodType) {
+    public void assignPost(Post post, FoodType foodType) {
         this.currentPost = post;
         this.currentFoodType = foodType;
     }
@@ -56,8 +59,6 @@ public class Employee {
         }
         if (consecutiveNights >= 3) {
             exhausted = true;
-            currentPost = null;
-            currentFoodType = null;
         }
     }
 

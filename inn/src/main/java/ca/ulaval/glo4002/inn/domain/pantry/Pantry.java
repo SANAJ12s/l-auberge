@@ -144,6 +144,7 @@ public class Pantry {
         }
         return totalExpiring * 2 >= totalStock;
     }
+
     public boolean hasExpiringReserveAt(FoodType foodType, int currentNight) {
         FoodReserve reserve = foodReserves.get(foodType);
         return reserve.hasExpiringAt(currentNight);
@@ -174,7 +175,8 @@ public class Pantry {
     }
 
     public List<ReserveSummary> summarizeReserves() {
-        return foodReserves.values().stream()
+        return foodReserves.values()
+                .stream()
                 .map(FoodReserve::summarize)
                 .toList();
     }

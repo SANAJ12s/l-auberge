@@ -11,7 +11,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.RefusalReason;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -32,6 +35,10 @@ class TravellerTest {
     private static final FoodType A_FOOD_TYPE = A_SPECIES.getSuitableFoodTypes().get(0);
     private static final int A_QUANTITY = 6;
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
+    private static final int A_RESERVATION_NIGHT = A_NIGHT - 1;
+    private static final int A_STAY_DURATION = 3;
+    private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(1);
+    private static final RefusalReason NO_REFUSAL_REASON = null;
 
     @Mock
     private Stay stay;
@@ -189,6 +196,59 @@ class TravellerTest {
         traveller.addStay(stay);
 
         traveller.finishStayEarly(A_NIGHT);
+
+        verify(stay, never()).endStayEarly(anyInt());
+    }
+
+    @Test
+    void givenAStaySpentTonightThatIsNotItsLast_whenLeaveDisgusted_thenDepartureCauseIsDisgusted() {
+        traveller.addStay(stay);
+        when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
+        when(stay.getLastNight()).thenReturn(A_NIGHT + 1);
+
+        traveller.leaveDisgusted(A_NIGHT);
+
+        assertEquals(Cause.DISGUSTED, traveller.getDeparture().cause());
+    }
+
+    @Test
+    void givenAStaySpentTonightThatIsNotItsLast_whenLeaveDisgusted_thenStayEndsTonight() {
+        traveller.addStay(stay);
+        when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
+        when(stay.getLastNight()).thenReturn(A_NIGHT + 1);
+
+        traveller.leaveDisgusted(A_NIGHT);
+
+        verify(stay).endStayEarly(A_NIGHT);
+    }
+
+    @Test
+    void givenTheLastNightOfTheStay_whenLeaveDisgusted_thenDepartureCauseStaysCompleted() {
+        traveller.addStay(stay);
+        when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
+        when(stay.getLastNight()).thenReturn(A_NIGHT);
+
+        traveller.leaveDisgusted(A_NIGHT);
+
+        assertEquals(Cause.STAY_COMPLETED, traveller.getDeparture().cause());
+    }
+
+    @Test
+    void givenAnUnderfedTraveller_whenLeaveDisgusted_thenDepartureCauseStaysUnderfed() {
+        traveller.addStay(new Stay(Status.ACTIVE, A_RESERVATION_NIGHT, A_ROOM_PACKAGE, A_STAY_DURATION,
+                A_ROOM_NUMBER, NO_REFUSAL_REASON));
+        traveller.finishStayEarly(A_NIGHT);
+
+        traveller.leaveDisgusted(A_NIGHT);
+
+        assertEquals(Cause.UNDERFED, traveller.getDeparture().cause());
+    }
+
+    @Test
+    void givenNoStaySpentTonight_whenLeaveDisgusted_thenNothingIsEnded() {
+        traveller.addStay(stay);
+
+        traveller.leaveDisgusted(A_NIGHT);
 
         verify(stay, never()).endStayEarly(anyInt());
     }

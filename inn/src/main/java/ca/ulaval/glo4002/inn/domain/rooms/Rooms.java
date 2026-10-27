@@ -57,7 +57,7 @@ public class Rooms extends HashMap<RoomNumber, Room> {
     public List<Ambiance> occupiedAmbiancesByLowestRoomNumber() {
         return this.values()
                 .stream()
-                .filter(room -> !room.isEmpty())
+                .filter(Room::hasPresentOccupant)
                 .sorted(Comparator.comparingInt(room -> room.getRoomNumber().roomNumber()))
                 .map(Room::getAmbiance)
                 .distinct()
@@ -67,7 +67,7 @@ public class Rooms extends HashMap<RoomNumber, Room> {
     public List<Room> occupiedRoomsWith(Ambiance ambiance) {
         return this.values()
                 .stream()
-                .filter(room -> !room.isEmpty())
+                .filter(Room::hasPresentOccupant)
                 .filter(room -> room.getAmbiance().equals(ambiance))
                 .sorted(Comparator.comparingInt(room -> room.getRoomNumber().roomNumber()))
                 .toList();

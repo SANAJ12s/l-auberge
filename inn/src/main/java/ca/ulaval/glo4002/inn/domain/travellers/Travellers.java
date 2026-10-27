@@ -47,13 +47,14 @@ public class Travellers extends HashMap<ExistenceNumber, Traveller> {
         return get(existenceNumber);
     }
 
-    public void checkinWaitingTravellers(int night, Departures departures, Facts facts) {
+    public void checkinWaitingTravellers(int night, Rooms rooms, Departures departures, Facts facts) {
         departures.clear();
         for (Traveller traveller : values()) {
             traveller.resetDeparture();
             Stay stay = traveller.findStayStartingAt(night);
             if (stay != null) {
                 stay.setStatus(Status.ACTIVE);
+                rooms.get(stay.getRoomNumber()).checkIn(traveller.getExistenceNumber());
                 facts.addFact(new ArrivalFact(traveller.getExistenceNumber(), traveller.getHomeDimension(),
                         traveller.getTravellerMassKg()));
             }
@@ -70,9 +71,7 @@ public class Travellers extends HashMap<ExistenceNumber, Traveller> {
                 rooms.get(stay.getRoomNumber()).releasePlace(traveller.getExistenceNumber());
                 facts.addFact(new DepartureFact(traveller.getExistenceNumber()));
             }
-
         }
-
     }
 
     public void billOccupants(int night) {
@@ -108,8 +107,7 @@ public class Travellers extends HashMap<ExistenceNumber, Traveller> {
 
         for (Traveller traveller : values()) {
             List<FoodType> suitableFoodTypes = traveller.findSuitableFoodTypes();
-            for(FoodType suitableFoodType : suitableFoodTypes)
-                if (suitableFoodType == foodType) {
+            if (traveller.occupiesARoom() && suitableFoodTypes.contains(foodType)) {
                 demand += traveller.calculerPortion(suitableFoodTypes.size());
             }
         }
