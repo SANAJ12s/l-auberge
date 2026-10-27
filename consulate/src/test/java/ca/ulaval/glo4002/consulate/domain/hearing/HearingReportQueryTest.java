@@ -86,7 +86,7 @@ class HearingReportQueryTest {
                 () -> assertEquals(HomeDimension.SALARIA, crossing.dimension()),
                 () -> assertEquals(0, crossing.quotaUsed()),
                 () -> assertEquals(AN_ENTRY_QUOTA, crossing.quotaLost()),
-                () -> assertNull(crossing.feePerTraveller()),
+                () -> assertNull(crossing.feePerUnit()),
                 () -> assertNull(crossing.collected()));
     }
 
@@ -106,7 +106,7 @@ class HearingReportQueryTest {
         assertAll(
                 () -> assertEquals(List.of(AN_EXISTENCE_NUMBER), crossing.boardedTravellers()),
                 () -> assertEquals(1, crossing.quotaUsed()),
-                () -> assertEquals(new BigDecimal("100.00"), crossing.feePerTraveller()),
+                () -> assertEquals(new BigDecimal("100.00"), crossing.feePerUnit()),
                 () -> assertEquals(new BigDecimal("100.00"), crossing.collected()));
     }
 

@@ -7,6 +7,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -28,11 +29,13 @@ class HearingReportTest {
         List<String> boardedTravellers = new ArrayList<>(List.of(AN_EXISTENCE_NUMBER));
         CrossingReport crossing = new CrossingReport(
                 HomeDimension.SALARIA,
+                LaneEntryType.PORTAL,
                 AN_ENTRY_QUOTA,
                 A_QUOTA_USED,
                 A_QUOTA_LOST,
                 boardedTravellers,
                 A_FEE,
+                FeeUnit.PER_TRAVELLER,
                 A_FEE,
                 A_FEE);
         List<CrossingReport> crossings = new ArrayList<>(List.of(crossing));
@@ -60,11 +63,13 @@ class HearingReportTest {
     private CrossingReport createCrossing(HomeDimension dimension, BigDecimal collected) {
         return new CrossingReport(
                 dimension,
+                LaneEntryType.PORTAL,
                 AN_ENTRY_QUOTA,
                 A_QUOTA_USED,
                 A_QUOTA_LOST,
                 List.of(AN_EXISTENCE_NUMBER),
                 A_FEE,
+                FeeUnit.PER_TRAVELLER,
                 A_FEE,
                 collected);
     }

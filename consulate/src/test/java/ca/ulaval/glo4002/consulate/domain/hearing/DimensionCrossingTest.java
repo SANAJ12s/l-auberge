@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 import ca.ulaval.glo4002.consulate.domain.files.FileStatus;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 
@@ -15,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class DimensionCrossingTest {
 
     private static final HomeDimension A_DIMENSION = HomeDimension.SALARIA;
+    private static final LaneEntryType A_LANE = LaneEntryType.PORTAL;
     private static final int A_HEARING_NUMBER = 4;
     private static final int AN_ENTRY_QUOTA = 4;
     private static final BigDecimal A_CROSSING_FEE = new BigDecimal("100.00");
@@ -31,7 +33,7 @@ class DimensionCrossingTest {
                 () -> assertEquals(0, report.quotaUsed()),
                 () -> assertEquals(AN_ENTRY_QUOTA, report.quotaLost()),
                 () -> assertEquals(List.of(), report.boardedTravellers()),
-                () -> assertNull(report.feePerTraveller()),
+                () -> assertNull(report.feePerUnit()),
                 () -> assertNull(report.collected()));
     }
 
@@ -64,7 +66,7 @@ class DimensionCrossingTest {
         CrossingReport report = crossing.execute(readyFiles, A_HEARING_NUMBER);
 
         assertAll(
-                () -> assertEquals(new BigDecimal("33.33"), report.feePerTraveller()),
+                () -> assertEquals(new BigDecimal("33.33"), report.feePerUnit()),
                 () -> assertEquals(new BigDecimal("99.99"), report.collected()),
                 () -> readyFiles.forEach(file -> assertEquals(new BigDecimal("33.33"), file.getFeePaid())),
                 () -> readyFiles.forEach(file -> assertEquals(A_HEARING_NUMBER, file.getBoardedAtHearing())));
@@ -80,12 +82,12 @@ class DimensionCrossingTest {
         CrossingReport report = crossing.execute(readyFiles, A_HEARING_NUMBER);
 
         assertAll(
-                () -> assertEquals(new BigDecimal("5.00"), report.feePerTraveller()),
+                () -> assertEquals(new BigDecimal("5.00"), report.feePerUnit()),
                 () -> assertEquals(new BigDecimal("10.00"), report.collected()));
     }
 
     private DimensionCrossing createCrossing(int quota, BigDecimal crossingFee) {
-        return new DimensionCrossing(A_DIMENSION, new EntryRules(quota, crossingFee));
+        return new DimensionCrossing(A_DIMENSION, A_LANE, new EntryRules(quota, crossingFee));
     }
 
     private PassageFile createReadyFile(String existenceNumber) {
