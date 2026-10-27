@@ -112,10 +112,10 @@ class PassageFilesTest {
 
     @Test
     void givenClosedVisit_whenProcessingNewArrival_thenPreservesSpeciesAndLaneOfClosedVisit() {
-        ArrivalFact firstArrival =
-                new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.BOUCANIA, A_MASS_KG, Species.QUIDAM);
-        ArrivalFact secondArrival =
-                new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.BOUCANIA, A_MASS_KG, Species.MENHIR);
+        ArrivalFact firstArrival = new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.BOUCANIA, A_MASS_KG,
+                Species.QUIDAM);
+        ArrivalFact secondArrival = new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.BOUCANIA, A_MASS_KG,
+                Species.MENHIR);
         passageFiles.processTravellerArrival(firstArrival, FIRST_HEARING);
         passageFiles.getCurrentPassageFile(AN_EXISTENCE_NUMBER).markAsBoarded(FIRST_HEARING, BigDecimal.ZERO);
 
@@ -131,8 +131,7 @@ class PassageFilesTest {
     }
 
     private PassageFile createReadyFile(String existenceNumber, int openedAtHearing) {
-        PassageFile file =
-                new PassageFile(existenceNumber, 1, HomeDimension.BOUCANIA, A_SPECIES, 75, openedAtHearing);
+        PassageFile file = new PassageFile(existenceNumber, 1, HomeDimension.BOUCANIA, A_SPECIES, 75, openedAtHearing);
         file.changeStatus(FileStatus.TO_BOARD);
         return file;
     }

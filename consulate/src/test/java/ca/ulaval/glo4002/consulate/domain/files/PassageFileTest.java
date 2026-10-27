@@ -17,10 +17,10 @@ class PassageFileTest {
     private static final int A_MASS_KG = 75;
     private static final int AN_OPENING_HEARING = 1;
     private static final Species A_SPECIES = Species.QUIDAM;
-    private static final PassageFile SMALLER_VISIT_FILE =
-            new PassageFile("test", 2, HomeDimension.BOUCANIA, A_SPECIES, 100, 45);
-    private static final PassageFile BIGGER_VISIT_FILE =
-            new PassageFile("test", 5, HomeDimension.BOUCANIA, A_SPECIES, 100, 45);
+    private static final PassageFile SMALLER_VISIT_FILE = new PassageFile("test", 2, HomeDimension.BOUCANIA, A_SPECIES,
+            100, 45);
+    private static final PassageFile BIGGER_VISIT_FILE = new PassageFile("test", 5, HomeDimension.BOUCANIA, A_SPECIES,
+            100, 45);
     private static final int LESSER_THAN = -1;
 
     @Test
