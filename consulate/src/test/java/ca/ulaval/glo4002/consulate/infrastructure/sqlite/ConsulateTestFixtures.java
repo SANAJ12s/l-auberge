@@ -12,6 +12,7 @@ import ca.ulaval.glo4002.consulate.domain.DepartureFact;
 import ca.ulaval.glo4002.consulate.domain.Fact;
 import ca.ulaval.glo4002.consulate.domain.Facts;
 import ca.ulaval.glo4002.consulate.domain.NightLog;
+import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
@@ -24,10 +25,41 @@ import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
  */
 final class ConsulateTestFixtures {
 
+    static final String HEAVY_CURRENT_TRAVELLER = "EX-C1";
+    static final String WAITING_CURRENT_TRAVELLER = "EX-C2";
+    static final String RETURNING_TRAVELLER = "EX-P1";
+
     private static final int FIRST_NIGHT = 1;
     private static final int SECOND_NIGHT = 2;
+    private static final int A_MASS_KG = 75;
+    private static final String STAYING_TRAVELLER = "EX-S1";
 
     private ConsulateTestFixtures() {
+    }
+
+    static Consulate createConsulateWithHistory() {
+        Consulate consulate = new Consulate();
+        consulate.submitRules(HomeDimension.SALARIA,
+                lanes(portal(2, "100.00"), current(200, "1000.00"), convoy(4, "100.00")));
+        Facts firstNightFacts = new Facts();
+        admitAndLeave(firstNightFacts, "EX-P1", HomeDimension.SALARIA, A_MASS_KG, Species.QUIDAM);
+        admitAndLeave(firstNightFacts, "EX-P2", HomeDimension.SALARIA, A_MASS_KG, Species.QUIDAM);
+        admitAndLeave(firstNightFacts, "EX-P3", HomeDimension.SALARIA, A_MASS_KG, Species.QUIDAM);
+        admitAndLeave(firstNightFacts, HEAVY_CURRENT_TRAVELLER, HomeDimension.SALARIA, 120, Species.ONDIN);
+        admitAndLeave(firstNightFacts, WAITING_CURRENT_TRAVELLER, HomeDimension.SALARIA, 90, Species.ONDIN);
+        admitAndLeave(firstNightFacts, "EX-C3", HomeDimension.SALARIA, 60, Species.ONDIN);
+        admitAndLeave(firstNightFacts, "EX-M1", HomeDimension.SALARIA, A_MASS_KG, Species.MENHIR);
+        firstNightFacts.addFact(new ArrivalFact(STAYING_TRAVELLER, HomeDimension.INVALID, A_MASS_KG, Species.INVALID));
+        firstNightFacts.addFact(null);
+        consulate.addNightLog(new NightLog(FIRST_NIGHT, firstNightFacts));
+        consulate.executeHearing();
+
+        Facts secondNightFacts = new Facts();
+        admitAndLeave(secondNightFacts, RETURNING_TRAVELLER, HomeDimension.BOUCANIA, 80, Species.QUIDAM);
+        consulate.addNightLog(new NightLog(SECOND_NIGHT, secondNightFacts));
+        consulate.submitRules(HomeDimension.BOUCANIA, lanes(portal(5, "30.00")));
+        consulate.submitRules(HomeDimension.SALARIA, lanes(portal(3, "90.00")));
+        return consulate;
     }
 
     static Consulate createConsulateWithOpenLanes() {
@@ -56,6 +88,12 @@ final class ConsulateTestFixtures {
 
     static Lane convoy(int quota, String fee) {
         return new Lane(LaneEntryType.CONVOY, new EntryRules(quota, new BigDecimal(fee)));
+    }
+
+    private static void admitAndLeave(Facts facts, String existenceNumber, HomeDimension dimension, int massKg,
+            Species species) {
+        facts.addFact(new ArrivalFact(existenceNumber, dimension, massKg, species));
+        facts.addFact(new DepartureFact(existenceNumber));
     }
 
     /**

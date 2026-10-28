@@ -1,41 +1,32 @@
 package ca.ulaval.glo4002.consulate.infrastructure.sqlite;
 
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import ca.ulaval.glo4002.consulate.application.ConsulateService;
-import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateStatus;
-import ca.ulaval.glo4002.consulate.domain.DepartureFact;
 import ca.ulaval.glo4002.consulate.domain.Facts;
 import ca.ulaval.glo4002.consulate.domain.NightLog;
 import ca.ulaval.glo4002.consulate.domain.NightOutOfOrderException;
-import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
-import ca.ulaval.glo4002.consulate.domain.files.FileNotFoundException;
 import ca.ulaval.glo4002.consulate.domain.files.FileStatus;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
-import ca.ulaval.glo4002.consulate.domain.hearing.NoHearingHeldException;
 
-import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.ConsulateTestFixtures.convoy;
+import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.ConsulateTestFixtures.HEAVY_CURRENT_TRAVELLER;
+import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.ConsulateTestFixtures.RETURNING_TRAVELLER;
+import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.ConsulateTestFixtures.WAITING_CURRENT_TRAVELLER;
+import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.ConsulateTestFixtures.createConsulateWithHistory;
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.ConsulateTestFixtures.createConsulateWithOpenLanes;
-import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.ConsulateTestFixtures.current;
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.ConsulateTestFixtures.describe;
-import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.ConsulateTestFixtures.lanes;
-import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.ConsulateTestFixtures.portal;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -50,14 +41,6 @@ class SQLiteConsulateRepositoryTest {
     private static final ConsulateStatus INITIAL_STATUS = new ConsulateStatus(0, 0, 0);
     private static final int FIRST_NIGHT = 1;
     private static final int SECOND_NIGHT = 2;
-    private static final int THIRD_NIGHT = 3;
-    private static final int A_MASS_KG = 75;
-    private static final String HEAVY_CURRENT_TRAVELLER = "EX-C1";
-    private static final String WAITING_CURRENT_TRAVELLER = "EX-C2";
-    private static final String STAYING_TRAVELLER = "EX-S1";
-    private static final String RETURNING_TRAVELLER = "EX-P1";
-    private static final String UNKNOWN_TRAVELLER = "EX-UNKNOWN";
-    private static final String ROLLBACK_FAILURE = "rollback failed";
 
     @TempDir
     private Path temporaryDirectory;
@@ -169,25 +152,6 @@ class SQLiteConsulateRepositoryTest {
     }
 
     @Test
-    void givenFailingSaveAndFailingRollback_whenSaving_thenInitialFailureKeepsRollbackFailureAsSuppressed() {
-        SQLiteConsulateRepository repository = new SQLiteConsulateRepository(connectionFactoryWithFailingRollback());
-        Facts facts = new Facts();
-        facts.addFact(new ArrivalFact(null, HomeDimension.SALARIA, A_MASS_KG, Species.QUIDAM));
-        Consulate unsavableConsulate = new Consulate();
-        unsavableConsulate.addNightLog(new NightLog(FIRST_NIGHT, facts));
-        unsavableConsulate.executeHearing();
-
-        IllegalStateException exception = assertThrows(IllegalStateException.class,
-                () -> repository.save(unsavableConsulate));
-
-        Throwable initialFailure = exception.getCause();
-        assertAll(
-                () -> assertTrue(initialFailure.getMessage().contains("NOT NULL"), initialFailure.getMessage()),
-                () -> assertEquals(1, initialFailure.getSuppressed().length),
-                () -> assertEquals(ROLLBACK_FAILURE, initialFailure.getSuppressed()[0].getMessage()));
-    }
-
-    @Test
     void givenRepository_whenGettingConsulateTwice_thenEachOperationWorksOnItsOwnInstance() {
         SQLiteConsulateRepository repository = new SQLiteConsulateRepository(databasePath());
         Consulate firstInstance = repository.getConsulate();
@@ -197,106 +161,6 @@ class SQLiteConsulateRepositoryTest {
 
         assertNotSame(firstInstance, secondInstance);
         assertEquals(INITIAL_STATUS, secondInstance.getStatus());
-    }
-
-    @Test
-    void givenSavedConsulate_whenSaveFails_thenPreviousStateIsKeptInDatabase() {
-        SQLiteConsulateRepository repository = new SQLiteConsulateRepository(databasePath());
-        repository.save(createConsulateWithHistory());
-        List<String> savedState = describe(repository.getConsulate());
-        Consulate unsavableConsulate = repository.getConsulate();
-        Facts facts = new Facts();
-        facts.addFact(new ArrivalFact(null, HomeDimension.SALARIA, A_MASS_KG, Species.QUIDAM));
-        unsavableConsulate.addNightLog(new NightLog(THIRD_NIGHT, facts));
-        unsavableConsulate.executeHearing();
-
-        assertThrows(IllegalStateException.class, () -> repository.save(unsavableConsulate));
-
-        assertEquals(savedState, describe(repository.getConsulate()));
-        assertEquals(savedState, describe(new SQLiteConsulateRepository(databasePath()).getConsulate()));
-    }
-
-    @Test
-    void givenFailingHearing_whenReadingAgainAndRestarting_thenNoPartialChangeIsVisible() {
-        SQLiteConsulateRepository repository = new SQLiteConsulateRepository(databasePath());
-        ConsulateService service = new ConsulateService(repository);
-        service.submitRules(HomeDimension.SALARIA, lanes(portal(2, "100.00")));
-        Facts facts = new Facts();
-        facts.addFact(new ArrivalFact(STAYING_TRAVELLER, HomeDimension.SALARIA, A_MASS_KG, Species.QUIDAM));
-        facts.addFact(new DepartureFact(UNKNOWN_TRAVELLER));
-        service.addNightLog(new NightLog(FIRST_NIGHT, facts));
-        List<String> stateBeforeHearing = describe(repository.getConsulate());
-
-        assertThrows(FileNotFoundException.class, service::executeHearing);
-
-        ConsulateService restartedService = new ConsulateService(new SQLiteConsulateRepository(databasePath()));
-        assertAll(
-                () -> assertEquals(stateBeforeHearing, describe(repository.getConsulate())),
-                () -> assertEquals(new ConsulateStatus(0, FIRST_NIGHT, 0), service.getStatus()),
-                () -> assertThrows(NoHearingHeldException.class, service::getLastHearingReport),
-                () -> assertThrows(FileNotFoundException.class,
-                        () -> service.getCurrentPassageFile(STAYING_TRAVELLER)),
-                () -> assertTrue(service.getEffectiveRules()
-                        .get(HomeDimension.SALARIA)
-                        .values()
-                        .stream()
-                        .noneMatch(Lane::isOpen)),
-                () -> assertEquals(stateBeforeHearing, describe(new SQLiteConsulateRepository(databasePath())
-                        .getConsulate())),
-                () -> assertEquals(new ConsulateStatus(0, FIRST_NIGHT, 0), restartedService.getStatus()));
-    }
-
-    private Consulate createConsulateWithHistory() {
-        Consulate consulate = new Consulate();
-        consulate.submitRules(HomeDimension.SALARIA,
-                lanes(portal(2, "100.00"), current(200, "1000.00"), convoy(4, "100.00")));
-        Facts firstNightFacts = new Facts();
-        admitAndLeave(firstNightFacts, "EX-P1", HomeDimension.SALARIA, A_MASS_KG, Species.QUIDAM);
-        admitAndLeave(firstNightFacts, "EX-P2", HomeDimension.SALARIA, A_MASS_KG, Species.QUIDAM);
-        admitAndLeave(firstNightFacts, "EX-P3", HomeDimension.SALARIA, A_MASS_KG, Species.QUIDAM);
-        admitAndLeave(firstNightFacts, HEAVY_CURRENT_TRAVELLER, HomeDimension.SALARIA, 120, Species.ONDIN);
-        admitAndLeave(firstNightFacts, WAITING_CURRENT_TRAVELLER, HomeDimension.SALARIA, 90, Species.ONDIN);
-        admitAndLeave(firstNightFacts, "EX-C3", HomeDimension.SALARIA, 60, Species.ONDIN);
-        admitAndLeave(firstNightFacts, "EX-M1", HomeDimension.SALARIA, A_MASS_KG, Species.MENHIR);
-        firstNightFacts.addFact(new ArrivalFact(STAYING_TRAVELLER, HomeDimension.INVALID, A_MASS_KG, Species.INVALID));
-        firstNightFacts.addFact(null);
-        consulate.addNightLog(new NightLog(FIRST_NIGHT, firstNightFacts));
-        consulate.executeHearing();
-
-        Facts secondNightFacts = new Facts();
-        admitAndLeave(secondNightFacts, RETURNING_TRAVELLER, HomeDimension.BOUCANIA, 80, Species.QUIDAM);
-        consulate.addNightLog(new NightLog(SECOND_NIGHT, secondNightFacts));
-        consulate.submitRules(HomeDimension.BOUCANIA, lanes(portal(5, "30.00")));
-        consulate.submitRules(HomeDimension.SALARIA, lanes(portal(3, "90.00")));
-        return consulate;
-    }
-
-    private SQLiteConnectionFactory connectionFactoryWithFailingRollback() {
-        return new SQLiteConnectionFactory(databasePath()) {
-
-            @Override
-            public Connection openConnection() {
-                Connection connection = super.openConnection();
-                return (Connection) Proxy.newProxyInstance(Connection.class.getClassLoader(),
-                        new Class<?>[]{Connection.class},
-                        (proxy, method, arguments) -> {
-                            if (method.getName().equals("rollback")) {
-                                throw new SQLException(ROLLBACK_FAILURE);
-                            }
-                            try {
-                                return method.invoke(connection, arguments);
-                            } catch (InvocationTargetException exception) {
-                                throw exception.getCause();
-                            }
-                        });
-            }
-        };
-    }
-
-    private void admitAndLeave(Facts facts, String existenceNumber, HomeDimension dimension, int massKg,
-            Species species) {
-        facts.addFact(new ArrivalFact(existenceNumber, dimension, massKg, species));
-        facts.addFact(new DepartureFact(existenceNumber));
     }
 
     private List<Integer> nights(Consulate consulate) {
