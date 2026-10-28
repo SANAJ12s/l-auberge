@@ -5,6 +5,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
@@ -45,6 +46,8 @@ class SQLiteEntryRulesPersistence {
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """;
     private static final String INSERT_PENDING_SUBMISSION_SQL = "INSERT INTO pending_submission (dimension) VALUES (?)";
+    private static final String DELETE_LANE_RULES_SQL = "DELETE FROM lane_rule";
+    private static final String DELETE_PENDING_SUBMISSIONS_SQL = "DELETE FROM pending_submission";
 
     private final Connection connection;
 
@@ -61,6 +64,13 @@ class SQLiteEntryRulesPersistence {
         saveLaneRules(EFFECTIVE_RULES, effectiveRules);
         saveLaneRules(PENDING_RULES, pendingRules);
         savePendingSubmissions(pendingRules.keySet());
+    }
+
+    void deleteAll() throws SQLException {
+        try (Statement statement = connection.createStatement()) {
+            statement.executeUpdate(DELETE_LANE_RULES_SQL);
+            statement.executeUpdate(DELETE_PENDING_SUBMISSIONS_SQL);
+        }
     }
 
     private Map<HomeDimension, Lanes> loadLaneRules(String kind) throws SQLException {

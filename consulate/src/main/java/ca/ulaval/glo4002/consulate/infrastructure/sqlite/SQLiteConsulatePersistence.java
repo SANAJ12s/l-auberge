@@ -17,13 +17,11 @@ import ca.ulaval.glo4002.consulate.domain.ConsulateStatus;
  */
 class SQLiteConsulatePersistence {
 
-    private static final List<String> TABLES_DELETED_BEFORE_PASSAGE_FILES = List.of(
+    private static final List<String> LAST_HEARING_TABLES_IN_DELETION_ORDER = List.of(
             "last_crossing_traveller",
             "last_crossing",
             "last_hearing_night",
-            "last_hearing",
-            "lane_rule",
-            "pending_submission");
+            "last_hearing");
     private static final String DELETE_CONSULATE_SQL = "DELETE FROM consulate";
 
     private static final String SELECT_CONSULATE_SQL = """
@@ -81,9 +79,10 @@ class SQLiteConsulatePersistence {
 
     private void deleteAll() throws SQLException {
         try (Statement statement = connection.createStatement()) {
-            for (String table : TABLES_DELETED_BEFORE_PASSAGE_FILES) {
+            for (String table : LAST_HEARING_TABLES_IN_DELETION_ORDER) {
                 statement.executeUpdate("DELETE FROM " + table);
             }
+            entryRulesPersistence.deleteAll();
             passageFilesPersistence.deleteAll();
             nightLogsPersistence.deleteAll();
             statement.executeUpdate(DELETE_CONSULATE_SQL);
