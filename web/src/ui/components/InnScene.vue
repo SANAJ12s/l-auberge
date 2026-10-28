@@ -16,7 +16,6 @@ const [WIDTH, HEIGHT] = layout.size
 const FIRE_FRAME_MS = 95
 
 const LIGHT_CENTRE = [192, 115]
-// Candle flame inside the table props (generate_inn.py draws it at 74,3..4 on both tables).
 const TABLE_CANDLE = [74, 4]
 
 const canvas = ref(null)
