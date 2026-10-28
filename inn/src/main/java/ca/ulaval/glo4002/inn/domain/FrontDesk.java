@@ -17,6 +17,24 @@ public class FrontDesk {
         employmentActions = new ArrayList<>();
     }
 
+    public FrontDesk(List<Action> foodActions, List<Action> roomActions, List<Action> employmentActions) {
+        this.foodActions = new ArrayList<>(foodActions);
+        this.roomActions = new ArrayList<>(roomActions);
+        this.employmentActions = new ArrayList<>(employmentActions);
+    }
+
+    public List<Action> getFoodActions() {
+        return List.copyOf(foodActions);
+    }
+
+    public List<Action> getRoomActions() {
+        return List.copyOf(roomActions);
+    }
+
+    public List<Action> getEmploymentActions() {
+        return List.copyOf(employmentActions);
+    }
+
     public List<Action> actionsToExecute() {
         List<Action> actionsToExecute = Stream.of(foodActions, roomActions, employmentActions)
                 .flatMap(Collection::stream)

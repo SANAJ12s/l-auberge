@@ -5,12 +5,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
+import ca.ulaval.glo4002.inn.domain.FrontDesk;
 import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.InnRepository;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummarySnapshotter;
-import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
-import ca.ulaval.glo4002.inn.domain.staff.EmployeeDispatcher;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.actions.SQLiteEmploymentActionsPersistence;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.actions.SQLiteFoodActionsPersistence;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.actions.SQLiteRoomActionsPersistence;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.dormitory.SQLiteDormitoryPersistence;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.pantry.SQLitePantryPersistence;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.staff.SQLiteStaffPersistence;
@@ -27,6 +27,9 @@ public class SQLiteInnRepository implements InnRepository {
     private final SQLiteDormitoryPersistence dormitoryPersistence;
     private final SQLiteTravellersPersistence travellersPersistence;
     private final SQLiteStaffPersistence staffPersistence;
+    private final SQLiteFoodActionsPersistence foodActionsPersistence;
+    private final SQLiteRoomActionsPersistence roomActionsPersistence;
+    private final SQLiteEmploymentActionsPersistence employmentActionsPersistence;
     private Inn inn;
 
     public SQLiteInnRepository(Path databasePath) {
@@ -37,6 +40,9 @@ public class SQLiteInnRepository implements InnRepository {
         dormitoryPersistence = new SQLiteDormitoryPersistence(database);
         travellersPersistence = new SQLiteTravellersPersistence(database);
         staffPersistence = new SQLiteStaffPersistence(database);
+        foodActionsPersistence = new SQLiteFoodActionsPersistence(database);
+        roomActionsPersistence = new SQLiteRoomActionsPersistence(database);
+        employmentActionsPersistence = new SQLiteEmploymentActionsPersistence(database);
         inn = loadInn();
     }
 
@@ -51,6 +57,9 @@ public class SQLiteInnRepository implements InnRepository {
         dormitoryPersistence.save(inn.getDormitory());
         travellersPersistence.save(inn.getTravellers());
         staffPersistence.save(inn.getStaff());
+        foodActionsPersistence.save(inn.getFrontDesk().getFoodActions());
+        roomActionsPersistence.save(inn.getFrontDesk().getRoomActions());
+        employmentActionsPersistence.save(inn.getFrontDesk().getEmploymentActions());
         database.update(DELETE_INN_SQL);
         database.update(INSERT_INN_SQL, inn.getCurrentNight());
         this.inn = inn;
@@ -63,10 +72,10 @@ public class SQLiteInnRepository implements InnRepository {
             save(newInn);
             return newInn;
         }
-        Pantry pantry = pantryPersistence.load();
-        return new Inn(currentNights.getFirst(), pantry, dormitoryPersistence.load(), travellersPersistence.load(),
-                new LastNightSummarySnapshotter(pantry, new Departures()), staffPersistence.load(),
-                new EmployeeDispatcher());
+        FrontDesk frontDesk = new FrontDesk(foodActionsPersistence.load(), roomActionsPersistence.load(),
+                employmentActionsPersistence.load());
+        return new Inn(currentNights.getFirst(), pantryPersistence.load(), dormitoryPersistence.load(),
+                travellersPersistence.load(), staffPersistence.load(), frontDesk);
     }
 
     private Integer readCurrentNight(ResultSet resultSet) throws SQLException {

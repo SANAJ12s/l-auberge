@@ -23,7 +23,7 @@ import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
 
 public class Inn {
 
-    private final FrontDesk frontDesk = new FrontDesk();
+    private final FrontDesk frontDesk;
 
     private int currentNight;
     private final Pantry pantry;
@@ -40,6 +40,7 @@ public class Inn {
     public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers,
             LastNightSummarySnapshotter lastNightSummarySnapshotter, Staff staff,
             EmployeeDispatcher employeeDispatcher) {
+        this.frontDesk = new FrontDesk();
         this.currentNight = currentNight;
         this.pantry = pantry;
         this.dormitory = dormitory;
@@ -50,12 +51,25 @@ public class Inn {
     }
 
     public Inn() {
+        this.frontDesk = new FrontDesk();
         this.currentNight = 0;
         this.pantry = new Pantry();
         this.dormitory = new Dormitory();
         this.travellers = new Travellers();
         this.lastNightSummarySnapshotter = new LastNightSummarySnapshotter(pantry, departures);
         this.staff = new Staff();
+        this.employeeDispatcher = new EmployeeDispatcher();
+    }
+
+    public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers, Staff staff,
+            FrontDesk frontDesk) {
+        this.frontDesk = frontDesk;
+        this.currentNight = currentNight;
+        this.pantry = pantry;
+        this.dormitory = dormitory;
+        this.travellers = travellers;
+        this.lastNightSummarySnapshotter = new LastNightSummarySnapshotter(pantry, departures);
+        this.staff = staff;
         this.employeeDispatcher = new EmployeeDispatcher();
     }
 
@@ -155,6 +169,10 @@ public class Inn {
 
     public Staff getStaff() {
         return staff;
+    }
+
+    public FrontDesk getFrontDesk() {
+        return frontDesk;
     }
 
     public void cancelSubscription(String subscriptionName) {
