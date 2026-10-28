@@ -53,6 +53,7 @@ public class Consulate {
 
         List<Integer> nightsRead = processUnreadNightLogs();
         List<CrossingReport> crossings = executeDimensionCrossings();
+        updateWaitingTravellers();
 
         lastHearingReport = new HearingReport(
                 currentHearing,
@@ -95,7 +96,7 @@ public class Consulate {
 
         EntryRules entryRules = lane.getEntryRules();
 
-        CrossingReport crossingReport = new DimensionCrossing(
+        return new DimensionCrossing(
                 dimension,
                 lane.getLaneEntryType(),
                 entryRules).execute(
@@ -103,17 +104,25 @@ public class Consulate {
                                 dimension,
                                 lane.getLaneEntryType()),
                         currentHearing);
-
-        addWaitingTravellers(crossingReport);
-
-        return crossingReport;
     }
 
-    private void addWaitingTravellers(CrossingReport crossingReport) {
-        dimensionEntryRules.setTravellerAmountToCorrespondingLane(
-                crossingReport.dimension(),
-                crossingReport.lane(),
-                crossingReport.boardedTravellers().size());
+    // Once the crossings are done, a lane's waiting travellers are the files still to board for it, whether they were
+    // examined and passed over or the lane never opened.
+    private void updateWaitingTravellers() {
+        for (HomeDimension dimension : HomeDimension.values()) {
+            Lanes lanes = dimensionEntryRules.findEffectiveRulesByDimension(dimension);
+
+            if (lanes == null) {
+                continue;
+            }
+
+            for (LaneEntryType laneType : lanes.keySet()) {
+                dimensionEntryRules.setTravellerAmountToCorrespondingLane(
+                        dimension,
+                        laneType,
+                        passageFiles.getPassageFilesReadyToBoard(dimension, laneType).size());
+            }
+        }
     }
 
     private List<Integer> processUnreadNightLogs() {

@@ -1,7 +1,16 @@
 package ca.ulaval.glo4002.consulate.domain;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -70,5 +79,76 @@ class ConsulateTest {
         assertThrows(NightOutOfOrderException.class, () -> consulate.addNightLog(AN_EARLIER_NIGHT_LOG));
 
         assertEquals(A_RECEIVED_NIGHT, consulate.getLastReceivedNight());
+    }
+
+    @Test
+    void givenACurrentLaneThatPassesOverAHeavyTraveller_whenHearing_thenWaitingTravellersCountsOnlyThePassedOverOne() {
+        openLane(HomeDimension.HYLEE, LaneEntryType.CURRENT, 200);
+        receiveStays(
+                stay("T1", HomeDimension.HYLEE, 120, Species.ONDIN),
+                stay("T2", HomeDimension.HYLEE, 90, Species.PLANTAGENET),
+                stay("T3", HomeDimension.HYLEE, 60, Species.ONDIN));
+
+        consulate.executeHearing();
+
+        assertEquals(1, waitingTravellers(HomeDimension.HYLEE, LaneEntryType.CURRENT));
+    }
+
+    @Test
+    void givenAConvoyBelowItsDepartureThreshold_whenHearing_thenWaitingTravellersCountsEveryCandidate() {
+        openLane(HomeDimension.TESSELLE, LaneEntryType.CONVOY, 10);
+        receiveStays(
+                stay("M1", HomeDimension.TESSELLE, 500, Species.MENHIR),
+                stay("M2", HomeDimension.TESSELLE, 500, Species.MENHIR),
+                stay("M3", HomeDimension.TESSELLE, 500, Species.MENHIR));
+
+        consulate.executeHearing();
+
+        assertEquals(3, waitingTravellers(HomeDimension.TESSELLE, LaneEntryType.CONVOY));
+    }
+
+    @Test
+    void givenEveryoneBoards_whenHearing_thenNobodyIsWaiting() {
+        openLane(HomeDimension.SALARIA, LaneEntryType.PORTAL, 4);
+        receiveStays(stay("Q1", HomeDimension.SALARIA, 70, Species.QUIDAM), stay("Q2", HomeDimension.SALARIA, 80, Species.QUIDAM));
+
+        consulate.executeHearing();
+
+        assertEquals(0, waitingTravellers(HomeDimension.SALARIA, LaneEntryType.PORTAL));
+    }
+
+    @Test
+    void givenALaneThatNeverOpened_whenHearing_thenWaitingTravellersCountsTheFilesToBoard() {
+        receiveStays(stay("Q1", HomeDimension.NIMBE, 70, Species.QUIDAM), stay("Q2", HomeDimension.NIMBE, 80, Species.QUIDAM));
+
+        consulate.executeHearing();
+
+        assertEquals(2, waitingTravellers(HomeDimension.NIMBE, LaneEntryType.PORTAL));
+    }
+
+    private void openLane(HomeDimension dimension, LaneEntryType laneType, int quota) {
+        Lane lane = new Lane(laneType, new EntryRules(quota, new BigDecimal("1000.00")));
+        consulate.submitRules(dimension, new Lanes(List.of(lane)));
+    }
+
+    private record Stay(String existenceNumber, HomeDimension dimension, int massKg, Species species) {
+    }
+
+    private Stay stay(String existenceNumber, HomeDimension dimension, int massKg, Species species) {
+        return new Stay(existenceNumber, dimension, massKg, species);
+    }
+
+    // Each traveller is admitted and leaves in the same night, so their file is ready to board at the next hearing.
+    private void receiveStays(Stay... stays) {
+        Facts facts = new Facts();
+        for (Stay stay : stays) {
+            facts.addFact(new ArrivalFact(stay.existenceNumber(), stay.dimension(), stay.massKg(), stay.species()));
+            facts.addFact(new DepartureFact(stay.existenceNumber()));
+        }
+        consulate.addNightLog(new NightLog(1, facts));
+    }
+
+    private int waitingTravellers(HomeDimension dimension, LaneEntryType laneType) {
+        return consulate.getEffectiveRules().get(dimension).getByLaneEntryType(laneType).getWaitingTravellers();
     }
 }
