@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,6 +43,8 @@ class SQLiteNightLogsPersistence {
             INSERT INTO night_fact (night, position, type, existence_number, dimension, mass_kg, species)
             VALUES (?, ?, ?, ?, ?, ?, ?)
             """;
+    private static final String DELETE_NIGHT_FACTS_SQL = "DELETE FROM night_fact";
+    private static final String DELETE_NIGHT_LOGS_SQL = "DELETE FROM night_log";
 
     private final Connection connection;
 
@@ -74,6 +77,13 @@ class SQLiteNightLogsPersistence {
             }
             logStatement.executeBatch();
             factStatement.executeBatch();
+        }
+    }
+
+    void deleteAll() throws SQLException {
+        try (Statement statement = connection.createStatement()) {
+            statement.executeUpdate(DELETE_NIGHT_FACTS_SQL);
+            statement.executeUpdate(DELETE_NIGHT_LOGS_SQL);
         }
     }
 
