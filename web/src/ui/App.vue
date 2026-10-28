@@ -55,6 +55,9 @@ const {
 } = useSubscriptions()
 const { summary: lastNight, error: lastNightError, isLoading: isLastNightLoading, refresh: refreshLastNight } = useLastNight()
 const {
+  presentTravellers,
+  isPresentLoading,
+  presentError,
   travellersInInn,
   traveller,
   hasLookedUp,
@@ -62,6 +65,7 @@ const {
   isTravellerLoading,
   bookError,
   isBooking,
+  refreshPresent,
   refreshInInn,
   lookUp,
   bookStay,
@@ -180,12 +184,16 @@ onMounted(checkHeartbeat)
         :is-last-night-loading="isLastNightLoading"
         :last-night-error="lastNightError"
         :travellers-in-inn="travellersInInn"
+        :present-travellers="presentTravellers"
+        :is-present-loading="isPresentLoading"
+        :present-error="presentError"
         :traveller="traveller"
         :has-looked-up="hasLookedUp"
         :is-traveller-loading="isTravellerLoading"
         :traveller-error="travellerError"
         :is-booking="isBooking"
         :book-error="bookError"
+        @stays="refreshPresent"
         @look-up="lookUp"
         @book-stay="bookStay"
         @last-night="refreshLastNight"
