@@ -22,8 +22,7 @@ public class Lanes extends HashMap<LaneEntryType, Lane> {
             if (laneType != LaneEntryType.INVALID) {
                 Lane lane = new Lane(
                         laneType,
-                        new EntryRules(0, BigDecimal.ZERO)
-                );
+                        new EntryRules(0, BigDecimal.ZERO));
                 lane.closeLane();
                 put(laneType, lane);
             }
@@ -46,8 +45,7 @@ public class Lanes extends HashMap<LaneEntryType, Lane> {
 
             existingLane.updateRules(
                     submittedLane.getEntryRules().getEntryQuota(),
-                    submittedLane.getEntryRules().getCrossingFee()
-            );
+                    submittedLane.getEntryRules().getCrossingFee());
         }
 
         closeOmittedLanes(submittedLanes);

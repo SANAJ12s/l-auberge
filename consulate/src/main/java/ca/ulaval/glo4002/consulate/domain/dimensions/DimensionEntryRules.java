@@ -39,8 +39,8 @@ public class DimensionEntryRules {
     }
 
     public void applyPendingRules() {
-        pendingRules.forEach((dimension, lanes) ->
-                        effectiveRules.get(dimension).updateLaneRules(new ArrayList<>(lanes.values())));
+        pendingRules.forEach(
+                (dimension, lanes) -> effectiveRules.get(dimension).updateLaneRules(new ArrayList<>(lanes.values())));
 
         pendingRules.clear();
     }
