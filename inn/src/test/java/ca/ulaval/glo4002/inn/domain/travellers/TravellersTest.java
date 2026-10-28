@@ -52,6 +52,7 @@ class TravellersTest {
     private static final Departures ANY_DEPARTURES = new Departures();
     private static final Facts ANY_FACTS = new Facts();
     private static final HomeDimension A_HOME_DIMENSION = HomeDimension.SALARIA;
+    private static final Species A_SPECIES = Species.QUIDAM;
     private static final int A_MASS_KG = 100;
 
     @Mock
@@ -154,6 +155,7 @@ class TravellersTest {
     void givenStayStartingAtNight_whenCheckinWaitingTravellers_thenArrivalFactIsAdded() {
         when(traveller.findStayStartingAt(A_NIGHT)).thenReturn(aStay(Status.BOOKED));
         when(traveller.getHomeDimension()).thenReturn(A_HOME_DIMENSION);
+        when(traveller.getSpecies()).thenReturn(A_SPECIES);
         when(traveller.getTravellerMassKg()).thenReturn(A_MASS_KG);
         travellers.createTraveller(traveller);
         Facts facts = new Facts();
@@ -163,6 +165,7 @@ class TravellersTest {
         ArrivalFact arrivalFact = (ArrivalFact) facts.getFirst();
         assertEquals(existenceNumber, arrivalFact.getExistenceNumber());
         assertEquals(A_HOME_DIMENSION, arrivalFact.getHomeDimension());
+        assertEquals(A_SPECIES, arrivalFact.getSpecies());
         assertEquals(A_MASS_KG, arrivalFact.getTravellerMassKg());
     }
 

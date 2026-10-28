@@ -47,7 +47,7 @@ public class Lanes extends HashMap<LaneEntryType, Lane> {
     }
 
     public Lane findValidLaneFor(Species species) {
-        Lane lane = this.get(species.toLaneEntryType());
+        Lane lane = this.get(species.getLaneEntryType());
         if (lane.isOpen()) {
             return lane;
         } else {

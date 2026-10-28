@@ -6,7 +6,9 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 import ca.ulaval.glo4002.consulate.domain.hearing.CrossingReport;
+import ca.ulaval.glo4002.consulate.domain.hearing.FeeUnit;
 import ca.ulaval.glo4002.consulate.domain.hearing.HearingReport;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.hearing.CrossingResponse;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.hearing.LastHearingResponse;
@@ -25,6 +27,8 @@ class HearingReportMapperTest {
     private static final List<String> NO_BOARDED_TRAVELLERS = List.of();
     private static final BigDecimal A_CROSSING_FEE = new BigDecimal("500.00");
     private static final BigDecimal NOTHING_COLLECTED = BigDecimal.ZERO;
+    private static final LaneEntryType A_LANE = LaneEntryType.PORTAL;
+    private static final FeeUnit A_FEE_UNIT = FeeUnit.PER_TRAVELLER;
 
     private final HearingReportMapper mapper = new HearingReportMapper();
 
@@ -32,11 +36,13 @@ class HearingReportMapperTest {
     void whenMappingHearingReport_thenMapsAllFields() {
         CrossingReport crossing = new CrossingReport(
                 A_DIMENSION,
+                A_LANE,
                 AN_ENTRY_QUOTA,
                 NO_QUOTA_USED,
                 ALL_QUOTA_LOST,
                 NO_BOARDED_TRAVELLERS,
                 A_CROSSING_FEE,
+                A_FEE_UNIT,
                 null,
                 null);
         HearingReport report = new HearingReport(A_HEARING_NUMBER, NIGHTS_READ, List.of(crossing));
@@ -53,7 +59,7 @@ class HearingReportMapperTest {
         assertEquals(ALL_QUOTA_LOST, crossingResponse.quotaLost());
         assertEquals(NO_BOARDED_TRAVELLERS, crossingResponse.boardedTravellers());
         assertEquals(A_CROSSING_FEE, crossingResponse.crossingFee());
-        assertNull(crossingResponse.feePerTraveller());
+        assertNull(crossingResponse.feePerUnit());
         assertNull(crossingResponse.collected());
     }
 }

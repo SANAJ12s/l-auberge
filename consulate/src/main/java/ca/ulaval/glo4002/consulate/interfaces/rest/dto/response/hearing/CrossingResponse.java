@@ -5,12 +5,14 @@ import java.util.List;
 
 public record CrossingResponse(
         String dimension,
+        String lane,
         int entryQuota,
         int quotaUsed,
         int quotaLost,
         List<String> boardedTravellers,
         BigDecimal crossingFee,
-        BigDecimal feePerTraveller,
+        String feeUnit,
+        BigDecimal feePerUnit,
         BigDecimal collected) {
 
     public CrossingResponse {

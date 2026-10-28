@@ -25,11 +25,13 @@ class LastHearingResponseTest {
         List<String> boardedTravellers = new ArrayList<>(List.of(AN_EXISTENCE_NUMBER));
         CrossingResponse crossing = new CrossingResponse(
                 A_DIMENSION,
+                "PORTAL",
                 AN_ENTRY_QUOTA,
                 A_QUOTA_USED,
                 A_QUOTA_LOST,
                 boardedTravellers,
                 A_FEE,
+                "PER_TRAVELLER",
                 A_FEE,
                 A_FEE);
         List<CrossingResponse> crossings = new ArrayList<>(List.of(crossing));
