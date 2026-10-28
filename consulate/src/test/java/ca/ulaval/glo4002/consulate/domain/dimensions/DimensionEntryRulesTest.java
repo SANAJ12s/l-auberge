@@ -1,3 +1,4 @@
+
 package ca.ulaval.glo4002.consulate.domain.dimensions;
 
 import java.math.BigDecimal;
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStatus;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -18,11 +20,11 @@ class DimensionEntryRulesTest {
     private static final HomeDimension A_DIMENSION = HomeDimension.SALARIA;
     private static final HomeDimension ANOTHER_DIMENSION = HomeDimension.NIMBE;
 
-    private static final LaneEntryType AN_ENTRY_TYPE = LaneEntryType.CURRENT;
     private static final int AN_AMOUNT = 67;
-
-    private static final Lanes SOME_RULES = createRules(4, "500.00");
-    private static final Lanes SOME_OTHER_RULES = createRules(3, "600.00");
+    private static final int A_QUOTA = 4;
+    private static final int ANOTHER_QUOTA = 6;
+    private static final String A_FEE = "500.00";
+    private static final String ANOTHER_FEE = "600.00";
 
     private DimensionEntryRules dimensionEntryRules;
 
@@ -32,133 +34,150 @@ class DimensionEntryRulesTest {
     }
 
     @Test
-    void givenNoSubmissions_whenApplyingPendingRules_thenDefaultRulesStayEffective() {
+    void givenNoSubmissions_whenApplyingPendingRules_thenDefaultRulesStayClosed() {
         dimensionEntryRules.applyPendingRules();
 
         Lanes effectiveRules = dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION);
 
         assertNotNull(effectiveRules);
+        assertTrue(effectiveRules.values()
+                .stream()
+                .allMatch(lane -> lane.getLaneStatus() == LaneStatus.CLOSED));
     }
 
     @Test
-    void givenSubmittedRules_whenGettingEffectiveRulesBeforeApplying_thenReturnsDefaultRules() {
-        dimensionEntryRules.submitRules(A_DIMENSION, SOME_RULES);
+    void givenSubmittedRules_whenGettingEffectiveRulesBeforeApplying_thenDefaultRulesRemainClosed() {
+        dimensionEntryRules.submitRules(A_DIMENSION, createRules(A_QUOTA, A_FEE));
 
-        assertNotEquals(SOME_RULES, dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION));
+        Lanes effectiveRules = dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION);
+
+        assertTrue(effectiveRules.values()
+                .stream()
+                .allMatch(lane -> lane.getLaneStatus() == LaneStatus.CLOSED));
     }
 
     @Test
     void givenPendingRules_whenApplyingThem_thenRulesBecomeEffective() {
-        dimensionEntryRules.submitRules(A_DIMENSION, SOME_RULES);
+        dimensionEntryRules.submitRules(A_DIMENSION, createRules(A_QUOTA, A_FEE));
 
         dimensionEntryRules.applyPendingRules();
 
-        assertSame(SOME_RULES, dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION));
+        EntryRules effectiveRules = getPortalRules(A_DIMENSION);
+
+        assertEquals(A_QUOTA, effectiveRules.getEntryQuota());
+        assertEquals(new BigDecimal(A_FEE), effectiveRules.getCrossingFee());
     }
 
     @Test
     void givenMultipleSubmissions_whenApplying_thenLastSubmissionWins() {
-        dimensionEntryRules.submitRules(A_DIMENSION, SOME_RULES);
-        dimensionEntryRules.submitRules(A_DIMENSION, SOME_OTHER_RULES);
+        dimensionEntryRules.submitRules(A_DIMENSION, createRules(A_QUOTA, A_FEE));
+        dimensionEntryRules.submitRules(A_DIMENSION, createRules(ANOTHER_QUOTA, ANOTHER_FEE));
 
         dimensionEntryRules.applyPendingRules();
 
-        assertSame(SOME_OTHER_RULES, dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION));
+        EntryRules effectiveRules = getPortalRules(A_DIMENSION);
+
+        assertEquals(ANOTHER_QUOTA, effectiveRules.getEntryQuota());
+        assertEquals(new BigDecimal(ANOTHER_FEE), effectiveRules.getCrossingFee());
     }
 
     @Test
     void givenEffectiveRules_whenSubmittingNewRules_thenOldRulesRemainEffective() {
-        dimensionEntryRules.submitRules(A_DIMENSION, SOME_RULES);
+        dimensionEntryRules.submitRules(A_DIMENSION, createRules(A_QUOTA, A_FEE));
         dimensionEntryRules.applyPendingRules();
 
-        dimensionEntryRules.submitRules(A_DIMENSION, SOME_OTHER_RULES);
+        dimensionEntryRules.submitRules(A_DIMENSION, createRules(ANOTHER_QUOTA, ANOTHER_FEE));
 
-        assertSame(SOME_RULES, dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION));
+        EntryRules effectiveRules = getPortalRules(A_DIMENSION);
+
+        assertEquals(A_QUOTA, effectiveRules.getEntryQuota());
+        assertEquals(new BigDecimal(A_FEE), effectiveRules.getCrossingFee());
     }
 
     @Test
-    void givenNewRules_whenApplying_thenPreviousRulesAreCompletelyReplaced() {
-        dimensionEntryRules.submitRules(A_DIMENSION, createRules(4, "500.00"));
+    void givenNewRules_whenApplying_thenPreviousRulesAreReplaced() {
+        dimensionEntryRules.submitRules(A_DIMENSION, createRules(A_QUOTA, A_FEE));
         dimensionEntryRules.applyPendingRules();
 
-        dimensionEntryRules.submitRules(A_DIMENSION, createRules(6, "300.00"));
+        dimensionEntryRules.submitRules(A_DIMENSION, createRules(ANOTHER_QUOTA, ANOTHER_FEE));
         dimensionEntryRules.applyPendingRules();
 
-        EntryRules effectiveRules = dimensionEntryRules
-                .findEffectiveRulesByDimension(A_DIMENSION)
-                .get(LaneEntryType.PORTAL)
-                .getEntryRules();
+        EntryRules effectiveRules = getPortalRules(A_DIMENSION);
 
-        assertEquals(6, effectiveRules.getEntryQuota());
-        assertEquals(new BigDecimal("300.00"), effectiveRules.getCrossingFee());
+        assertEquals(ANOTHER_QUOTA, effectiveRules.getEntryQuota());
+        assertEquals(new BigDecimal(ANOTHER_FEE), effectiveRules.getCrossingFee());
     }
 
     @Test
     void givenDifferentDimensions_whenApplying_thenEachKeepsItsOwnRules() {
-        Lanes salariaRules = createRules(4, "500.00");
-        Lanes nimbeRules = createRules(2, "100.00");
-
-        dimensionEntryRules.submitRules(A_DIMENSION, salariaRules);
-        dimensionEntryRules.submitRules(ANOTHER_DIMENSION, nimbeRules);
+        dimensionEntryRules.submitRules(A_DIMENSION, createRules(A_QUOTA, A_FEE));
+        dimensionEntryRules.submitRules(ANOTHER_DIMENSION, createRules(ANOTHER_QUOTA, ANOTHER_FEE));
 
         dimensionEntryRules.applyPendingRules();
 
-        assertAll(
-                () -> assertSame(salariaRules, dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION)),
-                () -> assertSame(nimbeRules, dimensionEntryRules.findEffectiveRulesByDimension(ANOTHER_DIMENSION)));
+        assertEquals(A_QUOTA, getPortalRules(A_DIMENSION).getEntryQuota());
+        assertEquals(ANOTHER_QUOTA, getPortalRules(ANOTHER_DIMENSION).getEntryQuota());
     }
 
     @Test
-    void whenApplyingNewRulesForAnotherDimension_thenOtherDimensionRulesRemainUnchanged() {
-        Lanes salariaRules = createRules(4, "500.00");
-
-        dimensionEntryRules.submitRules(A_DIMENSION, salariaRules);
+    void whenApplyingRulesForAnotherDimension_thenFirstDimensionRemainsUnchanged() {
+        dimensionEntryRules.submitRules(A_DIMENSION, createRules(A_QUOTA, A_FEE));
         dimensionEntryRules.applyPendingRules();
 
-        dimensionEntryRules.submitRules(ANOTHER_DIMENSION, createRules(2, "100.00"));
+        dimensionEntryRules.submitRules(ANOTHER_DIMENSION, createRules(ANOTHER_QUOTA, ANOTHER_FEE));
         dimensionEntryRules.applyPendingRules();
 
-        assertSame(salariaRules, dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION));
+        assertEquals(A_QUOTA, getPortalRules(A_DIMENSION).getEntryQuota());
+        assertEquals(ANOTHER_QUOTA, getPortalRules(ANOTHER_DIMENSION).getEntryQuota());
     }
 
     @Test
     void givenEffectiveRules_whenApplyingWithoutNewSubmissions_thenRulesRemainUnchanged() {
-        dimensionEntryRules.submitRules(A_DIMENSION, SOME_RULES);
+        dimensionEntryRules.submitRules(A_DIMENSION, createRules(A_QUOTA, A_FEE));
         dimensionEntryRules.applyPendingRules();
 
         dimensionEntryRules.applyPendingRules();
 
-        assertSame(SOME_RULES, dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION));
+        assertEquals(A_QUOTA, getPortalRules(A_DIMENSION).getEntryQuota());
     }
 
     @Test
     void givenEffectiveRules_whenGettingEffectiveRules_thenReturnsMapContainingRules() {
-        dimensionEntryRules.submitRules(A_DIMENSION, SOME_RULES);
+        dimensionEntryRules.submitRules(A_DIMENSION, createRules(A_QUOTA, A_FEE));
         dimensionEntryRules.applyPendingRules();
 
-        assertSame(SOME_RULES, dimensionEntryRules.getEffectiveRules().get(A_DIMENSION));
+        assertEquals(A_QUOTA, dimensionEntryRules.getEffectiveRules()
+                .get(A_DIMENSION)
+                .get(LaneEntryType.PORTAL)
+                .getEntryRules()
+                .getEntryQuota());
     }
 
     @Test
-    void whenSetAmountOfTravellers_thenFindsTheRightLanesToSetAmountOfTravellers() {
-        dimensionEntryRules.submitRules(A_DIMENSION, SOME_RULES);
+    void whenSetAmountOfTravellers_thenUpdatesCorrectLane() {
+        dimensionEntryRules.submitRules(A_DIMENSION, createRules(A_QUOTA, A_FEE));
         dimensionEntryRules.applyPendingRules();
 
-        dimensionEntryRules.setTravellerAmountToCorrespondingLane(A_DIMENSION, AN_ENTRY_TYPE, AN_AMOUNT);
+        dimensionEntryRules.setTravellerAmountToCorrespondingLane(
+                A_DIMENSION, LaneEntryType.PORTAL, AN_AMOUNT);
 
         assertEquals(AN_AMOUNT, dimensionEntryRules
                 .findEffectiveRulesByDimension(A_DIMENSION)
-                .getByLaneEntryType(AN_ENTRY_TYPE)
+                .getByLaneEntryType(LaneEntryType.PORTAL)
                 .getWaitingTravellers());
+    }
+
+    private EntryRules getPortalRules(HomeDimension dimension) {
+        return dimensionEntryRules
+                .findEffectiveRulesByDimension(dimension)
+                .get(LaneEntryType.PORTAL)
+                .getEntryRules();
     }
 
     private static Lanes createRules(int quota, String fee) {
         EntryRules entryRules = new EntryRules(quota, new BigDecimal(fee));
         Lane lane = new Lane(LaneEntryType.PORTAL, entryRules);
 
-        Lanes lanes = new Lanes();
-        lanes.putLanes(List.of(lane));
-
-        return lanes;
+        return new Lanes(List.of(lane));
     }
 }
