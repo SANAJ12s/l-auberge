@@ -1,33 +1,23 @@
 package ca.ulaval.glo4002.consulate.infrastructure.sqlite;
 
-import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateStatus;
-import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStatus;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 import ca.ulaval.glo4002.consulate.domain.hearing.CrossingReport;
 import ca.ulaval.glo4002.consulate.domain.hearing.FeeUnit;
 import ca.ulaval.glo4002.consulate.domain.hearing.HearingReport;
 
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.getMoney;
-import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.getNullableInteger;
 
 /**
  * Rebuilds the Consulate from its stored state without replaying any business
@@ -43,11 +33,6 @@ class SQLiteConsulateReader {
     private static final String SELECT_CONSULATE_SQL = """
             SELECT current_hearing, last_received_night, last_read_night FROM consulate WHERE id = 1
             """;
-    private static final String SELECT_LANE_RULES_SQL = """
-            SELECT dimension, lane, status, entry_quota, crossing_fee, waiting_travellers, departure_threshold
-            FROM lane_rule WHERE kind = ? ORDER BY dimension, lane
-            """;
-    private static final String SELECT_PENDING_SUBMISSIONS_SQL = "SELECT dimension FROM pending_submission";
     private static final String SELECT_LAST_HEARING_SQL = "SELECT number FROM last_hearing WHERE id = 1";
     private static final String SELECT_LAST_HEARING_NIGHTS_SQL = """
             SELECT night FROM last_hearing_night ORDER BY position
@@ -65,11 +50,13 @@ class SQLiteConsulateReader {
     private final Connection connection;
     private final SQLiteNightLogsPersistence nightLogsPersistence;
     private final SQLitePassageFilesPersistence passageFilesPersistence;
+    private final SQLiteEntryRulesPersistence entryRulesPersistence;
 
     SQLiteConsulateReader(Connection connection) {
         this.connection = connection;
         this.nightLogsPersistence = new SQLiteNightLogsPersistence(connection);
         this.passageFilesPersistence = new SQLitePassageFilesPersistence(connection);
+        this.entryRulesPersistence = new SQLiteEntryRulesPersistence(connection);
     }
 
     Consulate read() throws SQLException {
@@ -86,77 +73,10 @@ class SQLiteConsulateReader {
             return new Consulate(
                     nightLogsPersistence.load(),
                     passageFilesPersistence.load(),
-                    new DimensionEntryRules(
-                            readLaneRules(SQLiteConsulateWriter.EFFECTIVE_RULES),
-                            readPendingRules()),
+                    entryRulesPersistence.load(),
                     status,
                     readLastHearing());
         }
-    }
-
-    private Map<HomeDimension, Lanes> readLaneRules(String kind) throws SQLException {
-        Map<HomeDimension, Lanes> rules = new EnumMap<>(HomeDimension.class);
-        try (PreparedStatement statement = connection.prepareStatement(SELECT_LANE_RULES_SQL)) {
-            statement.setString(1, kind);
-            try (ResultSet resultSet = statement.executeQuery()) {
-                while (resultSet.next()) {
-                    LaneEntryType laneEntryType = LaneEntryType.valueOf(resultSet.getString("lane"));
-                    LaneStatus laneStatus = LaneStatus.valueOf(resultSet.getString("status"));
-                    Lane lane = new Lane(
-                            laneEntryType,
-                            laneStatus,
-                            readEntryRules(resultSet, laneStatus),
-                            resultSet.getInt("waiting_travellers"),
-                            getNullableInteger(resultSet, "departure_threshold"));
-                    rules.computeIfAbsent(HomeDimension.valueOf(resultSet.getString(DIMENSION)),
-                            dimension -> new Lanes(List.of()))
-                            .put(laneEntryType, lane);
-                }
-            }
-        }
-        return rules;
-    }
-
-    /**
-     * A served lane always has a crossing fee, so it is rebuilt through the
-     * constructor that requires one; a closed lane keeps its null rules.
-     */
-    private EntryRules readEntryRules(ResultSet resultSet, LaneStatus laneStatus) throws SQLException {
-        Integer entryQuota = getNullableInteger(resultSet, "entry_quota");
-        BigDecimal crossingFee = getMoney(resultSet, "crossing_fee");
-        if (laneStatus == LaneStatus.SERVED) {
-            return new EntryRules(entryQuota, crossingFee);
-        }
-        return EntryRules.restore(entryQuota, crossingFee);
-    }
-
-    /**
-     * Databases written before pending_submission existed stored each pending
-     * submission with the default closed lanes added. Submitted lanes are always
-     * served, so the closed ones are dropped for those dimensions; an empty
-     * submission then stays empty and closes every lane when applied.
-     */
-    private Map<HomeDimension, Lanes> readPendingRules() throws SQLException {
-        Map<HomeDimension, Lanes> rules = readLaneRules(SQLiteConsulateWriter.PENDING_RULES);
-        Set<HomeDimension> submittedDimensions = readPendingSubmissions();
-        rules.forEach((dimension, lanes) -> {
-            if (!submittedDimensions.contains(dimension)) {
-                lanes.values().removeIf(lane -> !lane.isOpen());
-            }
-        });
-        submittedDimensions.forEach(dimension -> rules.putIfAbsent(dimension, new Lanes(List.of())));
-        return rules;
-    }
-
-    private Set<HomeDimension> readPendingSubmissions() throws SQLException {
-        Set<HomeDimension> dimensions = EnumSet.noneOf(HomeDimension.class);
-        try (PreparedStatement statement = connection.prepareStatement(SELECT_PENDING_SUBMISSIONS_SQL);
-                ResultSet resultSet = statement.executeQuery()) {
-            while (resultSet.next()) {
-                dimensions.add(HomeDimension.valueOf(resultSet.getString(DIMENSION)));
-            }
-        }
-        return dimensions;
     }
 
     private HearingReport readLastHearing() throws SQLException {

@@ -5,24 +5,15 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateStatus;
-import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 import ca.ulaval.glo4002.consulate.domain.hearing.CrossingReport;
 import ca.ulaval.glo4002.consulate.domain.hearing.HearingReport;
 
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.setMoney;
-import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.setNullableInteger;
 
 class SQLiteConsulateWriter {
-
-    static final String EFFECTIVE_RULES = "EFFECTIVE";
-    static final String PENDING_RULES = "PENDING";
 
     private static final List<String> TABLES_IN_DELETION_ORDER = List.of(
             "last_crossing_traveller",
@@ -40,12 +31,6 @@ class SQLiteConsulateWriter {
             INSERT INTO consulate (id, current_hearing, last_received_night, last_read_night)
             VALUES (1, ?, ?, ?)
             """;
-    private static final String INSERT_LANE_RULE_SQL = """
-            INSERT INTO lane_rule (kind, dimension, lane, status, entry_quota, crossing_fee, waiting_travellers,
-                departure_threshold)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """;
-    private static final String INSERT_PENDING_SUBMISSION_SQL = "INSERT INTO pending_submission (dimension) VALUES (?)";
     private static final String INSERT_LAST_HEARING_SQL = "INSERT INTO last_hearing (id, number) VALUES (1, ?)";
     private static final String INSERT_LAST_HEARING_NIGHT_SQL = """
             INSERT INTO last_hearing_night (position, night) VALUES (?, ?)
@@ -62,11 +47,13 @@ class SQLiteConsulateWriter {
     private final Connection connection;
     private final SQLiteNightLogsPersistence nightLogsPersistence;
     private final SQLitePassageFilesPersistence passageFilesPersistence;
+    private final SQLiteEntryRulesPersistence entryRulesPersistence;
 
     SQLiteConsulateWriter(Connection connection) {
         this.connection = connection;
         this.nightLogsPersistence = new SQLiteNightLogsPersistence(connection);
         this.passageFilesPersistence = new SQLitePassageFilesPersistence(connection);
+        this.entryRulesPersistence = new SQLiteEntryRulesPersistence(connection);
     }
 
     void write(Consulate consulate) throws SQLException {
@@ -74,9 +61,7 @@ class SQLiteConsulateWriter {
         writeStatus(consulate.getStatus());
         nightLogsPersistence.save(consulate.getNightLogs());
         passageFilesPersistence.save(consulate.getPassageFiles());
-        writeLaneRules(EFFECTIVE_RULES, consulate.getEffectiveRules());
-        writeLaneRules(PENDING_RULES, consulate.getPendingRules());
-        writePendingSubmissions(consulate.getPendingRules().keySet());
+        entryRulesPersistence.save(consulate.getEffectiveRules(), consulate.getPendingRules());
         if (consulate.findLastHearingReport().isPresent()) {
             writeLastHearing(consulate.findLastHearingReport().get());
         }
@@ -96,35 +81,6 @@ class SQLiteConsulateWriter {
             statement.setInt(2, status.lastReceivedNight());
             statement.setInt(3, status.lastReadNight());
             statement.executeUpdate();
-        }
-    }
-
-    private void writeLaneRules(String kind, Map<HomeDimension, Lanes> rules) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(INSERT_LANE_RULE_SQL)) {
-            for (Map.Entry<HomeDimension, Lanes> dimensionRules : rules.entrySet()) {
-                for (Lane lane : dimensionRules.getValue().values()) {
-                    statement.setString(1, kind);
-                    statement.setString(2, dimensionRules.getKey().name());
-                    statement.setString(3, lane.getLaneEntryType().name());
-                    statement.setString(4, lane.getLaneStatus().name());
-                    setNullableInteger(statement, 5, lane.getEntryRules().getEntryQuota());
-                    setMoney(statement, 6, lane.getEntryRules().getCrossingFee());
-                    statement.setInt(7, lane.getWaitingTravellers());
-                    setNullableInteger(statement, 8, lane.getDepartureThreshold());
-                    statement.addBatch();
-                }
-            }
-            statement.executeBatch();
-        }
-    }
-
-    private void writePendingSubmissions(Set<HomeDimension> dimensions) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(INSERT_PENDING_SUBMISSION_SQL)) {
-            for (HomeDimension dimension : dimensions) {
-                statement.setString(1, dimension.name());
-                statement.addBatch();
-            }
-            statement.executeBatch();
         }
     }
 
