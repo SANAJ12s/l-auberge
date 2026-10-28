@@ -1,0 +1,67 @@
+{
+  "frame_size": [
+    32,
+    32
+  ],
+  "rows": {
+    "idle": 0,
+    "walk": 1
+  },
+  "species": {
+    "quidam": {
+      "name": "Quidam",
+      "idle": {
+        "frames": 4,
+        "ms": 170
+      },
+      "walk": {
+        "frames": 6,
+        "ms": 120
+      }
+    },
+    "pyrophore": {
+      "name": "Pyrophore",
+      "idle": {
+        "frames": 4,
+        "ms": 140
+      },
+      "walk": {
+        "frames": 6,
+        "ms": 110
+      }
+    },
+    "plantagenet": {
+      "name": "Plantagenêt",
+      "idle": {
+        "frames": 4,
+        "ms": 220
+      },
+      "walk": {
+        "frames": 6,
+        "ms": 130
+      }
+    },
+    "ondin": {
+      "name": "Ondin",
+      "idle": {
+        "frames": 4,
+        "ms": 200
+      },
+      "walk": {
+        "frames": 6,
+        "ms": 120
+      }
+    },
+    "menhir": {
+      "name": "Menhir",
+      "idle": {
+        "frames": 4,
+        "ms": 240
+      },
+      "walk": {
+        "frames": 6,
+        "ms": 170
+      }
+    }
+  }
+}
