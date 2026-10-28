@@ -146,11 +146,68 @@ class DimensionEntryRulesTest {
         dimensionEntryRules.submitRules(A_DIMENSION, createRules(A_QUOTA, A_FEE));
         dimensionEntryRules.applyPendingRules();
 
-        assertEquals(A_QUOTA, dimensionEntryRules.getEffectiveRules()
+        EntryRules returnedRules = dimensionEntryRules.getEffectiveRules()
                 .get(A_DIMENSION)
                 .get(LaneEntryType.PORTAL)
-                .getEntryRules()
-                .getEntryQuota());
+                .getEntryRules();
+
+        assertEquals(A_QUOTA, returnedRules.getEntryQuota());
+        assertEquals(new BigDecimal(A_FEE), returnedRules.getCrossingFee());
+    }
+
+    @Test
+    void givenEffectiveRules_whenModifyingReturnedRules_thenEffectiveRulesAreUnchanged() {
+        dimensionEntryRules.submitRules(A_DIMENSION, createRules(A_QUOTA, A_FEE));
+        dimensionEntryRules.applyPendingRules();
+
+        dimensionEntryRules.getEffectiveRules()
+                .get(A_DIMENSION)
+                .updateLaneRules(List.of(
+                        new Lane(LaneEntryType.CONVOY, new EntryRules(ANOTHER_QUOTA, new BigDecimal(ANOTHER_FEE)))));
+
+        Lane effectivePortal = dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION)
+                .get(LaneEntryType.PORTAL);
+        assertEquals(LaneStatus.SERVED, effectivePortal.getLaneStatus());
+        assertEquals(new BigDecimal(A_FEE), effectivePortal.getEntryRules().getCrossingFee());
+    }
+
+    @Test
+    void givenPendingRules_whenModifyingReturnedPendingRules_thenPendingRulesAreUnchanged() {
+        dimensionEntryRules.submitRules(A_DIMENSION, createRules(A_QUOTA, A_FEE));
+
+        dimensionEntryRules.getPendingRules().get(A_DIMENSION).get(LaneEntryType.PORTAL).closeLane();
+        dimensionEntryRules.applyPendingRules();
+
+        assertEquals(LaneStatus.SERVED,
+                dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION)
+                        .get(LaneEntryType.PORTAL)
+                        .getLaneStatus());
+    }
+
+    @Test
+    void givenSubmittedRules_whenModifyingOriginalObject_thenPendingRulesAreUnchanged() {
+        Lanes submittedRules = createRules(A_QUOTA, A_FEE);
+        dimensionEntryRules.submitRules(A_DIMENSION, submittedRules);
+
+        submittedRules.get(LaneEntryType.PORTAL).closeLane();
+        submittedRules.putLanes(
+                List.of(new Lane(LaneEntryType.CONVOY, new EntryRules(ANOTHER_QUOTA, new BigDecimal(ANOTHER_FEE)))));
+
+        Lanes pendingRules = dimensionEntryRules.getPendingRules().get(A_DIMENSION);
+        assertAll(
+                () -> assertEquals(LaneStatus.SERVED, pendingRules.get(LaneEntryType.PORTAL).getLaneStatus()),
+                () -> assertEquals(A_QUOTA, pendingRules.get(LaneEntryType.PORTAL).getEntryRules().getEntryQuota()),
+                () -> assertEquals(new BigDecimal(A_FEE),
+                        pendingRules.get(LaneEntryType.PORTAL).getEntryRules().getCrossingFee()),
+                () -> assertFalse(pendingRules.containsKey(LaneEntryType.CONVOY)));
+    }
+
+    @Test
+    void givenInvalidDimension_whenSubmittingRules_thenRejectsThemWithoutPendingRules() {
+        assertThrows(IllegalArgumentException.class,
+                () -> dimensionEntryRules.submitRules(HomeDimension.INVALID, createRules(A_QUOTA, A_FEE)));
+
+        assertTrue(dimensionEntryRules.getPendingRules().isEmpty());
     }
 
     @Test

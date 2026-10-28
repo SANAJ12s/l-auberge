@@ -18,6 +18,12 @@ public class DimensionEntryRules {
         setupDefaultEffectiveRules();
     }
 
+    public DimensionEntryRules(Map<HomeDimension, Lanes> effectiveRules, Map<HomeDimension, Lanes> pendingRules) {
+        setupDefaultEffectiveRules();
+        this.effectiveRules.putAll(effectiveRules);
+        this.pendingRules.putAll(pendingRules);
+    }
+
     private void setupDefaultEffectiveRules() {
         for (HomeDimension dimension : HomeDimension.values()) {
             if (dimension != HomeDimension.INVALID) {
@@ -27,11 +33,18 @@ public class DimensionEntryRules {
     }
 
     public void submitRules(HomeDimension dimension, Lanes lanes) {
-        pendingRules.put(dimension, lanes);
+        if (dimension == HomeDimension.INVALID) {
+            throw new IllegalArgumentException("cannot submit entry rules for an invalid dimension");
+        }
+        pendingRules.put(dimension, lanes.copy());
     }
 
     public Map<HomeDimension, Lanes> getEffectiveRules() {
-        return Map.copyOf(effectiveRules);
+        return copyOf(effectiveRules);
+    }
+
+    public Map<HomeDimension, Lanes> getPendingRules() {
+        return copyOf(pendingRules);
     }
 
     public Lanes findEffectiveRulesByDimension(HomeDimension dimension) {
@@ -49,5 +62,11 @@ public class DimensionEntryRules {
             HomeDimension dimension, LaneEntryType laneEntryType, int amount) {
         findEffectiveRulesByDimension(dimension)
                 .setWaitingTravellerToLaneOfEntryType(laneEntryType, amount);
+    }
+
+    private Map<HomeDimension, Lanes> copyOf(Map<HomeDimension, Lanes> rules) {
+        Map<HomeDimension, Lanes> copy = new EnumMap<>(HomeDimension.class);
+        rules.forEach((dimension, lanes) -> copy.put(dimension, lanes.copy()));
+        return Map.copyOf(copy);
     }
 }

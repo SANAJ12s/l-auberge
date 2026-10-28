@@ -13,6 +13,20 @@ public class EntryRules {
         this.crossingFee = Objects.requireNonNull(crossingFee);
     }
 
+    private EntryRules() {
+    }
+
+    public static EntryRules restore(Integer entryQuota, BigDecimal crossingFee) {
+        EntryRules entryRules = new EntryRules();
+        entryRules.entryQuota = entryQuota;
+        entryRules.crossingFee = crossingFee;
+        return entryRules;
+    }
+
+    public EntryRules copy() {
+        return restore(entryQuota, crossingFee);
+    }
+
     public Integer getEntryQuota() {
         return entryQuota;
     }

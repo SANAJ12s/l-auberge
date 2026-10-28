@@ -83,6 +83,12 @@ public class PassageFiles extends HashMap<String, List<PassageFile>> {
                 arrivalFact.getSpecies());
     }
 
+    public List<PassageFile> getAllPassageFiles() {
+        return values().stream()
+                .flatMap(List::stream)
+                .toList();
+    }
+
     public void markTravellerAsReadyToBoard(DepartureFact departureFact) {
         PassageFile currentFile = getCurrentPassageFile(departureFact.getExistenceNumber());
 

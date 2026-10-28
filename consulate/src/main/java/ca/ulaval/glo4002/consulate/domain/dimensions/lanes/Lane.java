@@ -18,6 +18,15 @@ public class Lane {
         this.departureThreshold = calculateDepartureThreshold();
     }
 
+    public Lane(LaneEntryType laneEntryType, LaneStatus laneStatus, EntryRules entryRules, int waitingTravellers,
+            Integer departureThreshold) {
+        this.laneEntryType = laneEntryType;
+        this.laneStatus = laneStatus;
+        this.entryRules = entryRules;
+        this.waitingTravellers = waitingTravellers;
+        this.departureThreshold = departureThreshold;
+    }
+
     private Integer calculateDepartureThreshold() {
         if (laneEntryType.equals(LaneEntryType.CONVOY) && laneStatus == LaneStatus.SERVED) {
             return entryRules.calculateThreshold();
@@ -30,6 +39,10 @@ public class Lane {
         setLaneStatus(LaneStatus.SERVED);
         setEntryRules(new EntryRules(entryQuota, crossingFee));
         setDepartureThreshold(calculateDepartureThreshold());
+    }
+
+    public Lane copy() {
+        return new Lane(laneEntryType, laneStatus, entryRules.copy(), waitingTravellers, departureThreshold);
     }
 
     public LaneEntryType getLaneEntryType() {

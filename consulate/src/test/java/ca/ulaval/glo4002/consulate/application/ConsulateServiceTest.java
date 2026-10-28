@@ -139,6 +139,13 @@ class ConsulateServiceTest {
     }
 
     @Test
+    void whenSubmittingRules_thenSavesConsulate() {
+        consulateService.submitRules(A_DIMENSION, SOME_RULES);
+
+        verify(repository).save(consulate);
+    }
+
+    @Test
     void givenEffectiveRulesWhenGettingThenReturnsThem() {
         when(consulate.getEffectiveRules()).thenReturn(Map.of(A_DIMENSION, SOME_RULES));
 
