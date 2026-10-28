@@ -35,6 +35,7 @@ FROM eclipse-temurin:25-jre-alpine AS runner
 RUN adduser --disabled-password --gecos "" app
 WORKDIR /home/app
 USER app
+RUN mkdir -p /tmp/glo4002
 
 COPY --from=build --chown=app:app /dist/lib lib
 COPY --from=build --chown=app:app /dist/main-class /dist/app.jar ./
