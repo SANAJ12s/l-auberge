@@ -13,7 +13,6 @@ import ca.ulaval.glo4002.consulate.domain.ConsulateStatus;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
-import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 import ca.ulaval.glo4002.consulate.domain.hearing.CrossingReport;
 import ca.ulaval.glo4002.consulate.domain.hearing.HearingReport;
 
@@ -41,11 +40,6 @@ class SQLiteConsulateWriter {
             INSERT INTO consulate (id, current_hearing, last_received_night, last_read_night)
             VALUES (1, ?, ?, ?)
             """;
-    private static final String INSERT_PASSAGE_FILE_SQL = """
-            INSERT INTO passage_file (existence_number, visit, dimension, mass_kg, species, opened_at_hearing,
-                status, boarded_at_hearing, fee_paid)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """;
     private static final String INSERT_LANE_RULE_SQL = """
             INSERT INTO lane_rule (kind, dimension, lane, status, entry_quota, crossing_fee, waiting_travellers,
                 departure_threshold)
@@ -67,17 +61,19 @@ class SQLiteConsulateWriter {
 
     private final Connection connection;
     private final SQLiteNightLogsPersistence nightLogsPersistence;
+    private final SQLitePassageFilesPersistence passageFilesPersistence;
 
     SQLiteConsulateWriter(Connection connection) {
         this.connection = connection;
         this.nightLogsPersistence = new SQLiteNightLogsPersistence(connection);
+        this.passageFilesPersistence = new SQLitePassageFilesPersistence(connection);
     }
 
     void write(Consulate consulate) throws SQLException {
         deleteAll();
         writeStatus(consulate.getStatus());
         nightLogsPersistence.save(consulate.getNightLogs());
-        writePassageFiles(consulate.getPassageFiles());
+        passageFilesPersistence.save(consulate.getPassageFiles());
         writeLaneRules(EFFECTIVE_RULES, consulate.getEffectiveRules());
         writeLaneRules(PENDING_RULES, consulate.getPendingRules());
         writePendingSubmissions(consulate.getPendingRules().keySet());
@@ -100,24 +96,6 @@ class SQLiteConsulateWriter {
             statement.setInt(2, status.lastReceivedNight());
             statement.setInt(3, status.lastReadNight());
             statement.executeUpdate();
-        }
-    }
-
-    private void writePassageFiles(List<PassageFile> passageFiles) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(INSERT_PASSAGE_FILE_SQL)) {
-            for (PassageFile file : passageFiles) {
-                statement.setString(1, file.getExistenceNumber());
-                statement.setInt(2, file.getVisit());
-                statement.setString(3, file.getDimension().name());
-                statement.setInt(4, file.getMassKg());
-                statement.setString(5, file.getSpecies().name());
-                statement.setInt(6, file.getOpenedAtHearing());
-                statement.setString(7, file.getStatus().name());
-                setNullableInteger(statement, 8, file.getBoardedAtHearing());
-                setMoney(statement, 9, file.getFeePaid());
-                statement.addBatch();
-            }
-            statement.executeBatch();
         }
     }
 

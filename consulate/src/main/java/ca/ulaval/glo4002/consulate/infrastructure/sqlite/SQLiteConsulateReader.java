@@ -15,7 +15,6 @@ import java.util.Set;
 
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateStatus;
-import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
@@ -23,9 +22,6 @@ import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStatus;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
-import ca.ulaval.glo4002.consulate.domain.files.FileStatus;
-import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
-import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
 import ca.ulaval.glo4002.consulate.domain.hearing.CrossingReport;
 import ca.ulaval.glo4002.consulate.domain.hearing.FeeUnit;
 import ca.ulaval.glo4002.consulate.domain.hearing.HearingReport;
@@ -41,18 +37,11 @@ class SQLiteConsulateReader {
 
     private static final String EXISTENCE_NUMBER = "existence_number";
     private static final String DIMENSION = "dimension";
-    private static final String MASS_KG = "mass_kg";
-    private static final String SPECIES = "species";
     private static final String NIGHT = "night";
     private static final String POSITION = "position";
 
     private static final String SELECT_CONSULATE_SQL = """
             SELECT current_hearing, last_received_night, last_read_night FROM consulate WHERE id = 1
-            """;
-    private static final String SELECT_PASSAGE_FILES_SQL = """
-            SELECT existence_number, visit, dimension, mass_kg, species, opened_at_hearing, status,
-                boarded_at_hearing, fee_paid
-            FROM passage_file ORDER BY existence_number, visit
             """;
     private static final String SELECT_LANE_RULES_SQL = """
             SELECT dimension, lane, status, entry_quota, crossing_fee, waiting_travellers, departure_threshold
@@ -75,10 +64,12 @@ class SQLiteConsulateReader {
 
     private final Connection connection;
     private final SQLiteNightLogsPersistence nightLogsPersistence;
+    private final SQLitePassageFilesPersistence passageFilesPersistence;
 
     SQLiteConsulateReader(Connection connection) {
         this.connection = connection;
         this.nightLogsPersistence = new SQLiteNightLogsPersistence(connection);
+        this.passageFilesPersistence = new SQLitePassageFilesPersistence(connection);
     }
 
     Consulate read() throws SQLException {
@@ -94,35 +85,13 @@ class SQLiteConsulateReader {
 
             return new Consulate(
                     nightLogsPersistence.load(),
-                    readPassageFiles(),
+                    passageFilesPersistence.load(),
                     new DimensionEntryRules(
                             readLaneRules(SQLiteConsulateWriter.EFFECTIVE_RULES),
                             readPendingRules()),
                     status,
                     readLastHearing());
         }
-    }
-
-    private PassageFiles readPassageFiles() throws SQLException {
-        PassageFiles passageFiles = new PassageFiles();
-        try (PreparedStatement statement = connection.prepareStatement(SELECT_PASSAGE_FILES_SQL);
-                ResultSet resultSet = statement.executeQuery()) {
-            while (resultSet.next()) {
-                PassageFile file = new PassageFile(
-                        resultSet.getString(EXISTENCE_NUMBER),
-                        resultSet.getInt("visit"),
-                        HomeDimension.valueOf(resultSet.getString(DIMENSION)),
-                        resultSet.getInt(MASS_KG),
-                        Species.valueOf(resultSet.getString(SPECIES)),
-                        resultSet.getInt("opened_at_hearing"),
-                        FileStatus.valueOf(resultSet.getString("status")),
-                        getNullableInteger(resultSet, "boarded_at_hearing"),
-                        getMoney(resultSet, "fee_paid"));
-                passageFiles.computeIfAbsent(file.getExistenceNumber(), existenceNumber -> new ArrayList<>())
-                        .add(file);
-            }
-        }
-        return passageFiles;
     }
 
     private Map<HomeDimension, Lanes> readLaneRules(String kind) throws SQLException {
