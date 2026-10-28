@@ -11,9 +11,9 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummarySnapshotter;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.staff.EmployeeDispatcher;
-import ca.ulaval.glo4002.inn.domain.staff.Staff;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.dormitory.SQLiteDormitoryPersistence;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.pantry.SQLitePantryPersistence;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.staff.SQLiteStaffPersistence;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers.SQLiteTravellersPersistence;
 
 public class SQLiteInnRepository implements InnRepository {
@@ -26,6 +26,7 @@ public class SQLiteInnRepository implements InnRepository {
     private final SQLitePantryPersistence pantryPersistence;
     private final SQLiteDormitoryPersistence dormitoryPersistence;
     private final SQLiteTravellersPersistence travellersPersistence;
+    private final SQLiteStaffPersistence staffPersistence;
     private Inn inn;
 
     public SQLiteInnRepository(Path databasePath) {
@@ -35,6 +36,7 @@ public class SQLiteInnRepository implements InnRepository {
         pantryPersistence = new SQLitePantryPersistence(database);
         dormitoryPersistence = new SQLiteDormitoryPersistence(database);
         travellersPersistence = new SQLiteTravellersPersistence(database);
+        staffPersistence = new SQLiteStaffPersistence(database);
         inn = loadInn();
     }
 
@@ -48,6 +50,7 @@ public class SQLiteInnRepository implements InnRepository {
         pantryPersistence.save(inn.getPantry());
         dormitoryPersistence.save(inn.getDormitory());
         travellersPersistence.save(inn.getTravellers());
+        staffPersistence.save(inn.getStaff());
         database.update(DELETE_INN_SQL);
         database.update(INSERT_INN_SQL, inn.getCurrentNight());
         this.inn = inn;
@@ -62,7 +65,8 @@ public class SQLiteInnRepository implements InnRepository {
         }
         Pantry pantry = pantryPersistence.load();
         return new Inn(currentNights.getFirst(), pantry, dormitoryPersistence.load(), travellersPersistence.load(),
-                new LastNightSummarySnapshotter(pantry, new Departures()), new Staff(), new EmployeeDispatcher());
+                new LastNightSummarySnapshotter(pantry, new Departures()), staffPersistence.load(),
+                new EmployeeDispatcher());
     }
 
     private Integer readCurrentNight(ResultSet resultSet) throws SQLException {

@@ -14,7 +14,8 @@ public class SQLiteDatabaseInitializer {
             "/sqlite/schema/inn.sql",
             "/sqlite/schema/pantry.sql",
             "/sqlite/schema/dormitory.sql",
-            "/sqlite/schema/travellers.sql");
+            "/sqlite/schema/travellers.sql",
+            "/sqlite/schema/staff.sql");
 
     private final SQLiteConnectionFactory connectionFactory;
 
