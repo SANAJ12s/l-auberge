@@ -1,0 +1,33 @@
+package ca.ulaval.glo4002.consulate.interfaces.rest.mappers;
+
+import org.junit.jupiter.api.Test;
+
+import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
+import ca.ulaval.glo4002.consulate.domain.Species;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.interfaces.rest.dto.request.FactItemRequest;
+
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class FactMapperTest {
+
+    private static final String AN_EXISTENCE_NUMBER = "EX-4417-Q";
+    private static final int A_MASS_KG = 100;
+
+    private final FactMapper factMapper = new FactMapper();
+
+    @Test
+    void givenTravellerAdmission_whenToDomain_thenMapsTravellerInformation() {
+        FactItemRequest request = new FactItemRequest(
+                "TRAVELLER_ADMITTED", AN_EXISTENCE_NUMBER, "SALARIA", A_MASS_KG, "ONDIN");
+
+        ArrivalFact arrivalFact = (ArrivalFact) factMapper.toDomain(request);
+
+        assertAll(
+                () -> assertEquals(AN_EXISTENCE_NUMBER, arrivalFact.getExistenceNumber()),
+                () -> assertEquals(HomeDimension.SALARIA, arrivalFact.getHomeDimension()),
+                () -> assertEquals(Species.ONDIN, arrivalFact.getSpecies()),
+                () -> assertEquals(A_MASS_KG, arrivalFact.getMassKg()));
+    }
+}
