@@ -4,7 +4,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 
 import ca.ulaval.glo4002.inn.domain.Action;
 import ca.ulaval.glo4002.inn.domain.FrontDesk;
@@ -106,14 +105,14 @@ public class SQLiteFrontDeskPersistence {
     }
 
     public FrontDesk load() {
-        List<Action> foodActions = byPosition(
+        List<Action> foodActions = byPosition(List.of(
                 database.query(SELECT_ORDER_PLACEMENTS_SQL, this::readPlaceOrder),
                 database.query(SELECT_SUBSCRIPTIONS_SQL, this::readSubscribe),
-                database.query(SELECT_SUBSCRIPTION_CANCELLATIONS_SQL, this::readCancelSubscription));
-        List<Action> roomActions = byPosition(
+                database.query(SELECT_SUBSCRIPTION_CANCELLATIONS_SQL, this::readCancelSubscription)));
+        List<Action> roomActions = byPosition(List.of(
                 database.query(SELECT_ROOM_CONFIGURATIONS_SQL, this::readConfigureRoom),
                 database.query(SELECT_ROOM_RECONFIGURATIONS_SQL, this::readReconfigureRoom),
-                database.query(SELECT_STAY_REQUESTS_SQL, this::readRequestStay));
+                database.query(SELECT_STAY_REQUESTS_SQL, this::readRequestStay)));
         List<Action> employmentActions = database.query(SELECT_EMPLOYEE_HIRINGS_SQL, this::readHireEmployee);
         return new FrontDesk(foodActions, roomActions, employmentActions);
     }
@@ -140,9 +139,8 @@ public class SQLiteFrontDeskPersistence {
         }
     }
 
-    @SafeVarargs
-    private static List<Action> byPosition(List<Map.Entry<Integer, Action>>... actionsByTable) {
-        return Stream.of(actionsByTable)
+    private static List<Action> byPosition(List<List<Map.Entry<Integer, Action>>> actionsByTable) {
+        return actionsByTable.stream()
                 .flatMap(List::stream)
                 .sorted(Map.Entry.comparingByKey())
                 .map(Map.Entry::getValue)
