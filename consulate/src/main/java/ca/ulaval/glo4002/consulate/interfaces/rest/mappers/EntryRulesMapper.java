@@ -17,14 +17,15 @@ public class EntryRulesMapper {
         this.laneMapper = laneMapper;
     }
 
-    public Lanes toDomain(EntryRulesRequest request, Lanes existingLanes) {
+    public Lanes toDomain(EntryRulesRequest request) {
         List<Lane> lanesList = request.lanes.stream()
                 .map(laneMapper::toDomain)
                 .toList();
 
-        existingLanes.updateLaneRules(lanesList);
+        Lanes submittedLanes = new Lanes();
+        submittedLanes.updateLaneRules(lanesList);
 
-        return existingLanes;
+        return submittedLanes;
     }
 
     public List<LaneResponse> toResponse(Lanes lanes) {

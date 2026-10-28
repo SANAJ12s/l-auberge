@@ -30,7 +30,10 @@ public class DimensionEntryRules {
     }
 
     public void submitRules(HomeDimension dimension, Lanes lanes) {
-        pendingRules.put(dimension, lanes);
+        if (dimension == HomeDimension.INVALID) {
+            throw new IllegalArgumentException("cannot submit entry rules for an invalid dimension");
+        }
+        pendingRules.put(dimension, lanes.copy());
     }
 
     public Map<HomeDimension, Lanes> getEffectiveRules() {

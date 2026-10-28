@@ -23,7 +23,9 @@ services:
           APP: "consulate"
     container_name: consulate_container
     environment:
-        JAVA_OPTS: "-Dpersistence=memory" # ou sqlite
+        JAVA_OPTS: "-Dpersistence=memory -Dconsulate.sqlite.path=/home/app/data/consulate.db" # persistence : memory ou sqlite
+    volumes:
+      - consulate_data:/home/app/data
     ports:
       - "9092:9092"
     networks:
@@ -45,3 +47,6 @@ services:
 networks:
     inn_network:
         driver: bridge
+
+volumes:
+    consulate_data:

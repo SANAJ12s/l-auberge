@@ -51,7 +51,7 @@ class DimensionEntryRulesTest {
 
         dimensionEntryRules.applyPendingRules();
 
-        assertSame(SOME_RULES, dimensionEntryRules.findEffectiveRulesByDimension(SALARIA));
+        assertSameRules(SOME_RULES, dimensionEntryRules.findEffectiveRulesByDimension(SALARIA));
     }
 
     @Test
@@ -61,7 +61,7 @@ class DimensionEntryRulesTest {
 
         dimensionEntryRules.applyPendingRules();
 
-        assertSame(SOME_OTHER_RULES, dimensionEntryRules.findEffectiveRulesByDimension(SALARIA));
+        assertSameRules(SOME_OTHER_RULES, dimensionEntryRules.findEffectiveRulesByDimension(SALARIA));
     }
 
     @Test
@@ -71,7 +71,7 @@ class DimensionEntryRulesTest {
 
         dimensionEntryRules.submitRules(SALARIA, SOME_OTHER_RULES);
 
-        assertSame(SOME_RULES, dimensionEntryRules.findEffectiveRulesByDimension(SALARIA));
+        assertSameRules(SOME_RULES, dimensionEntryRules.findEffectiveRulesByDimension(SALARIA));
     }
 
     @Test
@@ -102,8 +102,8 @@ class DimensionEntryRulesTest {
         dimensionEntryRules.applyPendingRules();
 
         assertAll(
-                () -> assertSame(salariaRules, dimensionEntryRules.findEffectiveRulesByDimension(SALARIA)),
-                () -> assertSame(nimbeRules, dimensionEntryRules.findEffectiveRulesByDimension(NIMBE)));
+                () -> assertSameRules(salariaRules, dimensionEntryRules.findEffectiveRulesByDimension(SALARIA)),
+                () -> assertSameRules(nimbeRules, dimensionEntryRules.findEffectiveRulesByDimension(NIMBE)));
     }
 
     @Test
@@ -116,7 +116,7 @@ class DimensionEntryRulesTest {
         dimensionEntryRules.submitRules(NIMBE, createRules(2, "100.00"));
         dimensionEntryRules.applyPendingRules();
 
-        assertSame(salariaRules, dimensionEntryRules.findEffectiveRulesByDimension(SALARIA));
+        assertSameRules(salariaRules, dimensionEntryRules.findEffectiveRulesByDimension(SALARIA));
     }
 
     @Test
@@ -126,7 +126,7 @@ class DimensionEntryRulesTest {
 
         dimensionEntryRules.applyPendingRules();
 
-        assertSame(SOME_RULES, dimensionEntryRules.findEffectiveRulesByDimension(SALARIA));
+        assertSameRules(SOME_RULES, dimensionEntryRules.findEffectiveRulesByDimension(SALARIA));
     }
 
     @Test
@@ -166,6 +166,44 @@ class DimensionEntryRulesTest {
 
         assertEquals(LaneStatus.SERVED,
                 dimensionEntryRules.findEffectiveRulesByDimension(SALARIA).get(LaneEntryType.PORTAL).getLaneStatus());
+    }
+
+    @Test
+    void givenSubmittedRules_whenModifyingOriginalObject_thenPendingRulesAreUnchanged() {
+        Lanes submittedRules = createRules(4, "500.00");
+        dimensionEntryRules.submitRules(SALARIA, submittedRules);
+
+        submittedRules.get(LaneEntryType.PORTAL).closeLane();
+        submittedRules
+                .updateLaneRules(List.of(new Lane(LaneEntryType.CONVOY, new EntryRules(6, new BigDecimal("300.00")))));
+
+        Lanes pendingRules = dimensionEntryRules.getPendingRules().get(SALARIA);
+        assertAll(
+                () -> assertEquals(LaneStatus.SERVED, pendingRules.get(LaneEntryType.PORTAL).getLaneStatus()),
+                () -> assertEquals(4, pendingRules.get(LaneEntryType.PORTAL).getEntryRules().getEntryQuota()),
+                () -> assertEquals(new BigDecimal("500.00"),
+                        pendingRules.get(LaneEntryType.PORTAL).getEntryRules().getCrossingFee()),
+                () -> assertEquals(LaneStatus.CLOSED, pendingRules.get(LaneEntryType.CONVOY).getLaneStatus()));
+    }
+
+    @Test
+    void givenInvalidDimension_whenSubmittingRules_thenRejectsThemWithoutPendingRules() {
+        assertThrows(IllegalArgumentException.class,
+                () -> dimensionEntryRules.submitRules(HomeDimension.INVALID, createRules(4, "500.00")));
+
+        assertTrue(dimensionEntryRules.getPendingRules().isEmpty());
+    }
+
+    private static void assertSameRules(Lanes expected, Lanes actual) {
+        assertEquals(expected.keySet(), actual.keySet());
+        expected.forEach((laneEntryType, expectedLane) -> {
+            Lane actualLane = actual.get(laneEntryType);
+            assertEquals(expectedLane.getLaneStatus(), actualLane.getLaneStatus());
+            assertEquals(expectedLane.getEntryRules().getEntryQuota(), actualLane.getEntryRules().getEntryQuota());
+            assertEquals(expectedLane.getEntryRules().getCrossingFee(), actualLane.getEntryRules().getCrossingFee());
+            assertEquals(expectedLane.getWaitingTravellers(), actualLane.getWaitingTravellers());
+            assertEquals(expectedLane.getDepartureThreshold(), actualLane.getDepartureThreshold());
+        });
     }
 
     private static Lanes createRules(int quota, String fee) {

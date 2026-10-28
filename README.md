@@ -66,6 +66,38 @@ Une resource "heartbeat" vous est fournis pour tester que le service démarre bi
 Allez à l'URL `http://localhost:9091/heartbeat?token=unique_token` pour le valider. 
 Vous n'êtes pas obligés de garder le heartbeat (mais si vous le supprimez, ne laissez pas de code mort!)
 
+## Persistance du consulat
+
+Le consulat choisit sa persistance au démarrage avec la propriété système `persistence` :
+
+* `memory` (par défaut) : l'état est perdu à l'arrêt du serveur ;
+* `sqlite` : l'état est conservé dans un fichier SQLite et rechargé au redémarrage.
+
+Le fichier SQLite est choisi avec `consulate.sqlite.path` (par défaut `consulate.db`, relatif au répertoire
+depuis lequel la commande est lancée). Le schéma est créé automatiquement au premier démarrage.
+
+### En local
+
+```bash
+mvn clean install
+mvn exec:java -pl consulate -Dpersistence=sqlite -Dconsulate.sqlite.path=data/consulate.db
+```
+
+Arrêter puis relancer la même commande retrouve l'état précédent. Supprimer le fichier repart d'un état vide.
+
+### Avec Docker
+
+`docker-compose.yml` monte le volume nommé `consulate_data` sur `/home/app/data` et pointe
+`consulate.sqlite.path` vers `/home/app/data/consulate.db`. Pour activer SQLite, remplacer
+`-Dpersistence=memory` par `-Dpersistence=sqlite` dans `JAVA_OPTS` du service `consulate`, puis :
+
+```bash
+docker compose up --build
+```
+
+Les données survivent à `docker compose down` puis `up`, et à la reconstruction de l'image.
+`docker compose down -v` supprime le volume et donc les données.
+
 ## Utilisation de checkstyle
 
 Un checkstyle de base est fournie, mais il n'est pas utilisé par défaut. Vous pouvez le rouler avec 
