@@ -21,6 +21,8 @@ import {
 const props = defineProps({
   dimensions: { type: Array, default: () => [] }, // Dimension list: each lane says how many travellers wait for that portal
   lastHearing: { type: Object, default: null }, // HearingReport: who boarded through which portal
+  filesById: { type: Object, default: () => ({}) }, // existence number -> { species, openedAtHearing }, for the travellers who boarded
+  waitingFiles: { type: Object, default: () => ({}) }, // "DIMENSION/LANE" -> [{ existenceNumber, species, openedAtHearing }] still waiting there, oldest first, when known
 })
 
 const propUrls = import.meta.glob('../../assets/consulat/props/*.png', { eager: true, query: '?url', import: 'default' })
@@ -37,8 +39,13 @@ const LIGHT_CENTRE = [192, 90]
 const LANE_SLOTS = [162, 171, 180, 189, 198, 207].map((y) => [192, y])
 const BENCH_SLOTS = [[60, 190], [78, 190], [96, 190], [284, 190], [302, 190], [320, 190]]
 const SLOTS = [...LANE_SLOTS, ...BENCH_SLOTS]
+// Who queues for which lane: the consulate deduces the lane from the species.
+const LANE_SPECIES = { PORTAL: ['quidam', 'pyrophore'], CURRENT: ['plantagenet', 'ondin'], CONVOY: ['menhir'] }
 const SPAWN = [192, 210] // travellers arrive from the bottom of the lane
 const BOARD_FADE_SECONDS = 1.4
+const BOARD_DELAY_SECONDS = 1.8 // after a hearing, the line has this long to form before the first boarder goes
+const BOARD_SOON_SECONDS = 0.4 // when the boarders already stood in line
+const BOARD_GAP_SECONDS = 1.1 // between one boarder setting off and the next
 const BOARD_LIFT = 14 // px a boarding traveller drifts up while fading
 
 const canvas = ref(null)
@@ -49,7 +56,10 @@ let images = null
 let grid = null
 let queue = [] // waiting travellers, first in line first
 let leaving = [] // travellers walking to their portal, or fading into it
-let nextSpecies = 0
+let boardings = [] // { at, char, door }: boarders still in line, due to set off at that time
+let clock = 0 // seconds since the scene started
+const lastBoarded = {} // "dimension/lane" -> species of those who boarded at the last hearing
+const handedOut = {} // "dimension/lane" -> how many waiting travellers got a species so far
 let seenHearing = 0
 
 async function loadImages() {
@@ -68,10 +78,34 @@ async function loadImages() {
 const normalise = (name) => String(name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase()
 const dimensionIndex = (name) => DIMENSIONS.indexOf(normalise(name))
 
-function spawn(dimension, at = SPAWN) {
-  // The consulate does not tell who is waiting, only how many: species are handed out in turn.
-  const species = Object.keys(SPEEDS)[nextSpecies++ % Object.keys(SPEEDS).length]
-  return createCharacter(species, at[0], at[1], { dimension, facingLeft: false })
+// The consulate does not tell who is waiting, only how many per lane: when this browser does not know them either,
+// they get a species that queues for that lane, in turn, favouring the species seen boarding that lane last.
+function speciesFor(dimension, lane) {
+  const key = `${dimension}/${lane}`
+  const pool = lastBoarded[key]?.length ? lastBoarded[key] : LANE_SPECIES[lane] ?? Object.keys(SPEEDS)
+  handedOut[key] = (handedOut[key] ?? 0) + 1
+  return pool[(handedOut[key] - 1) % pool.length]
+}
+
+const speciesIn = (species) => {
+  const name = String(species ?? '').toLowerCase()
+  return name in SPEEDS ? name : ''
+}
+const speciesOf = (id) => speciesIn(props.filesById[id]?.species)
+const laneKey = (lane) => String(lane).toUpperCase()
+const waitingAt = (d, lane) => props.waitingFiles[`${DIMENSIONS[d]}/${lane}`] ?? []
+
+// Remembers who boarded at a hearing, so the line that forms next looks like them.
+function rememberBoarded(report) {
+  report?.crossings.forEach((crossing) => {
+    const d = dimensionIndex(crossing.dimension)
+    if (d >= 0) lastBoarded[`${d}/${laneKey(crossing.lane)}`] = crossing.boardedTravellers.map(speciesOf).filter(Boolean)
+  })
+}
+
+// `id` is the traveller's existence number when it is known, so the hearing can find them in the line.
+function spawn(dimension, lane, at = SPAWN, species = speciesFor(dimension, lane), id = null) {
+  return createCharacter(species, at[0], at[1], { dimension, lane, id, facingLeft: false })
 }
 
 function walkTo(c, point) {
@@ -93,33 +127,81 @@ function assignSlots(instant) {
   })
 }
 
-// Keeps the line as long as the lanes' waiting counts, per portal.
+// Keeps the line as long as the lanes' waiting counts, per portal and lane. Travellers about to board are not counted.
 function syncQueue(instant = false) {
-  const waiting = DIMENSIONS.map((name) =>
-    props.dimensions.filter((d) => normalise(d.dimension) === name).reduce((sum, d) => sum + d.lanes.reduce((n, l) => n + l.waitingTravellers, 0), 0),
-  )
-  waiting.forEach((count, d) => {
-    const inLine = queue.filter((c) => c.dimension === d)
-    inLine.slice(count).forEach((c) => queue.splice(queue.indexOf(c), 1))
-    for (let n = inLine.length; n < count && queue.length < SLOTS.length; n++) queue.push(spawn(d))
+  props.dimensions.forEach((dimension) => {
+    const d = dimensionIndex(dimension.dimension)
+    if (d < 0) return
+    dimension.lanes.forEach((l) => {
+      const lane = laneKey(l.lane)
+      const inLine = queue.filter((c) => c.dimension === d && c.lane === lane && !c.boarding)
+      inLine.slice(l.waitingTravellers).forEach((c) => queue.splice(queue.indexOf(c), 1))
+      for (let n = inLine.length; n < l.waitingTravellers && queue.length < SLOTS.length; n++) {
+        // The oldest waiting file this browser knows and the line does not show yet, else a guess.
+        const named = new Set(queue.map((c) => c.id))
+        const file = waitingAt(d, lane).find((f) => !named.has(f.existenceNumber))
+        queue.push(file ? spawn(d, lane, SPAWN, speciesIn(file.species) || undefined, file.existenceNumber) : spawn(d, lane))
+      }
+    })
   })
   assignSlots(instant)
 }
 
-// A hearing sends the travellers it boarded through their portals: walk to the door, then fade into the arch.
+const bySeniority = (a, b) => a.openedAtHearing - b.openedAtHearing || (a.id < b.id ? -1 : 1)
+
+// A hearing: everyone it concerns first stands in line in order of seniority (the ones who were not there yet walk
+// up to their place), then those it boarded walk to their portal one after the other, in that order. The ones it
+// passed over stay in line and step up.
 function boardFromHearing(report) {
   report.crossings.forEach((crossing) => {
     const d = dimensionIndex(crossing.dimension)
     if (d < 0) return
     const door = layout.portals[d].door
-    const waiting = queue.filter((c) => c.dimension === d)
-    for (let n = 0; n < crossing.boardedTravellers.length; n++) {
-      const c = waiting[n] ?? spawn(d) // the consulate boarded someone the line did not show yet
-      if (queue.includes(c)) queue.splice(queue.indexOf(c), 1)
-      walkTo(c, door)
-      leaving.push(c)
-    }
+    const lane = laneKey(crossing.lane)
+    const inLine = () => queue.filter((c) => c.dimension === d && c.lane === lane)
+    const named = new Set(inLine().map((c) => c.id).filter(Boolean))
+
+    // A line character with no name is a guess about someone who has boarded: it becomes them, looking as it did.
+    crossing.boardedTravellers.forEach((id) => {
+      if (named.has(id)) return
+      const guess = inLine().find((c) => !c.id && !c.boarding)
+      if (guess) {
+        guess.id = id
+        named.add(id)
+      }
+    })
+
+    const boarded = crossing.boardedTravellers.map((id) => ({
+      id,
+      species: props.filesById[id]?.species,
+      openedAtHearing: props.filesById[id]?.openedAtHearing ?? Infinity,
+    }))
+    const waiting = waitingAt(d, lane).map((f) => ({ id: f.existenceNumber, species: f.species, openedAtHearing: f.openedAtHearing }))
+    const newcomers = [...boarded, ...waiting].filter((n) => !named.has(n.id)).sort(bySeniority)
+    newcomers.forEach((n) => {
+      if (queue.length < SLOTS.length) queue.push(spawn(d, lane, SPAWN, speciesIn(n.species) || undefined, n.id))
+    })
+    assignSlots(false)
+
+    lastBoarded[`${d}/${lane}`] = []
+    const delay = newcomers.length ? BOARD_DELAY_SECONDS : BOARD_SOON_SECONDS
+    crossing.boardedTravellers.forEach((id, i) => {
+      const c = inLine().find((x) => x.id === id)
+      if (!c) return
+      c.boarding = true
+      lastBoarded[`${d}/${lane}`].push(c.species)
+      boardings.push({ at: clock + delay + i * BOARD_GAP_SECONDS, char: c, door })
+    })
   })
+}
+
+function startBoarding({ char, door }) {
+  if (!queue.includes(char)) return
+  queue.splice(queue.indexOf(char), 1)
+  char.boarding = false
+  walkTo(char, door)
+  leaving.push(char)
+  assignSlots(false) // the ones behind step up
 }
 
 function onData() {
@@ -146,6 +228,10 @@ function updateTraveller(c, dt, isLeaving) {
 }
 
 function update(dt) {
+  clock += dt
+  const due = boardings.filter((b) => b.at <= clock)
+  boardings = boardings.filter((b) => b.at > clock)
+  due.forEach(startBoarding)
   queue.forEach((c) => updateTraveller(c, dt, false))
   leaving.forEach((c) => updateTraveller(c, dt, true))
   leaving = leaving.filter((c) => c.fade == null || c.fade < BOARD_FADE_SECONDS)
@@ -229,6 +315,7 @@ onMounted(async () => {
   if (!canvas.value) return // unmounted while loading
   grid = createWalkGrid({ size: layout.size, floor: layout.floor, blockers: layout.props.map((p) => p.foot) })
   seenHearing = props.lastHearing?.number ?? 0 // hearings held before the scene opened are not replayed
+  rememberBoarded(props.lastHearing)
   syncQueue(true)
   lastTime = performance.now()
   frameId = requestAnimationFrame(tick)

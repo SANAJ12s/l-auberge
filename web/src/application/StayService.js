@@ -1,12 +1,15 @@
 import { StayRequest } from '../domain/models/StayRequest.js'
 
 export class StayService {
-  constructor(innGateway) {
+  constructor(innGateway, knownTravellers) {
     this.innGateway = innGateway
+    this.knownTravellers = knownTravellers
   }
 
   async getPresentTravellers() {
-    return this.innGateway.getPresentTravellers()
+    const present = await this.innGateway.getPresentTravellers()
+    present.forEach((t) => this.knownTravellers.remember(t.existenceNumber, t.species))
+    return present
   }
 
   // The inn's "present" list also holds guests whose stay is only booked; they arrive once it turns ACTIVE.
@@ -18,11 +21,14 @@ export class StayService {
 
   // Null when the inn does not know that traveller.
   async getTraveller(existenceNumber) {
-    return this.innGateway.getTraveller(existenceNumber)
+    const traveller = await this.innGateway.getTraveller(existenceNumber)
+    if (traveller) this.knownTravellers.remember(traveller.existenceNumber, traveller.species)
+    return traveller
   }
 
   async bookStay({ existenceNumber, travellerName, species, massKg, homeDimension, roomPackage, nights }) {
     const stay = new StayRequest(existenceNumber, travellerName, species, massKg, homeDimension, roomPackage, nights)
     await this.innGateway.bookStay(stay)
+    this.knownTravellers.remember(existenceNumber, species)
   }
 }

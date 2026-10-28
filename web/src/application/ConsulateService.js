@@ -1,6 +1,22 @@
 export class ConsulateService {
-  constructor(consulateGateway) {
+  constructor(consulateGateway, knownTravellers) {
     this.consulateGateway = consulateGateway
+    this.knownTravellers = knownTravellers
+  }
+
+  // The files still waiting to board among the travellers this browser knows: the consulate lists none itself.
+  async getWaitingFiles() {
+    const files = await Promise.all(
+      this.knownTravellers.toCheck().map(async (id) => {
+        try {
+          return await this.consulateGateway.getCurrentPassageFile(id)
+        } catch {
+          return null
+        }
+      }),
+    )
+    files.forEach((file) => file?.status === 'CLOSED' && this.knownTravellers.markClosed(file.existenceNumber))
+    return files.filter((file) => file?.status === 'TO_BOARD')
   }
 
   async getStatus() {

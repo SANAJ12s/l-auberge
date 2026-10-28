@@ -10,6 +10,7 @@ import { SubscriptionService } from '../application/SubscriptionService.js'
 import { StayService } from '../application/StayService.js'
 import { StaffService } from '../application/StaffService.js'
 import { ConsulateService } from '../application/ConsulateService.js'
+import { KnownTravellers } from '../application/KnownTravellers.js'
 
 // Composition root: the only place that wires concrete adapters to the application layer.
 const innGateway = new HttpInnGateway('/api/inn')
@@ -21,10 +22,11 @@ export const heartbeatService = new HeartbeatService([
 ])
 export const innStateService = new InnStateService(innGateway)
 export const orderService = new OrderService(innGateway)
-export const nightService = new NightService(innGateway)
+const knownTravellers = new KnownTravellers()
+export const nightService = new NightService(innGateway, knownTravellers)
 export const pantryService = new PantryService(innGateway)
 export const roomsService = new RoomsService(innGateway)
 export const subscriptionService = new SubscriptionService(innGateway)
-export const stayService = new StayService(innGateway)
+export const stayService = new StayService(innGateway, knownTravellers)
 export const staffService = new StaffService(innGateway)
-export const consulateService = new ConsulateService(consulateGateway)
+export const consulateService = new ConsulateService(consulateGateway, knownTravellers)

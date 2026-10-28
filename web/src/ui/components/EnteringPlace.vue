@@ -1,13 +1,20 @@
+<script setup>
+defineProps({
+  place: { type: String, default: 'Inn' },
+  verb: { type: String, default: 'Entering' }, // "<verb> <place>...": Entering, or Leaving on the way out
+})
+</script>
+
 <template>
-  <div class="entering-inn">
+  <div class="entering-place">
     <p class="entering-text">
-      Entering Inn<span class="dots"><span>.</span><span>.</span><span>.</span></span>
+      {{ verb }} {{ place }}<span class="dots"><span>.</span><span>.</span><span>.</span></span>
     </p>
   </div>
 </template>
 
 <style scoped>
-.entering-inn {
+.entering-place {
   position: fixed;
   inset: 0;
   z-index: 40;

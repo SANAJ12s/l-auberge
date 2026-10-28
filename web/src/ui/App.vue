@@ -11,7 +11,7 @@ import { useSubscriptions } from './composables/useSubscriptions.js'
 import { useLastNight } from './composables/useLastNight.js'
 import { useStays } from './composables/useStays.js'
 import { useStaff } from './composables/useStaff.js'
-import EnteringInn from './components/EnteringInn.vue'
+import EnteringPlace from './components/EnteringPlace.vue'
 import HeartbeatPanel from './components/HeartbeatPanel.vue'
 import InnGame from './components/InnGame.vue'
 import ConsulateScreen from './components/ConsulateScreen.vue'
@@ -83,11 +83,13 @@ const {
 } = useStaff()
 
 const screen = ref('landing')
-const isEnteringInn = ref(false)
+const placeCard = ref(null) // { verb, place } while the black "Entering Inn..." or "Leaving Consulate..." card is up
 const isTransitioningNight = ref(false)
 const transitionNightNumber = ref(null)
 
-const ENTER_INN_MIN_DURATION_MS = 3200
+const ENTER_MIN_DURATION_MS = 1600
+const LEAVE_MIN_DURATION_MS = 800 // leaving is a quick version of entering: nothing to load
+const ENTER_FADE_IN_MS = 400 // the card's fade-in (see the .fade transition below): the landing must stay under it until it is opaque
 const NIGHT_TRANSITION_MIN_DURATION_MS = 2200
 
 function wait(ms) {
@@ -95,10 +97,31 @@ function wait(ms) {
 }
 
 async function enterInn() {
-  isEnteringInn.value = true
-  await Promise.all([refreshInnState(), refreshInInn(), wait(ENTER_INN_MIN_DURATION_MS)])
+  placeCard.value = { verb: 'Entering', place: 'Inn' }
+  await Promise.all([refreshInnState(), refreshInInn(), wait(ENTER_MIN_DURATION_MS)])
   screen.value = 'inn-menu'
-  isEnteringInn.value = false
+  placeCard.value = null
+}
+
+// Like the inn: the card fades in over the landing, and only then does the screen change. The consulate loads its own
+// data once it is shown, behind the card.
+async function enterConsulate() {
+  placeCard.value = { verb: 'Entering', place: 'Consulate' }
+  await wait(ENTER_FADE_IN_MS)
+  screen.value = 'consulate'
+  await wait(ENTER_MIN_DURATION_MS - ENTER_FADE_IN_MS)
+  placeCard.value = null
+}
+
+// The way out, in the same style and much shorter: the card fades in over the room, the landing takes its place under
+// it, and the card fades away.
+async function leave(place) {
+  if (placeCard.value) return // already moving
+  placeCard.value = { verb: 'Leaving', place }
+  await wait(ENTER_FADE_IN_MS)
+  screen.value = 'landing'
+  await wait(LEAVE_MIN_DURATION_MS - ENTER_FADE_IN_MS)
+  placeCard.value = null
 }
 
 async function onConfigureRoom(roomInput) {
@@ -146,7 +169,7 @@ onMounted(checkHeartbeat)
   <HeartbeatPanel class="status-corner" :statuses="statuses" :is-loading="isCheckingHeartbeat" />
 
   <Transition name="fade">
-    <EnteringInn v-if="isEnteringInn" />
+    <EnteringPlace v-if="placeCard" :place="placeCard.place" :verb="placeCard.verb" />
   </Transition>
 
   <section v-if="screen === 'landing'" class="landing">
@@ -158,12 +181,12 @@ onMounted(checkHeartbeat)
         <span class="sparkle sparkle-2"></span>
         <span class="sparkle sparkle-3"></span>
       </button>
-      <button class="hotspot consulate-hotspot" aria-label="Enter the consulate" @click="screen = 'consulate'">
+      <button class="hotspot consulate-hotspot" aria-label="Enter the consulate" @click="enterConsulate">
         <span class="sparkle sparkle-1"></span>
         <span class="sparkle sparkle-2"></span>
       </button>
     </div>
-    <p class="landing-prompt">Press Inn to Enter</p>
+    <p class="landing-prompt">Press Inn or Consulate</p>
   </section>
 
   <main v-else class="screen">
@@ -214,7 +237,7 @@ onMounted(checkHeartbeat)
         :is-hiring="isHiring"
         :hire-error="hireError"
         @staff="refreshStaff"
-        @leave="screen = 'landing'"
+        @leave="leave('Inn')"
         @hire="hireEmployee"
         @stays="refreshPresent"
         @look-up="lookUp"
@@ -230,7 +253,7 @@ onMounted(checkHeartbeat)
       />
     </template>
 
-    <ConsulateScreen v-if="screen === 'consulate'" @leave="screen = 'landing'" />
+    <ConsulateScreen v-if="screen === 'consulate'" @leave="leave('Consulate')" />
 
     <NightTransition v-if="isTransitioningNight && transitionNightNumber !== null" :night="transitionNightNumber" />
     <div v-else-if="isTransitioningNight" class="loading-screen">
@@ -242,7 +265,7 @@ onMounted(checkHeartbeat)
 <style scoped>
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity 0.8s ease;
+  transition: opacity 0.4s ease;
 }
 .fade-enter-from,
 .fade-leave-to {
@@ -287,18 +310,8 @@ onMounted(checkHeartbeat)
   color: #ffffff;
   font-size: 34px;
   text-shadow: 3px 3px 0 #2e222f;
+  text-align: center;
   pointer-events: none;
-  animation: prompt-blink 1.4s steps(2, end) infinite;
-}
-@keyframes prompt-blink {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0;
-  }
 }
 .hotspot {
   all: unset;

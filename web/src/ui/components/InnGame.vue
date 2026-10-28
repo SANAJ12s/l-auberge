@@ -2,6 +2,8 @@
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import kaplay from 'kaplay'
 import { freshFontNames } from '../fontNames.js'
+import { onTypedCharacter } from '../typedCharacters.js'
+import { hideLoadingBar } from '../hideLoadingBar.js'
 import InnScene from './InnScene.vue'
 import gauntletCursor from '../../assets/RPG UI pack (by Franuka)/Individual files/2x/Cursors/Gauntlet.png'
 import gauntletMagicCursor from '../../assets/RPG UI pack (by Franuka)/Individual files/2x/Cursors/Gauntlet_Magic.png'
@@ -37,9 +39,9 @@ const packButtons = import.meta.glob(
   '../../assets/RPG UI pack */Individual files/2x/Spellbook & Tabs/Tab0[1-5]_{Right,Bottom}_*.png',
   { eager: true, query: '?url', import: 'default' },
 )
-// 2x sign buttons for the clipboard: 02B (64x32) switches views, 02D (32x32) closes it.
+// 2x sign buttons for the clipboard: 02A (96x32) switches views, 02D (32x32) closes it.
 const clipButtons = import.meta.glob(
-  '../../assets/RPG UI pack */Individual files/2x/Buttons/Button_02{B,D}_*.png',
+  '../../assets/RPG UI pack */Individual files/2x/Buttons/Button_02{A,D}_*.png',
   { eager: true, query: '?url', import: 'default' },
 )
 // 2x pointing hands (32x32) used as the page-turn arrows: 02 blue = idle, 03 gold = hovered.
@@ -1209,6 +1211,7 @@ function sendSubscribe() {
 // printed inside the box ahead of the value, and long values scroll so the end stays visible.
 const TEXT_FIELD = { width: 170, height: 40 }
 let focusedField = null // { page, form, key, max, digits } while a field has the keyboard
+const stopTyping = [] // removes the keyboard listeners when the book goes away
 
 function setField(form, key, value) {
   form[key] = value
@@ -1250,7 +1253,7 @@ function listenForTyping() {
     rebuildBookPage()
   }
   const append = (ch) => (value) => (value.length < focusedField.max && (!focusedField.digits || /\d/.test(ch)) ? value + ch : value)
-  k.onCharInput((ch) => edit(append(ch)))
+  stopTyping.push(onTypedCharacter((ch) => edit(append(ch))))
   k.onKeyPressRepeat('backspace', () => edit((value) => value.slice(0, -1)))
   k.onKeyPress('enter', () => {
     if (!typing()) return
@@ -1741,8 +1744,8 @@ const CLIP_ANIM_SECONDS = 0.4
 const CLIP_CLOSED_LEFT = NEXT_NIGHT_MARGIN + SCROLL_IMAGE_SIZE[0] * SCROLL_CLOSED_SCALE + 12 // right of the closed scroll
 const CLIP_PAPER_INSET = 8
 const CLIP_CLOSE_AT = [190, 51] // the X's centre, in picture pixels: the frame's top bar, right of the clip
-const CLIP_TAB_SIZE = [80, 40] // the pack's 64 x 32 button at 1.25x
-const CLIP_TAB_GAP = 6
+const CLIP_TAB_SIZE = [89, 42] // the pack's 96 x 32 button (its frame is 92 x 30 of it), stretched a little: three of them fill the paper's width
+const CLIP_TAB_GAP = 1
 const CLIP_TAB_Y = 22 // the row's centre, from the top of the paper
 const CLIP_CONTENT_TOP = 52 // below the title, from the top of the paper
 const CLIP_ARROW_FOOT = 24 // page arrows' centre, from the bottom of the paper
@@ -1833,21 +1836,21 @@ function rebuildClip() {
 function refreshClipTabs() {
   clipTabs.forEach((t) => {
     const state = clipView === t.view.id ? 'Pressed' : t.hovered ? 'Selected' : 'Normal'
-    t.button.sprite = `Button_02B_${state}`
+    t.button.sprite = `Button_02A_${state}`
   })
 }
 
 function addClipTab(view, x, y) {
   const [w, h] = CLIP_TAB_SIZE
   const button = k.add([
-    k.sprite('Button_02B_Normal', { width: w, height: h }),
+    k.sprite('Button_02A_Normal', { width: w, height: h }),
     k.pos(x, y),
     k.anchor('center'),
     k.area(),
     k.z(12),
   ])
   button.add([
-    k.text(view.label, { size: 12, font: FONT.rpg, align: 'center' }), // the 17 px title font is wider than the button's inner panel
+    k.text(view.label, { size: 17, font: FONT.rpgTitle, align: 'center', letterSpacing: -2 }), // the title font, like the other buttons
     k.anchor('center'),
     k.color(...BUTTON_TEXT),
     k.z(1),
@@ -1870,7 +1873,7 @@ function addClipTab(view, x, y) {
 
 // Square button with the close icon, like the one on the book's bottom bookmark.
 function addClipClose(x, y) {
-  const button = k.add([k.sprite('Button_02D_Normal'), k.pos(x, y), k.anchor('center'), k.area(), k.z(12)])
+  const button = k.add([k.sprite('Button_02D_Normal'), k.pos(x, y), k.anchor('center'), k.scale(1.5), k.area(), k.z(12)])
   button.add([k.sprite('closeIcon'), k.anchor('center'), k.scale(0.6), k.z(1)])
   button.onHover(() => {
     button.sprite = 'Button_02D_Selected'
@@ -2091,7 +2094,7 @@ function listenForStaffTyping() {
     hireForm.staffName = change(hireForm.staffName)
     rebuildClip()
   }
-  k.onCharInput((ch) => edit((value) => (value.length < CLIP_NAME_MAX ? value + ch : value)))
+  stopTyping.push(onTypedCharacter((ch) => edit((value) => (value.length < CLIP_NAME_MAX ? value + ch : value))))
   k.onKeyPressRepeat('backspace', () => edit((value) => value.slice(0, -1)))
   k.onKeyPress('enter', () => {
     if (!typing()) return
@@ -2191,6 +2194,7 @@ onMounted(async () => {
     root: container.value,
     global: false,
   })
+  hideLoadingBar(k)
   k.setCursor(CURSOR_DEFAULT)
   k.loadSprite('nextNightNormal', nextNightNormal)
   k.loadSprite('nextNightSelected', nextNightSelected)
@@ -2304,6 +2308,7 @@ watch(
 )
 
 onBeforeUnmount(() => {
+  stopTyping.forEach((stop) => stop())
   if (k) k.quit()
 })
 </script>

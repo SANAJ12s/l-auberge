@@ -3,6 +3,8 @@
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import kaplay from 'kaplay'
 import { freshFontNames } from '../fontNames.js'
+import { onTypedCharacter } from '../typedCharacters.js'
+import { hideLoadingBar } from '../hideLoadingBar.js'
 import gauntletCursor from '../../assets/RPG UI pack (by Franuka)/Individual files/2x/Cursors/Gauntlet.png'
 import gauntletMagicCursor from '../../assets/RPG UI pack (by Franuka)/Individual files/2x/Cursors/Gauntlet_Magic.png'
 
@@ -30,6 +32,8 @@ const pageArrows = import.meta.glob('../../assets/RPG UI pack */Individual files
   import: 'default',
 })
 const speciesSheets = import.meta.glob('../../assets/carrefour_sprites/*_sheet.png', { eager: true, query: '?url', import: 'default' })
+// One animated strip per dimension (32 frames side by side), named after it: Hylee.png, Salaria.png...
+const islandStrips = import.meta.glob('../../assets/islands/*.png', { eager: true, query: '?url', import: 'default' })
 import rpgFont from '../../assets/RPG UI pack (by Franuka)/Fonts/FantasyRPGtext (size 12).ttf'
 import rpgTitleFont from '../../assets/RPG UI pack (by Franuka)/Fonts/FantasyRPGtitle (size 17).ttf'
 
@@ -281,6 +285,24 @@ const BOX_CHARS = 14 // a text box holds about this many characters of the page 
 // then shows its headshot on the left, with the text beside it.
 const TEXT_BOX_WIDTH = 170
 const FACE_BOX_CHARS = 11 // the headshot takes some of the box's width
+
+// Breaks a sentence into lines a text box can hold, cutting words that are too long on their own.
+function wrapLines(text, chars = BOX_CHARS) {
+  const lines = []
+  let line = ''
+  text.split(/\s+/).forEach((word) => {
+    for (let rest = word; rest; rest = rest.slice(chars)) {
+      const chunk = rest.slice(0, chars)
+      if (line && line.length + 1 + chunk.length <= chars) line += ` ${chunk}`
+      else {
+        if (line) lines.push(line)
+        line = chunk
+      }
+    }
+  })
+  if (line) lines.push(line)
+  return lines
+}
 const textBoxHeight = (lines) => Math.max(40, 18 + lines.length * 20) // the frame's 9-slice breaks below this
 
 // Headshots: the first idle frame of each species' sprite sheet (6 x 2 frames of 32 x 32), cropped to the head.
@@ -406,6 +428,7 @@ function rebuildBookPage(direction = null) {
 
 const TEXT_FIELD = { width: 170, height: 40 }
 let focusedField = null // { page, form, key, max, allow } while a field has the keyboard
+const stopTyping = [] // removes the keyboard listeners when the book goes away
 
 function setField(form, key, value) {
   form[key] = value
@@ -449,7 +472,7 @@ function listenForTyping() {
     rebuildBookPage()
   }
   const append = (ch) => (value) => (value.length < focusedField.max && (!focusedField.allow || focusedField.allow.test(ch)) ? value + ch : value)
-  k.onCharInput((ch) => edit(append(ch)))
+  stopTyping.push(onTypedCharacter((ch) => edit(append(ch))))
   k.onKeyPressRepeat('backspace', () => edit((value) => value.slice(0, -1)))
   k.onKeyPress('enter', () => {
     if (!typing()) return
@@ -474,6 +497,39 @@ function addChoiceStepper(side, label, labelY, options, current, onChange) {
   addPageArrow(nextX, y, 'Right', () => step(1))
 }
 
+// ───────────── dimension islands ─────────────
+
+const ISLAND_FRAMES = 32
+const ISLAND_FPS = 8
+const ISLAND_BADGE_X = 150 // a heading's badge sits to the right of its dimension name, from the page's content edge
+const ISLAND_BADGE_DY = 12
+const ISLAND_BADGE_HEIGHT = 40 // a badge is at most this tall: about a heading's height, whatever the island
+const ISLAND_BADGE_MAX_SCALE = 0.5
+// The frames' heights in the strips, so every island fits the same height (Hylee's is the tallest)
+const ISLAND_FRAME_HEIGHT = { Boucania: 81, Hylee: 95, Nimbe: 63, Noctambulie: 70, Salaria: 65, Tesselle: 60 }
+const loadedIslands = new Set()
+
+// "NOCTAMBULIE" -> "Noctambulie", the strip's file name; the accent of Hylée is dropped like the file's
+const islandName = (dimension) => {
+  const name = String(dimension).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  return name[0].toUpperCase() + name.slice(1).toLowerCase()
+}
+
+function loadIslands() {
+  Object.entries(islandStrips).forEach(([path, url]) => {
+    const name = path.split('/').pop().replace('.png', '')
+    k.loadSprite(`island${name}`, url, { sliceX: ISLAND_FRAMES, sliceY: 1, anims: { run: { from: 0, to: ISLAND_FRAMES - 1, loop: true, speed: ISLAND_FPS } } })
+    loadedIslands.add(name)
+  })
+}
+
+// The dimension's island, animated, centred on (x, y) in book coordinates. Nothing for a dimension with no strip.
+function addDimensionBadge(x, y, dimension) {
+  const name = islandName(dimension)
+  if (!loadedIslands.has(name)) return
+  addBookObj(x, y, [k.sprite(`island${name}`, { anim: 'run' }), k.anchor('center'), k.scale(Math.min(ISLAND_BADGE_MAX_SCALE, ISLAND_BADGE_HEIGHT / (ISLAND_FRAME_HEIGHT[name] ?? 80))), k.z(14)])
+}
+
 // ───────────── pages ─────────────
 
 const DIMENSIONS = ['SALARIA', 'BOUCANIA', 'HYLEE', 'NIMBE', 'NOCTAMBULIE', 'TESSELLE']
@@ -492,28 +548,54 @@ function showStatus() {
   addTextBox(x, top + 128, [`Read ${props.status.lastReadNight}`])
 }
 
-// One spread per crossing of the last hearing (a dimension's lane): quota and fee on the left, who boarded and what
-// each paid on the right. A lane that nobody boarded has no per-unit fee or collected amount.
-const MAX_BOARDED_LINES = 4
+// The last hearing, as the consulate reports it. The first spread is the hearing itself: its number, the nights it
+// read and the total it collected. Then one spread per crossing (a dimension's lane): quota and fee on the left,
+// who boarded and what each paid on the right. A lane that nobody boarded has no per-unit fee or collected amount.
+// A long list (nights read, boarded travellers) goes on over further spreads so that nothing is cut off.
+const BOARDED_PER_SPREAD = 4
+const NIGHT_LINES_PER_SPREAD = 5
 const FEE_UNIT_LABEL = { PER_KG: 'Per kg', PER_TRAVELLER: 'Each' }
 const quotaLine = (c) => `Quota ${c.quotaUsed}/${c.entryQuota}`
+const indented = (text) => ` ${text}` // a leading space = sub-line, in the page's second colour
+const chunks = (list, size) => Array.from({ length: Math.max(1, Math.ceil(list.length / size)) }, (_, i) => list.slice(i * size, (i + 1) * size))
+
+function hearingRecords(report) {
+  const nightLines = report.nightsRead.length ? wrapLines(report.nightsRead.join(', '), BOX_CHARS - 1) : ['None']
+  const summaries = chunks(nightLines, NIGHT_LINES_PER_SPREAD).map((lines, part, all) => ({ summary: true, lines, part, parts: all.length }))
+  const crossings = report.crossings.flatMap((crossing) =>
+    chunks(crossing.boardedTravellers, BOARDED_PER_SPREAD).map((ids, part, all) => ({ crossing, ids, part, parts: all.length })),
+  )
+  return [...summaries, ...crossings]
+}
+
 function showHearing() {
   if (props.errors.hearing) return addPageNote(props.errors.hearing)
   const report = props.lastHearing
   if (!report) return addPageNote(props.isLoading ? 'Loading...' : 'No hearing held yet.')
-  if (!report.crossings.length) return addPageNote(`Hearing ${report.number}: nobody crossed.`)
   showRecordSpreads(
-    report.crossings,
-    (x, top, crossing) => {
+    hearingRecords(report),
+    (x, top, record) => {
+      if (record.summary) {
+        addBookText(x + 14, top + 14, record.parts > 1 ? `Hearing ${report.number} (${record.part + 1}/${record.parts})` : `Hearing ${report.number}`, 17, TITLE_GOLD, FONT.rpgTitle)
+        addTextBox(x, top + 36, ['Nights read', ...record.lines.map(indented)])
+        return
+      }
+      const { crossing } = record
       addBookText(x + 14, top + 14, crossing.dimension, 17, TITLE_GOLD, FONT.rpgTitle)
+      addDimensionBadge(x + ISLAND_BADGE_X, top + ISLAND_BADGE_DY, crossing.dimension)
       addTextBox(x, top + 36, [laneName(crossing.lane), quotaLine(crossing), `Lost ${crossing.quotaLost}`])
-      addTextBox(x, top + 120, [`Fee ${money(crossing.crossingFee)}`, `Got ${money(crossing.collected)}`])
+      addTextBox(x, top + 120, [`Fee ${money(crossing.crossingFee)}`, `Got ${crossing.collected == null ? '-' : money(crossing.collected)}`])
     },
-    (x, top, crossing) => {
-      addBookText(x + 14, top + 14, `Boarded (hearing ${report.number})`, 17, TITLE_GOLD, FONT.rpgTitle)
-      const ids = crossing.boardedTravellers.map(idLine)
-      const shown = ids.length > MAX_BOARDED_LINES ? [...ids.slice(0, MAX_BOARDED_LINES - 1), `+${ids.length - MAX_BOARDED_LINES + 1} more`] : ids
-      const lines = shown.length ? shown : ['Nobody']
+    (x, top, record) => {
+      if (record.summary) {
+        addBookText(x + 14, top + 14, 'Collected', 17, TITLE_GOLD, FONT.rpgTitle)
+        addTextBox(x, top + 36, ['Total', indented(money(report.totalCollected))])
+        addTextBox(x, top + 36 + 58 + 6, ['Crossings', indented(report.crossings.length)])
+        return
+      }
+      const { crossing } = record
+      addBookText(x + 14, top + 14, record.parts > 1 ? `Boarded ${record.part + 1}/${record.parts}` : 'Boarded', 17, TITLE_GOLD, FONT.rpgTitle)
+      const lines = record.ids.length ? record.ids.map(idLine) : ['Nobody']
       addTextBox(x, top + 36, lines)
       const unit = FEE_UNIT_LABEL[crossing.feeUnit] ?? 'Each'
       addTextBox(x, top + 36 + textBoxHeight(lines) + 6, [`${unit} ${crossing.feePerUnit == null ? '-' : money(crossing.feePerUnit)}`, `Total ${money(report.totalCollected)}`])
@@ -524,7 +606,16 @@ function showHearing() {
 const laneOf = (dimension, name) => dimension.lanes.find((l) => String(l.lane).toUpperCase() === name)
 const laneName = (name) => String(name)[0] + String(name).slice(1).toLowerCase()
 
-// One spread per dimension: lane statuses and the queue on the left, the rules in force on the right.
+// One spread per dimension: on the left each lane's status and how many wait for it (and, for the convoy, how many it
+// needs before it leaves); on the right the rules in force, a box per kind: the quotas (kg on the current lane,
+// travellers elsewhere), then the fees.
+function laneLines(dimension, name) {
+  const lane = laneOf(dimension, name)
+  const waiting = lane ? `Wait ${lane.waitingTravellers}` : 'Wait -'
+  const threshold = lane?.departureThreshold // the travellers a convoy needs before it leaves: only set on that lane
+  return [`${laneName(name)} ${lane?.status ?? '-'}`, indented(threshold == null ? waiting : `${waiting} min ${threshold}`)]
+}
+
 function showDimensions() {
   if (props.errors.dimensions) return addPageNote(props.errors.dimensions)
   if (!props.dimensions.length) return addPageNote(props.isLoading ? 'Loading...' : 'No dimensions.')
@@ -532,69 +623,107 @@ function showDimensions() {
     props.dimensions,
     (x, top, dimension) => {
       addBookText(x + 14, top + 14, dimension.dimension, 17, TITLE_GOLD, FONT.rpgTitle)
-      addTextBox(x, top + 36, LANES.map((name) => `${name} ${laneOf(dimension, name)?.status ?? '-'}`))
-      const waiting = dimension.lanes.reduce((n, l) => n + l.waitingTravellers, 0)
-      const threshold = laneOf(dimension, 'CONVOY')?.departureThreshold // travellers a convoy needs before it leaves; 0 while the lane has no rules
-      addTextBox(x, top + 120, [`Waiting ${waiting}`, `Convoy min ${threshold > 0 ? threshold : '-'}`])
+      addDimensionBadge(x + ISLAND_BADGE_X, top + ISLAND_BADGE_DY, dimension.dimension)
+      addTextBox(x, top + 36, LANES.flatMap((name) => laneLines(dimension, name)))
     },
     (x, top, dimension) => {
-      addBookText(x + 14, top + 14, 'Rules', 17, TITLE_GOLD, FONT.rpgTitle)
       const rule = (name, pick) => `${laneName(name)} ${pick(laneOf(dimension, name)) ?? '-'}`
-      addTextBox(x, top + 36, LANES.map((name) => rule(name, (l) => l?.entryQuota)))
-      addTextBox(x, top + 36 + 78 + 6, LANES.map((name) => rule(name, (l) => (l?.crossingFee == null ? null : money(l.crossingFee)))))
+      addRulesHeading(x + 14, top + 10, 'Quota')
+      addTextBox(x, top + 26, LANES.map((name) => rule(name, (l) => l?.entryQuota)))
+      addRulesHeading(x + 14, top + 116, 'Fee')
+      addTextBox(x, top + 130, LANES.map((name) => rule(name, (l) => (l?.crossingFee == null ? null : money(l.crossingFee)))))
     },
   )
 }
 
-// Edit rules: pick a dimension and a lane on the left, type the quota and fee on the right. The consulate closes
-// every lane a submission leaves out, so the lanes already open are sent along with the edited one.
-const ROOM_FIELD_Y = [222, 276, 330]
+// Edit rules: one dimension at a time, with the rules of all three lanes on the page: the quotas on the left, the
+// fees on the right. A lane whose two fields are both empty is left out of the deposit, so the consulate closes it.
+// Every field can be cleared at any time (click it, Backspace). The deposit replaces the dimension's whole set of rules.
+const DIMENSION_ROW_Y = 206 // the stepper's label line; its row sits 32 below
+const QUOTA_HEADING_Y = 263
+const QUOTA_FIELD_Y = [276, 320, 364]
+const FEE_FIELD_Y = [236, 280, 324]
 const RULES_BUTTON_POS = [376, 394]
-const RULES_STATUS_Y = 336
-const rulesForm = { dimension: DIMENSIONS[0], lane: LANES[0], entryQuota: '', crossingFee: '' }
-let rulesPending = false
-let rulesMessage = null // { text, error } shown under the fields
+const rulesForm = { dimension: DIMENSIONS[0] }
+let rulesPending = false // a deposit is awaiting the app's answer
+let rulesMessage = null // { text, error } shown under the "Fee" heading
 
-// Fills the fields with the rules currently in force for the chosen lane (empty when the lane is closed).
-function loadRulesForm() {
-  const lane = laneOf(props.dimensions.find((d) => d.dimension === rulesForm.dimension) ?? { lanes: [] }, rulesForm.lane)
-  rulesForm.entryQuota = lane?.entryQuota != null && lane.status !== 'CLOSED' ? String(lane.entryQuota) : ''
-  rulesForm.crossingFee = lane?.crossingFee != null && lane.status !== 'CLOSED' ? String(lane.crossingFee) : ''
+// What is typed for each dimension, kept while you move around the book, so a cleared field stays cleared. A draft
+// starts as the rules in force. A deposit only takes effect at the next hearing and the consulate keeps reporting the
+// old rules until then, so a submitted draft stays on screen; all drafts are dropped when a hearing has been held.
+const drafts = {}
+
+function draftFor(dimensionName) {
+  if (drafts[dimensionName]) return drafts[dimensionName]
+  const dimension = props.dimensions.find((d) => d.dimension === dimensionName)
+  const draft = Object.fromEntries(
+    LANES.map((name) => {
+      const lane = dimension && laneOf(dimension, name)
+      const served = lane && lane.status !== 'CLOSED'
+      return [
+        name,
+        { entryQuota: served && lane.entryQuota != null ? String(lane.entryQuota) : '', crossingFee: served && lane.crossingFee != null ? String(lane.crossingFee) : '' },
+      ]
+    }),
+  )
+  if (dimension) drafts[dimensionName] = draft // before the consulate answers, there is nothing to keep yet
+  return draft
 }
 
-function chooseRules(field, value) {
-  rulesForm[field] = value
+function chooseDimension(value) {
   rulesMessage = null
-  loadRulesForm()
-  setField(rulesForm, field, value)
+  setField(rulesForm, 'dimension', value)
+}
+
+// The lanes to deposit: those with both a quota and a fee. Returns { lanes } or { problem }.
+function rulesToSend() {
+  const dimension = props.dimensions.find((d) => d.dimension === rulesForm.dimension) ?? { lanes: [] }
+  const draft = draftFor(rulesForm.dimension)
+  const lanes = []
+  for (const name of LANES) {
+    const { entryQuota, crossingFee } = draft[name]
+    if (entryQuota === '' && crossingFee === '') continue // left empty: the lane closes
+    if (entryQuota === '' || crossingFee === '' || Number.isNaN(Number(crossingFee))) {
+      return { problem: `Check ${laneName(name)}` } // a lane needs both a quota and a fee, or neither
+    }
+    lanes.push({ lane: laneOf(dimension, name)?.lane ?? name, entryQuota: Number(entryQuota), crossingFee: Number(crossingFee) })
+  }
+  return { lanes }
 }
 
 function sendRules() {
   focusedField = null
-  const quota = rulesForm.entryQuota
-  const fee = rulesForm.crossingFee
-  const problem = quota === '' || fee === '' || Number.isNaN(Number(fee)) ? 'Type a quota and a fee.' : null
+  const { lanes, problem } = rulesToSend()
   if (problem) {
     rulesMessage = { text: problem, error: true }
     return rebuildBookPage()
   }
-  const dimension = props.dimensions.find((d) => d.dimension === rulesForm.dimension)
-  const open = (dimension?.lanes ?? [])
-    .filter((l) => String(l.lane).toUpperCase() !== rulesForm.lane && l.status !== 'CLOSED' && l.entryQuota != null)
-    .map((l) => ({ lane: l.lane, entryQuota: l.entryQuota, crossingFee: l.crossingFee }))
-  const edited = { lane: laneOf(dimension ?? { lanes: [] }, rulesForm.lane)?.lane ?? rulesForm.lane, entryQuota: Number(quota), crossingFee: Number(fee) }
   rulesPending = true
   rulesMessage = { text: 'Sending...' }
-  emit('submit-rules', { dimension: rulesForm.dimension, lanes: [...open, edited] })
+  emit('submit-rules', { dimension: rulesForm.dimension, lanes })
   rebuildBookPage()
 }
 
+// A column heading with a dark shadow so it stays readable on the page.
+function addRulesHeading(x, y, label) {
+  addBookText(x + 1, y + 1, label, 17, INK, FONT.rpgTitle)
+  addBookText(x, y, label, 17, TITLE_GOLD, FONT.rpgTitle)
+}
+
 function showRulesForm() {
-  addChoiceStepper(0, 'Dimension', ROOM_FIELD_Y[0], DIMENSIONS, rulesForm.dimension, (v) => chooseRules('dimension', v))
-  addChoiceStepper(0, 'Lane', ROOM_FIELD_Y[1] + 20, LANES, rulesForm.lane, (v) => chooseRules('lane', v))
-  addTextField(1, ROOM_FIELD_Y[0] + 2, 'Quota', rulesForm, 'entryQuota', { max: 5, allow: /\d/ })
-  addTextField(1, ROOM_FIELD_Y[1], 'Fee', rulesForm, 'crossingFee', { max: 7, allow: /[\d.]/ })
-  if (rulesMessage) addStatusText(BOOK_PAGES_X[1], RULES_STATUS_Y, rulesMessage)
+  addChoiceStepper(0, '', DIMENSION_ROW_Y, DIMENSIONS, rulesForm.dimension, chooseDimension)
+  addRulesHeading(PAGE_CONTENT_X[0] + 14, QUOTA_HEADING_Y, 'Quota')
+  const draft = draftFor(rulesForm.dimension)
+  LANES.forEach((name, i) => {
+    addTextField(0, QUOTA_FIELD_Y[i], laneName(name), draft[name], 'entryQuota', { max: 5, allow: /\d/ })
+    addTextField(1, FEE_FIELD_Y[i], laneName(name), draft[name], 'crossingFee', { max: 7, allow: /[\d.]/ })
+  })
+  addRulesHeading(PAGE_CONTENT_X[1] + 14, PAGE_TOP[1] + 14, 'Fee')
+  addDimensionBadge(PAGE_CONTENT_X[1] + 160, PAGE_TOP[1] + ISLAND_BADGE_DY, rulesForm.dimension) // the dimension being edited
+  if (rulesMessage) {
+    const [line] = wrapLines(rulesMessage.text) // one line: the fields start right under it
+    addBookText(PAGE_CONTENT_X[1] + 14, PAGE_TOP[1] + 34, line, 17, rulesMessage.error ? PAGE_SUB : PAGE_BODY, FONT.rpgTitle)
+  }
   addBookButton(...RULES_BUTTON_POS, 'Submit', sendRules, () => props.isBusy)
 }
 
@@ -622,6 +751,7 @@ function showFiles() {
   const x = PAGE_CONTENT_X[1]
   const top = PAGE_TOP[1]
   addTextBox(BOOK_PAGES_X[0], FILE_STATUS_Y + 4, [file.dimension.slice(0, BOX_CHARS)]) // under the button
+  addDimensionBadge(BOOK_PAGES_X[0] + TEXT_BOX_WIDTH - 30, FILE_STATUS_Y + 4 + 20, file.dimension)
   addTextBox(x, top, [idLine(file.existenceNumber).slice(0, FACE_BOX_CHARS), file.species.slice(0, FACE_BOX_CHARS), laneName(file.lane), `V${file.visit} ${file.massKg}kg`], file.species)
   addTextBox(x, top + 104, [file.status, `Opened ${file.openedAtHearing}`, `Boarded ${file.boardedAtHearing ?? '-'}`, `Fee ${money(file.feePaid)}`])
 }
@@ -659,7 +789,6 @@ function selectBookSection(section) {
   if (section.id === 'hearing' || section.id === 'dimensions') emit('refresh') // ask the app for fresh figures
   if (section.id === 'rules') {
     rulesMessage = null
-    loadRulesForm()
   }
   refreshBookTabs()
   if (sameSection) showBookPage(section)
@@ -796,6 +925,7 @@ onMounted(async () => {
     root: container.value,
     global: false,
   })
+  hideLoadingBar(k)
   k.setCursor(CURSOR_DEFAULT)
   k.loadSprite('buttonNormal', buttonNormal)
   k.loadSprite('buttonSelected', buttonSelected)
@@ -806,6 +936,7 @@ onMounted(async () => {
   k.loadSprite('closeIcon', closeIcon)
   Object.entries(speciesSheets).forEach(([path, url]) => k.loadSprite(path.split('/').pop().replace('_sheet.png', 'Sheet'), url))
   k.loadSprite('foodCard', foodCard, { slice9: { left: 28, right: 28, top: 28, bottom: 28 } })
+  loadIslands()
   k.loadFont(FONT.rpg, fontBlobUrl, { filter: 'nearest' })
   k.loadFont(FONT.rpgTitle, titleBlobUrl, { filter: 'nearest' })
   const bookStrip = (from, to) => ({ sliceX: 8, sliceY: 1, anims: { run: { from, to, speed: 16 } } })
@@ -822,7 +953,13 @@ function refreshPage() {
   if (bookState === 'open' && bookSection && !pageAnim) showBookPage(SECTIONS_BY_ID[bookSection])
 }
 
-watch(() => props.status, () => {
+let knownHearing = null
+watch(() => props.status, (status) => {
+  if (status && knownHearing !== null && status.currentHearing !== knownHearing) {
+    Object.keys(drafts).forEach((name) => delete drafts[name]) // the deposits are in force now: show them
+    rulesMessage = null
+  }
+  knownHearing = status?.currentHearing ?? knownHearing
   updateHearingText()
   refreshPage()
 })
@@ -840,13 +977,14 @@ watch(
     }
     if (rulesPending) {
       rulesPending = false
-      rulesMessage = props.errors.action ? { text: props.errors.action, error: true } : { text: 'Rules submitted!' }
+      rulesMessage = props.errors.action ? { text: props.errors.action, error: true } : { text: 'Queued!' }
       refreshPage()
     }
   },
 )
 
 onBeforeUnmount(() => {
+  stopTyping.forEach((stop) => stop())
   if (k) k.quit()
 })
 </script>
