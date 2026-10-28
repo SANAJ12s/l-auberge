@@ -6,6 +6,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
 import ca.ulaval.glo4002.consulate.domain.Consulate;
@@ -34,6 +35,7 @@ class SQLiteConsulateWriter {
             "last_hearing_night",
             "last_hearing",
             "lane_rule",
+            "pending_submission",
             "passage_file",
             "night_fact",
             "night_log",
@@ -58,6 +60,7 @@ class SQLiteConsulateWriter {
                 departure_threshold)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """;
+    private static final String INSERT_PENDING_SUBMISSION_SQL = "INSERT INTO pending_submission (dimension) VALUES (?)";
     private static final String INSERT_LAST_HEARING_SQL = "INSERT INTO last_hearing (id, number) VALUES (1, ?)";
     private static final String INSERT_LAST_HEARING_NIGHT_SQL = """
             INSERT INTO last_hearing_night (position, night) VALUES (?, ?)
@@ -84,6 +87,7 @@ class SQLiteConsulateWriter {
         writePassageFiles(consulate.getPassageFiles());
         writeLaneRules(EFFECTIVE_RULES, consulate.getEffectiveRules());
         writeLaneRules(PENDING_RULES, consulate.getPendingRules());
+        writePendingSubmissions(consulate.getPendingRules().keySet());
         if (consulate.findLastHearingReport().isPresent()) {
             writeLastHearing(consulate.findLastHearingReport().get());
         }
@@ -178,6 +182,16 @@ class SQLiteConsulateWriter {
                     setNullableInteger(statement, 8, lane.getDepartureThreshold());
                     statement.addBatch();
                 }
+            }
+            statement.executeBatch();
+        }
+    }
+
+    private void writePendingSubmissions(Set<HomeDimension> dimensions) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(INSERT_PENDING_SUBMISSION_SQL)) {
+            for (HomeDimension dimension : dimensions) {
+                statement.setString(1, dimension.name());
+                statement.addBatch();
             }
             statement.executeBatch();
         }
