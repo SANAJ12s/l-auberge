@@ -196,24 +196,44 @@ class DimensionCrossingTest {
     }
 
     @Test
-    void givenCurrentCandidateHeavierThanRemainingQuota_whenExecutingCrossing_thenOnlyBoardedMassSharesTheFee() {
+    void givenCurrentCandidateHeavierThanRemainingQuota_whenExecutingCrossing_thenBoardsLighterCandidateAfterIt() {
         PassageFile heavyFile = createCurrentReadyFile(FIRST_CURRENT_TRAVELLER, HEAVY_CURRENT_MASS_KG);
         PassageFile tooHeavyFile = createCurrentReadyFile(WAITING_CURRENT_TRAVELLER, TOO_HEAVY_CURRENT_MASS_KG);
         PassageFile lightFile = createCurrentReadyFile(SECOND_CURRENT_TRAVELLER, LIGHT_CURRENT_MASS_KG);
-        DimensionCrossing crossing = new DimensionCrossing(A_DIMENSION, CURRENT_LANE,
-                new EntryRules(CURRENT_ENTRY_QUOTA, CURRENT_CROSSING_FEE));
 
-        CrossingReport report = crossing.execute(List.of(heavyFile, tooHeavyFile, lightFile), A_HEARING_NUMBER);
+        CrossingReport report = executeCurrentCrossing(List.of(heavyFile, tooHeavyFile, lightFile));
 
         assertAll(
                 () -> assertEquals(List.of(FIRST_CURRENT_TRAVELLER, SECOND_CURRENT_TRAVELLER),
                         report.boardedTravellers()),
                 () -> assertEquals(EXPECTED_CURRENT_QUOTA_USED, report.quotaUsed()),
-                () -> assertEquals(EXPECTED_CURRENT_QUOTA_LOST, report.quotaLost()),
+                () -> assertEquals(EXPECTED_CURRENT_QUOTA_LOST, report.quotaLost()));
+    }
+
+    @Test
+    void givenCurrentCandidateHeavierThanRemainingQuota_whenExecutingCrossing_thenOnlyBoardedMassSharesTheFee() {
+        PassageFile heavyFile = createCurrentReadyFile(FIRST_CURRENT_TRAVELLER, HEAVY_CURRENT_MASS_KG);
+        PassageFile tooHeavyFile = createCurrentReadyFile(WAITING_CURRENT_TRAVELLER, TOO_HEAVY_CURRENT_MASS_KG);
+        PassageFile lightFile = createCurrentReadyFile(SECOND_CURRENT_TRAVELLER, LIGHT_CURRENT_MASS_KG);
+
+        CrossingReport report = executeCurrentCrossing(List.of(heavyFile, tooHeavyFile, lightFile));
+
+        assertAll(
                 () -> assertEquals(EXPECTED_CURRENT_FEE_PER_UNIT, report.feePerUnit()),
                 () -> assertEquals(EXPECTED_HEAVY_CURRENT_PAYMENT, heavyFile.getFeePaid()),
                 () -> assertEquals(EXPECTED_LIGHT_CURRENT_PAYMENT, lightFile.getFeePaid()),
-                () -> assertEquals(EXPECTED_CURRENT_COLLECTED, report.collected()),
+                () -> assertEquals(EXPECTED_CURRENT_COLLECTED, report.collected()));
+    }
+
+    @Test
+    void givenCurrentCandidateHeavierThanRemainingQuota_whenExecutingCrossing_thenSkippedCandidateWaitsUnpaid() {
+        PassageFile heavyFile = createCurrentReadyFile(FIRST_CURRENT_TRAVELLER, HEAVY_CURRENT_MASS_KG);
+        PassageFile tooHeavyFile = createCurrentReadyFile(WAITING_CURRENT_TRAVELLER, TOO_HEAVY_CURRENT_MASS_KG);
+        PassageFile lightFile = createCurrentReadyFile(SECOND_CURRENT_TRAVELLER, LIGHT_CURRENT_MASS_KG);
+
+        executeCurrentCrossing(List.of(heavyFile, tooHeavyFile, lightFile));
+
+        assertAll(
                 () -> assertEquals(FileStatus.TO_BOARD, tooHeavyFile.getStatus()),
                 () -> assertNull(tooHeavyFile.getFeePaid()),
                 () -> assertNull(tooHeavyFile.getBoardedAtHearing()));
@@ -294,6 +314,12 @@ class DimensionCrossingTest {
 
     private DimensionCrossing createCrossing(int quota, BigDecimal crossingFee) {
         return new DimensionCrossing(A_DIMENSION, A_LANE, new EntryRules(quota, crossingFee));
+    }
+
+    private CrossingReport executeCurrentCrossing(List<PassageFile> candidates) {
+        DimensionCrossing crossing = new DimensionCrossing(A_DIMENSION, CURRENT_LANE,
+                new EntryRules(CURRENT_ENTRY_QUOTA, CURRENT_CROSSING_FEE));
+        return crossing.execute(candidates, A_HEARING_NUMBER);
     }
 
     private PassageFile createReadyFile(String existenceNumber) {
