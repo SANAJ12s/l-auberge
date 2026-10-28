@@ -27,6 +27,21 @@ class ConsulateTest {
     private static final NightLog ANOTHER_LOG_OF_THE_RECEIVED_NIGHT = new NightLog(A_RECEIVED_NIGHT, new Facts());
     private static final NightLog AN_EARLIER_NIGHT_LOG = new NightLog(AN_EARLIER_NIGHT, new Facts());
     private static final NightLog A_LATER_NIGHT_LOG = new NightLog(A_LATER_NIGHT, new Facts());
+    private static final Passage A_HEAVY_HYLEE_PASSAGE = new Passage("T1", HomeDimension.HYLEE, 120, Species.ONDIN);
+    private static final Passage A_MEDIUM_HYLEE_PASSAGE = new Passage("T2", HomeDimension.HYLEE, 90,
+            Species.PLANTAGENET);
+    private static final Passage A_LIGHT_HYLEE_PASSAGE = new Passage("T3", HomeDimension.HYLEE, 60, Species.ONDIN);
+    private static final Passage A_FIRST_TESSELLE_PASSAGE = new Passage("M1", HomeDimension.TESSELLE, 500,
+            Species.MENHIR);
+    private static final Passage A_SECOND_TESSELLE_PASSAGE = new Passage("M2", HomeDimension.TESSELLE, 500,
+            Species.MENHIR);
+    private static final Passage A_THIRD_TESSELLE_PASSAGE = new Passage("M3", HomeDimension.TESSELLE, 500,
+            Species.MENHIR);
+    private static final Passage A_FIRST_SALARIA_PASSAGE = new Passage("Q1", HomeDimension.SALARIA, 70, Species.QUIDAM);
+    private static final Passage A_SECOND_SALARIA_PASSAGE = new Passage("Q2", HomeDimension.SALARIA, 80,
+            Species.QUIDAM);
+    private static final Passage A_FIRST_NIMBE_PASSAGE = new Passage("Q1", HomeDimension.NIMBE, 70, Species.QUIDAM);
+    private static final Passage A_SECOND_NIMBE_PASSAGE = new Passage("Q2", HomeDimension.NIMBE, 80, Species.QUIDAM);
 
     private Consulate consulate;
 
@@ -84,10 +99,7 @@ class ConsulateTest {
     @Test
     void givenACurrentLaneThatPassesOverAHeavyTraveller_whenHearing_thenWaitingTravellersCountsOnlyThePassedOverOne() {
         openLane(HomeDimension.HYLEE, LaneEntryType.CURRENT, 200);
-        receiveStays(
-                stay("T1", HomeDimension.HYLEE, 120, Species.ONDIN),
-                stay("T2", HomeDimension.HYLEE, 90, Species.PLANTAGENET),
-                stay("T3", HomeDimension.HYLEE, 60, Species.ONDIN));
+        receivePassages(A_HEAVY_HYLEE_PASSAGE, A_MEDIUM_HYLEE_PASSAGE, A_LIGHT_HYLEE_PASSAGE);
 
         consulate.executeHearing();
 
@@ -97,10 +109,7 @@ class ConsulateTest {
     @Test
     void givenAConvoyBelowItsDepartureThreshold_whenHearing_thenWaitingTravellersCountsEveryCandidate() {
         openLane(HomeDimension.TESSELLE, LaneEntryType.CONVOY, 10);
-        receiveStays(
-                stay("M1", HomeDimension.TESSELLE, 500, Species.MENHIR),
-                stay("M2", HomeDimension.TESSELLE, 500, Species.MENHIR),
-                stay("M3", HomeDimension.TESSELLE, 500, Species.MENHIR));
+        receivePassages(A_FIRST_TESSELLE_PASSAGE, A_SECOND_TESSELLE_PASSAGE, A_THIRD_TESSELLE_PASSAGE);
 
         consulate.executeHearing();
 
@@ -110,8 +119,7 @@ class ConsulateTest {
     @Test
     void givenEveryoneBoards_whenHearing_thenNobodyIsWaiting() {
         openLane(HomeDimension.SALARIA, LaneEntryType.PORTAL, 4);
-        receiveStays(stay("Q1", HomeDimension.SALARIA, 70, Species.QUIDAM),
-                stay("Q2", HomeDimension.SALARIA, 80, Species.QUIDAM));
+        receivePassages(A_FIRST_SALARIA_PASSAGE, A_SECOND_SALARIA_PASSAGE);
 
         consulate.executeHearing();
 
@@ -120,8 +128,7 @@ class ConsulateTest {
 
     @Test
     void givenALaneThatNeverOpened_whenHearing_thenWaitingTravellersCountsTheFilesToBoard() {
-        receiveStays(stay("Q1", HomeDimension.NIMBE, 70, Species.QUIDAM),
-                stay("Q2", HomeDimension.NIMBE, 80, Species.QUIDAM));
+        receivePassages(A_FIRST_NIMBE_PASSAGE, A_SECOND_NIMBE_PASSAGE);
 
         consulate.executeHearing();
 
@@ -133,18 +140,15 @@ class ConsulateTest {
         consulate.submitRules(dimension, new Lanes(List.of(lane)));
     }
 
-    private record Stay(String existenceNumber, HomeDimension dimension, int massKg, Species species) {
+    private record Passage(String existenceNumber, HomeDimension dimension, int massKg, Species species) {
     }
 
-    private Stay stay(String existenceNumber, HomeDimension dimension, int massKg, Species species) {
-        return new Stay(existenceNumber, dimension, massKg, species);
-    }
-
-    private void receiveStays(Stay... stays) {
+    private void receivePassages(Passage... passages) {
         Facts facts = new Facts();
-        for (Stay stay : stays) {
-            facts.addFact(new ArrivalFact(stay.existenceNumber(), stay.dimension(), stay.massKg(), stay.species()));
-            facts.addFact(new DepartureFact(stay.existenceNumber()));
+        for (Passage passage : passages) {
+            facts.addFact(new ArrivalFact(passage.existenceNumber(), passage.dimension(), passage.massKg(),
+                    passage.species()));
+            facts.addFact(new DepartureFact(passage.existenceNumber()));
         }
         consulate.addNightLog(new NightLog(1, facts));
     }
