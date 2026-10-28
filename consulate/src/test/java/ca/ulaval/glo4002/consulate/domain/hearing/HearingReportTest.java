@@ -6,7 +6,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -27,12 +28,14 @@ class HearingReportTest {
         List<Integer> nightsRead = new ArrayList<>(NIGHTS_READ);
         List<String> boardedTravellers = new ArrayList<>(List.of(AN_EXISTENCE_NUMBER));
         CrossingReport crossing = new CrossingReport(
-                Dimension.SALARIA,
+                HomeDimension.SALARIA,
+                LaneEntryType.PORTAL,
                 AN_ENTRY_QUOTA,
                 A_QUOTA_USED,
                 A_QUOTA_LOST,
                 boardedTravellers,
                 A_FEE,
+                FeeUnit.PER_TRAVELLER,
                 A_FEE,
                 A_FEE);
         List<CrossingReport> crossings = new ArrayList<>(List.of(crossing));
@@ -49,22 +52,24 @@ class HearingReportTest {
 
     @Test
     void givenSeveralCrossings_whenGettingTotalCollected_thenSumsCollectedAmounts() {
-        CrossingReport firstCrossing = createCrossing(Dimension.SALARIA, A_FEE);
-        CrossingReport secondCrossing = createCrossing(Dimension.BOUCANIA, ANOTHER_COLLECTED_AMOUNT);
+        CrossingReport firstCrossing = createCrossing(HomeDimension.SALARIA, A_FEE);
+        CrossingReport secondCrossing = createCrossing(HomeDimension.BOUCANIA, ANOTHER_COLLECTED_AMOUNT);
         HearingReport report = new HearingReport(
                 A_HEARING_NUMBER, NIGHTS_READ, List.of(firstCrossing, secondCrossing));
 
         assertEquals(TOTAL_COLLECTED, report.totalCollected());
     }
 
-    private CrossingReport createCrossing(Dimension dimension, BigDecimal collected) {
+    private CrossingReport createCrossing(HomeDimension dimension, BigDecimal collected) {
         return new CrossingReport(
                 dimension,
+                LaneEntryType.PORTAL,
                 AN_ENTRY_QUOTA,
                 A_QUOTA_USED,
                 A_QUOTA_LOST,
                 List.of(AN_EXISTENCE_NUMBER),
                 A_FEE,
+                FeeUnit.PER_TRAVELLER,
                 A_FEE,
                 collected);
     }

@@ -48,6 +48,7 @@ class InnTest {
     private static final int FIRST_NIGHT = 0;
     private static final int A_NIGHT = 67;
     private static final int THE_NEXT_NIGHT = A_NIGHT + 1;
+    private static final int THE_PREVIOUS_NIGHT = A_NIGHT - 1;
     private static final FoodType A_FOOD_TYPE = FoodType.PLANT;
     private static final int A_QUANTITY = 7;
     private static final int A_DELIVERY_DELAY = 3;
@@ -199,12 +200,12 @@ class InnTest {
 
         InOrder inOrder = inOrder(travellers, snapshotter);
         inOrder.verify(travellers).billOccupants(THE_NEXT_NIGHT);
-        inOrder.verify(snapshotter).snapshotLastNightSummary(eq(THE_NEXT_NIGHT), any());
+        inOrder.verify(snapshotter).snapshotLastNightSummary(eq(A_NIGHT), any());
     }
 
     @Test
     void whenExecuteNight_thenLastNightSummaryIsTheOneOfTheExecutedNight() {
-        when(snapshotter.snapshotLastNightSummary(eq(THE_NEXT_NIGHT), any())).thenReturn(A_SUMMARY);
+        when(snapshotter.snapshotLastNightSummary(eq(A_NIGHT), any())).thenReturn(A_SUMMARY);
 
         inn.executeNight(A_STAFFING_POLICY);
 
@@ -217,7 +218,7 @@ class InnTest {
 
         inn.executeNight(A_STAFFING_POLICY);
 
-        verify(snapshotter).snapshotLastNightSummary(THE_NEXT_NIGHT, A_SHIFT);
+        verify(snapshotter).snapshotLastNightSummary(A_NIGHT, A_SHIFT);
     }
 
     @Test
@@ -275,12 +276,12 @@ class InnTest {
     void whenSnapshotLastNightSummary_thenDeligateToLastNightSummarySnapshoter() {
         inn.snapshotLastNightSummary();
 
-        verify(snapshotter).snapshotLastNightSummary(eq(A_NIGHT), any(Shift.class));
+        verify(snapshotter).snapshotLastNightSummary(eq(THE_PREVIOUS_NIGHT), any(Shift.class));
     }
 
     @Test
     void whenSnapshotLastNightSummary_thenReturnNightSummarySnapshot() {
-        when(snapshotter.snapshotLastNightSummary(eq(A_NIGHT), any(Shift.class))).thenReturn(A_SUMMARY);
+        when(snapshotter.snapshotLastNightSummary(eq(THE_PREVIOUS_NIGHT), any(Shift.class))).thenReturn(A_SUMMARY);
 
         LastNightSummary summary = inn.snapshotLastNightSummary();
 

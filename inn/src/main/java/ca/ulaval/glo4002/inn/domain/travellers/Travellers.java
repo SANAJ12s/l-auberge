@@ -56,7 +56,7 @@ public class Travellers extends HashMap<ExistenceNumber, Traveller> {
                 stay.setStatus(Status.ACTIVE);
                 rooms.get(stay.getRoomNumber()).checkIn(traveller.getExistenceNumber());
                 facts.addFact(new ArrivalFact(traveller.getExistenceNumber(), traveller.getHomeDimension(),
-                        traveller.getTravellerMassKg()));
+                        traveller.getTravellerMassKg(), traveller.getSpecies()));
             }
         }
     }

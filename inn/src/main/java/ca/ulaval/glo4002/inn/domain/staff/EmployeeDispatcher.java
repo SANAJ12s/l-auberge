@@ -95,7 +95,7 @@ public class EmployeeDispatcher {
             }
             available.stream()
                     .filter(e -> e.produces(foodType))
-                    .min(Comparator.comparingInt((Employee e) -> e.producedQuantity(foodType))
+                    .min(Comparator.comparingInt((Employee e) -> e.cookingYield(foodType))
                             .thenComparing(Employee::getName))
                     .ifPresent(e -> {
                         e.assignPost(Post.FRESHNESS, foodType);
@@ -119,7 +119,7 @@ public class EmployeeDispatcher {
 
                 bestCook.assignPost(Post.KITCHEN, foodType);
                 available.remove(bestCook);
-                capacity += bestCook.producedQuantity(foodType);
+                capacity += bestCook.cookingYield(foodType);
                 pantry.addCook(foodType, bestCook);
             }
         }
@@ -129,7 +129,7 @@ public class EmployeeDispatcher {
         return available.stream()
                 .filter(employee -> employee.produces(foodType))
                 .sorted(Comparator
-                        .comparingInt((Employee employee) -> employee.producedQuantity(foodType))
+                        .comparingInt((Employee employee) -> employee.cookingYield(foodType))
                         .reversed()
                         .thenComparing(Employee::getName))
                 .findFirst()

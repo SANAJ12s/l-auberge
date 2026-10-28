@@ -227,7 +227,7 @@ public class FoodReserveTest {
     }
 
     private void givenACook(Employee cook) {
-        when(cook.producedQuantity(A_FOOD_TYPE)).thenReturn(A_COOK_YIELD);
+        when(cook.cookingYield(A_FOOD_TYPE)).thenReturn(A_COOK_YIELD);
         reserve.addCook(cook);
     }
 }

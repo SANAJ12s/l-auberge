@@ -59,7 +59,7 @@ public enum Species {
         };
     }
 
-    public Map<FoodType, Integer> producedQuantity() {
+    public Map<FoodType, Integer> cookingYields() {
         return switch (this) {
             case QUIDAM -> quantities(6, 6, 2);
             case PYROPHORE -> quantities(2, 10, 0);
@@ -79,6 +79,6 @@ public enum Species {
     }
 
     public boolean produces(FoodType foodType) {
-        return producedQuantity().get(foodType) > 0;
+        return cookingYields().get(foodType) > 0;
     }
 }

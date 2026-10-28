@@ -9,10 +9,13 @@ import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.DepartureFact;
 import ca.ulaval.glo4002.consulate.domain.Facts;
-import ca.ulaval.glo4002.consulate.domain.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.NightLog;
-import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
-import ca.ulaval.glo4002.consulate.domain.dimensions.EntryRules;
+import ca.ulaval.glo4002.consulate.domain.Species;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -29,6 +32,7 @@ class HearingReportQueryTest {
     private static final String AN_EXISTENCE_NUMBER = "EX-01";
     private static final int AN_ENTRY_QUOTA = 2;
     private static final BigDecimal A_CROSSING_FEE = new BigDecimal("100.00");
+    private static final Species A_SPECIES = Species.MENHIR;
 
     private final Consulate consulate = new Consulate();
 
@@ -73,30 +77,30 @@ class HearingReportQueryTest {
 
     @Test
     void givenConfiguredDimensionWithoutReadyTraveller_whenExecutingHearing_thenReportsEmptyCrossing() {
-        consulate.submitEntryRules(
-                Dimension.SALARIA,
-                new EntryRules(AN_ENTRY_QUOTA, A_CROSSING_FEE));
+        consulate.submitRules(
+                HomeDimension.SALARIA,
+                createLanes());
 
         consulate.executeHearing();
 
         CrossingReport crossing = consulate.getLastHearingReport().crossings().getFirst();
         assertAll(
-                () -> assertEquals(Dimension.SALARIA, crossing.dimension()),
+                () -> assertEquals(HomeDimension.SALARIA, crossing.dimension()),
                 () -> assertEquals(0, crossing.quotaUsed()),
                 () -> assertEquals(AN_ENTRY_QUOTA, crossing.quotaLost()),
-                () -> assertNull(crossing.feePerTraveller()),
+                () -> assertNull(crossing.feePerUnit()),
                 () -> assertNull(crossing.collected()));
     }
 
     @Test
     void givenReadyTravellerFromConfiguredDimension_whenExecutingHearing_thenIncludesTravellerInCrossing() {
         Facts facts = new Facts();
-        facts.addFact(new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.SALARIA, 75));
+        facts.addFact(new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.SALARIA, 75, A_SPECIES));
         facts.addFact(new DepartureFact(AN_EXISTENCE_NUMBER));
         consulate.addNightLog(new NightLog(FIRST_NIGHT, facts));
-        consulate.submitEntryRules(
-                Dimension.SALARIA,
-                new EntryRules(AN_ENTRY_QUOTA, A_CROSSING_FEE));
+        consulate.submitRules(
+                HomeDimension.SALARIA,
+                createLanes());
 
         consulate.executeHearing();
 
@@ -104,7 +108,18 @@ class HearingReportQueryTest {
         assertAll(
                 () -> assertEquals(List.of(AN_EXISTENCE_NUMBER), crossing.boardedTravellers()),
                 () -> assertEquals(1, crossing.quotaUsed()),
-                () -> assertEquals(new BigDecimal("100.00"), crossing.feePerTraveller()),
+                () -> assertEquals(new BigDecimal("100.00"), crossing.feePerUnit()),
                 () -> assertEquals(new BigDecimal("100.00"), crossing.collected()));
+    }
+
+    private Lanes createLanes() {
+        Lanes lanes = new Lanes();
+
+        lanes.putLanes(List.of(
+                new Lane(
+                        LaneEntryType.CONVOY,
+                        new EntryRules(AN_ENTRY_QUOTA, A_CROSSING_FEE))));
+
+        return lanes;
     }
 }

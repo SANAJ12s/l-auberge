@@ -90,7 +90,11 @@ public class Room {
     }
 
     public boolean isDirty() {
-        return !isEmpty() && !Boolean.TRUE.equals(cleanedLastNight);
+        return !isEmpty() && !wasCleanedLastNight();
+    }
+
+    private boolean wasCleanedLastNight() {
+        return Boolean.TRUE.equals(cleanedLastNight);
     }
 
     public Boolean getCleanedLastNight() {

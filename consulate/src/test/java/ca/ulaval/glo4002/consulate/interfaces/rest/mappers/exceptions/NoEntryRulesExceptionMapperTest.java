@@ -2,7 +2,7 @@ package ca.ulaval.glo4002.consulate.interfaces.rest.mappers.exceptions;
 
 import org.junit.jupiter.api.Test;
 
-import ca.ulaval.glo4002.consulate.domain.dimensions.Dimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.NoEntryRulesException;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.ExceptionResponse;
 import jakarta.ws.rs.core.Response;
@@ -13,7 +13,7 @@ class NoEntryRulesExceptionMapperTest {
 
     private static final String NO_ENTRY_RULES_ERROR = "NO_ENTRY_RULES";
     private static final String EXPECTED_DESCRIPTION = "dimension SALARIA has no entry rules in effect";
-    private static final NoEntryRulesException AN_EXCEPTION = new NoEntryRulesException(Dimension.SALARIA);
+    private static final NoEntryRulesException AN_EXCEPTION = new NoEntryRulesException(HomeDimension.SALARIA);
 
     private final NoEntryRulesExceptionMapper mapper = new NoEntryRulesExceptionMapper();
 

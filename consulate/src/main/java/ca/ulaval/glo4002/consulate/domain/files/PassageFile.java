@@ -2,25 +2,30 @@ package ca.ulaval.glo4002.consulate.domain.files;
 
 import java.math.BigDecimal;
 
-import ca.ulaval.glo4002.consulate.domain.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.Species;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 
 public class PassageFile implements Comparable<PassageFile> {
 
     private final String existenceNumber;
     private final int visit;
-    private HomeDimension dimension; // not final dimensions and
-    private int massKg; // could change ...
+    private HomeDimension dimension;
+    private int massKg;
     private final int openedAtHearing;
+    private Species species;
 
     private FileStatus status;
     private Integer boardedAtHearing;
     private BigDecimal feePaid;
 
-    public PassageFile(String existenceNumber, int visit, HomeDimension dimension, int massKg, int openedAtHearing) {
+    public PassageFile(String existenceNumber, int visit, HomeDimension dimension, int massKg, Species species,
+            int openedAtHearing) {
         this.existenceNumber = existenceNumber;
         this.visit = visit;
         this.dimension = dimension;
         this.massKg = massKg;
+        this.species = species;
         this.openedAtHearing = openedAtHearing;
         this.status = FileStatus.IN_STAY;
         this.boardedAtHearing = null;
@@ -34,10 +39,12 @@ public class PassageFile implements Comparable<PassageFile> {
     }
 
     public void updateTravellerInformation(
-            HomeDimension dimension, int massKg) {
+            HomeDimension dimension, int massKg, Species species) {
+
         if (notArchived()) {
             this.dimension = dimension;
             this.massKg = massKg;
+            this.species = species;
         }
     }
 
@@ -83,6 +90,14 @@ public class PassageFile implements Comparable<PassageFile> {
 
     private boolean notArchived() {
         return status != FileStatus.CLOSED;
+    }
+
+    public Species getSpecies() {
+        return species;
+    }
+
+    public LaneEntryType getLaneEntryType() {
+        return species.getLaneEntryType();
     }
 
     @Override

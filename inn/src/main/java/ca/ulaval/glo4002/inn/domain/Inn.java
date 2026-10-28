@@ -34,7 +34,7 @@ public class Inn {
     private final Staff staff;
     private LastNightSummary lastNightSummary;
     private final EmployeeDispatcher employeeDispatcher;
-    private Shift shift = new Shift(null, null, List.of(), List.of(), List.of(), List.of());
+    private Shift shift = Shift.empty();
     private NightLog lastNightLog;
 
     public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers,
@@ -79,7 +79,7 @@ public class Inn {
     }
 
     public LastNightSummary snapshotLastNightSummary() {
-        return lastNightSummarySnapshotter.snapshotLastNightSummary(currentNight, shift);
+        return lastNightSummarySnapshotter.snapshotLastNightSummary(currentNight - 1, shift);
     }
 
     private void executePendingActions() {

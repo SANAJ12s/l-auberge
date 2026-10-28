@@ -75,7 +75,7 @@ public class Employee {
         return species.produces(foodType);
     }
 
-    public int producedQuantity(FoodType foodType) {
-        return species.producedQuantity().get(foodType);
+    public int cookingYield(FoodType foodType) {
+        return species.cookingYields().get(foodType);
     }
 }

@@ -7,7 +7,8 @@ import java.util.List;
 
 import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
 import ca.ulaval.glo4002.consulate.domain.DepartureFact;
-import ca.ulaval.glo4002.consulate.domain.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 
 public class PassageFiles extends HashMap<String, List<PassageFile>> {
 
@@ -45,7 +46,7 @@ public class PassageFiles extends HashMap<String, List<PassageFile>> {
 
     public void processTravellerArrival(ArrivalFact arrivalFact, int currentHearing) {
 
-        String existenceNumber = arrivalFact.getExistenceNumber(); // Faire un record de existenceNumber ?
+        String existenceNumber = arrivalFact.getExistenceNumber();
 
         if (!this.containsKey(existenceNumber)) {
             this.put(existenceNumber, new ArrayList<>());
@@ -58,6 +59,7 @@ public class PassageFiles extends HashMap<String, List<PassageFile>> {
                     1,
                     arrivalFact.getHomeDimension(),
                     arrivalFact.getMassKg(),
+                    arrivalFact.getSpecies(),
                     currentHearing);
             files.add(newFile);
             return;
@@ -72,13 +74,13 @@ public class PassageFiles extends HashMap<String, List<PassageFile>> {
                     nextVisit,
                     arrivalFact.getHomeDimension(),
                     arrivalFact.getMassKg(),
+                    arrivalFact.getSpecies(),
                     currentHearing);
             files.add(newFile);
             return;
         }
-        currentFile.updateTravellerInformation(
-                arrivalFact.getHomeDimension(),
-                arrivalFact.getMassKg());
+        currentFile.updateTravellerInformation(arrivalFact.getHomeDimension(), arrivalFact.getMassKg(),
+                arrivalFact.getSpecies());
     }
 
     public void markTravellerAsReadyToBoard(DepartureFact departureFact) {
@@ -87,18 +89,25 @@ public class PassageFiles extends HashMap<String, List<PassageFile>> {
         currentFile.changeStatus(FileStatus.TO_BOARD);
     }
 
-    public List<PassageFile> getPassageFilesReadyToBoard(HomeDimension dimension) {
+    public List<PassageFile> getPassageFilesReadyToBoard(
+            HomeDimension dimension,
+            LaneEntryType lane) {
+
         List<PassageFile> readyToBoard = new ArrayList<>();
+
         for (List<PassageFile> files : this.values()) {
             for (PassageFile file : files) {
-                if (file.getStatus() == FileStatus.TO_BOARD && file.getDimension() == dimension) {
+                if (file.getStatus() == FileStatus.TO_BOARD && file.getDimension() == dimension
+                        && file.getLaneEntryType() == lane) {
                     readyToBoard.add(file);
                 }
             }
         }
+
         readyToBoard.sort(
                 Comparator.comparingInt(PassageFile::getOpenedAtHearing)
                         .thenComparing(PassageFile::getExistenceNumber));
+
         return readyToBoard;
     }
 }

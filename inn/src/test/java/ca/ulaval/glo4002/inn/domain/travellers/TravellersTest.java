@@ -53,10 +53,11 @@ class TravellersTest {
     private static final Departures ANY_DEPARTURES = new Departures();
     private static final Facts ANY_FACTS = new Facts();
     private static final HomeDimension A_HOME_DIMENSION = HomeDimension.SALARIA;
+    private static final Species A_SPECIES = Species.QUIDAM;
     private static final int A_MASS_KG = 100;
     private static final int NO_DEMAND = 0;
-    private static final List<FoodType> OMNIVORE_FOOD_TYPES = List.of(FoodType.MEAT, FoodType.PLANT);
-    private static final int AN_OMNIVORE_SHARE = 2;
+    private static final List<FoodType> SUITABLE_FOOD_TYPES = List.of(FoodType.MEAT, FoodType.PLANT);
+    private static final int A_SHARE = 2;
 
     @Mock
     Traveller traveller;
@@ -159,6 +160,7 @@ class TravellersTest {
     void givenStayStartingAtNight_whenCheckinWaitingTravellers_thenArrivalFactIsAdded() {
         when(traveller.findStayStartingAt(A_NIGHT)).thenReturn(aStay(Status.BOOKED));
         when(traveller.getHomeDimension()).thenReturn(A_HOME_DIMENSION);
+        when(traveller.getSpecies()).thenReturn(A_SPECIES);
         when(traveller.getTravellerMassKg()).thenReturn(A_MASS_KG);
         travellers.createTraveller(traveller);
         Rooms rooms = roomsWithTheTravellerAsOccupant();
@@ -169,6 +171,7 @@ class TravellersTest {
         ArrivalFact arrivalFact = (ArrivalFact) facts.getFirst();
         assertEquals(existenceNumber, arrivalFact.getExistenceNumber());
         assertEquals(A_HOME_DIMENSION, arrivalFact.getHomeDimension());
+        assertEquals(A_SPECIES, arrivalFact.getSpecies());
         assertEquals(A_MASS_KG, arrivalFact.getTravellerMassKg());
     }
 
@@ -339,15 +342,15 @@ class TravellersTest {
     }
 
     @Test
-    void givenPresentOmnivore_whenDemandFor_thenHisShareIsCounted() {
+    void givenPresentTraveller_whenDemandFor_thenHisShareIsCounted() {
         when(traveller.occupiesARoom()).thenReturn(true);
-        when(traveller.findSuitableFoodTypes()).thenReturn(OMNIVORE_FOOD_TYPES);
-        when(traveller.calculerPortion(OMNIVORE_FOOD_TYPES.size())).thenReturn(AN_OMNIVORE_SHARE);
+        when(traveller.findSuitableFoodTypes()).thenReturn(SUITABLE_FOOD_TYPES);
+        when(traveller.calculerPortion(SUITABLE_FOOD_TYPES.size())).thenReturn(A_SHARE);
         travellers.createTraveller(traveller);
 
         int demand = travellers.demandFor(FoodType.MEAT);
 
-        assertEquals(AN_OMNIVORE_SHARE, demand);
+        assertEquals(A_SHARE, demand);
     }
 
     private Stay aStay(Status status) {

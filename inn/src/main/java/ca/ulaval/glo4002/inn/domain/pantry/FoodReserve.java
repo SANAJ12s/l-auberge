@@ -152,8 +152,8 @@ public class FoodReserve {
     }
 
     public void addCook(Employee bestCook) {
-        cookingCapacity += bestCook.producedQuantity(foodType);
-        totalCookingCapacity += bestCook.producedQuantity(foodType);
+        cookingCapacity += bestCook.cookingYield(foodType);
+        totalCookingCapacity += bestCook.cookingYield(foodType);
         cooks.add(bestCook.getName());
     }
 
