@@ -6,13 +6,8 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.sql.Statement;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -22,22 +17,25 @@ import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateStatus;
 import ca.ulaval.glo4002.consulate.domain.DepartureFact;
-import ca.ulaval.glo4002.consulate.domain.Fact;
 import ca.ulaval.glo4002.consulate.domain.Facts;
 import ca.ulaval.glo4002.consulate.domain.NightLog;
 import ca.ulaval.glo4002.consulate.domain.NightOutOfOrderException;
 import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStatus;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 import ca.ulaval.glo4002.consulate.domain.files.FileNotFoundException;
 import ca.ulaval.glo4002.consulate.domain.files.FileStatus;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 import ca.ulaval.glo4002.consulate.domain.hearing.NoHearingHeldException;
 
+import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.ConsulateTestFixtures.convoy;
+import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.ConsulateTestFixtures.createConsulateWithOpenLanes;
+import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.ConsulateTestFixtures.current;
+import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.ConsulateTestFixtures.describe;
+import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.ConsulateTestFixtures.lanes;
+import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.ConsulateTestFixtures.portal;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -135,76 +133,6 @@ class SQLiteConsulateRepositoryTest {
     }
 
     @Test
-    void givenDatabaseFromBeforePendingSubmissions_whenHoldingNextHearing_thenOnlySubmittedLanesApply()
-            throws SQLException {
-        Consulate consulateWithoutRestart = createConsulateWithPortalAndEmptySubmissions();
-        new SQLiteConsulateRepository(databasePath()).save(createConsulateWithPortalAndEmptySubmissions());
-        rewritePendingRulesInFormatBeforePendingSubmissions();
-        Consulate restoredConsulate = new SQLiteConsulateRepository(databasePath()).getConsulate();
-        List<String> stateBeforeHearing = describe(restoredConsulate);
-
-        consulateWithoutRestart.executeHearing();
-        restoredConsulate.executeHearing();
-
-        Lanes salaria = restoredConsulate.getEffectiveRules().get(HomeDimension.SALARIA);
-        assertAll(
-                () -> assertEquals(describe(createConsulateWithPortalAndEmptySubmissions()), stateBeforeHearing),
-                () -> assertEquals(describe(consulateWithoutRestart), describe(restoredConsulate)),
-                () -> assertEquals(3, salaria.get(LaneEntryType.PORTAL).getEntryRules().getEntryQuota()),
-                () -> assertFalse(salaria.get(LaneEntryType.CURRENT).isOpen()),
-                () -> assertFalse(salaria.get(LaneEntryType.CONVOY).isOpen()),
-                () -> assertTrue(restoredConsulate.getEffectiveRules()
-                        .get(HomeDimension.NIMBE)
-                        .values()
-                        .stream()
-                        .noneMatch(Lane::isOpen)));
-    }
-
-    @Test
-    void givenEmptySubmission_whenRestartingAndHoldingHearing_thenItSurvivesAndClosesAllLanes() {
-        Consulate consulate = createConsulateWithOpenLanes();
-        consulate.submitRules(HomeDimension.SALARIA, lanes());
-        new SQLiteConsulateRepository(databasePath()).save(consulate);
-
-        Consulate restoredConsulate = new SQLiteConsulateRepository(databasePath()).getConsulate();
-        Map<HomeDimension, Lanes> pendingRules = restoredConsulate.getPendingRules();
-        restoredConsulate.executeHearing();
-
-        assertAll(
-                () -> assertEquals(List.of(HomeDimension.SALARIA), List.copyOf(pendingRules.keySet())),
-                () -> assertTrue(pendingRules.get(HomeDimension.SALARIA).isEmpty()),
-                () -> assertTrue(restoredConsulate.getEffectiveRules()
-                        .get(HomeDimension.SALARIA)
-                        .values()
-                        .stream()
-                        .noneMatch(Lane::isOpen)),
-                () -> assertTrue(restoredConsulate.getEffectiveRules()
-                        .get(HomeDimension.NIMBE)
-                        .get(LaneEntryType.PORTAL)
-                        .isOpen()));
-    }
-
-    @Test
-    void givenNoPendingSubmission_whenRestartingAndHoldingHearing_thenEffectiveRulesAreKept() {
-        Consulate consulateWithoutRestart = createConsulateWithOpenLanes();
-        new SQLiteConsulateRepository(databasePath()).save(createConsulateWithOpenLanes());
-
-        Consulate restoredConsulate = new SQLiteConsulateRepository(databasePath()).getConsulate();
-        boolean hadPendingRules = !restoredConsulate.getPendingRules().isEmpty();
-        consulateWithoutRestart.executeHearing();
-        restoredConsulate.executeHearing();
-
-        assertAll(
-                () -> assertFalse(hadPendingRules),
-                () -> assertEquals(describe(consulateWithoutRestart), describe(restoredConsulate)),
-                () -> assertEquals(2, restoredConsulate.getEffectiveRules()
-                        .get(HomeDimension.SALARIA)
-                        .get(LaneEntryType.PORTAL)
-                        .getEntryRules()
-                        .getEntryQuota()));
-    }
-
-    @Test
     void givenTravellerWithTwoVisits_whenRestarting_thenBothVisitsAreRestored() {
         Consulate consulate = createConsulateWithHistory();
         consulate.executeHearing();
@@ -223,40 +151,6 @@ class SQLiteConsulateRepositoryTest {
                 () -> assertEquals(HomeDimension.BOUCANIA, secondVisit.getDimension()),
                 () -> assertEquals(describe(secondVisit),
                         describe(restoredConsulate.getCurrentPassageFile(RETURNING_TRAVELLER))));
-    }
-
-    @Test
-    void givenTwoSuccessiveSubmissions_whenRestartingAndHoldingHearing_thenLastSubmissionBecomesEffective() {
-        Consulate consulate = createConsulateWithOpenLanes();
-        consulate.submitRules(HomeDimension.SALARIA, lanes(portal(5, "40.00")));
-        consulate.submitRules(HomeDimension.SALARIA, lanes(portal(7, "60.00")));
-        new SQLiteConsulateRepository(databasePath()).save(consulate);
-
-        Consulate restoredConsulate = new SQLiteConsulateRepository(databasePath()).getConsulate();
-        restoredConsulate.executeHearing();
-
-        Lane portal = restoredConsulate.getEffectiveRules().get(HomeDimension.SALARIA).get(LaneEntryType.PORTAL);
-        assertAll(
-                () -> assertEquals(7, portal.getEntryRules().getEntryQuota()),
-                () -> assertEquals(new BigDecimal("60.00"), portal.getEntryRules().getCrossingFee()),
-                () -> assertTrue(restoredConsulate.getPendingRules().isEmpty()));
-    }
-
-    @Test
-    void givenServedLaneWithZeroQuota_whenRestarting_thenItStaysServedWithZeroQuota() {
-        Consulate consulate = new Consulate();
-        consulate.submitRules(HomeDimension.SALARIA, lanes(portal(0, "10.00")));
-        consulate.addNightLog(new NightLog(FIRST_NIGHT, new Facts()));
-        consulate.executeHearing();
-        new SQLiteConsulateRepository(databasePath()).save(consulate);
-
-        Consulate restoredConsulate = new SQLiteConsulateRepository(databasePath()).getConsulate();
-
-        Lane portal = restoredConsulate.getEffectiveRules().get(HomeDimension.SALARIA).get(LaneEntryType.PORTAL);
-        assertAll(
-                () -> assertEquals(LaneStatus.SERVED, portal.getLaneStatus()),
-                () -> assertEquals(0, portal.getEntryRules().getEntryQuota()),
-                () -> assertEquals(new BigDecimal("10.00"), portal.getEntryRules().getCrossingFee()));
     }
 
     @Test
@@ -399,122 +293,14 @@ class SQLiteConsulateRepositoryTest {
         };
     }
 
-    private Consulate createConsulateWithOpenLanes() {
-        Consulate consulate = new Consulate();
-        consulate.submitRules(HomeDimension.SALARIA,
-                lanes(portal(2, "100.00"), current(200, "1000.00"), convoy(4, "100.00")));
-        consulate.submitRules(HomeDimension.NIMBE,
-                lanes(portal(2, "100.00"), current(200, "1000.00"), convoy(4, "100.00")));
-        consulate.addNightLog(new NightLog(FIRST_NIGHT, new Facts()));
-        consulate.executeHearing();
-        consulate.addNightLog(new NightLog(SECOND_NIGHT, new Facts()));
-        return consulate;
-    }
-
-    private Consulate createConsulateWithPortalAndEmptySubmissions() {
-        Consulate consulate = createConsulateWithOpenLanes();
-        consulate.submitRules(HomeDimension.SALARIA, lanes(portal(3, "90.00")));
-        consulate.submitRules(HomeDimension.NIMBE, lanes());
-        return consulate;
-    }
-
-    /**
-     * Before pending_submission existed, each pending submission was stored with
-     * the default closed lanes added and an empty submission had only those.
-     */
-    private void rewritePendingRulesInFormatBeforePendingSubmissions() throws SQLException {
-        try (Connection connection = new SQLiteConnectionFactory(databasePath()).openConnection();
-                Statement statement = connection.createStatement();
-                PreparedStatement insertClosedLane = connection.prepareStatement("""
-                        INSERT OR IGNORE INTO lane_rule (kind, dimension, lane, status, entry_quota, crossing_fee,
-                            waiting_travellers, departure_threshold)
-                        VALUES ('PENDING', ?, ?, 'CLOSED', NULL, NULL, 0, NULL)
-                        """)) {
-            statement.execute("DROP TABLE pending_submission");
-            for (HomeDimension dimension : List.of(HomeDimension.SALARIA, HomeDimension.NIMBE)) {
-                for (LaneEntryType laneEntryType : List.of(LaneEntryType.PORTAL, LaneEntryType.CURRENT,
-                        LaneEntryType.CONVOY)) {
-                    insertClosedLane.setString(1, dimension.name());
-                    insertClosedLane.setString(2, laneEntryType.name());
-                    insertClosedLane.executeUpdate();
-                }
-            }
-        }
-    }
-
     private void admitAndLeave(Facts facts, String existenceNumber, HomeDimension dimension, int massKg,
             Species species) {
         facts.addFact(new ArrivalFact(existenceNumber, dimension, massKg, species));
         facts.addFact(new DepartureFact(existenceNumber));
     }
 
-    private Lanes lanes(Lane... servedLanes) {
-        return new Lanes(List.of(servedLanes));
-    }
-
-    private Lane portal(int quota, String fee) {
-        return new Lane(LaneEntryType.PORTAL, new EntryRules(quota, new BigDecimal(fee)));
-    }
-
-    private Lane current(int quota, String fee) {
-        return new Lane(LaneEntryType.CURRENT, new EntryRules(quota, new BigDecimal(fee)));
-    }
-
-    private Lane convoy(int quota, String fee) {
-        return new Lane(LaneEntryType.CONVOY, new EntryRules(quota, new BigDecimal(fee)));
-    }
-
     private List<Integer> nights(Consulate consulate) {
         return consulate.getNightLogs().stream().map(NightLog::getNight).toList();
-    }
-
-    /**
-     * Describes the whole aggregate. Ordered collections keep their order,
-     * unordered ones (files, lanes) are sorted and ignored facts are skipped.
-     */
-    private List<String> describe(Consulate consulate) {
-        List<String> description = new ArrayList<>();
-        description.add("status " + consulate.getStatus());
-        consulate.getNightLogs()
-                .forEach(nightLog -> description.add("night " + nightLog.getNight() + " "
-                        + nightLog.getFacts().stream().filter(Objects::nonNull).map(this::describe).toList()));
-        description.addAll(consulate.getPassageFiles().stream().map(this::describe).sorted().toList());
-        description.addAll(describe("effective", consulate.getEffectiveRules()));
-        description.add("pending dimensions " + consulate.getPendingRules().keySet().stream().sorted().toList());
-        description.addAll(describe("pending", consulate.getPendingRules()));
-        description.add("last hearing " + consulate.findLastHearingReport().map(Object::toString).orElse("none"));
-        return description;
-    }
-
-    private String describe(Fact fact) {
-        if (fact instanceof ArrivalFact arrival) {
-            return "admitted " + arrival.getExistenceNumber() + " " + arrival.getHomeDimension() + " "
-                    + arrival.getMassKg() + " " + arrival.getSpecies();
-        }
-        if (fact instanceof DepartureFact departure) {
-            return "left " + departure.getExistenceNumber();
-        }
-        return "ignored fact";
-    }
-
-    private String describe(PassageFile file) {
-        return "file " + file.getExistenceNumber() + " " + file.getVisit() + " " + file.getDimension() + " "
-                + file.getMassKg() + " " + file.getSpecies() + " " + file.getOpenedAtHearing() + " "
-                + file.getStatus() + " " + file.getBoardedAtHearing() + " " + file.getFeePaid();
-    }
-
-    private List<String> describe(String kind, Map<HomeDimension, Lanes> rules) {
-        return rules.entrySet()
-                .stream()
-                .flatMap(entry -> entry.getValue()
-                        .values()
-                        .stream()
-                        .map(lane -> kind + " " + entry.getKey() + " " + lane.getLaneEntryType() + " "
-                                + lane.getLaneStatus() + " " + lane.getEntryRules().getEntryQuota() + " "
-                                + lane.getEntryRules().getCrossingFee() + " " + lane.getWaitingTravellers() + " "
-                                + lane.getDepartureThreshold()))
-                .sorted()
-                .toList();
     }
 
     private Path databasePath() {
