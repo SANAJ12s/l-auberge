@@ -534,8 +534,8 @@ function showDimensions() {
       addBookText(x + 14, top + 14, dimension.dimension, 17, TITLE_GOLD, FONT.rpgTitle)
       addTextBox(x, top + 36, LANES.map((name) => `${name} ${laneOf(dimension, name)?.status ?? '-'}`))
       const waiting = dimension.lanes.reduce((n, l) => n + l.waitingTravellers, 0)
-      const threshold = laneOf(dimension, 'CONVOY')?.departureThreshold // travellers a convoy needs before it leaves
-      addTextBox(x, top + 120, [`Waiting ${waiting}`, `Convoy min ${threshold ?? '-'}`])
+      const threshold = laneOf(dimension, 'CONVOY')?.departureThreshold // travellers a convoy needs before it leaves; 0 while the lane has no rules
+      addTextBox(x, top + 120, [`Waiting ${waiting}`, `Convoy min ${threshold > 0 ? threshold : '-'}`])
     },
     (x, top, dimension) => {
       addBookText(x + 14, top + 14, 'Rules', 17, TITLE_GOLD, FONT.rpgTitle)

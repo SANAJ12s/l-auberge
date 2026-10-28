@@ -16,7 +16,7 @@ import HeartbeatPanel from './components/HeartbeatPanel.vue'
 import InnGame from './components/InnGame.vue'
 import ConsulateScreen from './components/ConsulateScreen.vue'
 import NightTransition from './components/NightTransition.vue'
-import nightBg from '../assets/night bg1.png'
+import nightBg from '../assets/night_bg.gif'
 
 const { statuses, isLoading: isCheckingHeartbeat, check: checkHeartbeat } = useHeartbeat()
 const { currentNight, error: innStateError, refresh: refreshInnState } = useInnState()
@@ -150,16 +150,19 @@ onMounted(checkHeartbeat)
   </Transition>
 
   <section v-if="screen === 'landing'" class="landing">
-    <img :src="nightBg" alt="The inn at night" class="landing-bg" />
-    <button class="hotspot inn-hotspot" aria-label="Enter the inn" @click="enterInn">
-      <span class="sparkle sparkle-1"></span>
-      <span class="sparkle sparkle-2"></span>
-      <span class="sparkle sparkle-3"></span>
-    </button>
-    <button class="hotspot consulate-hotspot" aria-label="Enter the consulate" @click="screen = 'consulate'">
-      <span class="sparkle sparkle-1"></span>
-      <span class="sparkle sparkle-2"></span>
-    </button>
+    <!-- The stage covers the screen like the picture does, so the hotspots stay on their buildings at any window shape. -->
+    <div class="landing-stage">
+      <img :src="nightBg" alt="Floating islands at night" class="landing-bg" />
+      <button class="hotspot inn-hotspot" aria-label="Enter the inn" @click="enterInn">
+        <span class="sparkle sparkle-1"></span>
+        <span class="sparkle sparkle-2"></span>
+        <span class="sparkle sparkle-3"></span>
+      </button>
+      <button class="hotspot consulate-hotspot" aria-label="Enter the consulate" @click="screen = 'consulate'">
+        <span class="sparkle sparkle-1"></span>
+        <span class="sparkle sparkle-2"></span>
+      </button>
+    </div>
     <p class="landing-prompt">Press Inn to Enter</p>
   </section>
 
@@ -211,6 +214,7 @@ onMounted(checkHeartbeat)
         :is-hiring="isHiring"
         :hire-error="hireError"
         @staff="refreshStaff"
+        @leave="screen = 'landing'"
         @hire="hireEmployee"
         @stays="refreshPresent"
         @look-up="lookUp"
@@ -257,11 +261,18 @@ onMounted(checkHeartbeat)
   height: 100vh;
   overflow: hidden;
 }
+.landing-stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  transform: translate(-50%, -50%);
+}
 .landing-bg {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
   image-rendering: pixelated;
   image-rendering: -moz-crisp-edges;
   image-rendering: crisp-edges;
@@ -295,18 +306,18 @@ onMounted(checkHeartbeat)
   cursor: pointer;
   outline: none;
 }
+/* Percentages of the 960 x 540 picture: the house in the middle, the columned building to its right. */
 .inn-hotspot {
-  left: 42%;
-  top: 35%;
-  width: 16%;
-  height: 33%;
-}
-/* The floating city on the left of the landing picture. */
-.consulate-hotspot {
-  left: 2%;
-  top: 45%;
-  width: 14%;
+  left: 45.3%;
+  top: 37%;
+  width: 9.4%;
   height: 28%;
+}
+.consulate-hotspot {
+  left: 59.4%;
+  top: 25.6%;
+  width: 12.7%;
+  height: 31%;
 }
 .sparkle {
   position: absolute;

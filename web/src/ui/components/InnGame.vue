@@ -115,6 +115,7 @@ const emit = defineEmits([
   'stays',
   'staff',
   'hire',
+  'leave',
 ])
 
 const container = ref(null)
@@ -165,11 +166,12 @@ const NEXT_NIGHT_LABEL_COLOR = WOOD_FRAME_DARK
 const PRESSED_LABEL_NUDGE = 3
 const NIGHT_BANNER_SIZE = [144, 48] // 3x pack banner
 
-function makeNextNightButton(label) {
+// A pack sign button whose bottom-right corner sits at `corner`.
+function makeSignButton(label, corner) {
   const [w, h] = NEXT_NIGHT_SIZE
   const btn = k.add([
     k.sprite('nextNightNormal'),
-    k.pos(k.width() - NEXT_NIGHT_MARGIN, k.height() - NEXT_NIGHT_MARGIN),
+    k.pos(...corner),
     k.anchor('botright'),
     k.area(),
     k.z(5),
@@ -1043,32 +1045,94 @@ function showRoomForm(formId) {
   addBookButton(...ROOM_BUTTON_POS, ROOM_FORMS[formId].button, () => sendRoomForm(formId), () => props.isRoomSubmitting)
 }
 
-// Last night's summary, shown when the book opens: who was served what (left pages) and who left and
-// why (right pages), two boxes per page, with the arrows to turn when there are more.
-const SUMMARY_PER_PAGE = 2
-const SUMMARY_BOX_STEP = 64
+// Last night's summary, shown when the book opens. Its pages flow over the book, two to a spread: who was served what,
+// who left and why, the shift (who staffs first, the kitchen plan, who rested or is exhausted), each housekeeping post
+// and each food reserve with its cooks and freshness keeper. Boxes fill a page up to its room, then go on the next one.
+const EMPTY_SHIFT = { staffingPolicy: null, freshnessPolicy: null, housekeeping: [], reserves: [], resting: [], exhausted: [] }
+const SUMMARY_ROOM = [150, 170] // height under a page's heading; the left page is shorter, the book's curl cuts its foot
+const SUMMARY_BOX_GAP = 6
 const SUMMARY_SERVING_LINES = (s) => [`#${s.existenceNumber.slice(0, BOX_CHARS - 1)}`, `${s.foodType} ${s.received}/${s.required}`]
 const SUMMARY_DEPARTURE_LINES = (d) => [`#${d.existenceNumber.slice(0, BOX_CHARS - 1)}`, d.cause]
+const titleCase = (word) => word.charAt(0) + word.slice(1).toLowerCase()
+const indented = (text) => wrapLines(String(text), BOX_CHARS - 1).map((line) => ` ${line}`) // a leading space = sub-line
+const namesOrNone = (names) => indented(names.length ? names.join(', ') : 'None')
+
+const housekeepingLines = (h) => [
+  ...wrapLines(`Rooms ${h.roomNumbers.join(', ')}`),
+  `${h.occupants} guest${h.occupants === 1 ? '' : 's'}`,
+  ...wrapLines(h.staffName ? `Cleaned by ${h.staffName}` : 'Nobody cleaned'),
+  ...wrapLines(`Needs ${h.staffSpeciesRequired.map(titleCase).join(' or ')}`),
+]
+const reserveLines = (r) => [
+  r.foodType,
+  `Need ${r.demand}, cap ${r.capacity}`,
+  `Stock ${r.stockAtServiceTime}`,
+  ...wrapLines(`Cooks: ${r.cooks.length ? r.cooks.join(', ') : 'none'}`),
+  ...wrapLines(`Fresh: ${r.freshnessKeeper ?? 'none'}`),
+]
+
+function summarySections({ servings, departures, shift }) {
+  const none = [['None']]
+  const orNone = (boxes) => (boxes.length ? boxes : none)
+  return [
+    { title: 'Servings', boxes: orNone(servings.map(SUMMARY_SERVING_LINES)) },
+    { title: 'Departures', boxes: orNone(departures.map(SUMMARY_DEPARTURE_LINES)) },
+    {
+      title: 'Shift',
+      boxes: [
+        ['Staff first', ...indented(POLICY_NAMES[shift.staffingPolicy] ?? 'None')],
+        ['Kitchen plan', ...indented(FRESHNESS_NAMES[shift.freshnessPolicy] ?? 'None')],
+        ['Resting', ...namesOrNone(shift.resting)],
+        ['Exhausted', ...namesOrNone(shift.exhausted)],
+      ],
+    },
+    { title: 'Housekeeping', boxes: orNone(shift.housekeeping.map(housekeepingLines)) },
+    { title: 'Reserves', boxes: orNone(shift.reserves.map(reserveLines)) },
+  ]
+}
+
+// Pages of boxes, each section starting on a fresh page and titled "Name n/N" when it takes several.
+function summaryPages(summary) {
+  const pages = []
+  summarySections(summary).forEach(({ title, boxes }) => {
+    const first = pages.length
+    let page = null
+    let used = 0
+    boxes.forEach((lines) => {
+      const height = textBoxHeight(lines) + SUMMARY_BOX_GAP
+      if (!page || (used > 0 && used + height > SUMMARY_ROOM[(pages.length - 1) % 2])) {
+        page = { title, boxes: [] }
+        pages.push(page)
+        used = 0
+      }
+      page.boxes.push(lines)
+      used += height
+    })
+    const count = pages.length - first
+    if (count > 1) pages.slice(first).forEach((p, i) => (p.title = `${title} ${i + 1}/${count}`))
+  })
+  return pages
+}
 
 function showLastNight() {
   if (props.isLastNightLoading) return addPageNote('Loading...')
   if (props.lastNightError) return addPageNote(props.lastNightError)
   if (!props.lastNight) return addPageNote('No night yet.')
 
-  const { servings, departures } = props.lastNight
-  const spreads = Math.max(1, Math.ceil(Math.max(servings.length, departures.length) / SUMMARY_PER_PAGE))
+  const pages = summaryPages({ ...props.lastNight, shift: props.lastNight.shift ?? EMPTY_SHIFT })
+  const spreads = Math.ceil(pages.length / 2)
   recordSpread = Math.min(recordSpread, spreads - 1)
-  ;[
-    ['Servings', servings, SUMMARY_SERVING_LINES],
-    ['Departures', departures, SUMMARY_DEPARTURE_LINES],
-  ].forEach(([heading, entries, linesOf], side) => {
+  ;[0, 1].forEach((side) => {
+    const page = pages[recordSpread * 2 + side]
+    if (!page) return
     const x = PANTRY_CONTENT_X[side]
     const top = PANTRY_PAGE_TOP[side]
-    addBookText(x + 14, top + 14, heading, 17, TITLE_GOLD, FONT.rpgTitle)
-    const first = recordSpread * SUMMARY_PER_PAGE
-    const shown = entries.slice(first, first + SUMMARY_PER_PAGE)
-    if (!entries.length) addTextBox(x, top + 36, ['None'])
-    shown.forEach((entry, i) => addTextBox(x, top + 36 + i * SUMMARY_BOX_STEP, linesOf(entry)))
+    addBookText(x + 14, top + 14, page.title, 17, TITLE_GOLD, FONT.rpgTitle)
+    let boxTop = top + 36
+    page.boxes.forEach((lines) => {
+      addTextBox(x, boxTop, lines)
+      boxTop += textBoxHeight(lines) + SUMMARY_BOX_GAP
+    })
   })
   addSpreadArrows(recordSpread, spreads, (delta) => {
     recordSpread += delta
@@ -1664,8 +1728,8 @@ function makeScroll() {
 }
 
 // Clipboard: sits beside the scroll and grows to the centre of the canvas when clicked, like the scroll. It is where
-// the staff is run: "Staff" lists the employees, "Hire" takes one on, "Shifts" shows who worked where last night and
-// picks which post the next night staffs first. A row of sign buttons across the top of the paper switches views;
+// the staff is run: "Staff" lists the employees, "Hire" takes one on, "Policy" picks which post the next night
+// staffs first (last night's shift is on the book's first page). A row of sign buttons across the top of the paper switches views;
 // a square X on the frame's top bar closes it.
 // The picture is 256 x 320 with transparent margins: CLIP_VISIBLE is its opaque part, CLIP_PAPER the writable paper.
 const CLIP_IMAGE_SIZE = [256, 320]
@@ -1689,7 +1753,7 @@ const CLIP_PER_PAGE = 2
 const CLIP_VIEWS = [
   { id: 'staff', label: 'Staff' },
   { id: 'hire', label: 'Hire' },
-  { id: 'shifts', label: 'Shifts' },
+  { id: 'policy', label: 'Policy' },
 ]
 const STAFF_SPECIES = ['QUIDAM', 'PYROPHORE', 'PLANTAGENET', 'ONDIN', 'MENHIR']
 const STAFFING_POLICIES = ['HOUSEKEEPING_FIRST', 'KITCHEN_FIRST']
@@ -1826,7 +1890,6 @@ function selectClipView(id) {
   clipSpread = 0
   clipView = id
   if (id === 'staff') emit('staff') // ask the app to refresh the employees
-  if (id === 'shifts') emit('last-night') // the shift comes with last night's summary
   if (id === 'hire') hireMessage = null
   refreshClipTabs()
   rebuildClip()
@@ -1939,66 +2002,8 @@ function showHireView(paper) {
   addBookButton(paper.centreX, paper.bottom - 30, 'Hire', sendHire, () => props.isHiring)
 }
 
-// Shifts: who the night's employees worked for. The stepper at the top picks what the next night staffs first
-// (Next Night sends it); the cards below are last night's shift: its policies, each housekeeping post, each food
-// reserve with its cooks and freshness keeper, and who rested or was exhausted.
-const SHIFT_CARDS_TOP = 56 // from the top of the content, under the stepper
-const SHIFT_MAX_LINES = 6
-
-const titleCase = (word) => word.charAt(0) + word.slice(1).toLowerCase()
-const fitLines = (lines) => lines.flatMap((line) => wrapLines(line, CLIP_BOX_CHARS)).slice(0, SHIFT_MAX_LINES)
-
-function shiftCards(night, shift) {
-  const cards = [
-    [
-      `Night ${night}`,
-      shift.staffingPolicy ? `${POLICY_NAMES[shift.staffingPolicy]} first` : 'No policy',
-      FRESHNESS_NAMES[shift.freshnessPolicy] ?? 'No kitchen plan',
-    ],
-  ]
-  shift.housekeeping.forEach((h) =>
-    cards.push(
-      fitLines([
-        `Rooms ${h.roomNumbers.join(', ')}`,
-        `${h.occupants} guest${h.occupants === 1 ? '' : 's'}`,
-        h.staffName ? `Cleaned: ${h.staffName}` : 'Nobody cleaned',
-        `Needs ${h.staffSpeciesRequired.map(titleCase).join(' or ')}`,
-      ]),
-    ),
-  )
-  shift.reserves.forEach((r) =>
-    cards.push(
-      fitLines([
-        r.foodType,
-        `Demand ${r.demand}, cap ${r.capacity}`,
-        `Stock ${r.stockAtServiceTime}`,
-        r.cooks.length ? `Cooks: ${r.cooks.join(', ')}` : 'No cook',
-        r.freshnessKeeper ? `Fresh: ${r.freshnessKeeper}` : 'No keeper',
-      ]),
-    ),
-  )
-  if (shift.resting.length) cards.push(fitLines(['Resting', shift.resting.join(', ')]))
-  if (shift.exhausted.length) cards.push(fitLines(['Exhausted', shift.exhausted.join(', ')]))
-  return cards
-}
-
-// Greedy pages of cards that fit the room between the stepper and the arrows.
-function shiftPages(cards, room) {
-  const pages = [[]]
-  let used = 0
-  cards.forEach((lines) => {
-    const height = textBoxHeight(lines) + 10
-    if (used > 0 && used + height > room) {
-      pages.push([])
-      used = 0
-    }
-    pages[pages.length - 1].push(lines)
-    used += height
-  })
-  return pages
-}
-
-function showShiftsView(paper) {
+// Policy: what the next night staffs first, housekeeping or the kitchen. Next Night sends it to the inn.
+function showPolicyView(paper) {
   const x = paper.left + 9
   const width = paper.right - paper.left - 18
   const top = paper.top + CLIP_CONTENT_TOP
@@ -2016,24 +2021,10 @@ function showShiftsView(paper) {
     k.z(13),
   ])
   addPageArrow(paper.right - 22, top + 28, 'Right', () => stepPolicy(1))
-
-  const cardsTop = top + SHIFT_CARDS_TOP
-  if (props.isLastNightLoading) return addClipNote(paper, 'Loading...', cardsTop)
-  if (props.lastNightError) return addClipNote(paper, props.lastNightError, cardsTop)
-  if (!props.lastNight?.shift) return addClipNote(paper, 'No shift yet. Run a night first.', cardsTop)
-
-  const room = paper.bottom - CLIP_ARROW_FOOT - 18 - cardsTop
-  const pages = shiftPages(shiftCards(props.lastNight.night, props.lastNight.shift), room)
-  clipSpread = Math.min(clipSpread, pages.length - 1)
-  let y = cardsTop
-  pages[clipSpread].forEach((lines) => {
-    addTextBox(x, y, lines, null, width)
-    y += textBoxHeight(lines) + 10
-  })
-  addClipArrows(paper, clipSpread, pages.length)
+  addTextBox(x, top + 72, wrapLines("Whoever is first gets the pick of the staff. Last night's shift is on the book's first page.", CLIP_BOX_CHARS), null, width)
 }
 
-const CLIP_VIEW_DRAW = { staff: showStaffView, hire: showHireView, shifts: showShiftsView }
+const CLIP_VIEW_DRAW = { staff: showStaffView, hire: showHireView, policy: showPolicyView }
 
 function showClipView() {
   clipPageObjs.splice(0).forEach((obj) => obj.destroy())
@@ -2071,7 +2062,6 @@ function openClipboard() {
     const close = clipPoint(...CLIP_CLOSE_AT, clipOpenCentre(), CLIP_OPEN_SCALE)
     addClipClose(close.x, close.y)
     emit('staff')
-    emit('last-night')
     showClipView()
   })
 }
@@ -2163,7 +2153,10 @@ function buildScene() {
   makeBook()
   makeScroll()
   makeClipboard()
-  nextNightBtn = makeNextNightButton('Next Night')
+  nextNightBtn = makeSignButton('Next Night', [width - NEXT_NIGHT_MARGIN, height - NEXT_NIGHT_MARGIN])
+  // Leave sits left of the night banner, like the consulate's.
+  const leaveBtn = makeSignButton('Leave', [width - NEXT_NIGHT_MARGIN - bannerW - NEXT_NIGHT_MARGIN, NEXT_NIGHT_MARGIN + bannerH])
+  leaveBtn.onClick(() => emit('leave'))
 
   nextNightBtn.onClick(() => {
     if (nextNightBtn.disabled) return
@@ -2262,7 +2255,6 @@ function refreshClipView(viewId) {
   if (clipState === 'open' && clipView === viewId) showClipView()
 }
 watch(() => [props.staff, props.isStaffLoading, props.staffError], () => refreshClipView('staff'))
-watch(() => [props.lastNight, props.isLastNightLoading, props.lastNightError], () => refreshClipView('shifts'))
 watch(
   () => props.isHiring,
   (isHiring) => {
