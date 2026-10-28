@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS travellers (
+    existence_number TEXT PRIMARY KEY,
+    traveller_name TEXT NOT NULL,
+    species TEXT NOT NULL,
+    mass_kg INTEGER NOT NULL,
+    home_dimension TEXT NOT NULL,
+    departure_cause TEXT
+);
+
+CREATE TABLE IF NOT EXISTS stays (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    traveller_existence_number TEXT NOT NULL,
+    status TEXT NOT NULL,
+    reserved_at_night INTEGER NOT NULL,
+    room_package TEXT NOT NULL,
+    stay_duration INTEGER NOT NULL,
+    room_number INTEGER,
+    first_night INTEGER,
+    last_night INTEGER,
+    refusal_reason TEXT,
+    total_billed_amount REAL NOT NULL,
+    FOREIGN KEY (traveller_existence_number) REFERENCES travellers (existence_number)
+);

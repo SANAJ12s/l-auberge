@@ -125,6 +125,10 @@ public class Inn {
         return pantry.getSubscriptions();
     }
 
+    public Dormitory getDormitory() {
+        return dormitory;
+    }
+
     public Rooms getRooms() {
         return dormitory.getRooms();
     }

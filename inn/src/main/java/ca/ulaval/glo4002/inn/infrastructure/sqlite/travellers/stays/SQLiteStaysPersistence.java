@@ -1,7 +1,5 @@
 package ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers.stays;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
@@ -12,162 +10,58 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.RefusalReason;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stays;
-import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteConnectionFactory;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
 
 public class SQLiteStaysPersistence {
 
-    private static final String SAVE_STAY_SQL = """
-            INSERT INTO stay (
-                traveller_existence_number,
-                status,
-                reserved_at_night,
-                room_package,
-                stay_duration,
-                room_number,
-                first_night,
-                last_night,
-                refusal_reason,
-                total_billed_amount
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """;
-
-    private static final String SELECT_STAY_SQL = """
-            SELECT
-                status,
-                reserved_at_night,
-                room_package,
-                stay_duration,
-                room_number,
-                first_night,
-                last_night,
-                refusal_reason,
-                total_billed_amount
-            FROM stay
+    private static final String SELECT_STAYS_SQL = """
+            SELECT status, reserved_at_night, room_package, stay_duration, room_number, first_night, last_night,
+                   refusal_reason, total_billed_amount
+            FROM stays
             WHERE traveller_existence_number = ?
             ORDER BY id
             """;
-
-    private static final String DELETE_STAYS_SQL = """
-                    DELETE FROM stay
-                    WHERE traveller_existence_number = ?
+    private static final String DELETE_STAYS_SQL = "DELETE FROM stays";
+    private static final String INSERT_STAY_SQL = """
+            INSERT INTO stays (traveller_existence_number, status, reserved_at_night, room_package, stay_duration,
+                               room_number, first_night, last_night, refusal_reason, total_billed_amount)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
 
-    private final SQLiteConnectionFactory connectionFactory;
+    private final SQLiteDatabase database;
 
-    public SQLiteStaysPersistence(SQLiteConnectionFactory connectionFactory) {
-        this.connectionFactory = connectionFactory;
+    public SQLiteStaysPersistence(SQLiteDatabase database) {
+        this.database = database;
     }
 
-    public void save(Stays stays, String travellerExistanceNumber) {
-        saveStays(stays, travellerExistanceNumber);
-    }
-
-    private void saveStays(Stays stays, String travellerExistanceNumber) {
-        try (Connection connection = connectionFactory.openConnection()) {
-            deleteStays(connection, travellerExistanceNumber);
-
-            for (Stay stay : stays) {
-                saveStay(connection, stay, travellerExistanceNumber);
-            }
-
-        } catch (SQLException exception) {
-            throw new IllegalStateException(
-                    "Unable to save stays in SQLite database",
-                    exception);
-        }
-    }
-
-    private void deleteStays(Connection connection, String travellerExistanceNumber) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(DELETE_STAYS_SQL)) {
-
-            statement.setString(1, travellerExistanceNumber);
-            statement.executeUpdate();
-        }
-    }
-
-    private void saveStay(Connection connection, Stay stay, String travellerExistanceNumber) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(SAVE_STAY_SQL)) {
-            statement.setString(1, travellerExistanceNumber);
-            statement.setString(2, stay.getStatus().toString());
-            statement.setInt(3, stay.getReservedAtNight());
-            statement.setString(4, stay.getRoomPackage().toString());
-            statement.setInt(5, stay.getStayDuration());
-
-            if (stay.getRoomNumber() != null) {
-                statement.setInt(6, stay.getRoomNumber().roomNumber());
-            } else {
-                statement.setNull(6, java.sql.Types.INTEGER);
-            }
-
-            if (stay.getFirstNight() != null) {
-                statement.setInt(7, stay.getFirstNight());
-            } else {
-                statement.setNull(7, java.sql.Types.INTEGER);
-            }
-
-            if (stay.getLastNight() != null) {
-                statement.setInt(8, stay.getLastNight());
-            } else {
-                statement.setNull(8, java.sql.Types.INTEGER);
-            }
-
-            if (stay.getRefusalReason() != null) {
-                statement.setString(9, stay.getRefusalReason().toString());
-            } else {
-                statement.setNull(9, java.sql.Types.VARCHAR);
-            }
-
-            statement.setFloat(10, stay.getTotalBilledAmount().getAmount());
-
-            statement.executeUpdate();
-        }
-    }
-
-    public Stays load(String travellerExistanceNumber) {
-        return loadStays(travellerExistanceNumber);
-    }
-
-    private Stays loadStays(String travellerExistanceNumber) {
+    public Stays load(String existenceNumber) {
         Stays stays = new Stays();
-
-        try (Connection connection = connectionFactory.openConnection();
-                PreparedStatement statement = connection.prepareStatement(SELECT_STAY_SQL)) {
-
-            statement.setString(1, travellerExistanceNumber);
-
-            try (ResultSet resultSet = statement.executeQuery()) {
-                while (resultSet.next()) {
-                    Status status = Status.valueOf(resultSet.getString("status"));
-                    int reservedAtNight = resultSet.getInt("reserved_at_night");
-                    RoomPackage roomPackage = RoomPackage.valueOf(resultSet.getString("room_package"));
-                    int stayDuration = resultSet.getInt("stay_duration");
-                    String refusalReasonValue = resultSet.getString("refusal_reason");
-                    RefusalReason refusalReason = refusalReasonValue == null
-                            ? null
-                            : RefusalReason.valueOf(refusalReasonValue);
-                    RoomNumber roomNumber = new RoomNumber(resultSet.getInt("room_number"));
-                    Piece totalBilledAmount = new Piece(resultSet.getFloat("total_billed_amount"));
-
-                    Stay stay = new Stay(
-                            status,
-                            reservedAtNight,
-                            roomPackage,
-                            stayDuration,
-                            roomNumber,
-                            refusalReason);
-                    stay.setTotalBilledAmount(totalBilledAmount);
-
-                    stays.addStay(stay);
-                }
-            }
-
-        } catch (SQLException exception) {
-            throw new IllegalStateException(
-                    "Unable to load stays from SQLite database",
-                    exception);
-        }
-
+        database.query(SELECT_STAYS_SQL, this::readStay, existenceNumber).forEach(stays::addStay);
         return stays;
+    }
+
+    public void deleteAll() {
+        database.update(DELETE_STAYS_SQL);
+    }
+
+    public void save(String existenceNumber, Stays stays) {
+        for (Stay stay : stays) {
+            database.update(INSERT_STAY_SQL, existenceNumber, stay.getStatus(), stay.getReservedAtNight(),
+                    stay.getRoomPackage(), stay.getStayDuration(), roomNumberOf(stay), stay.getFirstNight(),
+                    stay.getLastNight(), stay.getRefusalReason(), stay.getTotalBilledAmount().getAmount());
+        }
+    }
+
+    private Stay readStay(ResultSet resultSet) throws SQLException {
+        Stay stay = new Stay(Status.valueOf(resultSet.getString("status")), resultSet.getInt("reserved_at_night"),
+                RoomPackage.valueOf(resultSet.getString("room_package")), resultSet.getInt("stay_duration"),
+                new RoomNumber(resultSet.getInt("room_number")),
+                SQLiteDatabase.nullableEnum(resultSet, "refusal_reason", RefusalReason.class));
+        stay.setTotalBilledAmount(new Piece(resultSet.getFloat("total_billed_amount")));
+        return stay;
+    }
+
+    private Integer roomNumberOf(Stay stay) {
+        return stay.getRoomNumber() == null ? null : stay.getRoomNumber().roomNumber();
     }
 }

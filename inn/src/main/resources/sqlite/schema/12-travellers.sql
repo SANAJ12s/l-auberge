@@ -1,4 +1,0 @@
-CREATE TABLE IF NOT EXISTS travellers
-(
-    id INTEGER PRIMARY KEY
-)
