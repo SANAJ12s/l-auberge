@@ -22,6 +22,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.*;
+import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
 import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
 
@@ -66,7 +67,8 @@ class InnServiceTest {
 
     private static final Departures ANY_DEPARTURES = new Departures();
     private static final Servings ANY_SERVINGS = new Servings();
-    private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, ANY_SERVINGS, ANY_DEPARTURES);
+    private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, ANY_SERVINGS, ANY_DEPARTURES, null);
+    private static final StaffingPolicy A_POLICY = StaffingPolicy.KITCHEN_FIRST;
     private static final NightLog A_NIGHT_LOG = new NightLog(A_NIGHT, new Facts());
 
     @Mock
@@ -85,23 +87,23 @@ class InnServiceTest {
 
     @Test
     void whenExecuteNight_thenDelegatesToInn() {
-        service.executeNight();
+        service.executeNight(A_POLICY);
 
-        verify(inn).executeNight();
+        verify(inn).executeNight(A_POLICY);
     }
 
     @Test
     void whenExecuteNight_thenReturnsCurrentNight() {
-        when(inn.executeNight()).thenReturn(A_NIGHT);
+        when(inn.executeNight(A_POLICY)).thenReturn(A_NIGHT);
 
-        int currentNight = service.executeNight();
+        int currentNight = service.executeNight(A_POLICY);
 
         assertEquals(A_NIGHT, currentNight);
     }
 
     @Test
     void whenExecuteNight_thenSavesInn() {
-        service.executeNight();
+        service.executeNight(A_POLICY);
 
         verify(repository).save(inn);
     }
@@ -110,17 +112,17 @@ class InnServiceTest {
     void whenExecuteNight_thenTransmitsLastNightLogThroughGateway() {
         when(inn.getLastNightLog()).thenReturn(A_NIGHT_LOG);
 
-        service.executeNight();
+        service.executeNight(A_POLICY);
 
         verify(consulateGateway).transmitNightLog(A_NIGHT_LOG);
     }
 
     @Test
     void whenExecuteNight_thenTransmitsNightLogAfterNightIsExecuted() {
-        service.executeNight();
+        service.executeNight(A_POLICY);
 
         InOrder inOrder = inOrder(inn, consulateGateway);
-        inOrder.verify(inn).executeNight();
+        inOrder.verify(inn).executeNight(A_POLICY);
         inOrder.verify(consulateGateway).transmitNightLog(any());
     }
 

@@ -184,7 +184,7 @@ class SQLiteConsulateReader {
                             resultSet.getInt("waiting_travellers"),
                             getNullableInteger(resultSet, "departure_threshold"));
                     rules.computeIfAbsent(HomeDimension.valueOf(resultSet.getString(DIMENSION)),
-                            dimension -> new Lanes())
+                            dimension -> new Lanes(List.of()))
                             .put(laneEntryType, lane);
                 }
             }

@@ -10,6 +10,7 @@ import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.travellers.OccupantRes
 public class RoomsResponse {
 
     public int roomNumber;
+    public Boolean cleanedLastNight;
     public String atmosphere;
     public String gravity;
     public String temperature;
@@ -20,6 +21,7 @@ public class RoomsResponse {
     @JsonCreator
     public RoomsResponse(
             @JsonProperty(value = "roomNumber", required = true) int roomNumber,
+            @JsonProperty(value = "cleanedLastNight") Boolean cleanedLastNight,
             @JsonProperty(value = "atmosphere", required = true) String atmosphere,
             @JsonProperty(value = "gravity", required = true) String gravity,
             @JsonProperty(value = "temperature", required = true) String temperature,
@@ -27,6 +29,7 @@ public class RoomsResponse {
             @JsonProperty(value = "freePlaces", required = true) int freePlaces,
             @JsonProperty(value = "occupants", required = true) List<OccupantResponse> occupants) {
         this.roomNumber = roomNumber;
+        this.cleanedLastNight = cleanedLastNight;
         this.atmosphere = atmosphere;
         this.gravity = gravity;
         this.temperature = temperature;

@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.consulate.interfaces.rest.mappers;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -15,7 +16,6 @@ import ca.ulaval.glo4002.consulate.interfaces.rest.dto.request.LaneItemRequest;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 class EntryRulesMapperTest {
 
@@ -29,17 +29,13 @@ class EntryRulesMapperTest {
         Lanes lanes = mapper.toDomain(CONVOY_ONLY_REQUEST);
 
         Lane convoy = lanes.get(LaneEntryType.CONVOY);
-        Lane portal = lanes.get(LaneEntryType.PORTAL);
         assertAll(
+                () -> assertEquals(Set.of(LaneEntryType.CONVOY), lanes.keySet()),
                 () -> assertEquals(LaneStatus.SERVED, convoy.getLaneStatus()),
                 () -> assertEquals(5, convoy.getEntryRules().getEntryQuota()),
                 () -> assertEquals(new BigDecimal("80.00"), convoy.getEntryRules().getCrossingFee()),
                 () -> assertEquals(3, convoy.getDepartureThreshold()),
-                () -> assertEquals(0, convoy.getWaitingTravellers()),
-                () -> assertEquals(LaneStatus.CLOSED, portal.getLaneStatus()),
-                () -> assertNull(portal.getEntryRules().getCrossingFee()),
-                () -> assertEquals(LaneStatus.CLOSED, lanes.get(LaneEntryType.CURRENT).getLaneStatus()),
-                () -> assertEquals(0, portal.getWaitingTravellers()));
+                () -> assertEquals(0, convoy.getWaitingTravellers()));
     }
 
     @Test

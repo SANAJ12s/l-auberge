@@ -93,6 +93,9 @@ class SQLiteConsulateRepositoryTest {
         PassageFile heavyFile = restoredConsulate.getCurrentPassageFile(HEAVY_CURRENT_TRAVELLER);
         PassageFile waitingFile = restoredConsulate.getCurrentPassageFile(WAITING_CURRENT_TRAVELLER);
         Lanes pendingSalaria = restoredConsulate.getPendingRules().get(HomeDimension.SALARIA);
+        Lane closedConvoy = restoredConsulate.getEffectiveRules()
+                .get(HomeDimension.BOUCANIA)
+                .get(LaneEntryType.CONVOY);
         assertAll(
                 () -> assertEquals(new BigDecimal("667.20"), heavyFile.getFeePaid()),
                 () -> assertNull(waitingFile.getFeePaid()),
@@ -100,8 +103,9 @@ class SQLiteConsulateRepositoryTest {
                 () -> assertEquals(FileStatus.TO_BOARD, waitingFile.getStatus()),
                 () -> assertEquals(List.of(FIRST_NIGHT, SECOND_NIGHT), nights(restoredConsulate)),
                 () -> assertEquals(List.of(FIRST_NIGHT), restoredConsulate.getLastHearingReport().nightsRead()),
-                () -> assertNull(pendingSalaria.get(LaneEntryType.CONVOY).getDepartureThreshold()),
-                () -> assertNull(pendingSalaria.get(LaneEntryType.CONVOY).getEntryRules().getCrossingFee()),
+                () -> assertNull(closedConvoy.getDepartureThreshold()),
+                () -> assertNull(closedConvoy.getEntryRules().getCrossingFee()),
+                () -> assertFalse(pendingSalaria.containsKey(LaneEntryType.CONVOY)),
                 () -> assertEquals(new BigDecimal("90.00"),
                         pendingSalaria.get(LaneEntryType.PORTAL).getEntryRules().getCrossingFee()));
     }
@@ -212,9 +216,7 @@ class SQLiteConsulateRepositoryTest {
     }
 
     private Lanes lanes(Lane... servedLanes) {
-        Lanes lanes = new Lanes();
-        lanes.updateLaneRules(List.of(servedLanes));
-        return lanes;
+        return new Lanes(List.of(servedLanes));
     }
 
     private Lane portal(int quota, String fee) {

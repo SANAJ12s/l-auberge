@@ -28,7 +28,7 @@ public class Lane {
     }
 
     private Integer calculateDepartureThreshold() {
-        if (laneEntryType.equals(LaneEntryType.CONVOY)) {
+        if (laneEntryType.equals(LaneEntryType.CONVOY) && laneStatus == LaneStatus.SERVED) {
             return entryRules.calculateThreshold();
         } else {
             return null;
@@ -43,10 +43,6 @@ public class Lane {
 
     public Lane copy() {
         return new Lane(laneEntryType, laneStatus, entryRules.copy(), waitingTravellers, departureThreshold);
-    }
-
-    public void addWaitingTraveller() {
-        this.waitingTravellers++;
     }
 
     public LaneEntryType getLaneEntryType() {
@@ -93,7 +89,7 @@ public class Lane {
         setLaneStatus(LaneStatus.CLOSED);
         entryRules.setEntryQuota(null);
         entryRules.setCrossingFee(null);
-        setDepartureThreshold(null);
+        setDepartureThreshold(calculateDepartureThreshold());
     }
 
     public boolean isOpen() {

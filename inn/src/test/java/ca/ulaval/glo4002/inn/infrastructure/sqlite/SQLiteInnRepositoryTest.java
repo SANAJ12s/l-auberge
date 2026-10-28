@@ -11,6 +11,7 @@ import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import ca.ulaval.glo4002.inn.domain.pantry.SubscriptionStatus;
+import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -21,6 +22,7 @@ class SQLiteInnRepositoryTest {
     private static final int INITIAL_CURRENT_NIGHT = 0;
     private static final int NEXT_CURRENT_NIGHT = 1;
     private static final String DATABASE_FILE_NAME = "inn.db";
+    private static final StaffingPolicy A_STAFFING_POLICY = StaffingPolicy.KITCHEN_FIRST;
 
     @TempDir
     private Path temporaryDirectory;
@@ -50,7 +52,7 @@ class SQLiteInnRepositoryTest {
         Path databasePath = databasePath();
         SQLiteInnRepository repository = new SQLiteInnRepository(databasePath);
         Inn inn = repository.getInn();
-        inn.executeNight();
+        inn.executeNight(A_STAFFING_POLICY);
 
         repository.save(inn);
 

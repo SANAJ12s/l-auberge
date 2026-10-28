@@ -1,3 +1,4 @@
+
 package ca.ulaval.glo4002.consulate.interfaces.rest.mappers;
 
 import java.util.List;
@@ -10,7 +11,7 @@ import jakarta.inject.Inject;
 
 public class EntryRulesMapper {
 
-    private LaneMapper laneMapper;
+    private final LaneMapper laneMapper;
 
     @Inject
     public EntryRulesMapper(LaneMapper laneMapper) {
@@ -18,14 +19,11 @@ public class EntryRulesMapper {
     }
 
     public Lanes toDomain(EntryRulesRequest request) {
-        List<Lane> lanesList = request.lanes.stream()
+        List<Lane> lanes = request.lanes.stream()
                 .map(laneMapper::toDomain)
                 .toList();
 
-        Lanes submittedLanes = new Lanes();
-        submittedLanes.updateLaneRules(lanesList);
-
-        return submittedLanes;
+        return new Lanes(lanes);
     }
 
     public List<LaneResponse> toResponse(Lanes lanes) {

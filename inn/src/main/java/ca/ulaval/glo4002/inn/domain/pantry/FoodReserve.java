@@ -5,6 +5,9 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.IntStream;
 
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
+import ca.ulaval.glo4002.inn.domain.staff.Employee;
+
 public class FoodReserve {
 
     private final FoodType foodType;
@@ -13,6 +16,12 @@ public class FoodReserve {
     private int stockedQuantity;
     private int totalDiscarded;
     private int totalOverflowed;
+    private int cookingCapacity;
+    private int totalCookingCapacity;
+    private int demand;
+    private int stockAtServiceTime;
+    private List<String> cooks = new ArrayList<>();
+    private String freshnessKeeper;
 
     public FoodReserve(
             FoodType foodType,
@@ -48,6 +57,9 @@ public class FoodReserve {
     }
 
     public void discardExpired(int night) {
+        if (isKeptFresh()) {
+            return;
+        }
         for (Shipment shipment : shipments) {
             if (shipment.isExpiredAt(night, foodType)) {
                 int remainingQuantity = shipment.getQuantity();
@@ -92,7 +104,15 @@ public class FoodReserve {
                 .sorted(Comparator.comparingInt(index -> shipments.get(index).getStockedAtNight()))
                 .toList();
 
-        int remainingNeeded = feedingQuantity;
+        int servableAmount = getAvailableFood(indexesOrderedByExpiry, Math.min(feedingQuantity, cookingCapacity));
+
+        stockedQuantity -= servableAmount;
+        cookingCapacity -= servableAmount;
+        return servableAmount;
+    }
+
+    private int getAvailableFood(List<Integer> indexesOrderedByExpiry, int requestedQuantity) {
+        int remainingNeeded = requestedQuantity;
         int totalReceived = 0;
         for (int index : indexesOrderedByExpiry) {
             if (remainingNeeded <= 0) {
@@ -110,8 +130,56 @@ public class FoodReserve {
             remainingNeeded -= consumedQuantity;
             totalReceived += consumedQuantity;
         }
-
-        stockedQuantity -= totalReceived;
         return totalReceived;
     }
+
+    public int expiringQuantityAt(int night) {
+        return shipments.stream()
+                .filter(shipment -> shipment.isExpiredAt(night, foodType))
+                .mapToInt(Shipment::getQuantity)
+                .sum();
+    }
+
+    public boolean hasExpiringAt(int night) {
+        return expiringQuantityAt(night) > 0;
+    }
+
+    public void resetCooks() {
+        cookingCapacity = 0;
+        totalCookingCapacity = 0;
+        demand = 0;
+        cooks.clear();
+    }
+
+    public void addCook(Employee bestCook) {
+        cookingCapacity += bestCook.cookingYield(foodType);
+        totalCookingCapacity += bestCook.cookingYield(foodType);
+        cooks.add(bestCook.getName());
+    }
+
+    public void setDemand(int demand) {
+        this.demand = demand;
+    }
+
+    public void recordStockAtServiceTime() {
+        stockAtServiceTime = stockedQuantity;
+    }
+
+    public ReserveSummary summarize() {
+        return new ReserveSummary(foodType, demand, List.copyOf(cooks), totalCookingCapacity,
+                freshnessKeeper, stockAtServiceTime);
+    }
+
+    public void keepFresh(String employeeName) {
+        this.freshnessKeeper = employeeName;
+    }
+
+    public void resetFreshness() {
+        this.freshnessKeeper = null;
+    }
+
+    public boolean isKeptFresh() {
+        return freshnessKeeper != null;
+    }
+
 }

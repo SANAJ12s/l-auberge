@@ -54,6 +54,13 @@ public class PantryTest {
     private static final ExistenceNumber AN_EXISTANCE_NUMBER = new ExistenceNumber("EX-4417-Q");
     private static final Serving A_SERVING = new Serving(AN_EXISTANCE_NUMBER, A_FOOD_TYPE, A_QUANTITY,
             A_RECEIVED_QUANTITY);
+
+    private static final int TONIGHT = 4;
+    private static final int AN_EXPIRING_STOCK = 10;
+    private static final int A_FRESH_STOCK_AS_LARGE = AN_EXPIRING_STOCK;
+    private static final int A_LARGER_FRESH_STOCK = 30;
+    private static final int NO_STOCK = 0;
+    private static final int NOTHING_EXPIRING = 0;
     private Subscription aSubscription;
 
     @Mock
@@ -318,6 +325,36 @@ public class PantryTest {
     }
 
     @Test
+    void givenHalfOfTheStockExpiring_whenHalfOrMoreExpires_thenTrue() {
+        givenReserve(aFoodReserve, AN_EXPIRING_STOCK, AN_EXPIRING_STOCK);
+        givenReserve(anotherFoodReserve, A_FRESH_STOCK_AS_LARGE, NOTHING_EXPIRING);
+
+        boolean halfOrMoreExpires = pantry.halfOrMoreExpires(TONIGHT);
+
+        assertTrue(halfOrMoreExpires);
+    }
+
+    @Test
+    void givenLessThanHalfOfAllReservesExpiring_whenHalfOrMoreExpires_thenFalse() {
+        givenReserve(aFoodReserve, AN_EXPIRING_STOCK, AN_EXPIRING_STOCK);
+        givenReserve(anotherFoodReserve, A_LARGER_FRESH_STOCK, NOTHING_EXPIRING);
+
+        boolean halfOrMoreExpires = pantry.halfOrMoreExpires(TONIGHT);
+
+        assertFalse(halfOrMoreExpires);
+    }
+
+    @Test
+    void givenAnEmptyPantry_whenHalfOrMoreExpires_thenFalse() {
+        givenReserve(aFoodReserve, NO_STOCK, NOTHING_EXPIRING);
+        givenReserve(anotherFoodReserve, NO_STOCK, NOTHING_EXPIRING);
+
+        boolean halfOrMoreExpires = pantry.halfOrMoreExpires(TONIGHT);
+
+        assertFalse(halfOrMoreExpires);
+    }
+
+    @Test
     void whenSendingFoodToOccupant_thenReturnsQuantitySentByTheReserveOfThatFoodType() {
         when(aFoodReserve.sendFoodToOccupant(A_QUANTITY)).thenReturn(A_RECEIVED_QUANTITY);
 
@@ -361,5 +398,10 @@ public class PantryTest {
         pantry.addServingSnapshot(snapshot);
 
         assertTrue(snapshot.isEmpty());
+    }
+
+    private void givenReserve(FoodReserve reserve, int stockedQuantity, int expiringQuantity) {
+        when(reserve.getStockedQuantity()).thenReturn(stockedQuantity);
+        when(reserve.expiringQuantityAt(TONIGHT)).thenReturn(expiringQuantity);
     }
 }

@@ -72,9 +72,7 @@ class ConsulateServiceConcurrencyTest {
     }
 
     private Lanes portalRules(int quota) {
-        Lanes lanes = new Lanes();
-        lanes.updateLaneRules(List.of(new Lane(LaneEntryType.PORTAL, new EntryRules(quota, new BigDecimal("10.00")))));
-        return lanes;
+        return new Lanes(List.of(new Lane(LaneEntryType.PORTAL, new EntryRules(quota, new BigDecimal("10.00")))));
     }
 
     /**
