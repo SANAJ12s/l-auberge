@@ -8,10 +8,6 @@ import java.util.List;
 
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateStatus;
-import ca.ulaval.glo4002.consulate.domain.hearing.CrossingReport;
-import ca.ulaval.glo4002.consulate.domain.hearing.HearingReport;
-
-import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.setMoney;
 
 class SQLiteConsulateWriter {
 
@@ -31,29 +27,19 @@ class SQLiteConsulateWriter {
             INSERT INTO consulate (id, current_hearing, last_received_night, last_read_night)
             VALUES (1, ?, ?, ?)
             """;
-    private static final String INSERT_LAST_HEARING_SQL = "INSERT INTO last_hearing (id, number) VALUES (1, ?)";
-    private static final String INSERT_LAST_HEARING_NIGHT_SQL = """
-            INSERT INTO last_hearing_night (position, night) VALUES (?, ?)
-            """;
-    private static final String INSERT_LAST_CROSSING_SQL = """
-            INSERT INTO last_crossing (position, dimension, lane, entry_quota, quota_used, quota_lost, crossing_fee,
-                fee_unit, fee_per_unit, collected)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """;
-    private static final String INSERT_LAST_CROSSING_TRAVELLER_SQL = """
-            INSERT INTO last_crossing_traveller (crossing_position, position, existence_number) VALUES (?, ?, ?)
-            """;
 
     private final Connection connection;
     private final SQLiteNightLogsPersistence nightLogsPersistence;
     private final SQLitePassageFilesPersistence passageFilesPersistence;
     private final SQLiteEntryRulesPersistence entryRulesPersistence;
+    private final SQLiteHearingReportPersistence hearingReportPersistence;
 
     SQLiteConsulateWriter(Connection connection) {
         this.connection = connection;
         this.nightLogsPersistence = new SQLiteNightLogsPersistence(connection);
         this.passageFilesPersistence = new SQLitePassageFilesPersistence(connection);
         this.entryRulesPersistence = new SQLiteEntryRulesPersistence(connection);
+        this.hearingReportPersistence = new SQLiteHearingReportPersistence(connection);
     }
 
     void write(Consulate consulate) throws SQLException {
@@ -63,7 +49,7 @@ class SQLiteConsulateWriter {
         passageFilesPersistence.save(consulate.getPassageFiles());
         entryRulesPersistence.save(consulate.getEffectiveRules(), consulate.getPendingRules());
         if (consulate.findLastHearingReport().isPresent()) {
-            writeLastHearing(consulate.findLastHearingReport().get());
+            hearingReportPersistence.save(consulate.findLastHearingReport().get());
         }
     }
 
@@ -81,56 +67,6 @@ class SQLiteConsulateWriter {
             statement.setInt(2, status.lastReceivedNight());
             statement.setInt(3, status.lastReadNight());
             statement.executeUpdate();
-        }
-    }
-
-    private void writeLastHearing(HearingReport report) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(INSERT_LAST_HEARING_SQL)) {
-            statement.setInt(1, report.number());
-            statement.executeUpdate();
-        }
-        try (PreparedStatement statement = connection.prepareStatement(INSERT_LAST_HEARING_NIGHT_SQL)) {
-            for (int position = 0; position < report.nightsRead().size(); position++) {
-                statement.setInt(1, position);
-                statement.setInt(2, report.nightsRead().get(position));
-                statement.addBatch();
-            }
-            statement.executeBatch();
-        }
-        writeLastCrossings(report.crossings());
-    }
-
-    private void writeLastCrossings(List<CrossingReport> crossings) throws SQLException {
-        try (PreparedStatement crossingStatement = connection.prepareStatement(INSERT_LAST_CROSSING_SQL);
-                PreparedStatement travellerStatement = connection.prepareStatement(
-                        INSERT_LAST_CROSSING_TRAVELLER_SQL)) {
-            for (int position = 0; position < crossings.size(); position++) {
-                CrossingReport crossing = crossings.get(position);
-                crossingStatement.setInt(1, position);
-                crossingStatement.setString(2, crossing.dimension().name());
-                crossingStatement.setString(3, crossing.lane().name());
-                crossingStatement.setInt(4, crossing.entryQuota());
-                crossingStatement.setInt(5, crossing.quotaUsed());
-                crossingStatement.setInt(6, crossing.quotaLost());
-                setMoney(crossingStatement, 7, crossing.crossingFee());
-                crossingStatement.setString(8, crossing.feeUnit().name());
-                setMoney(crossingStatement, 9, crossing.feePerUnit());
-                setMoney(crossingStatement, 10, crossing.collected());
-                crossingStatement.addBatch();
-                addBoardedTravellers(travellerStatement, position, crossing.boardedTravellers());
-            }
-            crossingStatement.executeBatch();
-            travellerStatement.executeBatch();
-        }
-    }
-
-    private void addBoardedTravellers(PreparedStatement statement, int crossingPosition,
-            List<String> boardedTravellers) throws SQLException {
-        for (int position = 0; position < boardedTravellers.size(); position++) {
-            statement.setInt(1, crossingPosition);
-            statement.setInt(2, position);
-            statement.setString(3, boardedTravellers.get(position));
-            statement.addBatch();
         }
     }
 }
