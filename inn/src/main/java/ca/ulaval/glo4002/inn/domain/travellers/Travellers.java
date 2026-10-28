@@ -8,7 +8,9 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
 import ca.ulaval.glo4002.inn.domain.nightLog.ArrivalFact;
 import ca.ulaval.glo4002.inn.domain.nightLog.DepartureFact;
 import ca.ulaval.glo4002.inn.domain.nightLog.Facts;
+import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundException;
@@ -45,13 +47,14 @@ public class Travellers extends HashMap<ExistenceNumber, Traveller> {
         return get(existenceNumber);
     }
 
-    public void checkinWaitingTravellers(int night, Departures departures, Facts facts) {
+    public void checkinWaitingTravellers(int night, Rooms rooms, Departures departures, Facts facts) {
         departures.clear();
         for (Traveller traveller : values()) {
             traveller.resetDeparture();
             Stay stay = traveller.findStayStartingAt(night);
             if (stay != null) {
                 stay.setStatus(Status.ACTIVE);
+                rooms.get(stay.getRoomNumber()).checkIn(traveller.getExistenceNumber());
                 facts.addFact(new ArrivalFact(traveller.getExistenceNumber(), traveller.getHomeDimension(),
                         traveller.getTravellerMassKg(), traveller.getSpecies()));
             }
@@ -59,6 +62,7 @@ public class Travellers extends HashMap<ExistenceNumber, Traveller> {
     }
 
     public void checkoutOccupants(int night, Rooms rooms, Departures departures, Facts facts) {
+        disgustOccupantsOfDirtyRooms(rooms, night);
         for (Traveller traveller : values()) {
             Stay stay = traveller.findStayEndingAt(night);
             if (stay != null) {
@@ -82,6 +86,7 @@ public class Travellers extends HashMap<ExistenceNumber, Traveller> {
     public void serveOccupants(Pantry pantry, int night) {
         List<Traveller> orderedTravellers = presentOrderByRoomPackage();
         pantry.clearServings();
+        pantry.recordStockAtServiceTime();
         for (Traveller traveller : orderedTravellers) {
             traveller.serveTraveller(pantry, night);
         }
@@ -95,6 +100,26 @@ public class Travellers extends HashMap<ExistenceNumber, Traveller> {
                         .thenComparing(Traveller::getTravellerName)
                         .thenComparing(traveller -> traveller.getExistenceNumber().value()))
                 .toList();
+    }
+
+    public int demandFor(FoodType foodType) {
+        int demand = 0;
+
+        for (Traveller traveller : values()) {
+            List<FoodType> suitableFoodTypes = traveller.findSuitableFoodTypes();
+            if (traveller.occupiesARoom() && suitableFoodTypes.contains(foodType)) {
+                demand += traveller.calculerPortion(suitableFoodTypes.size());
+            }
+        }
+        return demand;
+    }
+
+    private void disgustOccupantsOfDirtyRooms(Rooms rooms, int night) {
+        for (Room room : rooms.values()) {
+            if (room.isDirty()) {
+                room.getOccupants().forEach(occupant -> get(occupant.existenceNumber()).leaveDisgusted(night));
+            }
+        }
     }
 
 }

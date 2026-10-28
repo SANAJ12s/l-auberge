@@ -11,6 +11,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
+import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
@@ -27,9 +28,9 @@ public class InnService {
         this.consulateGateway = consulateGateway;
     }
 
-    public int executeNight() {
+    public int executeNight(StaffingPolicy policy) {
         Inn inn = repository.getInn();
-        int newCurrentNight = inn.executeNight();
+        int newCurrentNight = inn.executeNight(policy);
         repository.save(inn);
         consulateGateway.transmitNightLog(inn.getLastNightLog());
 

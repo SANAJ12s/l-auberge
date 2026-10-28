@@ -4,6 +4,7 @@ import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummarySnapshotter;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Shift;
 import ca.ulaval.glo4002.inn.domain.nightLog.Facts;
 import ca.ulaval.glo4002.inn.domain.nightLog.NightLog;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
@@ -14,6 +15,9 @@ import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
+import ca.ulaval.glo4002.inn.domain.staff.EmployeeDispatcher;
+import ca.ulaval.glo4002.inn.domain.staff.Staff;
+import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
 import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
 
@@ -26,17 +30,23 @@ public class Inn {
     private final Dormitory dormitory;
     private final Travellers travellers;
     private final Departures departures = new Departures();
-    private LastNightSummary lastNightSummary;
     private final LastNightSummarySnapshotter lastNightSummarySnapshotter;
+    private final Staff staff;
+    private LastNightSummary lastNightSummary;
+    private final EmployeeDispatcher employeeDispatcher;
+    private Shift shift = Shift.empty();
     private NightLog lastNightLog;
 
     public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers,
-            LastNightSummarySnapshotter lastNightSummarySnapshotter) {
+            LastNightSummarySnapshotter lastNightSummarySnapshotter, Staff staff,
+            EmployeeDispatcher employeeDispatcher) {
         this.currentNight = currentNight;
         this.pantry = pantry;
         this.dormitory = dormitory;
         this.travellers = travellers;
         this.lastNightSummarySnapshotter = lastNightSummarySnapshotter;
+        this.staff = staff;
+        this.employeeDispatcher = employeeDispatcher;
     }
 
     public Inn() {
@@ -45,6 +55,8 @@ public class Inn {
         this.dormitory = new Dormitory();
         this.travellers = new Travellers();
         this.lastNightSummarySnapshotter = new LastNightSummarySnapshotter(pantry, departures);
+        this.staff = new Staff();
+        this.employeeDispatcher = new EmployeeDispatcher();
     }
 
     public int getCurrentNight() {
@@ -55,11 +67,11 @@ public class Inn {
         return lastNightLog;
     }
 
-    public int executeNight() {
+    public int executeNight(StaffingPolicy policy) {
         currentNight++;
 
         executePendingActions();
-        processConsequences();
+        processConsequences(policy);
 
         lastNightSummary = snapshotLastNightSummary();
 
@@ -67,7 +79,7 @@ public class Inn {
     }
 
     public LastNightSummary snapshotLastNightSummary() {
-        return lastNightSummarySnapshotter.snapshotLastNightSummary(currentNight - 1);
+        return lastNightSummarySnapshotter.snapshotLastNightSummary(currentNight - 1, shift);
     }
 
     private void executePendingActions() {
@@ -76,9 +88,11 @@ public class Inn {
         }
     }
 
-    private void processConsequences() {
+    private void processConsequences(StaffingPolicy policy) {
         Facts facts = new Facts();
-        travellers.checkinWaitingTravellers(currentNight, departures, facts);
+        travellers.checkinWaitingTravellers(currentNight, dormitory.getRooms(), departures, facts);
+        shift = employeeDispatcher.establishShift(policy, staff, dormitory.getRooms(), pantry, travellers,
+                currentNight);
         pantry.stockDeliveries(currentNight);
         pantry.discardExpired(currentNight);
         travellers.serveOccupants(pantry, currentNight);
@@ -93,6 +107,10 @@ public class Inn {
 
     public void addRoomAction(Action action) {
         frontDesk.addRoomAction(action);
+    }
+
+    public void addEmployeeAction(Action action) {
+        frontDesk.addEmploymentAction(action);
     }
 
     public List<ProcessedOrder> getOrders() {
@@ -127,6 +145,10 @@ public class Inn {
         return lastNightSummary;
     }
 
+    public Staff getStaff() {
+        return staff;
+    }
+
     public void cancelSubscription(String subscriptionName) {
         pantry.cancelSubscription(subscriptionName);
     }
@@ -159,4 +181,9 @@ public class Inn {
         Traveller traveller = travellers.findOrCreateTraveller(travellerInfo);
         dormitory.requestAStay(currentNight, traveller, roomPackage, stayDuration);
     }
+
+    public void hireEmployee(String staffName, Species species) {
+        staff.addEmployee(staffName, species);
+    }
+
 }
