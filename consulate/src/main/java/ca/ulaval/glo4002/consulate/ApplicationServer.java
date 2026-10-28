@@ -9,6 +9,10 @@ import org.glassfish.jersey.servlet.ServletContainer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import ca.ulaval.glo4002.consulate.application.ApplicationBinder;
+import ca.ulaval.glo4002.consulate.infrastructure.InfrastructureBinder;
+import ca.ulaval.glo4002.consulate.interfaces.InterfacesBinder;
+
 public class ApplicationServer implements Runnable {
 
     private static final int PORT = 9092;
@@ -23,9 +27,7 @@ public class ApplicationServer implements Runnable {
         Server server = new Server(PORT);
         ServletContextHandler contextHandler = new ServletContextHandler("/");
         server.setHandler(contextHandler);
-        ResourceConfig packageConfig = new ResourceConfig().packages("ca.ulaval.glo4002.consulate")
-                .register(JacksonFeature.withoutExceptionMappers());
-        ServletContainer container = new ServletContainer(packageConfig);
+        ServletContainer container = new ServletContainer(createResourceConfig());
         ServletHolder servletHolder = new ServletHolder(container);
 
         contextHandler.addServlet(servletHolder, "/*");
@@ -42,5 +44,13 @@ public class ApplicationServer implements Runnable {
                 server.destroy();
             }
         }
+    }
+
+    public static ResourceConfig createResourceConfig() {
+        return new ResourceConfig().packages("ca.ulaval.glo4002.consulate")
+                .register(ApplicationBinder.class)
+                .register(InfrastructureBinder.class)
+                .register(InterfacesBinder.class)
+                .register(JacksonFeature.withoutExceptionMappers());
     }
 }

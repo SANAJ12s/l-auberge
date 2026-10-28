@@ -9,15 +9,16 @@ import ca.ulaval.glo4002.inn.domain.Piece;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
-import ca.ulaval.glo4002.inn.domain.travellers.*;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.*;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.RefusalReason;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.Stays;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteConnectionFactory;
 
 public class SQLiteStaysPersistence {
 
     private static final String SAVE_STAY_SQL = """
             INSERT INTO stay (
-                traveller_existance_number,
+                traveller_existence_number,
                 status,
                 reserved_at_night,
                 room_package,
@@ -43,13 +44,13 @@ public class SQLiteStaysPersistence {
                 refusal_reason,
                 total_billed_amount
             FROM stay
-            WHERE traveller_existance_number = ?
+            WHERE traveller_existence_number = ?
             ORDER BY id
             """;
 
     private static final String DELETE_STAYS_SQL = """
                     DELETE FROM stay
-                    WHERE traveller_existance_number = ?
+                    WHERE traveller_existence_number = ?
             """;
 
     private final SQLiteConnectionFactory connectionFactory;
@@ -89,9 +90,9 @@ public class SQLiteStaysPersistence {
         try (PreparedStatement statement = connection.prepareStatement(SAVE_STAY_SQL)) {
             statement.setString(1, travellerExistanceNumber);
             statement.setString(2, stay.getStatus().toString());
-            statement.setInt(3, stay.getReservedAtNight().night());
+            statement.setInt(3, stay.getReservedAtNight());
             statement.setString(4, stay.getRoomPackage().toString());
-            statement.setInt(5, stay.getStayDuration().nights());
+            statement.setInt(5, stay.getStayDuration());
 
             if (stay.getRoomNumber() != null) {
                 statement.setInt(6, stay.getRoomNumber().roomNumber());
@@ -100,13 +101,13 @@ public class SQLiteStaysPersistence {
             }
 
             if (stay.getFirstNight() != null) {
-                statement.setInt(7, stay.getFirstNight().night());
+                statement.setInt(7, stay.getFirstNight());
             } else {
                 statement.setNull(7, java.sql.Types.INTEGER);
             }
 
             if (stay.getLastNight() != null) {
-                statement.setInt(8, stay.getLastNight().night());
+                statement.setInt(8, stay.getLastNight());
             } else {
                 statement.setNull(8, java.sql.Types.INTEGER);
             }
@@ -138,9 +139,9 @@ public class SQLiteStaysPersistence {
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
                     Status status = Status.valueOf(resultSet.getString("status"));
-                    ReservedAtNight reservedAtNight = new ReservedAtNight(resultSet.getInt("reserved_at_night"));
+                    int reservedAtNight = resultSet.getInt("reserved_at_night");
                     RoomPackage roomPackage = RoomPackage.valueOf(resultSet.getString("room_package"));
-                    StayDuration stayDuration = new StayDuration(resultSet.getInt("stay_duration"));
+                    int stayDuration = resultSet.getInt("stay_duration");
                     String refusalReasonValue = resultSet.getString("refusal_reason");
                     RefusalReason refusalReason = refusalReasonValue == null
                             ? null

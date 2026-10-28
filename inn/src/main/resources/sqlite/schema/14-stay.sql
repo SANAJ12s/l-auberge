@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS stay
 (
     id                         INTEGER PRIMARY KEY,
-    traveller_existance_number TEXT    NOT NULL,
+    traveller_existence_number TEXT    NOT NULL,
     status                     TEXT    NOT NULL,
     reserved_at_night          INTEGER NOT NULL,
     room_package               TEXT    NOT NULL,
@@ -13,5 +13,5 @@ CREATE TABLE IF NOT EXISTS stay
     total_billed_amount        FLOAT   NOT NULL,
 
 
-    FOREIGN KEY (traveller_existance_number) REFERENCES traveller (existance_number)
+    FOREIGN KEY (traveller_existence_number) REFERENCES traveller (existence_number)
 )

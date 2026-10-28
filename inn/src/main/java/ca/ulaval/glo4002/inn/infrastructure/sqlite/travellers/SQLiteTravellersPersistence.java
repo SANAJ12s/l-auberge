@@ -5,7 +5,11 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-import ca.ulaval.glo4002.inn.domain.travellers.*;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
+import ca.ulaval.glo4002.inn.domain.travellers.Species;
+import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
+import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stays;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteConnectionFactory;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers.stays.SQLiteStaysPersistence;
@@ -15,11 +19,11 @@ public class SQLiteTravellersPersistence {
     private static final int TRAVELLERS_ID = 1;
 
     private static final String SELECT_TRAVELLERS_SQL = """
-            SELECT existance_number, traveller_name, species, mass_kg,
-                   home_dimention, departure_cause
+            SELECT existence_number, traveller_name, species, mass_kg,
+                   home_dimension, departure_cause
             FROM traveller
             WHERE travellers_id = ?
-            ORDER BY existance_number
+            ORDER BY existence_number
             """;
 
     private static final String SAVE_TRAVELLERS_SQL = """
@@ -30,12 +34,12 @@ public class SQLiteTravellersPersistence {
 
     private static final String SAVE_TRAVELLER_SQL = """
             INSERT INTO traveller (
-                existance_number,
+                existence_number,
                 travellers_id,
                 traveller_name,
                 species,
                 mass_kg,
-                home_dimention,
+                home_dimension,
                 departure_cause
             )
             VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -88,11 +92,11 @@ public class SQLiteTravellersPersistence {
     private void saveTraveller(Connection connection, Traveller traveller) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(SAVE_TRAVELLER_SQL)) {
 
-            statement.setString(1, traveller.getExistanceNumber().existanceNumber());
+            statement.setString(1, traveller.getExistenceNumber().value());
             statement.setInt(2, TRAVELLERS_ID);
-            statement.setString(3, traveller.getTravellerName().travellerName());
+            statement.setString(3, traveller.getTravellerName());
             statement.setString(4, traveller.getSpecies().toString());
-            statement.setInt(5, traveller.getTravellerMassKg().massKg());
+            statement.setInt(5, traveller.getTravellerMassKg());
             statement.setString(6, traveller.getHomeDimension().toString());
 
             if (traveller.getDeparture() != null) {
@@ -104,7 +108,7 @@ public class SQLiteTravellersPersistence {
             statement.executeUpdate();
         }
 
-        staysPersistence.save(traveller.getStays(), traveller.getExistanceNumber().existanceNumber());
+        staysPersistence.save(traveller.getStays(), traveller.getExistenceNumber().value());
     }
 
     private void deleteTravellers(Connection connection) throws SQLException {
@@ -139,24 +143,24 @@ public class SQLiteTravellersPersistence {
 
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
-                    ExistanceNumber existanceNumber = new ExistanceNumber(resultSet.getString("existance_number"));
-                    TravellerName travellerName = new TravellerName(resultSet.getString("traveller_name"));
+                    ExistenceNumber existenceNumber = new ExistenceNumber(resultSet.getString("existence_number"));
+                    String travellerName = resultSet.getString("traveller_name");
                     Species species = Species.valueOf(resultSet.getString("species"));
-                    TravellerMassKg massKg = new TravellerMassKg(resultSet.getInt("mass_kg"));
+                    int massKg = resultSet.getInt("mass_kg");
 
-                    HomeDimension homeDimension = HomeDimension.valueOf(resultSet.getString("home_dimention"));
+                    HomeDimension homeDimension = HomeDimension.valueOf(resultSet.getString("home_dimension"));
 
-                    Stays stays = staysPersistence.load(existanceNumber.existanceNumber());
+                    Stays stays = staysPersistence.load(existenceNumber.value());
 
                     Traveller traveller = new Traveller(
-                            existanceNumber,
+                            existenceNumber,
                             travellerName,
                             species,
                             massKg,
                             homeDimension,
                             stays);
 
-                    travellers.put(existanceNumber, traveller);
+                    travellers.put(existenceNumber, traveller);
                 }
             }
 

@@ -8,16 +8,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
-import ca.ulaval.glo4002.inn.domain.rooms.RoomCapacity;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
-import ca.ulaval.glo4002.inn.domain.travellers.ExistanceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
-import ca.ulaval.glo4002.inn.domain.travellers.TravellerName;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteConnectionFactory;
 
 public class SQLiteRoomsPersistence {
@@ -32,7 +30,7 @@ public class SQLiteRoomsPersistence {
             """;
 
     private static final String SELECT_OCCUPANTS_SQL = """
-            SELECT existance_number, traveller_name
+            SELECT existence_number, traveller_name
             FROM occupants
             WHERE room_id = ?
             """;
@@ -58,7 +56,7 @@ public class SQLiteRoomsPersistence {
     private static final String SAVE_OCCUPANT_SQL = """
             INSERT INTO occupants (
                 room_id,
-                existance_number,
+                existence_number,
                 traveller_name
             )
             VALUES (?, ?, ?)
@@ -118,8 +116,8 @@ public class SQLiteRoomsPersistence {
     private void saveOccupant(Connection connection, Occupant occupant, int roomId) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(SAVE_OCCUPANT_SQL)) {
             statement.setInt(1, roomId);
-            statement.setString(2, occupant.existanceNumber().existanceNumber());
-            statement.setString(3, occupant.travellerName().travellerName());
+            statement.setString(2, occupant.existenceNumber().value());
+            statement.setString(3, occupant.travellerName());
             statement.executeUpdate();
         }
     }
@@ -138,7 +136,7 @@ public class SQLiteRoomsPersistence {
             statement.setString(3, room.getAmbiance().atmosphere().toString());
             statement.setString(4, room.getAmbiance().gravity().toString());
             statement.setString(5, room.getAmbiance().temperature().toString());
-            statement.setInt(6, room.getRoomCapacity().capacity());
+            statement.setInt(6, room.getRoomCapacity());
             statement.executeUpdate();
         }
     }
@@ -176,7 +174,7 @@ public class SQLiteRoomsPersistence {
                             Atmosphere.valueOf(resultSet.getString("atmosphere")),
                             Gravity.valueOf(resultSet.getString("gravity")),
                             Temperature.valueOf(resultSet.getString("temperature")));
-                    RoomCapacity roomCapacity = new RoomCapacity(resultSet.getInt("room_capacity"));
+                    int roomCapacity = resultSet.getInt("room_capacity");
                     ArrayList<Occupant> occupants = loadOccupants(roomNumber.roomNumber());
 
                     rooms.put(roomNumber, new Room(roomNumber, ambiance, roomCapacity, occupants));
@@ -200,10 +198,10 @@ public class SQLiteRoomsPersistence {
 
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
-                    ExistanceNumber existanceNumber = new ExistanceNumber(resultSet.getString("existance_number"));
-                    TravellerName travellerName = new TravellerName(resultSet.getString("traveller_name"));
+                    ExistenceNumber existenceNumber = new ExistenceNumber(resultSet.getString("existence_number"));
+                    String travellerName = resultSet.getString("traveller_name");
 
-                    occupants.add(new Occupant(existanceNumber, travellerName));
+                    occupants.add(new Occupant(existenceNumber, travellerName));
                 }
             }
 

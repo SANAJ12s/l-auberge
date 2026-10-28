@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.inn.interfaces.rest;
 
 import java.util.List;
 
+import ca.ulaval.glo4002.inn.application.FoodService;
 import ca.ulaval.glo4002.inn.application.InnService;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.actions.PlaceOrderAction;
@@ -17,10 +18,12 @@ public class OrderResource {
 
     private final InnService innService;
     private final OrderMapper mapper;
+    private final FoodService foodService;
 
     @Inject
-    public OrderResource(InnService innService, OrderMapper mapper) {
+    public OrderResource(InnService innService, FoodService foodService, OrderMapper mapper) {
         this.innService = innService;
+        this.foodService = foodService;
         this.mapper = mapper;
     }
 
@@ -28,7 +31,7 @@ public class OrderResource {
     @Consumes(MediaType.APPLICATION_JSON)
     public Response placeOrder(OrderRequest request) {
         PlaceOrderAction order = mapper.toAction(request);
-        innService.processOrder(order);
+        foodService.processOrder(order);
         return Response.accepted().build();
     }
 

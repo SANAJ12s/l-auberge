@@ -1,6 +1,10 @@
 package ca.ulaval.glo4002.inn.domain.travellers;
 
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
@@ -37,6 +41,14 @@ public enum Species {
         };
     }
 
+    public static List<Species> suitedTo(Ambiance ambiance) {
+        return Arrays.stream(values())
+                .filter(species -> species != INVALID)
+                .filter(species -> species.getSuitableAmbiance().equals(ambiance))
+                .sorted(Comparator.comparing(Species::name))
+                .toList();
+    }
+
     public List<FoodType> getSuitableFoodTypes() {
         return switch (this) {
             case QUIDAM -> List.of(FoodType.MEAT, FoodType.PLANT);
@@ -45,5 +57,28 @@ public enum Species {
             case MENHIR -> List.of(FoodType.MINERAL);
             case INVALID -> List.of(FoodType.INVALID);
         };
+    }
+
+    public Map<FoodType, Integer> cookingYields() {
+        return switch (this) {
+            case QUIDAM -> quantities(6, 6, 2);
+            case PYROPHORE -> quantities(2, 10, 0);
+            case PLANTAGENET -> quantities(10, 0, 2);
+            case ONDIN -> quantities(8, 4, 0);
+            case MENHIR -> quantities(0, 2, 12);
+            case INVALID -> quantities(0, 0, 0);
+        };
+    }
+
+    private static Map<FoodType, Integer> quantities(int plant, int meat, int mineral) {
+        Map<FoodType, Integer> quantities = new EnumMap<>(FoodType.class);
+        quantities.put(FoodType.PLANT, plant);
+        quantities.put(FoodType.MEAT, meat);
+        quantities.put(FoodType.MINERAL, mineral);
+        return quantities;
+    }
+
+    public boolean produces(FoodType foodType) {
+        return cookingYields().get(foodType) > 0;
     }
 }

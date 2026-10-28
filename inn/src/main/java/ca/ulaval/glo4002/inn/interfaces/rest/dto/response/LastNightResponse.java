@@ -10,13 +10,16 @@ public class LastNightResponse {
     public int night;
     public List<ServingResponse> servings;
     public List<DepartureResponse> departures;
+    public ShiftResponse shift;
 
     @JsonCreator
     public LastNightResponse(@JsonProperty(value = "night", required = true) int night,
             @JsonProperty(value = "servings", required = true) List<ServingResponse> servings,
-            @JsonProperty(value = "departures", required = true) List<DepartureResponse> departures) {
+            @JsonProperty(value = "departures", required = true) List<DepartureResponse> departures,
+            @JsonProperty(value = "shift", required = true) ShiftResponse shift) {
         this.night = night;
         this.servings = servings;
         this.departures = departures;
+        this.shift = shift;
     }
 }
