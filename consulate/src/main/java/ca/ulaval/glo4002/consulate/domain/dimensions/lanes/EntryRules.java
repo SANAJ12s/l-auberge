@@ -37,12 +37,4 @@ public class EntryRules {
 
         return halfQuota;
     }
-
-    public BigDecimal calculateCrossingFeeByTraveller(int amountOfTravellers) {
-        return crossingFee.divide(BigDecimal.valueOf(amountOfTravellers));
-    }
-
-    public BigDecimal calculateCrossingFeeByWeight(int totalWeight) {
-        return crossingFee.divide(BigDecimal.valueOf(totalWeight));
-    }
 }

@@ -27,12 +27,7 @@ public class ApplicationServer implements Runnable {
         Server server = new Server(PORT);
         ServletContextHandler contextHandler = new ServletContextHandler("/");
         server.setHandler(contextHandler);
-        ResourceConfig packageConfig = new ResourceConfig().packages("ca.ulaval.glo4002.consulate")
-                .register(ApplicationBinder.class)
-                .register(InfrastructureBinder.class)
-                .register(InterfacesBinder.class)
-                .register(JacksonFeature.withoutExceptionMappers());
-        ServletContainer container = new ServletContainer(packageConfig);
+        ServletContainer container = new ServletContainer(createResourceConfig());
         ServletHolder servletHolder = new ServletHolder(container);
 
         contextHandler.addServlet(servletHolder, "/*");
@@ -49,5 +44,13 @@ public class ApplicationServer implements Runnable {
                 server.destroy();
             }
         }
+    }
+
+    public static ResourceConfig createResourceConfig() {
+        return new ResourceConfig().packages("ca.ulaval.glo4002.consulate")
+                .register(ApplicationBinder.class)
+                .register(InfrastructureBinder.class)
+                .register(InterfacesBinder.class)
+                .register(JacksonFeature.withoutExceptionMappers());
     }
 }

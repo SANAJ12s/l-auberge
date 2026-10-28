@@ -47,6 +47,17 @@ class DimensionCrossingTest {
 
     private static final BigDecimal EXPECTED_CONVOY_FEE_PER_TRAVELLER = new BigDecimal("50.00");
 
+    private static final String WAITING_CURRENT_TRAVELLER = "EX-03";
+    private static final int HEAVY_CURRENT_MASS_KG = 120;
+    private static final int TOO_HEAVY_CURRENT_MASS_KG = 90;
+    private static final int LIGHT_CURRENT_MASS_KG = 60;
+    private static final BigDecimal EXPECTED_HEAVY_CURRENT_PAYMENT = new BigDecimal("667.20");
+    private static final BigDecimal EXPECTED_LIGHT_CURRENT_PAYMENT = new BigDecimal("333.60");
+
+    private static final int NO_QUOTA = 0;
+    private static final BigDecimal NO_CROSSING_FEE = new BigDecimal("0.00");
+    private static final BigDecimal EXPECTED_HALF_OF_CROSSING_FEE = new BigDecimal("50.00");
+
     @Test
     void givenNoTravellerReady_whenExecutingCrossing_thenReportsUnusedQuotaAndNoCollectedFee() {
         DimensionCrossing crossing = createCrossing(AN_ENTRY_QUOTA, A_CROSSING_FEE);
@@ -78,7 +89,11 @@ class DimensionCrossingTest {
                 () -> assertEquals(List.of("EX-01", "EX-02"), report.boardedTravellers()),
                 () -> assertEquals(FileStatus.CLOSED, firstFile.getStatus()),
                 () -> assertEquals(FileStatus.CLOSED, secondFile.getStatus()),
-                () -> assertEquals(FileStatus.TO_BOARD, travellerOverQuota.getStatus()));
+                () -> assertEquals(FileStatus.TO_BOARD, travellerOverQuota.getStatus()),
+                () -> assertEquals(EXPECTED_HALF_OF_CROSSING_FEE, report.feePerUnit()),
+                () -> assertEquals(A_CROSSING_FEE, report.collected()),
+                () -> assertNull(travellerOverQuota.getFeePaid()),
+                () -> assertNull(travellerOverQuota.getBoardedAtHearing()));
     }
 
     @Test
@@ -153,6 +168,7 @@ class DimensionCrossingTest {
                 () -> assertEquals(CONVOY_CAPACITY, report.quotaLost()),
                 () -> assertNull(report.feePerUnit()),
                 () -> assertNull(report.collected()),
+                () -> assertNull(firstFile.getFeePaid()),
                 () -> assertEquals(
                         FileStatus.TO_BOARD,
                         firstFile.getStatus()));
@@ -174,7 +190,121 @@ class DimensionCrossingTest {
                 () -> assertEquals(CONVOY_CAPACITY - CONVOY_MINIMUM_TRAVELLERS, report.quotaLost()),
                 () -> assertEquals(FeeUnit.PER_TRAVELLER, report.feeUnit()),
                 () -> assertEquals(EXPECTED_CONVOY_FEE_PER_TRAVELLER, report.feePerUnit()),
-                () -> assertEquals(A_CROSSING_FEE, report.collected()));
+                () -> assertEquals(A_CROSSING_FEE, report.collected()),
+                () -> assertEquals(EXPECTED_CONVOY_FEE_PER_TRAVELLER, firstFile.getFeePaid()),
+                () -> assertEquals(EXPECTED_CONVOY_FEE_PER_TRAVELLER, secondFile.getFeePaid()));
+    }
+
+    @Test
+    void givenCurrentCandidateHeavierThanRemainingQuota_whenExecutingCrossing_thenOnlyBoardedMassSharesTheFee() {
+        PassageFile heavyFile = createCurrentReadyFile(FIRST_CURRENT_TRAVELLER, HEAVY_CURRENT_MASS_KG);
+        PassageFile tooHeavyFile = createCurrentReadyFile(WAITING_CURRENT_TRAVELLER, TOO_HEAVY_CURRENT_MASS_KG);
+        PassageFile lightFile = createCurrentReadyFile(SECOND_CURRENT_TRAVELLER, LIGHT_CURRENT_MASS_KG);
+        DimensionCrossing crossing = new DimensionCrossing(A_DIMENSION, CURRENT_LANE,
+                new EntryRules(CURRENT_ENTRY_QUOTA, CURRENT_CROSSING_FEE));
+
+        CrossingReport report = crossing.execute(List.of(heavyFile, tooHeavyFile, lightFile), A_HEARING_NUMBER);
+
+        assertAll(
+                () -> assertEquals(List.of(FIRST_CURRENT_TRAVELLER, SECOND_CURRENT_TRAVELLER),
+                        report.boardedTravellers()),
+                () -> assertEquals(EXPECTED_CURRENT_QUOTA_USED, report.quotaUsed()),
+                () -> assertEquals(EXPECTED_CURRENT_QUOTA_LOST, report.quotaLost()),
+                () -> assertEquals(EXPECTED_CURRENT_FEE_PER_UNIT, report.feePerUnit()),
+                () -> assertEquals(EXPECTED_HEAVY_CURRENT_PAYMENT, heavyFile.getFeePaid()),
+                () -> assertEquals(EXPECTED_LIGHT_CURRENT_PAYMENT, lightFile.getFeePaid()),
+                () -> assertEquals(EXPECTED_CURRENT_COLLECTED, report.collected()),
+                () -> assertEquals(FileStatus.TO_BOARD, tooHeavyFile.getStatus()),
+                () -> assertNull(tooHeavyFile.getFeePaid()),
+                () -> assertNull(tooHeavyFile.getBoardedAtHearing()));
+    }
+
+    @Test
+    void givenPortalWithoutQuota_whenExecutingCrossing_thenNobodyBoardsOrPays() {
+        PassageFile file = createReadyFile(FIRST_EXISTENCE_NUMBER);
+        DimensionCrossing crossing = createCrossing(NO_QUOTA, A_CROSSING_FEE);
+
+        CrossingReport report = crossing.execute(List.of(file), A_HEARING_NUMBER);
+
+        assertNobodyBoardedWithoutQuota(report, file);
+    }
+
+    @Test
+    void givenCurrentWithoutQuota_whenExecutingCrossing_thenNobodyBoardsOrPays() {
+        PassageFile file = createCurrentReadyFile(FIRST_CURRENT_TRAVELLER, FIRST_CURRENT_MASS_KG);
+        DimensionCrossing crossing = new DimensionCrossing(A_DIMENSION, CURRENT_LANE,
+                new EntryRules(NO_QUOTA, CURRENT_CROSSING_FEE));
+
+        CrossingReport report = crossing.execute(List.of(file), A_HEARING_NUMBER);
+
+        assertNobodyBoardedWithoutQuota(report, file);
+    }
+
+    @Test
+    void givenOnlyMasslessCurrentTravellerBoarded_whenExecutingCrossing_thenNoFeeIsDividedOrCollected() {
+        PassageFile file = createCurrentReadyFile(FIRST_CURRENT_TRAVELLER, NO_QUOTA);
+        DimensionCrossing crossing = new DimensionCrossing(A_DIMENSION, CURRENT_LANE,
+                new EntryRules(NO_QUOTA, CURRENT_CROSSING_FEE));
+
+        CrossingReport report = crossing.execute(List.of(file), A_HEARING_NUMBER);
+
+        assertAll(
+                () -> assertEquals(0, report.quotaUsed()),
+                () -> assertNull(report.feePerUnit()),
+                () -> assertNull(report.collected()),
+                () -> assertNull(file.getFeePaid()));
+    }
+
+    @Test
+    void givenConvoyWithoutQuota_whenExecutingCrossing_thenNobodyBoardsOrPays() {
+        PassageFile file = createConvoyReadyFile(FIRST_EXISTENCE_NUMBER);
+        DimensionCrossing crossing = new DimensionCrossing(A_DIMENSION, LaneEntryType.CONVOY,
+                new EntryRules(NO_QUOTA, A_CROSSING_FEE));
+
+        CrossingReport report = crossing.execute(List.of(file), A_HEARING_NUMBER);
+
+        assertNobodyBoardedWithoutQuota(report, file);
+    }
+
+    @Test
+    void givenFreePortalWithBoardedTravellers_whenExecutingCrossing_thenFeeAndCollectedAreZero() {
+        PassageFile firstFile = createReadyFile(FIRST_EXISTENCE_NUMBER);
+        PassageFile secondFile = createReadyFile(SECOND_EXISTENCE_NUMBER);
+        DimensionCrossing crossing = createCrossing(AN_ENTRY_QUOTA, NO_CROSSING_FEE);
+
+        CrossingReport report = crossing.execute(List.of(firstFile, secondFile), A_HEARING_NUMBER);
+
+        assertAll(
+                () -> assertEquals(NO_CROSSING_FEE, report.feePerUnit()),
+                () -> assertEquals(NO_CROSSING_FEE, report.collected()),
+                () -> assertEquals(NO_CROSSING_FEE, firstFile.getFeePaid()),
+                () -> assertEquals(NO_CROSSING_FEE, secondFile.getFeePaid()));
+    }
+
+    @Test
+    void givenFreeCurrentWithBoardedTravellers_whenExecutingCrossing_thenFeeAndCollectedAreZero() {
+        PassageFile file = createCurrentReadyFile(FIRST_CURRENT_TRAVELLER, FIRST_CURRENT_MASS_KG);
+        DimensionCrossing crossing = new DimensionCrossing(A_DIMENSION, CURRENT_LANE,
+                new EntryRules(CURRENT_ENTRY_QUOTA, NO_CROSSING_FEE));
+
+        CrossingReport report = crossing.execute(List.of(file), A_HEARING_NUMBER);
+
+        assertAll(
+                () -> assertEquals(FeeUnit.PER_KG, report.feeUnit()),
+                () -> assertEquals(0, BigDecimal.ZERO.compareTo(report.feePerUnit())),
+                () -> assertEquals(0, BigDecimal.ZERO.compareTo(report.collected())),
+                () -> assertEquals(0, BigDecimal.ZERO.compareTo(file.getFeePaid())));
+    }
+
+    private void assertNobodyBoardedWithoutQuota(CrossingReport report, PassageFile file) {
+        assertAll(
+                () -> assertEquals(List.of(), report.boardedTravellers()),
+                () -> assertEquals(0, report.quotaUsed()),
+                () -> assertEquals(0, report.quotaLost()),
+                () -> assertNull(report.feePerUnit()),
+                () -> assertNull(report.collected()),
+                () -> assertEquals(FileStatus.TO_BOARD, file.getStatus()),
+                () -> assertNull(file.getFeePaid()));
     }
 
     private DimensionCrossing createCrossing(int quota, BigDecimal crossingFee) {

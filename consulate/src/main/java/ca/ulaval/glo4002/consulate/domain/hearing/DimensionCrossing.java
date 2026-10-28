@@ -30,7 +30,7 @@ public class DimensionCrossing {
         int quotaUsed = calculateQuotaUsed(boardedFiles);
 
         BigDecimal feePerUnit = calculateFeePerUnit(quotaUsed);
-        boardTravellers(boardedFiles, hearingNumber, feePerUnit);
+        BigDecimal collected = boardTravellers(boardedFiles, hearingNumber, feePerUnit);
         FeeUnit feeUnit = getFeeUnit();
 
         return new CrossingReport(dimension, lane, entryRules.getEntryQuota(), quotaUsed,
@@ -38,7 +38,7 @@ public class DimensionCrossing {
                 boardedFiles.stream()
                         .map(PassageFile::getExistenceNumber)
                         .toList(),
-                entryRules.getCrossingFee(), feeUnit, feePerUnit, calculateCollectedAmount(feePerUnit, quotaUsed));
+                entryRules.getCrossingFee(), feeUnit, feePerUnit, collected);
     }
 
     private BigDecimal calculateFeePerUnit(int quotaUsed) {
@@ -50,29 +50,26 @@ public class DimensionCrossing {
                 .divide(BigDecimal.valueOf(quotaUsed), MONETARY_SCALE, RoundingMode.HALF_EVEN);
     }
 
-    private void boardTravellers(
-            List<PassageFile> boardedFiles,
-            int hearingNumber,
-
-            BigDecimal feePerUnit) {
-
-        boardedFiles.forEach(file -> {
-            BigDecimal travellerFee = feePerUnit;
-
-            if (lane == LaneEntryType.CURRENT) {
-                travellerFee = feePerUnit.multiply(
-                        BigDecimal.valueOf(file.getMassKg()));
-            }
-
-            file.markAsBoarded(hearingNumber, travellerFee);
-        });
-    }
-
-    private BigDecimal calculateCollectedAmount(BigDecimal feePerUnit, int quotaUsed) {
+    private BigDecimal boardTravellers(List<PassageFile> boardedFiles, int hearingNumber, BigDecimal feePerUnit) {
         if (feePerUnit == null) {
+            boardedFiles.forEach(file -> file.markAsBoarded(hearingNumber, null));
             return null;
         }
-        return feePerUnit.multiply(BigDecimal.valueOf(quotaUsed));
+
+        BigDecimal collected = BigDecimal.ZERO;
+        for (PassageFile file : boardedFiles) {
+            BigDecimal payment = calculatePayment(file, feePerUnit);
+            file.markAsBoarded(hearingNumber, payment);
+            collected = collected.add(payment);
+        }
+        return collected;
+    }
+
+    private BigDecimal calculatePayment(PassageFile file, BigDecimal feePerUnit) {
+        if (lane == LaneEntryType.CURRENT) {
+            return feePerUnit.multiply(BigDecimal.valueOf(file.getMassKg()));
+        }
+        return feePerUnit;
     }
 
     private FeeUnit getFeeUnit() {

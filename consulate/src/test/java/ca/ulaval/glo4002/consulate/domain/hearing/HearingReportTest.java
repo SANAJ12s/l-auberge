@@ -22,6 +22,7 @@ class HearingReportTest {
     private static final BigDecimal A_FEE = new BigDecimal("500.00");
     private static final BigDecimal ANOTHER_COLLECTED_AMOUNT = new BigDecimal("250.01");
     private static final BigDecimal TOTAL_COLLECTED = new BigDecimal("750.01");
+    private static final BigDecimal NOTHING_COLLECTED = null;
 
     @Test
     void givenMutableLists_whenCreatingReport_thenKeepsSnapshotOfHearing() {
@@ -58,6 +59,25 @@ class HearingReportTest {
                 A_HEARING_NUMBER, NIGHTS_READ, List.of(firstCrossing, secondCrossing));
 
         assertEquals(TOTAL_COLLECTED, report.totalCollected());
+    }
+
+    @Test
+    void givenPaidAndUnpaidCrossings_whenGettingTotalCollected_thenSumsOnlyCollectedAmounts() {
+        HearingReport report = new HearingReport(A_HEARING_NUMBER, NIGHTS_READ, List.of(
+                createCrossing(HomeDimension.SALARIA, A_FEE),
+                createCrossing(HomeDimension.HYLEE, NOTHING_COLLECTED),
+                createCrossing(HomeDimension.BOUCANIA, ANOTHER_COLLECTED_AMOUNT)));
+
+        assertEquals(TOTAL_COLLECTED, report.totalCollected());
+    }
+
+    @Test
+    void givenNoCrossingCollectingFees_whenGettingTotalCollected_thenReturnsZero() {
+        HearingReport report = new HearingReport(A_HEARING_NUMBER, NIGHTS_READ, List.of(
+                createCrossing(HomeDimension.SALARIA, NOTHING_COLLECTED),
+                createCrossing(HomeDimension.BOUCANIA, NOTHING_COLLECTED)));
+
+        assertEquals(BigDecimal.ZERO, report.totalCollected());
     }
 
     private CrossingReport createCrossing(HomeDimension dimension, BigDecimal collected) {
