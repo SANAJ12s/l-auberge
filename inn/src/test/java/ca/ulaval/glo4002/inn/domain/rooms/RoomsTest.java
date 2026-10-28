@@ -171,9 +171,8 @@ class RoomsTest {
     }
 
     @Test
-    void givenAmbiancesInDifferentRooms_whenOccupiedAmbiancesByLowestRoomNumber_thenTheyAreOrderedByTheirLowestRoomNumber() {
-        when(roomNumber.roomNumber()).thenReturn(A_BIGGER_NUMBER);
-        when(anotherRoom.getRoomNumber()).thenReturn(A_SMALLER_ROOM_NUMBER);
+    void givenAmbiancesInDifferentRooms_whenListingOccupiedAmbiances_thenSortedByLowestRoomNumber() {
+        givenRoomNumberedAfterAnotherRoom();
         givenOccupiedRoom(room, AN_AMBIANCE);
         givenOccupiedRoom(anotherRoom, ANOTHER_AMBIANCE);
 
@@ -183,9 +182,8 @@ class RoomsTest {
     }
 
     @Test
-    void givenTwoRoomsOfTheSameAmbiance_whenOccupiedAmbiancesByLowestRoomNumber_thenTheAmbianceAppearsOnce() {
-        when(roomNumber.roomNumber()).thenReturn(A_BIGGER_NUMBER);
-        when(anotherRoom.getRoomNumber()).thenReturn(A_SMALLER_ROOM_NUMBER);
+    void givenTwoRoomsOfSameAmbiance_whenListingOccupiedAmbiances_thenAmbianceIsListedOnce() {
+        givenRoomNumberedAfterAnotherRoom();
         givenOccupiedRoom(room, AN_AMBIANCE);
         givenOccupiedRoom(anotherRoom, AN_AMBIANCE);
 
@@ -195,7 +193,7 @@ class RoomsTest {
     }
 
     @Test
-    void givenARoomWithoutPresentOccupant_whenOccupiedAmbiancesByLowestRoomNumber_thenItsAmbianceIsLeftOut() {
+    void givenRoomWithoutPresentOccupant_whenListingOccupiedAmbiances_thenItsAmbianceIsLeftOut() {
         when(room.hasPresentOccupant()).thenReturn(false);
         rooms.configure(room);
 
@@ -205,7 +203,7 @@ class RoomsTest {
     }
 
     @Test
-    void givenAnAmbiance_whenClean_thenItsRoomsWithPresentOccupantsAreCleaned() {
+    void givenOccupiedRoomOfTheAmbiance_whenClean_thenRoomIsCleaned() {
         givenOccupiedRoom(room, AN_AMBIANCE);
 
         rooms.clean(AN_AMBIANCE);
@@ -214,13 +212,18 @@ class RoomsTest {
     }
 
     @Test
-    void givenARoomWithoutPresentOccupant_whenClean_thenItIsNotCleaned() {
+    void givenRoomWithoutPresentOccupant_whenClean_thenRoomIsNotCleaned() {
         when(room.hasPresentOccupant()).thenReturn(false);
         rooms.configure(room);
 
         rooms.clean(AN_AMBIANCE);
 
         verify(room, never()).markCleaned();
+    }
+
+    private void givenRoomNumberedAfterAnotherRoom() {
+        when(roomNumber.roomNumber()).thenReturn(A_BIGGER_NUMBER);
+        when(anotherRoom.getRoomNumber()).thenReturn(A_SMALLER_ROOM_NUMBER);
     }
 
     private void givenOccupiedRoom(Room occupiedRoom, Ambiance ambiance) {

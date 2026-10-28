@@ -141,7 +141,7 @@ class RoomTest {
     }
 
     @Test
-    void givenAnOccupantNotYetArrived_whenHasPresentOccupant_thenItIsFalse() {
+    void givenOccupantNotYetArrived_whenHasPresentOccupant_thenFalse() {
         room.addOccupant(new Occupant(AN_EXISTENCE_NUMBER, A_TRAVELLER_NAME));
 
         boolean hasPresentOccupant = room.hasPresentOccupant();
@@ -150,7 +150,7 @@ class RoomTest {
     }
 
     @Test
-    void givenAnArrivedAndANotYetArrivedOccupant_whenCountPresentOccupants_thenOnlyTheArrivedOneIsCounted() {
+    void givenOneArrivedOccupantOutOfTwo_whenCountPresentOccupants_thenCountsOne() {
         room.addOccupant(new Occupant(AN_EXISTENCE_NUMBER, A_TRAVELLER_NAME));
         room.addOccupant(new Occupant(A_NOT_YET_ARRIVED_EXISTENCE_NUMBER, ANOTHER_TRAVELLER_NAME));
         room.checkIn(AN_EXISTENCE_NUMBER);

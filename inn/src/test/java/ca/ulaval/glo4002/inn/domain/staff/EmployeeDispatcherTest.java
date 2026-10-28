@@ -1,6 +1,11 @@
 package ca.ulaval.glo4002.inn.domain.staff;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,6 +25,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -53,6 +59,10 @@ class EmployeeDispatcherTest {
     @Mock
     private Employee exhaustedEmployee;
 
+    private final List<Ambiance> occupiedAmbiances = new ArrayList<>();
+    private final Map<FoodType, Integer> demands = new EnumMap<>(FoodType.class);
+    private final Set<FoodType> expiringFoodTypes = EnumSet.noneOf(FoodType.class);
+
     private Staff staff;
     private EmployeeDispatcher dispatcher;
 
@@ -60,13 +70,18 @@ class EmployeeDispatcherTest {
     void setUp() {
         staff = new Staff();
         dispatcher = new EmployeeDispatcher();
+        when(rooms.occupiedAmbiancesByLowestRoomNumber()).thenReturn(occupiedAmbiances);
+        when(travellers.demandFor(any()))
+                .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
+        when(pantry.hasExpiringReserveAt(any(), eq(A_NIGHT)))
+                .thenAnswer(invocation -> expiringFoodTypes.contains(invocation.getArgument(0)));
     }
 
     @Test
-    void givenHousekeepingFirst_whenEstablishShift_thenHousekeepingTakesTheEmployeeBeforeTheKitchen() {
+    void givenHousekeepingFirst_whenEstablishShift_thenEmployeeDoesHousekeeping() {
         Employee ortie = hire(ORTIE, Species.PLANTAGENET);
         givenOccupiedAmbiances(PLANTAGENET_AMBIANCE);
-        givenDemands(NO_DEMAND, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET, NO_DEMAND);
+        givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
 
         establishShift(StaffingPolicy.HOUSEKEEPING_FIRST);
 
@@ -74,10 +89,10 @@ class EmployeeDispatcherTest {
     }
 
     @Test
-    void givenKitchenFirst_whenEstablishShift_thenKitchenTakesTheEmployeeBeforeHousekeeping() {
+    void givenKitchenFirst_whenEstablishShift_thenEmployeeCooks() {
         Employee ortie = hire(ORTIE, Species.PLANTAGENET);
         givenOccupiedAmbiances(PLANTAGENET_AMBIANCE);
-        givenDemands(NO_DEMAND, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET, NO_DEMAND);
+        givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
 
         establishShift(StaffingPolicy.KITCHEN_FIRST);
 
@@ -85,12 +100,13 @@ class EmployeeDispatcherTest {
     }
 
     @Test
-    void givenKitchenFirst_whenEstablishShift_thenEmployeeTheKitchenDoesNotNeedGoesToHousekeeping() {
+    void givenKitchenFirst_whenEstablishShift_thenUnneededCookDoesHousekeeping() {
         hire(BOURRACHE, Species.PLANTAGENET);
         Employee ortie = hire(ORTIE, Species.PLANTAGENET);
         hire(BASALTAZAR, Species.MENHIR);
         givenOccupiedAmbiances(PLANTAGENET_AMBIANCE, MENHIR_AMBIANCE);
-        givenDemands(NO_DEMAND, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET, MINERAL_DEMAND_COVERED_BY_ONE_MENHIR);
+        givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
+        givenDemand(FoodType.MINERAL, MINERAL_DEMAND_COVERED_BY_ONE_MENHIR);
 
         establishShift(StaffingPolicy.KITCHEN_FIRST);
 
@@ -98,12 +114,13 @@ class EmployeeDispatcherTest {
     }
 
     @Test
-    void givenHousekeepingFirst_whenEstablishShift_thenKitchenWorksWithWhatHousekeepingLeft() {
+    void givenHousekeepingFirst_whenEstablishShift_thenKitchenGetsWhatIsLeft() {
         hire(BOURRACHE, Species.PLANTAGENET);
         Employee ortie = hire(ORTIE, Species.PLANTAGENET);
         hire(BASALTAZAR, Species.MENHIR);
         givenOccupiedAmbiances(PLANTAGENET_AMBIANCE, MENHIR_AMBIANCE);
-        givenDemands(NO_DEMAND, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET, MINERAL_DEMAND_COVERED_BY_ONE_MENHIR);
+        givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
+        givenDemand(FoodType.MINERAL, MINERAL_DEMAND_COVERED_BY_ONE_MENHIR);
 
         establishShift(StaffingPolicy.HOUSEKEEPING_FIRST);
 
@@ -111,7 +128,7 @@ class EmployeeDispatcherTest {
     }
 
     @Test
-    void givenNoDemandAndNoOccupiedRoom_whenEstablishShift_thenEveryoneIsResting() {
+    void givenNoNeed_whenEstablishShift_thenEveryoneRests() {
         hire(ORTIE, Species.PLANTAGENET);
         hire(BASALTAZAR, Species.MENHIR);
 
@@ -121,7 +138,7 @@ class EmployeeDispatcherTest {
     }
 
     @Test
-    void givenTwoEmployeesForOneAmbiance_whenEstablishShift_thenOnlyOneHousekeeperIsRetained() {
+    void givenTwoHousekeepersForOneAmbiance_whenEstablishShift_thenOneRests() {
         hire(BOURRACHE, Species.PLANTAGENET);
         hire(ORTIE, Species.PLANTAGENET);
         givenOccupiedAmbiances(PLANTAGENET_AMBIANCE);
@@ -132,10 +149,10 @@ class EmployeeDispatcherTest {
     }
 
     @Test
-    void givenACoveredReserve_whenEstablishShift_thenNoOtherCookIsRetained() {
+    void givenACoveredReserve_whenEstablishShift_thenExtraCookRests() {
         hire(ORTIE, Species.PLANTAGENET);
         hire(AQUARELLE, Species.ONDIN);
-        givenDemands(NO_DEMAND, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET, NO_DEMAND);
+        givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
 
         Shift shift = establishShift(StaffingPolicy.KITCHEN_FIRST);
 
@@ -143,7 +160,7 @@ class EmployeeDispatcherTest {
     }
 
     @Test
-    void givenAnAmbianceWithoutCompatibleEmployee_whenEstablishShift_thenTheNextAmbianceStillGetsItsHousekeeper() {
+    void givenUnstaffableAmbiance_whenEstablishShift_thenNextAmbianceIsStaffed() {
         Employee ortie = hire(ORTIE, Species.PLANTAGENET);
         givenOccupiedAmbiances(MENHIR_AMBIANCE, PLANTAGENET_AMBIANCE);
 
@@ -153,7 +170,7 @@ class EmployeeDispatcherTest {
     }
 
     @Test
-    void givenTwoCompatibleEmployees_whenEstablishShift_thenTheFirstByNameDoesTheHousekeeping() {
+    void givenTwoCompatibleEmployees_whenEstablishShift_thenFirstByNameDoesHousekeeping() {
         hire(ORTIE, Species.PLANTAGENET);
         Employee bourrache = hire(BOURRACHE, Species.PLANTAGENET);
         givenOccupiedAmbiances(PLANTAGENET_AMBIANCE);
@@ -164,7 +181,7 @@ class EmployeeDispatcherTest {
     }
 
     @Test
-    void givenACompatibleEmployee_whenEstablishShift_thenRoomsOfTheAmbianceAreCleaned() {
+    void givenACompatibleEmployee_whenEstablishShift_thenAmbianceIsCleaned() {
         hire(ORTIE, Species.PLANTAGENET);
         givenOccupiedAmbiances(PLANTAGENET_AMBIANCE);
 
@@ -174,7 +191,7 @@ class EmployeeDispatcherTest {
     }
 
     @Test
-    void givenNoCompatibleEmployee_whenEstablishShift_thenRoomsOfTheAmbianceAreNotCleaned() {
+    void givenNoCompatibleEmployee_whenEstablishShift_thenNothingIsCleaned() {
         hire(BASALTAZAR, Species.MENHIR);
         givenOccupiedAmbiances(PLANTAGENET_AMBIANCE);
 
@@ -184,10 +201,10 @@ class EmployeeDispatcherTest {
     }
 
     @Test
-    void givenTwoCandidates_whenEstablishShift_thenTheReserveTakesTheBestYield() {
+    void givenTwoCandidates_whenEstablishShift_thenBestYieldCooks() {
         hire(ALIQUA, Species.QUIDAM);
         Employee brann = hire(BRANN, Species.PYROPHORE);
-        givenDemands(A_MEAT_DEMAND, NO_DEMAND, NO_DEMAND);
+        givenDemand(FoodType.MEAT, A_MEAT_DEMAND);
 
         establishShift(StaffingPolicy.KITCHEN_FIRST);
 
@@ -195,10 +212,10 @@ class EmployeeDispatcherTest {
     }
 
     @Test
-    void givenEqualYields_whenEstablishShift_thenTheFirstByNameCooks() {
+    void givenEqualYields_whenEstablishShift_thenFirstByNameCooks() {
         hire(ORTIE, Species.PLANTAGENET);
         Employee bourrache = hire(BOURRACHE, Species.PLANTAGENET);
-        givenDemands(NO_DEMAND, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET, NO_DEMAND);
+        givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
 
         establishShift(StaffingPolicy.KITCHEN_FIRST);
 
@@ -206,10 +223,10 @@ class EmployeeDispatcherTest {
     }
 
     @Test
-    void givenDemandAboveOneYield_whenEstablishShift_thenCooksAreAddedUntilDemandIsCovered() {
+    void givenDemandAboveOneYield_whenEstablishShift_thenCooksAreAddedUntilCovered() {
         hire(BOURRACHE, Species.PLANTAGENET);
         Employee ortie = hire(ORTIE, Species.PLANTAGENET);
-        givenDemands(NO_DEMAND, PLANT_DEMAND_ABOVE_ONE_PLANTAGENET, NO_DEMAND);
+        givenDemand(FoodType.PLANT, PLANT_DEMAND_ABOVE_ONE_PLANTAGENET);
 
         establishShift(StaffingPolicy.KITCHEN_FIRST);
 
@@ -217,9 +234,9 @@ class EmployeeDispatcherTest {
     }
 
     @Test
-    void givenOnlyZeroYieldEmployees_whenEstablishShift_thenTheReserveGetsNoCook() {
+    void givenOnlyZeroYieldEmployees_whenEstablishShift_thenNobodyCooks() {
         Employee ortie = hire(ORTIE, Species.PLANTAGENET);
-        givenDemands(A_MEAT_DEMAND, NO_DEMAND, NO_DEMAND);
+        givenDemand(FoodType.MEAT, A_MEAT_DEMAND);
 
         establishShift(StaffingPolicy.KITCHEN_FIRST);
 
@@ -227,10 +244,12 @@ class EmployeeDispatcherTest {
     }
 
     @Test
-    void givenMeatAndMineralDemands_whenEstablishShift_thenTheMenhirCooksMeatBecauseMeatIsStaffedFirst() {
+    void givenMeatAndMineralDemands_whenEstablishShift_thenMenhirCooksMeat() {
         hire(ORTIE, Species.PLANTAGENET);
         Employee basaltazar = hire(BASALTAZAR, Species.MENHIR);
-        givenDemands(A_MEAT_DEMAND, A_PLANT_DEMAND, MINERAL_DEMAND_COVERED_BY_ONE_MENHIR);
+        givenDemand(FoodType.MEAT, A_MEAT_DEMAND);
+        givenDemand(FoodType.PLANT, A_PLANT_DEMAND);
+        givenDemand(FoodType.MINERAL, MINERAL_DEMAND_COVERED_BY_ONE_MENHIR);
 
         establishShift(StaffingPolicy.KITCHEN_FIRST);
 
@@ -238,8 +257,8 @@ class EmployeeDispatcherTest {
     }
 
     @Test
-    void givenHalfOrMoreExpires_whenEstablishShift_thenFreshnessIsServedFirst() {
-        when(pantry.halfOrMoreExpires(A_NIGHT)).thenReturn(true);
+    void givenHalfOrMoreExpires_whenEstablishShift_thenFreshnessFirst() {
+        givenHalfOrMoreExpiring();
 
         Shift shift = establishShift(StaffingPolicy.KITCHEN_FIRST);
 
@@ -247,8 +266,8 @@ class EmployeeDispatcherTest {
     }
 
     @Test
-    void givenLessThanHalfExpires_whenEstablishShift_thenServiceIsServedFirst() {
-        when(pantry.halfOrMoreExpires(A_NIGHT)).thenReturn(false);
+    void givenLessThanHalfExpires_whenEstablishShift_thenServiceFirst() {
+        givenLessThanHalfExpiring();
 
         Shift shift = establishShift(StaffingPolicy.KITCHEN_FIRST);
 
@@ -256,11 +275,11 @@ class EmployeeDispatcherTest {
     }
 
     @Test
-    void givenFreshnessFirst_whenEstablishShift_thenTheKeeperIsPostedBeforeTheCooks() {
+    void givenFreshnessFirst_whenEstablishShift_thenKeeperIsPostedBeforeCooks() {
         Employee ortie = hire(ORTIE, Species.PLANTAGENET);
-        when(pantry.halfOrMoreExpires(A_NIGHT)).thenReturn(true);
+        givenHalfOrMoreExpiring();
         givenExpiringReserve(FoodType.PLANT);
-        givenDemands(NO_DEMAND, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET, NO_DEMAND);
+        givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
 
         establishShift(StaffingPolicy.KITCHEN_FIRST);
 
@@ -268,11 +287,11 @@ class EmployeeDispatcherTest {
     }
 
     @Test
-    void givenServiceFirst_whenEstablishShift_thenTheCooksArePostedBeforeTheKeeper() {
+    void givenServiceFirst_whenEstablishShift_thenCooksArePostedBeforeKeeper() {
         Employee ortie = hire(ORTIE, Species.PLANTAGENET);
-        when(pantry.halfOrMoreExpires(A_NIGHT)).thenReturn(false);
+        givenLessThanHalfExpiring();
         givenExpiringReserve(FoodType.PLANT);
-        givenDemands(NO_DEMAND, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET, NO_DEMAND);
+        givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
 
         establishShift(StaffingPolicy.KITCHEN_FIRST);
 
@@ -280,7 +299,7 @@ class EmployeeDispatcherTest {
     }
 
     @Test
-    void givenAnExpiringReserve_whenEstablishShift_thenTheLowestEligibleYieldKeepsItFresh() {
+    void givenAnExpiringReserve_whenEstablishShift_thenLowestYieldKeepsItFresh() {
         hire(ORTIE, Species.PLANTAGENET);
         Employee brann = hire(BRANN, Species.PYROPHORE);
         givenExpiringReserve(FoodType.PLANT);
@@ -291,7 +310,7 @@ class EmployeeDispatcherTest {
     }
 
     @Test
-    void givenEqualYields_whenEstablishShift_thenTheFirstByNameKeepsItFresh() {
+    void givenEqualYields_whenEstablishShift_thenFirstByNameKeepsItFresh() {
         hire(ORTIE, Species.PLANTAGENET);
         Employee bourrache = hire(BOURRACHE, Species.PLANTAGENET);
         givenExpiringReserve(FoodType.PLANT);
@@ -302,7 +321,7 @@ class EmployeeDispatcherTest {
     }
 
     @Test
-    void givenOnlyZeroYieldEmployees_whenEstablishShift_thenNoKeeperIsPosted() {
+    void givenOnlyZeroYieldEmployees_whenEstablishShift_thenNobodyKeepsItFresh() {
         Employee basaltazar = hire(BASALTAZAR, Species.MENHIR);
         givenExpiringReserve(FoodType.PLANT);
 
@@ -323,15 +342,21 @@ class EmployeeDispatcherTest {
     }
 
     @Test
-    void givenAnExhaustedEmployee_whenEstablishShift_thenHeIsListedExhaustedInsteadOfAssigned() {
-        when(exhaustedEmployee.isExhausted()).thenReturn(true);
-        when(exhaustedEmployee.getName()).thenReturn(ORTIE);
-        staff.add(exhaustedEmployee);
-        givenDemands(NO_DEMAND, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET, NO_DEMAND);
+    void givenAnExhaustedEmployee_whenEstablishShift_thenIsListedExhausted() {
+        hireExhausted(ORTIE);
 
         Shift shift = establishShift(StaffingPolicy.KITCHEN_FIRST);
 
         assertEquals(List.of(ORTIE), shift.exhausted());
+    }
+
+    @Test
+    void givenAnExhaustedEmployee_whenEstablishShift_thenGetsNoPost() {
+        hireExhausted(ORTIE);
+        givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
+
+        establishShift(StaffingPolicy.KITCHEN_FIRST);
+
         verify(exhaustedEmployee, never()).assignPost(any(), any());
     }
 
@@ -344,20 +369,29 @@ class EmployeeDispatcherTest {
         return staff.getLast();
     }
 
+    private void hireExhausted(String staffName) {
+        when(exhaustedEmployee.isExhausted()).thenReturn(true);
+        when(exhaustedEmployee.getName()).thenReturn(staffName);
+        staff.add(exhaustedEmployee);
+    }
+
     private void givenOccupiedAmbiances(Ambiance... ambiances) {
-        when(rooms.occupiedAmbiancesByLowestRoomNumber()).thenReturn(List.of(ambiances));
+        occupiedAmbiances.addAll(List.of(ambiances));
     }
 
-    private void givenDemands(int meatDemand, int plantDemand, int mineralDemand) {
-        when(travellers.demandFor(FoodType.MEAT)).thenReturn(meatDemand);
-        when(travellers.demandFor(FoodType.PLANT)).thenReturn(plantDemand);
-        when(travellers.demandFor(FoodType.MINERAL)).thenReturn(mineralDemand);
+    private void givenDemand(FoodType foodType, int demand) {
+        demands.put(foodType, demand);
     }
 
-    private void givenExpiringReserve(FoodType expiringFoodType) {
-        when(pantry.hasExpiringReserveAt(FoodType.MEAT, A_NIGHT)).thenReturn(expiringFoodType == FoodType.MEAT);
-        when(pantry.hasExpiringReserveAt(FoodType.PLANT, A_NIGHT)).thenReturn(expiringFoodType == FoodType.PLANT);
-        when(pantry.hasExpiringReserveAt(FoodType.MINERAL, A_NIGHT))
-                .thenReturn(expiringFoodType == FoodType.MINERAL);
+    private void givenExpiringReserve(FoodType foodType) {
+        expiringFoodTypes.add(foodType);
+    }
+
+    private void givenHalfOrMoreExpiring() {
+        when(pantry.halfOrMoreExpires(A_NIGHT)).thenReturn(true);
+    }
+
+    private void givenLessThanHalfExpiring() {
+        when(pantry.halfOrMoreExpires(A_NIGHT)).thenReturn(false);
     }
 }

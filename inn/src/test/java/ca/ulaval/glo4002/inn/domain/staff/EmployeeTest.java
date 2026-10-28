@@ -18,6 +18,9 @@ class EmployeeTest {
     private static final Post A_POST = Post.KITCHEN;
     private static final FoodType A_FOOD_TYPE = FoodType.PLANT;
     private static final int NO_CONSECUTIVE_NIGHTS = 0;
+    private static final int ONE_NIGHT = 1;
+    private static final int TWO_NIGHTS = 2;
+    private static final int THREE_NIGHTS = 3;
 
     private Employee employee;
 
@@ -27,11 +30,8 @@ class EmployeeTest {
     }
 
     @Test
-    void givenThreeConsecutiveNightsOnAPost_whenEndNight_thenEmployeeIsExhausted() {
-        employee.assignPost(A_POST, A_FOOD_TYPE);
-        employee.endNight();
-        employee.assignPost(A_POST, A_FOOD_TYPE);
-        employee.endNight();
+    void givenThirdNightOnAPost_whenEndNight_thenIsExhausted() {
+        givenNightsOnAPost(TWO_NIGHTS);
         employee.assignPost(A_POST, A_FOOD_TYPE);
 
         employee.endNight();
@@ -40,9 +40,8 @@ class EmployeeTest {
     }
 
     @Test
-    void givenTwoConsecutiveNightsOnAPost_whenEndNight_thenEmployeeIsNotExhausted() {
-        employee.assignPost(A_POST, A_FOOD_TYPE);
-        employee.endNight();
+    void givenSecondNightOnAPost_whenEndNight_thenIsNotExhausted() {
+        givenNightsOnAPost(ONE_NIGHT);
         employee.assignPost(A_POST, A_FOOD_TYPE);
 
         employee.endNight();
@@ -51,13 +50,8 @@ class EmployeeTest {
     }
 
     @Test
-    void givenAnExhaustedEmployee_whenEndNightWithoutPost_thenEmployeeIsNoLongerExhausted() {
-        employee.assignPost(A_POST, A_FOOD_TYPE);
-        employee.endNight();
-        employee.assignPost(A_POST, A_FOOD_TYPE);
-        employee.endNight();
-        employee.assignPost(A_POST, A_FOOD_TYPE);
-        employee.endNight();
+    void givenExhaustedEmployee_whenEndNightWithoutPost_thenIsNoLongerExhausted() {
+        givenNightsOnAPost(THREE_NIGHTS);
         employee.startNight();
 
         employee.endNight();
@@ -66,9 +60,8 @@ class EmployeeTest {
     }
 
     @Test
-    void givenANightWithoutPost_whenEndNight_thenConsecutiveNightsAreResetToZero() {
-        employee.assignPost(A_POST, A_FOOD_TYPE);
-        employee.endNight();
+    void givenANightWithoutPost_whenEndNight_thenConsecutiveNightsAreReset() {
+        givenNightsOnAPost(ONE_NIGHT);
         employee.startNight();
 
         employee.endNight();
@@ -77,11 +70,8 @@ class EmployeeTest {
     }
 
     @Test
-    void givenThreeConsecutiveNightsOnAPost_whenEndNight_thenEmployeeStillShowsThePostHeHeld() {
-        employee.assignPost(A_POST, A_FOOD_TYPE);
-        employee.endNight();
-        employee.assignPost(A_POST, A_FOOD_TYPE);
-        employee.endNight();
+    void givenThirdNightOnAPost_whenEndNight_thenKeepsThePostHeHeld() {
+        givenNightsOnAPost(TWO_NIGHTS);
         employee.assignPost(A_POST, A_FOOD_TYPE);
 
         employee.endNight();
@@ -97,5 +87,12 @@ class EmployeeTest {
         employee.startNight();
 
         assertNull(employee.getCurrentPost());
+    }
+
+    private void givenNightsOnAPost(int nights) {
+        for (int night = 0; night < nights; night++) {
+            employee.assignPost(A_POST, A_FOOD_TYPE);
+            employee.endNight();
+        }
     }
 }

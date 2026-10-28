@@ -325,7 +325,7 @@ public class PantryTest {
     }
 
     @Test
-    void givenHalfOfTheStockExpiringTonight_whenHalfOrMoreExpires_thenItIsTrue() {
+    void givenHalfOfTheStockExpiring_whenHalfOrMoreExpires_thenTrue() {
         givenReserve(aFoodReserve, AN_EXPIRING_STOCK, AN_EXPIRING_STOCK);
         givenReserve(anotherFoodReserve, A_FRESH_STOCK_AS_LARGE, NOTHING_EXPIRING);
 
@@ -335,7 +335,7 @@ public class PantryTest {
     }
 
     @Test
-    void givenOneReserveFullyExpiringButLessThanHalfOverall_whenHalfOrMoreExpires_thenItIsFalse() {
+    void givenLessThanHalfOfAllReservesExpiring_whenHalfOrMoreExpires_thenFalse() {
         givenReserve(aFoodReserve, AN_EXPIRING_STOCK, AN_EXPIRING_STOCK);
         givenReserve(anotherFoodReserve, A_LARGER_FRESH_STOCK, NOTHING_EXPIRING);
 
@@ -345,7 +345,7 @@ public class PantryTest {
     }
 
     @Test
-    void givenAnEmptyPantry_whenHalfOrMoreExpires_thenItIsFalse() {
+    void givenAnEmptyPantry_whenHalfOrMoreExpires_thenFalse() {
         givenReserve(aFoodReserve, NO_STOCK, NOTHING_EXPIRING);
         givenReserve(anotherFoodReserve, NO_STOCK, NOTHING_EXPIRING);
 

@@ -43,14 +43,14 @@ public class LastNightSummarySnapshotterTest {
     }
 
     @Test
-    void whensnapshotLastNightSummary_thenPantryAddsServingsToSnapshot() {
+    void whenSnapshotLastNightSummary_thenPantryAddsServingsToSnapshot() {
         lastNightSummarySnapshotter.snapshotLastNightSummary(A_NIGHT, A_SHIFT);
 
         verify(pantry).addServingSnapshot(ANY_SERVINGS);
     }
 
     @Test
-    void whensnapshotLastNightSummary_thenReturnLastNightSummaryWithPantryReserves() {
+    void whenSnapshotLastNightSummary_thenSummaryHasPantryReserves() {
         when(pantry.summarizeReserves()).thenReturn(SOME_RESERVES);
 
         LastNightSummary summary = lastNightSummarySnapshotter.snapshotLastNightSummary(A_NIGHT, A_SHIFT);

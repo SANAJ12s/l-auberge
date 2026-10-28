@@ -37,7 +37,7 @@ class NightResourceTest {
     private NightResource resource;
 
     @Test
-    void whenExecuteNight_thenServiceExecutesTheNightWithTheStaffingPolicy() {
+    void whenExecuteNight_thenServiceReceivesTheStaffingPolicy() {
         resource.executeNight(A_STAFFING_POLICY_REQUEST);
 
         verify(service).executeNight(A_STAFFING_POLICY);

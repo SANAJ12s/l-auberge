@@ -183,7 +183,7 @@ class TravellersTest {
     }
 
     @Test
-    void givenStayStartingAtNight_whenCheckinWaitingTravellers_thenTravellerIsPresentInHisRoom() {
+    void givenStayStartingAtNight_whenCheckinWaitingTravellers_thenOccupantIsPresent() {
         when(traveller.findStayStartingAt(A_NIGHT)).thenReturn(aStay(Status.BOOKED));
         travellers.createTraveller(traveller);
         Rooms rooms = roomsWithTheTravellerAsOccupant();
@@ -264,7 +264,7 @@ class TravellersTest {
     }
 
     @Test
-    void givenADirtyRoom_whenCheckoutOccupants_thenItsOccupantsLeaveDisgusted() {
+    void givenADirtyRoom_whenCheckoutOccupants_thenOccupantLeavesDisgusted() {
         travellers.createTraveller(traveller);
         Rooms rooms = roomsWithTheTravellerAsOccupant();
         rooms.get(A_ROOM_NUMBER).markUncleaned();
@@ -275,7 +275,7 @@ class TravellersTest {
     }
 
     @Test
-    void givenACleanedRoom_whenCheckoutOccupants_thenItsOccupantsDoNotLeaveDisgusted() {
+    void givenACleanedRoom_whenCheckoutOccupants_thenOccupantDoesNotLeaveDisgusted() {
         travellers.createTraveller(traveller);
         Rooms rooms = roomsWithTheTravellerAsOccupant();
         rooms.get(A_ROOM_NUMBER).markCleaned();
@@ -329,7 +329,7 @@ class TravellersTest {
     }
 
     @Test
-    void givenATravellerNotPresent_whenDemandFor_thenHisNeedIsNotCounted() {
+    void givenAbsentTraveller_whenDemandFor_thenHisNeedIsNotCounted() {
         when(traveller.occupiesARoom()).thenReturn(false);
         travellers.createTraveller(traveller);
 
@@ -339,7 +339,7 @@ class TravellersTest {
     }
 
     @Test
-    void givenAPresentOmnivore_whenDemandFor_thenHisShareOfTheNeedIsCounted() {
+    void givenPresentOmnivore_whenDemandFor_thenHisShareIsCounted() {
         when(traveller.occupiesARoom()).thenReturn(true);
         when(traveller.findSuitableFoodTypes()).thenReturn(OMNIVORE_FOOD_TYPES);
         when(traveller.calculerPortion(OMNIVORE_FOOD_TYPES.size())).thenReturn(AN_OMNIVORE_SHARE);

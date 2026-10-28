@@ -32,6 +32,7 @@ class TravellerTest {
     private static final int A_MASS = 100;
     private static final HomeDimension A_HOME_DIMENSION = HomeDimension.SALARIA;
     private static final int A_NIGHT = 6;
+    private static final int THE_NEXT_NIGHT = A_NIGHT + 1;
     private static final FoodType A_FOOD_TYPE = A_SPECIES.getSuitableFoodTypes().get(0);
     private static final int A_QUANTITY = 6;
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
@@ -182,9 +183,7 @@ class TravellerTest {
 
     @Test
     void givenStaySpentTonight_whenFinishingStayEarly_thenStayIsEnded() {
-        traveller.addStay(stay);
-        when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
-        when(stay.getLastNight()).thenReturn(A_NIGHT + 1);
+        givenAStaySpentTonightEndingAt(THE_NEXT_NIGHT);
 
         traveller.finishStayEarly(A_NIGHT);
 
@@ -201,10 +200,8 @@ class TravellerTest {
     }
 
     @Test
-    void givenAStaySpentTonightThatIsNotItsLast_whenLeaveDisgusted_thenDepartureCauseIsDisgusted() {
-        traveller.addStay(stay);
-        when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
-        when(stay.getLastNight()).thenReturn(A_NIGHT + 1);
+    void givenStayNotEndingTonight_whenLeaveDisgusted_thenCauseIsDisgusted() {
+        givenAStaySpentTonightEndingAt(THE_NEXT_NIGHT);
 
         traveller.leaveDisgusted(A_NIGHT);
 
@@ -212,10 +209,8 @@ class TravellerTest {
     }
 
     @Test
-    void givenAStaySpentTonightThatIsNotItsLast_whenLeaveDisgusted_thenStayEndsTonight() {
-        traveller.addStay(stay);
-        when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
-        when(stay.getLastNight()).thenReturn(A_NIGHT + 1);
+    void givenStayNotEndingTonight_whenLeaveDisgusted_thenStayEndsTonight() {
+        givenAStaySpentTonightEndingAt(THE_NEXT_NIGHT);
 
         traveller.leaveDisgusted(A_NIGHT);
 
@@ -223,10 +218,8 @@ class TravellerTest {
     }
 
     @Test
-    void givenTheLastNightOfTheStay_whenLeaveDisgusted_thenDepartureCauseStaysCompleted() {
-        traveller.addStay(stay);
-        when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
-        when(stay.getLastNight()).thenReturn(A_NIGHT);
+    void givenStayEndingTonight_whenLeaveDisgusted_thenCauseStaysCompleted() {
+        givenAStaySpentTonightEndingAt(A_NIGHT);
 
         traveller.leaveDisgusted(A_NIGHT);
 
@@ -234,7 +227,7 @@ class TravellerTest {
     }
 
     @Test
-    void givenAnUnderfedTraveller_whenLeaveDisgusted_thenDepartureCauseStaysUnderfed() {
+    void givenUnderfedTraveller_whenLeaveDisgusted_thenCauseStaysUnderfed() {
         traveller.addStay(new Stay(Status.ACTIVE, A_RESERVATION_NIGHT, A_ROOM_PACKAGE, A_STAY_DURATION,
                 A_ROOM_NUMBER, NO_REFUSAL_REASON));
         traveller.finishStayEarly(A_NIGHT);
@@ -251,5 +244,11 @@ class TravellerTest {
         traveller.leaveDisgusted(A_NIGHT);
 
         verify(stay, never()).endStayEarly(anyInt());
+    }
+
+    private void givenAStaySpentTonightEndingAt(int lastNight) {
+        traveller.addStay(stay);
+        when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
+        when(stay.getLastNight()).thenReturn(lastNight);
     }
 }

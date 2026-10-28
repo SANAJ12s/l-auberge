@@ -143,10 +143,9 @@ public class FoodReserveTest {
     }
 
     @Test
-    void givenACook_whenSendFoodToOccupant_thenServedQuantityIsCappedByCookingCapacity() {
-        when(aCook.producedQuantity(A_FOOD_TYPE)).thenReturn(A_COOK_YIELD);
+    void givenACook_whenSendFoodToOccupant_thenServingIsCappedByHisYield() {
         reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
-        reserve.addCook(aCook);
+        givenACook(aCook);
 
         int served = reserve.sendFoodToOccupant(A_NEED_ABOVE_A_COOK_YIELD);
 
@@ -154,10 +153,9 @@ public class FoodReserveTest {
     }
 
     @Test
-    void givenCapacityUsedByAPreviousOccupant_whenSendFoodToOccupant_thenTheNextOccupantGetsNothing() {
-        when(aCook.producedQuantity(A_FOOD_TYPE)).thenReturn(A_COOK_YIELD);
+    void givenUsedUpCapacity_whenSendFoodToOccupant_thenNothingIsServed() {
         reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
-        reserve.addCook(aCook);
+        givenACook(aCook);
         reserve.sendFoodToOccupant(A_COOK_YIELD);
 
         int served = reserve.sendFoodToOccupant(A_NEED_WITHIN_A_COOK_YIELD);
@@ -166,10 +164,9 @@ public class FoodReserveTest {
     }
 
     @Test
-    void givenCapacityBelowTheNeed_whenSendFoodToOccupant_thenTheShipmentLosesOnlyWhatWasServed() {
-        when(aCook.producedQuantity(A_FOOD_TYPE)).thenReturn(A_COOK_YIELD);
+    void givenCapacityBelowNeed_whenSendFoodToOccupant_thenOnlyServedPortionsLeaveTheShipment() {
         reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
-        reserve.addCook(aCook);
+        givenACook(aCook);
 
         reserve.sendFoodToOccupant(A_NEED_ABOVE_A_COOK_YIELD);
 
@@ -178,11 +175,9 @@ public class FoodReserveTest {
 
     @Test
     void givenTwoCooks_whenSendFoodToOccupant_thenTheirCapacitiesAddUp() {
-        when(aCook.producedQuantity(A_FOOD_TYPE)).thenReturn(A_COOK_YIELD);
-        when(anotherCook.producedQuantity(A_FOOD_TYPE)).thenReturn(A_COOK_YIELD);
         reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
-        reserve.addCook(aCook);
-        reserve.addCook(anotherCook);
+        givenACook(aCook);
+        givenACook(anotherCook);
 
         int served = reserve.sendFoodToOccupant(TWO_COOKS_YIELD);
 
@@ -191,9 +186,8 @@ public class FoodReserveTest {
 
     @Test
     void givenCooksOfThePreviousNight_whenResetCooks_thenNothingCanBeServed() {
-        when(aCook.producedQuantity(A_FOOD_TYPE)).thenReturn(A_COOK_YIELD);
         reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
-        reserve.addCook(aCook);
+        givenACook(aCook);
 
         reserve.resetCooks();
 
@@ -211,7 +205,7 @@ public class FoodReserveTest {
     }
 
     @Test
-    void givenAKeeperTheNightBefore_whenDiscardingExpiredAfterReset_thenExpiredPortionsAreDiscarded() {
+    void givenAKeeperResetAfterOneNight_whenDiscardingExpired_thenPortionsAreDiscarded() {
         reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
         reserve.keepFresh(A_KEEPER_NAME);
         reserve.discardExpired(EXPIRATION_NIGHT);
@@ -223,12 +217,17 @@ public class FoodReserveTest {
     }
 
     @Test
-    void givenShipmentsOfDifferentNights_whenExpiringQuantityAt_thenOnlyPortionsExpiringTonightAreCounted() {
+    void givenShipmentsOfDifferentNights_whenExpiringQuantity_thenOnlyTonightsAreCounted() {
         reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
         reserve.stock(ANOTHER_QUANTITY, A_LATER_STOCKED_NIGHT);
 
         int expiringQuantity = reserve.expiringQuantityAt(EXPIRATION_NIGHT);
 
         assertEquals(A_QUANTITY, expiringQuantity);
+    }
+
+    private void givenACook(Employee cook) {
+        when(cook.producedQuantity(A_FOOD_TYPE)).thenReturn(A_COOK_YIELD);
+        reserve.addCook(cook);
     }
 }

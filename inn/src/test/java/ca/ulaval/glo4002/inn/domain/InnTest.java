@@ -212,7 +212,7 @@ class InnTest {
     }
 
     @Test
-    void whenExecuteNight_thenLastNightSummaryIsSnapshotWithTheEstablishedShift() {
+    void whenExecuteNight_thenSnapshotReceivesTheEstablishedShift() {
         when(employeeDispatcher.establishShift(any(), any(), any(), any(), any(), anyInt())).thenReturn(A_SHIFT);
 
         inn.executeNight(A_STAFFING_POLICY);
