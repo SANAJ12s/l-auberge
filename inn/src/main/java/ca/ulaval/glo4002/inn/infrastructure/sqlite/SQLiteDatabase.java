@@ -10,6 +10,7 @@ import java.util.List;
 public class SQLiteDatabase {
 
     private final SQLiteConnectionFactory connectionFactory;
+    private Connection transactionConnection;
 
     public SQLiteDatabase(SQLiteConnectionFactory connectionFactory) {
         this.connectionFactory = connectionFactory;
@@ -31,30 +32,63 @@ public class SQLiteDatabase {
         return name == null ? null : Enum.valueOf(type, name);
     }
 
-    public void update(String sql, Object... parameters) {
-        try (Connection connection = connectionFactory.openConnection();
-                PreparedStatement statement = connection.prepareStatement(sql)) {
-            bind(statement, parameters);
-            statement.executeUpdate();
+    public synchronized void inTransaction(Runnable work) {
+        if (transactionConnection != null) {
+            work.run();
+            return;
+        }
+        try (Connection connection = connectionFactory.openConnection()) {
+            connection.setAutoCommit(false);
+            transactionConnection = connection;
+            try {
+                work.run();
+                connection.commit();
+            } catch (RuntimeException exception) {
+                connection.rollback();
+                throw exception;
+            } finally {
+                transactionConnection = null;
+            }
         } catch (SQLException exception) {
-            throw new IllegalStateException("Unable to execute update on SQLite database", exception);
+            throw new IllegalStateException("Unable to execute transaction on SQLite database", exception);
         }
     }
 
+    public void update(String sql, Object... parameters) {
+        withConnection(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                bind(statement, parameters);
+                return statement.executeUpdate();
+            }
+        });
+    }
+
     public <T> List<T> query(String sql, RowReader<T> reader, Object... parameters) {
-        List<T> rows = new ArrayList<>();
-        try (Connection connection = connectionFactory.openConnection();
-                PreparedStatement statement = connection.prepareStatement(sql)) {
-            bind(statement, parameters);
-            try (ResultSet resultSet = statement.executeQuery()) {
-                while (resultSet.next()) {
-                    rows.add(reader.read(resultSet));
+        return withConnection(connection -> {
+            List<T> rows = new ArrayList<>();
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                bind(statement, parameters);
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    while (resultSet.next()) {
+                        rows.add(reader.read(resultSet));
+                    }
                 }
             }
+            return rows;
+        });
+    }
+
+    private <T> T withConnection(ConnectionWork<T> work) {
+        try {
+            if (transactionConnection != null) {
+                return work.execute(transactionConnection);
+            }
+            try (Connection connection = connectionFactory.openConnection()) {
+                return work.execute(connection);
+            }
         } catch (SQLException exception) {
-            throw new IllegalStateException("Unable to execute query on SQLite database", exception);
+            throw new IllegalStateException("Unable to execute statement on SQLite database", exception);
         }
-        return rows;
     }
 
     private static void bind(PreparedStatement statement, Object[] parameters) throws SQLException {
@@ -68,5 +102,11 @@ public class SQLiteDatabase {
     public interface RowReader<T> {
 
         T read(ResultSet resultSet) throws SQLException;
+    }
+
+    @FunctionalInterface
+    private interface ConnectionWork<T> {
+
+        T execute(Connection connection) throws SQLException;
     }
 }

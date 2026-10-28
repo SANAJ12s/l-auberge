@@ -39,7 +39,7 @@ public class SQLiteInnRepository implements InnRepository {
         staffPersistence = new SQLiteStaffPersistence(database);
         frontDeskPersistence = new SQLiteFrontDeskPersistence(database);
         lastNightSummaryPersistence = new SQLiteLastNightSummaryPersistence(database);
-        inn = loadInn();
+        database.inTransaction(() -> inn = loadInn());
     }
 
     @Override
@@ -49,14 +49,16 @@ public class SQLiteInnRepository implements InnRepository {
 
     @Override
     public void save(Inn inn) {
-        pantryPersistence.save(inn.getPantry());
-        dormitoryPersistence.save(inn.getDormitory());
-        travellersPersistence.save(inn.getTravellers());
-        staffPersistence.save(inn.getStaff());
-        frontDeskPersistence.save(inn.getFrontDesk());
-        lastNightSummaryPersistence.save(inn.getLastNightSummary());
-        database.update(DELETE_INN_SQL);
-        database.update(INSERT_INN_SQL, inn.getCurrentNight());
+        database.inTransaction(() -> {
+            pantryPersistence.save(inn.getPantry());
+            dormitoryPersistence.save(inn.getDormitory());
+            travellersPersistence.save(inn.getTravellers());
+            staffPersistence.save(inn.getStaff());
+            frontDeskPersistence.save(inn.getFrontDesk());
+            lastNightSummaryPersistence.save(inn.getLastNightSummary());
+            database.update(DELETE_INN_SQL);
+            database.update(INSERT_INN_SQL, inn.getCurrentNight());
+        });
         this.inn = inn;
     }
 
