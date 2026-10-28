@@ -34,6 +34,25 @@ class HearingReportQueryTest {
     private static final BigDecimal A_CROSSING_FEE = new BigDecimal("100.00");
     private static final Species A_SPECIES = Species.MENHIR;
 
+    private static final String FIRST_PORTAL_TRAVELLER = "EX-P1";
+    private static final String SECOND_PORTAL_TRAVELLER = "EX-P2";
+    private static final String WAITING_PORTAL_TRAVELLER = "EX-P3";
+    private static final String CURRENT_TRAVELLER = "EX-C1";
+    private static final String OTHER_DIMENSION_TRAVELLER = "EX-B1";
+    private static final int A_MASS_KG = 75;
+    private static final int CURRENT_TRAVELLER_MASS_KG = 120;
+    private static final int PORTAL_QUOTA = 2;
+    private static final int CURRENT_QUOTA = 200;
+    private static final int OTHER_DIMENSION_PORTAL_QUOTA = 5;
+    private static final int EXPECTED_OTHER_DIMENSION_PORTAL_QUOTA_LOST = 4;
+    private static final BigDecimal PORTAL_FEE = new BigDecimal("100.00");
+    private static final BigDecimal CURRENT_FEE = new BigDecimal("1000.00");
+    private static final BigDecimal OTHER_DIMENSION_PORTAL_FEE = new BigDecimal("30.00");
+    private static final BigDecimal EXPECTED_PORTAL_FEE_PER_UNIT = new BigDecimal("50.00");
+    private static final BigDecimal EXPECTED_CURRENT_FEE_PER_UNIT = new BigDecimal("8.33");
+    private static final BigDecimal EXPECTED_CURRENT_COLLECTED = new BigDecimal("999.60");
+    private static final BigDecimal EXPECTED_TOTAL_COLLECTED = new BigDecimal("1129.60");
+
     private final Consulate consulate = new Consulate();
 
     @Test
