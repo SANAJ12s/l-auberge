@@ -30,7 +30,7 @@ public class SQLiteConsulateRepository implements ConsulateRepository {
         try (Connection connection = connectionFactory.openConnection()) {
             connection.setAutoCommit(false);
             try {
-                Consulate consulate = new SQLiteConsulateReader(connection).read();
+                Consulate consulate = new SQLiteConsulatePersistence(connection).load();
                 connection.commit();
                 return consulate;
             } catch (SQLException | RuntimeException exception) {
@@ -47,7 +47,7 @@ public class SQLiteConsulateRepository implements ConsulateRepository {
         try (Connection connection = connectionFactory.openConnection()) {
             connection.setAutoCommit(false);
             try {
-                new SQLiteConsulateWriter(connection).write(consulate);
+                new SQLiteConsulatePersistence(connection).save(consulate);
                 connection.commit();
             } catch (SQLException | RuntimeException exception) {
                 rollback(connection, exception);

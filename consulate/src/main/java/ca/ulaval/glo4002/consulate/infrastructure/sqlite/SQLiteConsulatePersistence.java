@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.consulate.infrastructure.sqlite;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
@@ -9,7 +10,12 @@ import java.util.List;
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateStatus;
 
-class SQLiteConsulateWriter {
+/**
+ * Rebuilds the Consulate from its stored state without replaying any business
+ * operation, and replaces that stored state, with the connection of the current
+ * transaction.
+ */
+class SQLiteConsulatePersistence {
 
     private static final List<String> TABLES_IN_DELETION_ORDER = List.of(
             "last_crossing_traveller",
@@ -23,6 +29,9 @@ class SQLiteConsulateWriter {
             "night_log",
             "consulate");
 
+    private static final String SELECT_CONSULATE_SQL = """
+            SELECT current_hearing, last_received_night, last_read_night FROM consulate WHERE id = 1
+            """;
     private static final String INSERT_CONSULATE_SQL = """
             INSERT INTO consulate (id, current_hearing, last_received_night, last_read_night)
             VALUES (1, ?, ?, ?)
@@ -34,7 +43,7 @@ class SQLiteConsulateWriter {
     private final SQLiteEntryRulesPersistence entryRulesPersistence;
     private final SQLiteHearingReportPersistence hearingReportPersistence;
 
-    SQLiteConsulateWriter(Connection connection) {
+    SQLiteConsulatePersistence(Connection connection) {
         this.connection = connection;
         this.nightLogsPersistence = new SQLiteNightLogsPersistence(connection);
         this.passageFilesPersistence = new SQLitePassageFilesPersistence(connection);
@@ -42,9 +51,29 @@ class SQLiteConsulateWriter {
         this.hearingReportPersistence = new SQLiteHearingReportPersistence(connection);
     }
 
-    void write(Consulate consulate) throws SQLException {
+    Consulate load() throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(SELECT_CONSULATE_SQL);
+                ResultSet resultSet = statement.executeQuery()) {
+            if (!resultSet.next()) {
+                return new Consulate();
+            }
+            ConsulateStatus status = new ConsulateStatus(
+                    resultSet.getInt("current_hearing"),
+                    resultSet.getInt("last_received_night"),
+                    resultSet.getInt("last_read_night"));
+
+            return new Consulate(
+                    nightLogsPersistence.load(),
+                    passageFilesPersistence.load(),
+                    entryRulesPersistence.load(),
+                    status,
+                    hearingReportPersistence.load());
+        }
+    }
+
+    void save(Consulate consulate) throws SQLException {
         deleteAll();
-        writeStatus(consulate.getStatus());
+        saveStatus(consulate.getStatus());
         nightLogsPersistence.save(consulate.getNightLogs());
         passageFilesPersistence.save(consulate.getPassageFiles());
         entryRulesPersistence.save(consulate.getEffectiveRules(), consulate.getPendingRules());
@@ -61,7 +90,7 @@ class SQLiteConsulateWriter {
         }
     }
 
-    private void writeStatus(ConsulateStatus status) throws SQLException {
+    private void saveStatus(ConsulateStatus status) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(INSERT_CONSULATE_SQL)) {
             statement.setInt(1, status.currentHearing());
             statement.setInt(2, status.lastReceivedNight());

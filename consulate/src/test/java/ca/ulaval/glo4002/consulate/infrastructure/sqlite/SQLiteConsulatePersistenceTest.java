@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-class SQLiteConsulateReaderTest {
+class SQLiteConsulatePersistenceTest {
 
     private static final long WRITER_HEAD_START_MILLIS = 200;
 
@@ -42,7 +42,7 @@ class SQLiteConsulateReaderTest {
 
             concurrentSave = CompletableFuture.runAsync(() -> repository.save(newerConsulate));
             Thread.sleep(WRITER_HEAD_START_MILLIS);
-            readConsulate = new SQLiteConsulateReader(connection).read();
+            readConsulate = new SQLiteConsulatePersistence(connection).load();
             assertFalse(concurrentSave.isDone());
             connection.commit();
         }
