@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -54,6 +55,11 @@ class SQLiteHearingReportPersistence {
     private static final String INSERT_LAST_CROSSING_TRAVELLER_SQL = """
             INSERT INTO last_crossing_traveller (crossing_position, position, existence_number) VALUES (?, ?, ?)
             """;
+    private static final List<String> LAST_HEARING_TABLES_IN_DELETION_ORDER = List.of(
+            "last_crossing_traveller",
+            "last_crossing",
+            "last_hearing_night",
+            "last_hearing");
 
     private final Connection connection;
 
@@ -85,6 +91,14 @@ class SQLiteHearingReportPersistence {
             statement.executeBatch();
         }
         saveLastCrossings(report.crossings());
+    }
+
+    void deleteAll() throws SQLException {
+        try (Statement statement = connection.createStatement()) {
+            for (String table : LAST_HEARING_TABLES_IN_DELETION_ORDER) {
+                statement.executeUpdate("DELETE FROM " + table);
+            }
+        }
     }
 
     private List<Integer> loadLastHearingNights() throws SQLException {

@@ -5,7 +5,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.List;
 
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateStatus;
@@ -17,11 +16,6 @@ import ca.ulaval.glo4002.consulate.domain.ConsulateStatus;
  */
 class SQLiteConsulatePersistence {
 
-    private static final List<String> LAST_HEARING_TABLES_IN_DELETION_ORDER = List.of(
-            "last_crossing_traveller",
-            "last_crossing",
-            "last_hearing_night",
-            "last_hearing");
     private static final String DELETE_CONSULATE_SQL = "DELETE FROM consulate";
 
     private static final String SELECT_CONSULATE_SQL = """
@@ -79,9 +73,7 @@ class SQLiteConsulatePersistence {
 
     private void deleteAll() throws SQLException {
         try (Statement statement = connection.createStatement()) {
-            for (String table : LAST_HEARING_TABLES_IN_DELETION_ORDER) {
-                statement.executeUpdate("DELETE FROM " + table);
-            }
+            hearingReportPersistence.deleteAll();
             entryRulesPersistence.deleteAll();
             passageFilesPersistence.deleteAll();
             nightLogsPersistence.deleteAll();
