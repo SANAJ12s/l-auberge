@@ -186,4 +186,13 @@ public class Traveller {
     public Departure getDeparture() {
         return departure;
     }
+
+    public void leaveDisgusted(int night) {
+        Stay stay = findStaySpentAt(night);
+        if (stay == null || stay.getLastNight() == night) {
+            return;
+        }
+        stay.endStayEarly(night);
+        departure = new Departure(existenceNumber, Cause.DISGUSTED);
+    }
 }

@@ -56,8 +56,11 @@ public class RoomRessourceTest {
             A_TRAVELLER_NAME);
     private static final List<OccupantResponse> SOME_OCCUPANTS = List.of(AN_OCCUPANT_RESPONSE);
 
+    private static final Boolean NOT_CLEANED_LAST_NIGHT = false;
+
     private static final RoomsResponse A_ROOM_RESPONSE = new RoomsResponse(
             A_ROOM_NUMBER,
+            NOT_CLEANED_LAST_NIGHT,
             AN_ATMOSPHERE,
             A_GRAVITY,
             A_TEMPERATURE,

@@ -15,8 +15,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class DimensionEntryRulesTest {
 
-    private static final HomeDimension SALARIA = HomeDimension.SALARIA;
-    private static final HomeDimension NIMBE = HomeDimension.NIMBE;
+    private static final HomeDimension A_DIMENSION = HomeDimension.SALARIA;
+    private static final HomeDimension ANOTHER_DIMENSION = HomeDimension.NIMBE;
+
+    private static final LaneEntryType AN_ENTRY_TYPE = LaneEntryType.CURRENT;
+    private static final int AN_AMOUNT = 67;
 
     private static final Lanes SOME_RULES = createRules(4, "500.00");
     private static final Lanes SOME_OTHER_RULES = createRules(3, "600.00");
@@ -32,57 +35,57 @@ class DimensionEntryRulesTest {
     void givenNoSubmissions_whenApplyingPendingRules_thenDefaultRulesStayEffective() {
         dimensionEntryRules.applyPendingRules();
 
-        Lanes effectiveRules = dimensionEntryRules.findEffectiveRulesByDimension(SALARIA);
+        Lanes effectiveRules = dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION);
 
         assertNotNull(effectiveRules);
     }
 
     @Test
     void givenSubmittedRules_whenGettingEffectiveRulesBeforeApplying_thenReturnsDefaultRules() {
-        dimensionEntryRules.submitRules(SALARIA, SOME_RULES);
+        dimensionEntryRules.submitRules(A_DIMENSION, SOME_RULES);
 
-        assertNotEquals(SOME_RULES, dimensionEntryRules.findEffectiveRulesByDimension(SALARIA));
+        assertNotEquals(SOME_RULES, dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION));
     }
 
     @Test
     void givenPendingRules_whenApplyingThem_thenRulesBecomeEffective() {
-        dimensionEntryRules.submitRules(SALARIA, SOME_RULES);
+        dimensionEntryRules.submitRules(A_DIMENSION, SOME_RULES);
 
         dimensionEntryRules.applyPendingRules();
 
-        assertSame(SOME_RULES, dimensionEntryRules.findEffectiveRulesByDimension(SALARIA));
+        assertSame(SOME_RULES, dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION));
     }
 
     @Test
     void givenMultipleSubmissions_whenApplying_thenLastSubmissionWins() {
-        dimensionEntryRules.submitRules(SALARIA, SOME_RULES);
-        dimensionEntryRules.submitRules(SALARIA, SOME_OTHER_RULES);
+        dimensionEntryRules.submitRules(A_DIMENSION, SOME_RULES);
+        dimensionEntryRules.submitRules(A_DIMENSION, SOME_OTHER_RULES);
 
         dimensionEntryRules.applyPendingRules();
 
-        assertSame(SOME_OTHER_RULES, dimensionEntryRules.findEffectiveRulesByDimension(SALARIA));
+        assertSame(SOME_OTHER_RULES, dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION));
     }
 
     @Test
     void givenEffectiveRules_whenSubmittingNewRules_thenOldRulesRemainEffective() {
-        dimensionEntryRules.submitRules(SALARIA, SOME_RULES);
+        dimensionEntryRules.submitRules(A_DIMENSION, SOME_RULES);
         dimensionEntryRules.applyPendingRules();
 
-        dimensionEntryRules.submitRules(SALARIA, SOME_OTHER_RULES);
+        dimensionEntryRules.submitRules(A_DIMENSION, SOME_OTHER_RULES);
 
-        assertSame(SOME_RULES, dimensionEntryRules.findEffectiveRulesByDimension(SALARIA));
+        assertSame(SOME_RULES, dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION));
     }
 
     @Test
     void givenNewRules_whenApplying_thenPreviousRulesAreCompletelyReplaced() {
-        dimensionEntryRules.submitRules(SALARIA, createRules(4, "500.00"));
+        dimensionEntryRules.submitRules(A_DIMENSION, createRules(4, "500.00"));
         dimensionEntryRules.applyPendingRules();
 
-        dimensionEntryRules.submitRules(SALARIA, createRules(6, "300.00"));
+        dimensionEntryRules.submitRules(A_DIMENSION, createRules(6, "300.00"));
         dimensionEntryRules.applyPendingRules();
 
         EntryRules effectiveRules = dimensionEntryRules
-                .findEffectiveRulesByDimension(SALARIA)
+                .findEffectiveRulesByDimension(A_DIMENSION)
                 .get(LaneEntryType.PORTAL)
                 .getEntryRules();
 
@@ -95,45 +98,58 @@ class DimensionEntryRulesTest {
         Lanes salariaRules = createRules(4, "500.00");
         Lanes nimbeRules = createRules(2, "100.00");
 
-        dimensionEntryRules.submitRules(SALARIA, salariaRules);
-        dimensionEntryRules.submitRules(NIMBE, nimbeRules);
+        dimensionEntryRules.submitRules(A_DIMENSION, salariaRules);
+        dimensionEntryRules.submitRules(ANOTHER_DIMENSION, nimbeRules);
 
         dimensionEntryRules.applyPendingRules();
 
         assertAll(
-                () -> assertSame(salariaRules, dimensionEntryRules.findEffectiveRulesByDimension(SALARIA)),
-                () -> assertSame(nimbeRules, dimensionEntryRules.findEffectiveRulesByDimension(NIMBE)));
+                () -> assertSame(salariaRules, dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION)),
+                () -> assertSame(nimbeRules, dimensionEntryRules.findEffectiveRulesByDimension(ANOTHER_DIMENSION)));
     }
 
     @Test
     void whenApplyingNewRulesForAnotherDimension_thenOtherDimensionRulesRemainUnchanged() {
         Lanes salariaRules = createRules(4, "500.00");
 
-        dimensionEntryRules.submitRules(SALARIA, salariaRules);
+        dimensionEntryRules.submitRules(A_DIMENSION, salariaRules);
         dimensionEntryRules.applyPendingRules();
 
-        dimensionEntryRules.submitRules(NIMBE, createRules(2, "100.00"));
+        dimensionEntryRules.submitRules(ANOTHER_DIMENSION, createRules(2, "100.00"));
         dimensionEntryRules.applyPendingRules();
 
-        assertSame(salariaRules, dimensionEntryRules.findEffectiveRulesByDimension(SALARIA));
+        assertSame(salariaRules, dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION));
     }
 
     @Test
     void givenEffectiveRules_whenApplyingWithoutNewSubmissions_thenRulesRemainUnchanged() {
-        dimensionEntryRules.submitRules(SALARIA, SOME_RULES);
+        dimensionEntryRules.submitRules(A_DIMENSION, SOME_RULES);
         dimensionEntryRules.applyPendingRules();
 
         dimensionEntryRules.applyPendingRules();
 
-        assertSame(SOME_RULES, dimensionEntryRules.findEffectiveRulesByDimension(SALARIA));
+        assertSame(SOME_RULES, dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION));
     }
 
     @Test
     void givenEffectiveRules_whenGettingEffectiveRules_thenReturnsMapContainingRules() {
-        dimensionEntryRules.submitRules(SALARIA, SOME_RULES);
+        dimensionEntryRules.submitRules(A_DIMENSION, SOME_RULES);
         dimensionEntryRules.applyPendingRules();
 
-        assertSame(SOME_RULES, dimensionEntryRules.getEffectiveRules().get(SALARIA));
+        assertSame(SOME_RULES, dimensionEntryRules.getEffectiveRules().get(A_DIMENSION));
+    }
+
+    @Test
+    void whenSetAmountOfTravellers_thenFindsTheRightLanesToSetAmountOfTravellers() {
+        dimensionEntryRules.submitRules(A_DIMENSION, SOME_RULES);
+        dimensionEntryRules.applyPendingRules();
+
+        dimensionEntryRules.setTravellerAmountToCorrespondingLane(A_DIMENSION, AN_ENTRY_TYPE, AN_AMOUNT);
+
+        assertEquals(AN_AMOUNT, dimensionEntryRules
+                .findEffectiveRulesByDimension(A_DIMENSION)
+                .getByLaneEntryType(AN_ENTRY_TYPE)
+                .getWaitingTravellers());
     }
 
     private static Lanes createRules(int quota, String fee) {

@@ -14,6 +14,7 @@ public class Room {
     private Ambiance ambiance;
     private int roomCapacity;
     private final List<Occupant> occupants;
+    private Boolean cleanedLastNight;
 
     public Room(RoomNumber roomNumber, Ambiance ambiance, int roomCapacity) {
         this.roomNumber = roomNumber;
@@ -64,5 +65,39 @@ public class Room {
 
     public boolean isSuitableFor(Species species) {
         return ambiance.equals(species.getSuitableAmbiance());
+    }
+
+    public void checkIn(ExistenceNumber existenceNumber) {
+        occupants.stream()
+                .filter(occupant -> occupant.existenceNumber().equals(existenceNumber))
+                .forEach(Occupant::checkIn);
+    }
+
+    public boolean hasPresentOccupant() {
+        return occupants.stream().anyMatch(Occupant::isPresent);
+    }
+
+    public int countPresentOccupants() {
+        return (int) occupants.stream().filter(Occupant::isPresent).count();
+    }
+
+    public void markCleaned() {
+        cleanedLastNight = true;
+    }
+
+    public void markUncleaned() {
+        cleanedLastNight = false;
+    }
+
+    public boolean isDirty() {
+        return !isEmpty() && !wasCleanedLastNight();
+    }
+
+    private boolean wasCleanedLastNight() {
+        return Boolean.TRUE.equals(cleanedLastNight);
+    }
+
+    public Boolean getCleanedLastNight() {
+        return cleanedLastNight;
     }
 }
