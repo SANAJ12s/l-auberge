@@ -1,7 +1,7 @@
+
 package ca.ulaval.glo4002.consulate.interfaces.rest;
 
 import java.util.List;
-import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,10 +24,10 @@ import static org.mockito.Mockito.when;
 class DimensionEntryRulesResourceTest {
 
     private static final HomeDimension ANY_DIMENSION = HomeDimension.SALARIA;
+
     private static final EntryRulesRequest AN_ENTRY_RULES_REQUEST = new EntryRulesRequest(List.of());
 
-    private static final Lanes CORRESPONDING_LANES = new Lanes();
-    private static final Map<HomeDimension, Lanes> EFFECTIVE_RULES = Map.of(ANY_DIMENSION, CORRESPONDING_LANES);
+    private static final Lanes SUBMITTED_LANES = new Lanes();
 
     @Mock
     private ConsulateService service;
@@ -40,34 +40,33 @@ class DimensionEntryRulesResourceTest {
 
     @Test
     void whenSubmitRules_thenDelegatesToMapper() {
-        when(service.getEffectiveRules()).thenReturn(EFFECTIVE_RULES);
-        when(mapper.toDomain(AN_ENTRY_RULES_REQUEST, CORRESPONDING_LANES))
-                .thenReturn(CORRESPONDING_LANES);
+        when(mapper.toDomain(AN_ENTRY_RULES_REQUEST))
+                .thenReturn(SUBMITTED_LANES);
 
         resource.submitRules(ANY_DIMENSION, AN_ENTRY_RULES_REQUEST);
 
-        verify(mapper).toDomain(AN_ENTRY_RULES_REQUEST, CORRESPONDING_LANES);
+        verify(mapper).toDomain(AN_ENTRY_RULES_REQUEST);
     }
 
     @Test
     void whenSubmitRules_thenDelegatesToService() {
-        when(service.getEffectiveRules()).thenReturn(EFFECTIVE_RULES);
-        when(mapper.toDomain(AN_ENTRY_RULES_REQUEST, CORRESPONDING_LANES))
-                .thenReturn(CORRESPONDING_LANES);
+        when(mapper.toDomain(AN_ENTRY_RULES_REQUEST))
+                .thenReturn(SUBMITTED_LANES);
 
         resource.submitRules(ANY_DIMENSION, AN_ENTRY_RULES_REQUEST);
 
-        verify(service).submitRules(ANY_DIMENSION, CORRESPONDING_LANES);
+        verify(service).submitRules(ANY_DIMENSION, SUBMITTED_LANES);
     }
 
     @Test
     void whenSubmitRules_thenReturnsAcceptedStatus() {
-        when(service.getEffectiveRules()).thenReturn(EFFECTIVE_RULES);
-        when(mapper.toDomain(AN_ENTRY_RULES_REQUEST, CORRESPONDING_LANES))
-                .thenReturn(CORRESPONDING_LANES);
+        when(mapper.toDomain(AN_ENTRY_RULES_REQUEST))
+                .thenReturn(SUBMITTED_LANES);
 
         Response response = resource.submitRules(ANY_DIMENSION, AN_ENTRY_RULES_REQUEST);
 
-        assertEquals(Response.Status.ACCEPTED.getStatusCode(), response.getStatus());
+        assertEquals(
+                Response.Status.ACCEPTED.getStatusCode(),
+                response.getStatus());
     }
 }

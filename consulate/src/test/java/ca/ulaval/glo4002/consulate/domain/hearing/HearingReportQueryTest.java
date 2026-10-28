@@ -132,13 +132,9 @@ class HearingReportQueryTest {
     }
 
     private Lanes createLanes() {
-        Lanes lanes = new Lanes();
-
-        lanes.putLanes(List.of(
+        return new Lanes(List.of(
                 new Lane(
                         LaneEntryType.CONVOY,
                         new EntryRules(AN_ENTRY_QUOTA, A_CROSSING_FEE))));
-
-        return lanes;
     }
 }
