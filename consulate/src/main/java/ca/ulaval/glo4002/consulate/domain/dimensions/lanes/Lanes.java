@@ -22,6 +22,12 @@ public class Lanes extends HashMap<LaneEntryType, Lane> {
         }
     }
 
+    public Lanes copy() {
+        Lanes copy = new Lanes();
+        forEach((laneEntryType, lane) -> copy.put(laneEntryType, lane.copy()));
+        return copy;
+    }
+
     public void putLanes(List<Lane> lanes) {
         HashMap<LaneEntryType, Lane> newLanes = new HashMap<>();
         lanes.forEach(lane -> newLanes.put(lane.getLaneEntryType(), lane));

@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStatus;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -133,7 +134,38 @@ class DimensionEntryRulesTest {
         dimensionEntryRules.submitRules(SALARIA, SOME_RULES);
         dimensionEntryRules.applyPendingRules();
 
-        assertSame(SOME_RULES, dimensionEntryRules.getEffectiveRules().get(SALARIA));
+        EntryRules returnedRules = dimensionEntryRules.getEffectiveRules()
+                .get(SALARIA)
+                .get(LaneEntryType.PORTAL)
+                .getEntryRules();
+
+        assertEquals(4, returnedRules.getEntryQuota());
+        assertEquals(new BigDecimal("500.00"), returnedRules.getCrossingFee());
+    }
+
+    @Test
+    void givenEffectiveRules_whenModifyingReturnedRules_thenEffectiveRulesAreUnchanged() {
+        dimensionEntryRules.submitRules(SALARIA, createRules(4, "500.00"));
+        dimensionEntryRules.applyPendingRules();
+
+        dimensionEntryRules.getEffectiveRules()
+                .get(SALARIA)
+                .updateLaneRules(List.of(new Lane(LaneEntryType.CONVOY, new EntryRules(6, new BigDecimal("300.00")))));
+
+        Lane effectivePortal = dimensionEntryRules.findEffectiveRulesByDimension(SALARIA).get(LaneEntryType.PORTAL);
+        assertEquals(LaneStatus.SERVED, effectivePortal.getLaneStatus());
+        assertEquals(new BigDecimal("500.00"), effectivePortal.getEntryRules().getCrossingFee());
+    }
+
+    @Test
+    void givenPendingRules_whenModifyingReturnedPendingRules_thenPendingRulesAreUnchanged() {
+        dimensionEntryRules.submitRules(SALARIA, createRules(4, "500.00"));
+
+        dimensionEntryRules.getPendingRules().get(SALARIA).get(LaneEntryType.PORTAL).closeLane();
+        dimensionEntryRules.applyPendingRules();
+
+        assertEquals(LaneStatus.SERVED,
+                dimensionEntryRules.findEffectiveRulesByDimension(SALARIA).get(LaneEntryType.PORTAL).getLaneStatus());
     }
 
     private static Lanes createRules(int quota, String fee) {

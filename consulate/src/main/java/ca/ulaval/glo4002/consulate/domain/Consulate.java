@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
@@ -34,6 +35,17 @@ public class Consulate {
         this.lastReceivedNight = 0;
         this.lastReadNight = 0;
         this.lastHearingReport = null;
+    }
+
+    public Consulate(NightLogs nightLogs, PassageFiles passageFiles, DimensionEntryRules dimensionEntryRules,
+            ConsulateStatus status, HearingReport lastHearingReport) {
+        this.nightLogs = nightLogs;
+        this.passageFiles = passageFiles;
+        this.dimensionEntryRules = dimensionEntryRules;
+        this.currentHearing = status.currentHearing();
+        this.lastReceivedNight = status.lastReceivedNight();
+        this.lastReadNight = status.lastReadNight();
+        this.lastHearingReport = lastHearingReport;
     }
 
     public void addNightLog(NightLog nightLog) {
@@ -210,5 +222,21 @@ public class Consulate {
 
     public int getLastReceivedNight() {
         return lastReceivedNight;
+    }
+
+    public Optional<HearingReport> findLastHearingReport() {
+        return Optional.ofNullable(lastHearingReport);
+    }
+
+    public List<NightLog> getNightLogs() {
+        return List.copyOf(nightLogs);
+    }
+
+    public List<PassageFile> getPassageFiles() {
+        return passageFiles.getAllPassageFiles();
+    }
+
+    public Map<HomeDimension, Lanes> getPendingRules() {
+        return dimensionEntryRules.getPendingRules();
     }
 }
