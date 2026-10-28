@@ -64,7 +64,15 @@ export class InnGateway {
     throw new Error('not implemented')
   }
 
-  async executeNight() {
+  async getStaff() {
+    throw new Error('not implemented')
+  }
+
+  async hireEmployee(_employee) {
+    throw new Error('not implemented')
+  }
+
+  async executeNight(_staffingPolicy) {
     throw new Error('not implemented')
   }
 }

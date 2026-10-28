@@ -5,11 +5,11 @@ export function useNight() {
   const error = ref(null)
   const isExecuting = ref(false)
 
-  async function executeNight() {
+  async function executeNight(staffingPolicy) {
     error.value = null
     isExecuting.value = true
     try {
-      return await nightService.executeNight()
+      return await nightService.executeNight(staffingPolicy)
     } catch (e) {
       error.value = e.message
       return null

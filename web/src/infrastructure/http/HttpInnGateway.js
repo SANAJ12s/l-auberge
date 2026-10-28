@@ -10,6 +10,7 @@ import { LastNightSummary } from '../../domain/models/LastNightSummary.js'
 import { PresentTraveller } from '../../domain/models/PresentTraveller.js'
 import { Traveller } from '../../domain/models/Traveller.js'
 import { Stay } from '../../domain/models/Stay.js'
+import { Employee } from '../../domain/models/Employee.js'
 
 export class HttpInnGateway extends InnGateway {
   constructor(baseUrl) {
@@ -248,11 +249,37 @@ export class HttpInnGateway extends InnGateway {
       throw new Error('Failed to fetch last night')
     }
     const body = await response.json()
-    return new LastNightSummary(body.night, body.servings, body.departures)
+    return new LastNightSummary(body.night, body.servings, body.departures, body.shift)
   }
 
-  async executeNight() {
-    const response = await fetch(`${this.baseUrl}/nights`, { method: 'POST' })
+  async getStaff() {
+    const response = await fetch(`${this.baseUrl}/staff`)
+    if (!response.ok) {
+      throw new Error('Failed to fetch staff')
+    }
+    const body = await response.json()
+    return body.map(
+      (e) => new Employee(e.staffName, e.species, e.consecutiveNights, e.exhausted, e.currentPost, e.currentFoodType),
+    )
+  }
+
+  async hireEmployee(employee) {
+    const response = await fetch(`${this.baseUrl}/staff`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ staffName: employee.staffName, species: employee.species }),
+    })
+    if (!response.ok) {
+      throw new Error('Failed to hire employee')
+    }
+  }
+
+  async executeNight(staffingPolicy) {
+    const response = await fetch(`${this.baseUrl}/nights`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ staffingPolicy }),
+    })
     if (!response.ok) {
       throw new Error('Failed to execute night')
     }

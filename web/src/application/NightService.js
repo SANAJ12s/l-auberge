@@ -3,8 +3,9 @@ export class NightService {
     this.innGateway = innGateway
   }
 
-  async executeNight() {
-    return this.innGateway.executeNight()
+  // The staffing policy decides whether housekeeping or the kitchen picks its staff first that night.
+  async executeNight(staffingPolicy) {
+    return this.innGateway.executeNight(staffingPolicy)
   }
 
   // Null while no night has been executed yet.

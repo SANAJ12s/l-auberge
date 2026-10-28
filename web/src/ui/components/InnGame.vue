@@ -11,6 +11,7 @@ import nextNightSelected from '../../assets/RPG UI pack (by Franuka)/Individual 
 import nextNightPressed from '../../assets/RPG UI pack (by Franuka)/Individual files/3x/Buttons/Button_03A_Pressed.png'
 import nightBanner from '../../assets/RPG UI pack (by Franuka)/Individual files/3x/Title banners/BannerSmall_01A.png'
 import scroll from '../../assets/pngaaa-2624905-795x1012.png'
+import clipboard from '../../assets/clipboard.png' // minecraft-clipboard-document-interface-79b7.png with its checkerboard made transparent
 import scrollFont from '../../assets/fonts/Almendra-Bold.ttf' // smooth serif: the pixel fonts are hard to read at this size
 // Species sprite sheets, keyed by file name, e.g. quidam_sheet; the scroll crops each one's head.
 const speciesSheets = import.meta.glob('../../assets/carrefour_sprites/*_sheet.png', { eager: true, query: '?url', import: 'default' })
@@ -34,6 +35,11 @@ const pantryParts = import.meta.glob(
 // 2x pack bookmarks (64x64): 01 red, 02 magenta, 03 green, 04 orange, 05 blue. Keyed by file name, e.g. Tab01_Right_Normal / Tab01_Bottom_Normal.
 const packButtons = import.meta.glob(
   '../../assets/RPG UI pack */Individual files/2x/Spellbook & Tabs/Tab0[1-5]_{Right,Bottom}_*.png',
+  { eager: true, query: '?url', import: 'default' },
+)
+// 2x sign buttons for the clipboard: 02B (64x32) switches views, 02D (32x32) closes it.
+const clipButtons = import.meta.glob(
+  '../../assets/RPG UI pack */Individual files/2x/Buttons/Button_02{B,D}_*.png',
   { eager: true, query: '?url', import: 'default' },
 )
 // 2x pointing hands (32x32) used as the page-turn arrows: 02 blue = idle, 03 gold = hovered.
@@ -85,6 +91,11 @@ const props = defineProps({
   travellerError: { type: String, default: null },
   isBooking: { type: Boolean, default: false },
   bookError: { type: String, default: null },
+  staff: { type: Array, default: () => [] },
+  isStaffLoading: { type: Boolean, default: false },
+  staffError: { type: String, default: null },
+  isHiring: { type: Boolean, default: false },
+  hireError: { type: String, default: null },
 })
 const emit = defineEmits([
   'view-orders',
@@ -102,6 +113,8 @@ const emit = defineEmits([
   'look-up',
   'book-stay',
   'stays',
+  'staff',
+  'hire',
 ])
 
 const container = ref(null)
@@ -203,6 +216,12 @@ let book = null
 let bookState = 'closed' // closed | opening | open | closing
 let bookMenu = []
 let bookLabel = null
+
+// The page helpers (addBookObj, addBookText, addTextBox, addBookButton, addPageArrow) draw inside the open book.
+// While the clipboard is drawn they put their objects on the canvas itself, into the clipboard's page list.
+let drawOrigin = BOOK_OPEN_POS
+let drawList = null
+const trackDrawn = (obj) => (drawList ?? bookMenu).push(obj)
 
 function placeBook(t) {
   const s = BOOK_CLOSED_SCALE + (1 - BOOK_CLOSED_SCALE) * t
@@ -401,7 +420,7 @@ function addBookTab(section, y) {
 function addPageArrow(x, y, dir, onPick) {
   const arrow = k.add([
     k.sprite(`Hand02_${dir}`),
-    k.pos(BOOK_OPEN_POS[0] + x, BOOK_OPEN_POS[1] + y),
+    k.pos(drawOrigin[0] + x, drawOrigin[1] + y),
     k.anchor('center'),
     k.area(),
     k.z(12),
@@ -415,18 +434,18 @@ function addPageArrow(x, y, dir, onPick) {
     k.setCursor(CURSOR_DEFAULT)
   })
   arrow.onClick(() => onPick())
-  bookMenu.push(arrow)
+  trackDrawn(arrow)
 }
 
 function addBookText(x, y, label, size, color, font = FONT.rpg, letterSpacing = 0) {
   const obj = k.add([
     k.text(label, { size, font, letterSpacing }),
-    k.pos(BOOK_OPEN_POS[0] + x, BOOK_OPEN_POS[1] + y),
+    k.pos(drawOrigin[0] + x, drawOrigin[1] + y),
     k.anchor('left'),
     k.color(...color),
     k.z(13),
   ])
-  bookMenu.push(obj)
+  trackDrawn(obj)
 }
 
 // Pantry pages: every food type with its stock, losses and shipments, flowed over the pages
@@ -508,8 +527,8 @@ const BAR_FILL = [8, 88] // x-range the fill may cover
 const foodStyle = (item) => PANTRY_FOOD_STYLE[item.foodType.toLowerCase()] ?? PANTRY_FOOD_STYLE_FALLBACK
 
 function addBookObj(x, y, comps) {
-  const obj = k.add([k.pos(BOOK_OPEN_POS[0] + x, BOOK_OPEN_POS[1] + y), ...comps])
-  bookMenu.push(obj)
+  const obj = k.add([k.pos(drawOrigin[0] + x, drawOrigin[1] + y), ...comps])
+  trackDrawn(obj)
   return obj
 }
 
@@ -549,11 +568,11 @@ function speciesHead(species) {
 }
 
 // `face` is a species name: when it has a headshot, the box shows it on the left with the text beside it.
-function addTextBox(x, y, lines, face = null) {
+function addTextBox(x, y, lines, face = null, width = TEXT_BOX_WIDTH) {
   const h = textBoxHeight(lines)
   const head = face && speciesHead(face)
   const textIndent = head ? HEAD_CROP * HEAD_SCALE + 20 : 22 // with a headshot, the text starts to its right
-  addBookObj(x - 12, y - 12, [k.sprite('foodCard', { width: TEXT_BOX_WIDTH + 24, height: h + 24 }), k.z(11)])
+  addBookObj(x - 12, y - 12, [k.sprite('foodCard', { width: width + 24, height: h + 24 }), k.z(11)])
   if (head) {
     const size = HEAD_CROP * HEAD_SCALE
     const quad = k.quad(head.head[0] / SPECIES_SHEET[0], head.head[1] / SPECIES_SHEET[1], HEAD_CROP / SPECIES_SHEET[0], HEAD_CROP / SPECIES_SHEET[1])
@@ -940,13 +959,13 @@ function showRoomPlan() {
 }
 
 // Breaks a sentence into lines a text box can hold, cutting words that are too long on their own.
-function wrapLines(text) {
+function wrapLines(text, chars = BOX_CHARS) {
   const lines = []
   let line = ''
   text.split(/\s+/).forEach((word) => {
-    for (let rest = word; rest; rest = rest.slice(BOX_CHARS)) {
-      const chunk = rest.slice(0, BOX_CHARS)
-      if (line && line.length + 1 + chunk.length <= BOX_CHARS) line += ` ${chunk}`
+    for (let rest = word; rest; rest = rest.slice(chars)) {
+      const chunk = rest.slice(0, chars)
+      if (line && line.length + 1 + chunk.length <= chars) line += ` ${chunk}`
       else {
         if (line) lines.push(line)
         line = chunk
@@ -1410,6 +1429,7 @@ function clearBookMenu() {
 function openBook() {
   if (bookState !== 'closed') return
   closeScroll()
+  closeClipboard()
   bookState = 'opening'
   bookLabel.hidden = true
   book.sprite = 'bookOpening'
@@ -1535,6 +1555,28 @@ function addScrollText(x, y, label, size, color, anchor = 'left') {
   addScrollObj([k.text(label, { size, font: FONT.scroll }), k.pos(x, y), k.anchor(anchor), k.color(...color)])
 }
 
+// The book's red ribbon with the close icon, hanging from (x, y). Used by the scroll and the clipboard.
+function addCloseRibbon(x, y, onPick) {
+  const [w, h] = FOOD_TAB_HITBOX
+  const obj = k.add([
+    k.pos(x, y),
+    k.area({ shape: new k.Rect(k.vec2(-w / 2, -h / 2 + 5), w, h) }),
+    k.z(15),
+  ])
+  const ribbon = obj.add([k.sprite('Tab01_Bottom_Normal'), k.anchor('center'), k.z(1)])
+  ribbon.add([k.sprite('closeIcon'), k.pos(0, -4), k.anchor('center'), k.z(1)])
+  obj.onHover(() => {
+    ribbon.sprite = 'Tab01_Bottom_Selected'
+    k.setCursor(CURSOR_CLICKABLE)
+  })
+  obj.onHoverEnd(() => {
+    ribbon.sprite = 'Tab01_Bottom_Normal'
+    k.setCursor(CURSOR_DEFAULT)
+  })
+  obj.onClick(onPick)
+  return obj
+}
+
 function addSpeciesBlocks() {
   const [w, h] = SCROLL_IMAGE_SIZE
   const left = k.width() / 2 - (w * SCROLL_OPEN_SCALE) / 2 + SCROLL_BODY_LEFT
@@ -1542,25 +1584,8 @@ function addSpeciesBlocks() {
   const textX = left + SCROLL_TEXT_X
   const headSize = HEAD_CROP * HEAD_SCALE
 
-  // The X that shuts the scroll: the book's red ribbon with the close icon, hanging from the top-right.
-  const [closeW, closeH] = FOOD_TAB_HITBOX
-  const closeObj = k.add([
-    k.pos(left + SCROLL_BODY_WIDTH - SCROLL_CLOSE_INSET, top + SCROLL_CLOSE_Y),
-    k.area({ shape: new k.Rect(k.vec2(-closeW / 2, -closeH / 2 + 5), closeW, closeH) }),
-    k.z(15),
-  ])
-  const closeRibbon = closeObj.add([k.sprite('Tab01_Bottom_Normal'), k.anchor('center'), k.z(1)])
-  closeRibbon.add([k.sprite('closeIcon'), k.pos(0, -4), k.anchor('center'), k.z(1)])
-  closeObj.onHover(() => {
-    closeRibbon.sprite = 'Tab01_Bottom_Selected'
-    k.setCursor(CURSOR_CLICKABLE)
-  })
-  closeObj.onHoverEnd(() => {
-    closeRibbon.sprite = 'Tab01_Bottom_Normal'
-    k.setCursor(CURSOR_DEFAULT)
-  })
-  closeObj.onClick(closeScroll)
-  scrollObjs.push(closeObj)
+  // The X that shuts the scroll, hanging from the top-right.
+  scrollObjs.push(addCloseRibbon(left + SCROLL_BODY_WIDTH - SCROLL_CLOSE_INSET, top + SCROLL_CLOSE_Y, closeScroll))
 
   ;[1, 0].forEach((o) =>
     addScrollText(left + SCROLL_BODY_WIDTH / 2 + o, top + SCROLL_TITLE_Y + o, 'Species', 40, o ? SCROLL_TEXT_DARK : NIGHT_TEXT, 'center'),
@@ -1582,6 +1607,7 @@ function addSpeciesBlocks() {
 function openScroll() {
   if (scrollState !== 'closed') return
   if (bookState === 'open') closeBook()
+  closeClipboard()
   scrollState = 'opening'
   scrollIcon.hidden = true
   scrollLabels.forEach((t) => (t.hidden = true))
@@ -1637,6 +1663,474 @@ function makeScroll() {
   k.onKeyPress('escape', closeScroll)
 }
 
+// Clipboard: sits beside the scroll and grows to the centre of the canvas when clicked, like the scroll. It is where
+// the staff is run: "Staff" lists the employees, "Hire" takes one on, "Shifts" shows who worked where last night and
+// picks which post the next night staffs first. A row of sign buttons across the top of the paper switches views;
+// a square X on the frame's top bar closes it.
+// The picture is 256 x 320 with transparent margins: CLIP_VISIBLE is its opaque part, CLIP_PAPER the writable paper.
+const CLIP_IMAGE_SIZE = [256, 320]
+const CLIP_VISIBLE = [30, 18, 224, 297]
+const CLIP_PAPER = [47, 82, 206, 272]
+const CLIP_CLOSED_SCALE = 0.4
+const CLIP_OPEN_SCALE = 1.7 // the opaque part is then 330 x 474 on the 540 high canvas
+const CLIP_ANIM_SECONDS = 0.4
+const CLIP_CLOSED_LEFT = NEXT_NIGHT_MARGIN + SCROLL_IMAGE_SIZE[0] * SCROLL_CLOSED_SCALE + 12 // right of the closed scroll
+const CLIP_PAPER_INSET = 8
+const CLIP_CLOSE_AT = [190, 51] // the X's centre, in picture pixels: the frame's top bar, right of the clip
+const CLIP_TAB_SIZE = [80, 40] // the pack's 64 x 32 button at 1.25x
+const CLIP_TAB_GAP = 6
+const CLIP_TAB_Y = 22 // the row's centre, from the top of the paper
+const CLIP_CONTENT_TOP = 52 // below the title, from the top of the paper
+const CLIP_ARROW_FOOT = 24 // page arrows' centre, from the bottom of the paper
+const CLIP_BOX_CHARS = 18 // a full-width text box holds about this many characters
+const CLIP_FACE_CHARS = 14
+const CLIP_NAME_MAX = 14
+const CLIP_PER_PAGE = 2
+const CLIP_VIEWS = [
+  { id: 'staff', label: 'Staff' },
+  { id: 'hire', label: 'Hire' },
+  { id: 'shifts', label: 'Shifts' },
+]
+const STAFF_SPECIES = ['QUIDAM', 'PYROPHORE', 'PLANTAGENET', 'ONDIN', 'MENHIR']
+const STAFFING_POLICIES = ['HOUSEKEEPING_FIRST', 'KITCHEN_FIRST']
+const POLICY_NAMES = { HOUSEKEEPING_FIRST: 'Housekeeping', KITCHEN_FIRST: 'Kitchen' }
+const FRESHNESS_NAMES = { FRESHNESS_FIRST: 'Freshness first', SERVICE_FIRST: 'Service first' }
+const POST_LINES = { KITCHEN: 'Cooks', FRESHNESS: 'Fresh' }
+
+let clipIcon = null
+let clipLabel = null
+let clipPanel = null
+let clipState = 'closed' // closed | opening | open | closing
+let clipView = 'staff'
+let clipObjs = [] // the view buttons and the X: kept while the clipboard is open
+let clipPageObjs = [] // the current view: redrawn on every change
+let clipTabs = []
+let clipFocused = false // the Hire form's name field has the keyboard
+let clipSpread = 0
+let staffingPolicy = STAFFING_POLICIES[0] // what the next night staffs first; Next Night sends it
+const hireForm = { staffName: '', species: STAFF_SPECIES[0] }
+let hirePending = null // the name of the hiring still awaiting the app's answer
+let hireMessage = null // { text, error } shown under the form
+
+// Where picture pixel (ix, iy) lands when the clipboard's centre is at `centre`, at `scale`.
+const clipPoint = (ix, iy, centre, scale) =>
+  k.vec2(centre.x + (ix - CLIP_IMAGE_SIZE[0] / 2) * scale, centre.y + (iy - CLIP_IMAGE_SIZE[1] / 2) * scale)
+
+function clipClosedCentre() {
+  const s = CLIP_CLOSED_SCALE
+  return k.vec2(
+    CLIP_CLOSED_LEFT - (CLIP_VISIBLE[0] - CLIP_IMAGE_SIZE[0] / 2) * s,
+    NEXT_NIGHT_MARGIN - (CLIP_VISIBLE[1] - CLIP_IMAGE_SIZE[1] / 2) * s,
+  )
+}
+
+const clipOpenCentre = () => k.vec2(k.width() / 2, k.height() / 2)
+
+// The open clipboard's paper, in canvas pixels.
+function clipPaper() {
+  const topLeft = clipPoint(CLIP_PAPER[0], CLIP_PAPER[1], clipOpenCentre(), CLIP_OPEN_SCALE)
+  const bottomRight = clipPoint(CLIP_PAPER[2], CLIP_PAPER[3], clipOpenCentre(), CLIP_OPEN_SCALE)
+  return {
+    left: topLeft.x + CLIP_PAPER_INSET,
+    top: topLeft.y,
+    right: bottomRight.x - CLIP_PAPER_INSET,
+    bottom: bottomRight.y,
+    centreX: (topLeft.x + bottomRight.x) / 2,
+  }
+}
+
+function placeClip(t) {
+  const from = clipClosedCentre()
+  const to = clipOpenCentre()
+  const s = CLIP_CLOSED_SCALE + (CLIP_OPEN_SCALE - CLIP_CLOSED_SCALE) * t
+  clipPanel.scale = k.vec2(s, s)
+  clipPanel.pos = k.vec2(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t)
+}
+
+function drawOnClipboard(draw) {
+  drawOrigin = [0, 0]
+  drawList = clipPageObjs
+  try {
+    draw()
+  } finally {
+    drawOrigin = BOOK_OPEN_POS
+    drawList = null
+  }
+}
+
+// Same reason as rebuildBookPage: redrawn on the next frame, so new controls under the cursor don't get the click being dispatched.
+function rebuildClip() {
+  k.wait(0, () => {
+    if (clipState === 'open') showClipView()
+  })
+}
+
+// The active view's button stays pressed in; the others light up under the cursor.
+function refreshClipTabs() {
+  clipTabs.forEach((t) => {
+    const state = clipView === t.view.id ? 'Pressed' : t.hovered ? 'Selected' : 'Normal'
+    t.button.sprite = `Button_02B_${state}`
+  })
+}
+
+function addClipTab(view, x, y) {
+  const [w, h] = CLIP_TAB_SIZE
+  const button = k.add([
+    k.sprite('Button_02B_Normal', { width: w, height: h }),
+    k.pos(x, y),
+    k.anchor('center'),
+    k.area(),
+    k.z(12),
+  ])
+  button.add([
+    k.text(view.label, { size: 12, font: FONT.rpg, align: 'center' }), // the 17 px title font is wider than the button's inner panel
+    k.anchor('center'),
+    k.color(...BUTTON_TEXT),
+    k.z(1),
+  ])
+  const tab = { view, button, hovered: false }
+  button.onHover(() => {
+    tab.hovered = true
+    refreshClipTabs()
+    k.setCursor(CURSOR_CLICKABLE)
+  })
+  button.onHoverEnd(() => {
+    tab.hovered = false
+    refreshClipTabs()
+    k.setCursor(CURSOR_DEFAULT)
+  })
+  button.onClick(() => selectClipView(view.id))
+  clipObjs.push(button)
+  clipTabs.push(tab)
+}
+
+// Square button with the close icon, like the one on the book's bottom bookmark.
+function addClipClose(x, y) {
+  const button = k.add([k.sprite('Button_02D_Normal'), k.pos(x, y), k.anchor('center'), k.area(), k.z(12)])
+  button.add([k.sprite('closeIcon'), k.anchor('center'), k.scale(0.6), k.z(1)])
+  button.onHover(() => {
+    button.sprite = 'Button_02D_Selected'
+    k.setCursor(CURSOR_CLICKABLE)
+  })
+  button.onHoverEnd(() => {
+    button.sprite = 'Button_02D_Normal'
+    k.setCursor(CURSOR_DEFAULT)
+  })
+  button.onClick(closeClipboard)
+  clipObjs.push(button)
+}
+
+function selectClipView(id) {
+  if (clipState !== 'open') return
+  clipFocused = false
+  clipSpread = 0
+  clipView = id
+  if (id === 'staff') emit('staff') // ask the app to refresh the employees
+  if (id === 'shifts') emit('last-night') // the shift comes with last night's summary
+  if (id === 'hire') hireMessage = null
+  refreshClipTabs()
+  rebuildClip()
+}
+
+function addClipNote(paper, text, y) {
+  wrapLines(text, CLIP_BOX_CHARS).forEach((line, i) => addBookText(paper.left + 4, y + i * 20, line, 17, PAGE_BODY, FONT.rpgTitle))
+}
+
+// Prev / next arrows at the foot of the paper, only where there is a page to turn to.
+function addClipArrows(paper, page, pages) {
+  const y = paper.bottom - CLIP_ARROW_FOOT
+  const turn = (delta) => {
+    clipSpread += delta
+    rebuildClip()
+  }
+  if (page > 0) addPageArrow(paper.left + 18, y, 'Left', () => turn(-1))
+  if (page < pages - 1) addPageArrow(paper.right - 18, y, 'Right', () => turn(1))
+}
+
+// Staff: every employee, two cards a page: their headshot, name, species, post last night and fatigue.
+function staffCardLines(e) {
+  const post = POST_LINES[e.currentPost] ? `${POST_LINES[e.currentPost]} ${e.currentFoodType}` : e.currentPost ? 'Housekeeping' : 'Resting'
+  const nights = e.exhausted ? `Exhausted ${e.consecutiveNights}n` : `Worked ${e.consecutiveNights}n`
+  return [e.staffName.slice(0, CLIP_FACE_CHARS), e.species.slice(0, CLIP_FACE_CHARS), post.slice(0, CLIP_FACE_CHARS), nights]
+}
+
+function showStaffView(paper) {
+  const top = paper.top + CLIP_CONTENT_TOP
+  if (props.isStaffLoading) return addClipNote(paper, 'Loading...', top)
+  if (props.staffError) return addClipNote(paper, props.staffError, top)
+  if (!props.staff.length) return addClipNote(paper, 'Nobody works here yet. Hire someone!', top)
+  const pages = Math.ceil(props.staff.length / CLIP_PER_PAGE)
+  clipSpread = Math.min(clipSpread, pages - 1)
+  const width = paper.right - paper.left - 18
+  props.staff.slice(clipSpread * CLIP_PER_PAGE, (clipSpread + 1) * CLIP_PER_PAGE).forEach((e, i) => {
+    const lines = staffCardLines(e)
+    addTextBox(paper.left + 9, top + 10 + i * (textBoxHeight(lines) + 10), lines, e.species, width)
+  })
+  addClipArrows(paper, clipSpread, pages)
+}
+
+// Hire: a name and a species. Like orders, the hiring is queued by the inn and only takes effect when the night runs.
+function addClipField(x, y, width) {
+  const height = 40
+  const focused = clipFocused
+  const typed = hireForm.staffName
+  const field = addBookObj(x, y, [k.area({ shape: new k.Rect(k.vec2(0, 0), width, height) }), k.z(12)])
+  field.add([k.sprite('foodCard', { width: width + 24, height: height + 24 }), k.pos(-12, -12), k.z(11)])
+  const room = CLIP_NAME_MAX - 'Name'.length
+  const shown = typed || focused ? `Name ${typed.slice(-room)}${focused ? '_' : ''}` : 'Name'
+  field.add([
+    k.text(shown, { size: 17, font: FONT.rpgTitle, letterSpacing: -2 }),
+    k.pos(16, height / 2),
+    k.anchor('left'),
+    k.color(...(typed || focused ? PAGE_BODY : PAGE_SUB)),
+    k.z(13),
+  ])
+  field.onHover(() => k.setCursor(CURSOR_CLICKABLE))
+  field.onHoverEnd(() => k.setCursor(CURSOR_DEFAULT))
+  field.onClick(() => {
+    clipFocused = true
+    rebuildClip()
+  })
+}
+
+function sendHire() {
+  clipFocused = false
+  const staffName = hireForm.staffName.trim()
+  if (!staffName) {
+    hireMessage = { text: 'Type a name first.', error: true }
+    return rebuildClip()
+  }
+  hirePending = staffName
+  hireMessage = { text: 'Sending...' }
+  emit('hire', { staffName, species: hireForm.species })
+  rebuildClip()
+}
+
+function showHireView(paper) {
+  const width = paper.right - paper.left - 18
+  const x = paper.left + 9
+  const top = paper.top + CLIP_CONTENT_TOP
+  addClipField(x, top, width)
+
+  const stepSpecies = (delta) => {
+    const at = STAFF_SPECIES.indexOf(hireForm.species)
+    hireForm.species = STAFF_SPECIES[(at + delta + STAFF_SPECIES.length) % STAFF_SPECIES.length]
+    clipFocused = false
+    rebuildClip()
+  }
+  addBookText(x, top + 50, 'Species', 17, PAGE_HEADING, FONT.rpgTitle)
+  addPageArrow(paper.left + 22, top + 76, 'Left', () => stepSpecies(-1))
+  addBookObj(paper.centreX, top + 76, [
+    k.text(hireForm.species, { size: 17, font: FONT.rpgTitle, letterSpacing: -2 }),
+    k.anchor('center'),
+    k.color(...PAGE_BODY),
+    k.z(13),
+  ])
+  addPageArrow(paper.right - 22, top + 76, 'Right', () => stepSpecies(1))
+
+  const sp = speciesHead(hireForm.species)
+  const preview = [hireForm.staffName.trim().slice(0, CLIP_FACE_CHARS) || 'New hire', sp.name.slice(0, CLIP_FACE_CHARS), `Eats ${sp.diet}`.slice(0, CLIP_FACE_CHARS)]
+  addTextBox(x, top + 98, preview, hireForm.species, width)
+  if (hireMessage) {
+    wrapLines(hireMessage.text, CLIP_BOX_CHARS).forEach((line, i) =>
+      addBookText(x, top + 180 + i * 20, line, 17, hireMessage.error ? PAGE_SUB : PAGE_BODY, FONT.rpgTitle, -2),
+    )
+  }
+  addBookButton(paper.centreX, paper.bottom - 30, 'Hire', sendHire, () => props.isHiring)
+}
+
+// Shifts: who the night's employees worked for. The stepper at the top picks what the next night staffs first
+// (Next Night sends it); the cards below are last night's shift: its policies, each housekeeping post, each food
+// reserve with its cooks and freshness keeper, and who rested or was exhausted.
+const SHIFT_CARDS_TOP = 56 // from the top of the content, under the stepper
+const SHIFT_MAX_LINES = 6
+
+const titleCase = (word) => word.charAt(0) + word.slice(1).toLowerCase()
+const fitLines = (lines) => lines.flatMap((line) => wrapLines(line, CLIP_BOX_CHARS)).slice(0, SHIFT_MAX_LINES)
+
+function shiftCards(night, shift) {
+  const cards = [
+    [
+      `Night ${night}`,
+      shift.staffingPolicy ? `${POLICY_NAMES[shift.staffingPolicy]} first` : 'No policy',
+      FRESHNESS_NAMES[shift.freshnessPolicy] ?? 'No kitchen plan',
+    ],
+  ]
+  shift.housekeeping.forEach((h) =>
+    cards.push(
+      fitLines([
+        `Rooms ${h.roomNumbers.join(', ')}`,
+        `${h.occupants} guest${h.occupants === 1 ? '' : 's'}`,
+        h.staffName ? `Cleaned: ${h.staffName}` : 'Nobody cleaned',
+        `Needs ${h.staffSpeciesRequired.map(titleCase).join(' or ')}`,
+      ]),
+    ),
+  )
+  shift.reserves.forEach((r) =>
+    cards.push(
+      fitLines([
+        r.foodType,
+        `Demand ${r.demand}, cap ${r.capacity}`,
+        `Stock ${r.stockAtServiceTime}`,
+        r.cooks.length ? `Cooks: ${r.cooks.join(', ')}` : 'No cook',
+        r.freshnessKeeper ? `Fresh: ${r.freshnessKeeper}` : 'No keeper',
+      ]),
+    ),
+  )
+  if (shift.resting.length) cards.push(fitLines(['Resting', shift.resting.join(', ')]))
+  if (shift.exhausted.length) cards.push(fitLines(['Exhausted', shift.exhausted.join(', ')]))
+  return cards
+}
+
+// Greedy pages of cards that fit the room between the stepper and the arrows.
+function shiftPages(cards, room) {
+  const pages = [[]]
+  let used = 0
+  cards.forEach((lines) => {
+    const height = textBoxHeight(lines) + 10
+    if (used > 0 && used + height > room) {
+      pages.push([])
+      used = 0
+    }
+    pages[pages.length - 1].push(lines)
+    used += height
+  })
+  return pages
+}
+
+function showShiftsView(paper) {
+  const x = paper.left + 9
+  const width = paper.right - paper.left - 18
+  const top = paper.top + CLIP_CONTENT_TOP
+  const stepPolicy = (delta) => {
+    const at = STAFFING_POLICIES.indexOf(staffingPolicy)
+    staffingPolicy = STAFFING_POLICIES[(at + delta + STAFFING_POLICIES.length) % STAFFING_POLICIES.length]
+    rebuildClip()
+  }
+  addBookText(x, top, 'Next night first', 17, PAGE_HEADING, FONT.rpgTitle)
+  addPageArrow(paper.left + 22, top + 28, 'Left', () => stepPolicy(-1))
+  addBookObj(paper.centreX, top + 28, [
+    k.text(POLICY_NAMES[staffingPolicy], { size: 17, font: FONT.rpgTitle, letterSpacing: -2 }),
+    k.anchor('center'),
+    k.color(...PAGE_BODY),
+    k.z(13),
+  ])
+  addPageArrow(paper.right - 22, top + 28, 'Right', () => stepPolicy(1))
+
+  const cardsTop = top + SHIFT_CARDS_TOP
+  if (props.isLastNightLoading) return addClipNote(paper, 'Loading...', cardsTop)
+  if (props.lastNightError) return addClipNote(paper, props.lastNightError, cardsTop)
+  if (!props.lastNight?.shift) return addClipNote(paper, 'No shift yet. Run a night first.', cardsTop)
+
+  const room = paper.bottom - CLIP_ARROW_FOOT - 18 - cardsTop
+  const pages = shiftPages(shiftCards(props.lastNight.night, props.lastNight.shift), room)
+  clipSpread = Math.min(clipSpread, pages.length - 1)
+  let y = cardsTop
+  pages[clipSpread].forEach((lines) => {
+    addTextBox(x, y, lines, null, width)
+    y += textBoxHeight(lines) + 10
+  })
+  addClipArrows(paper, clipSpread, pages.length)
+}
+
+const CLIP_VIEW_DRAW = { staff: showStaffView, hire: showHireView, shifts: showShiftsView }
+
+function showClipView() {
+  clipPageObjs.splice(0).forEach((obj) => obj.destroy())
+  k.setCursor(CURSOR_DEFAULT)
+  refreshClipTabs()
+  const paper = clipPaper()
+  drawOnClipboard(() => {
+    CLIP_VIEW_DRAW[clipView](paper)
+  })
+}
+
+function openClipboard() {
+  if (clipState !== 'closed') return
+  closeScroll()
+  if (bookState === 'open') closeBook()
+  clipState = 'opening'
+  clipIcon.hidden = true
+  clipLabel.hidden = true
+  clipPanel = k.add([
+    k.sprite('clipboard'),
+    k.pos(clipClosedCentre()),
+    k.anchor('center'),
+    k.scale(CLIP_CLOSED_SCALE),
+    k.z(10.5), // over the scene, under the clipboard's own content
+  ])
+  k.tween(0, 1, CLIP_ANIM_SECONDS, placeClip, k.easings.easeInOutQuad).onEnd(() => {
+    clipState = 'open'
+    clipView = CLIP_VIEWS[0].id
+    clipSpread = 0
+    const paper = clipPaper()
+    const [tabW] = CLIP_TAB_SIZE
+    CLIP_VIEWS.forEach((view, i) =>
+      addClipTab(view, paper.centreX + (i - 1) * (tabW + CLIP_TAB_GAP), paper.top + CLIP_TAB_Y),
+    )
+    const close = clipPoint(...CLIP_CLOSE_AT, clipOpenCentre(), CLIP_OPEN_SCALE)
+    addClipClose(close.x, close.y)
+    emit('staff')
+    emit('last-night')
+    showClipView()
+  })
+}
+
+function closeClipboard() {
+  if (clipState !== 'open') return
+  clipState = 'closing'
+  clipFocused = false
+  clipObjs.splice(0).forEach((obj) => obj.destroy())
+  clipPageObjs.splice(0).forEach((obj) => obj.destroy())
+  clipTabs = []
+  k.setCursor(CURSOR_DEFAULT)
+  k.tween(1, 0, CLIP_ANIM_SECONDS, placeClip, k.easings.easeInOutQuad).onEnd(() => {
+    clipPanel.destroy()
+    clipPanel = null
+    clipIcon.hidden = false
+    clipLabel.hidden = false
+    clipState = 'closed'
+  })
+}
+
+// Keyboard for the Hire form's name field (registered once).
+function listenForStaffTyping() {
+  const typing = () => clipFocused && clipState === 'open' && clipView === 'hire'
+  const edit = (change) => {
+    if (!typing()) return
+    hireForm.staffName = change(hireForm.staffName)
+    rebuildClip()
+  }
+  k.onCharInput((ch) => edit((value) => (value.length < CLIP_NAME_MAX ? value + ch : value)))
+  k.onKeyPressRepeat('backspace', () => edit((value) => value.slice(0, -1)))
+  k.onKeyPress('enter', () => {
+    if (!typing()) return
+    clipFocused = false
+    rebuildClip()
+  })
+}
+
+function makeClipboard() {
+  const s = CLIP_CLOSED_SCALE
+  const [vx, vy, vx2, vy2] = CLIP_VISIBLE
+  const [cx, cy] = [CLIP_IMAGE_SIZE[0] / 2, CLIP_IMAGE_SIZE[1] / 2]
+  clipIcon = k.add([
+    k.sprite('clipboard'),
+    k.pos(clipClosedCentre().sub(k.vec2(cx * s, cy * s))),
+    k.scale(s),
+    k.area({ shape: new k.Rect(k.vec2(vx, vy), vx2 - vx, vy2 - vy) }), // only the opaque part is clickable
+    k.z(9),
+  ])
+  // Dark ink at the font's native size, on the middle of the paper.
+  const paperCentre = clipPoint((CLIP_PAPER[0] + CLIP_PAPER[2]) / 2, (CLIP_PAPER[1] + CLIP_PAPER[3]) / 2, clipClosedCentre(), s)
+  clipLabel = k.add([k.text('Staff', { size: 17, font: FONT.rpgTitle, letterSpacing: -2 }), k.pos(paperCentre), k.anchor('center'), k.color(...INK), k.z(10)])
+  clipIcon.onHover(() => k.setCursor(CURSOR_CLICKABLE))
+  clipIcon.onHoverEnd(() => k.setCursor(CURSOR_DEFAULT))
+  clipIcon.onClick(openClipboard)
+  k.onKeyPress('escape', closeClipboard)
+  listenForStaffTyping()
+}
+
 function buildScene() {
   const width = k.width()
   const height = k.height()
@@ -1668,12 +2162,14 @@ function buildScene() {
 
   makeBook()
   makeScroll()
+  makeClipboard()
   nextNightBtn = makeNextNightButton('Next Night')
 
   nextNightBtn.onClick(() => {
     if (nextNightBtn.disabled) return
     if (bookState === 'open') closeBook()
-    emit('next-night')
+    closeClipboard()
+    emit('next-night', staffingPolicy)
   })
 }
 
@@ -1708,8 +2204,10 @@ onMounted(async () => {
   k.loadSprite('nextNightPressed', nextNightPressed)
   k.loadSprite('nightBanner', nightBanner)
   k.loadSprite('scroll', scroll)
+  k.loadSprite('clipboard', clipboard)
   Object.entries(speciesSheets).forEach(([path, url]) => k.loadSprite(path.split('/').pop().replace('_sheet.png', 'Sheet'), url))
   Object.entries(packButtons).forEach(([path, url]) => k.loadSprite(path.split('/').pop().replace('.png', ''), url))
+  Object.entries(clipButtons).forEach(([path, url]) => k.loadSprite(path.split('/').pop().replace('.png', ''), url))
   Object.entries(pageArrows).forEach(([path, url]) => k.loadSprite(path.split('/').pop().replace('.png', ''), url))
   k.loadSprite('closeIcon', closeIcon)
   k.loadSprite('foodCard', foodCard, { slice9: { left: 28, right: 28, top: 28, bottom: 28 } })
@@ -1759,6 +2257,26 @@ watch(
   },
 )
 watch(() => [props.presentTravellers, props.isPresentLoading, props.presentError], () => refreshPageOf('stays'))
+// The clipboard redraws its open view when the data behind it changes.
+function refreshClipView(viewId) {
+  if (clipState === 'open' && clipView === viewId) showClipView()
+}
+watch(() => [props.staff, props.isStaffLoading, props.staffError], () => refreshClipView('staff'))
+watch(() => [props.lastNight, props.isLastNightLoading, props.lastNightError], () => refreshClipView('shifts'))
+watch(
+  () => props.isHiring,
+  (isHiring) => {
+    if (isHiring || !hirePending) return
+    const staffName = hirePending
+    hirePending = null
+    if (props.hireError) hireMessage = { text: props.hireError, error: true }
+    else {
+      hireMessage = { text: `${staffName} starts next night!` }
+      hireForm.staffName = ''
+    }
+    refreshClipView('hire')
+  },
+)
 watch(() => [props.subscriptions, props.isSubscriptionsLoading, props.subscriptionsError], () => refreshPageOf('subscriptions'))
 watch(
   () => props.isSubscriptionSubmitting,

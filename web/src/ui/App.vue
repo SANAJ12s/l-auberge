@@ -10,6 +10,7 @@ import { useRejectedRooms } from './composables/useRejectedRooms.js'
 import { useSubscriptions } from './composables/useSubscriptions.js'
 import { useLastNight } from './composables/useLastNight.js'
 import { useStays } from './composables/useStays.js'
+import { useStaff } from './composables/useStaff.js'
 import EnteringInn from './components/EnteringInn.vue'
 import HeartbeatPanel from './components/HeartbeatPanel.vue'
 import InnGame from './components/InnGame.vue'
@@ -71,6 +72,16 @@ const {
   bookStay,
 } = useStays()
 
+const {
+  staff,
+  error: staffError,
+  hireError,
+  isLoading: isStaffLoading,
+  isHiring,
+  refresh: refreshStaff,
+  hire: hireEmployee,
+} = useStaff()
+
 const screen = ref('landing')
 const isEnteringInn = ref(false)
 const isTransitioningNight = ref(false)
@@ -105,10 +116,10 @@ async function onPlaceOrder(orderInput) {
   }
 }
 
-async function onExecuteNight() {
+async function onExecuteNight(staffingPolicy) {
   isTransitioningNight.value = true
   try {
-    const newNight = await executeNight()
+    const newNight = await executeNight(staffingPolicy)
     if (newNight !== null) {
       transitionNightNumber.value = newNight
       await Promise.all([
@@ -118,6 +129,7 @@ async function onExecuteNight() {
         refreshSubscriptions(),
         refreshLastNight(),
         refreshInInn(),
+        refreshStaff(),
         wait(NIGHT_TRANSITION_MIN_DURATION_MS),
       ])
     }
@@ -193,6 +205,13 @@ onMounted(checkHeartbeat)
         :traveller-error="travellerError"
         :is-booking="isBooking"
         :book-error="bookError"
+        :staff="staff"
+        :is-staff-loading="isStaffLoading"
+        :staff-error="staffError"
+        :is-hiring="isHiring"
+        :hire-error="hireError"
+        @staff="refreshStaff"
+        @hire="hireEmployee"
         @stays="refreshPresent"
         @look-up="lookUp"
         @book-stay="bookStay"
