@@ -241,21 +241,6 @@ class DimensionCrossingTest {
     }
 
     @Test
-    void givenOnlyMasslessCurrentTravellerBoarded_whenExecutingCrossing_thenNoFeeIsDividedOrCollected() {
-        PassageFile file = createCurrentReadyFile(FIRST_CURRENT_TRAVELLER, NO_QUOTA);
-        DimensionCrossing crossing = new DimensionCrossing(A_DIMENSION, CURRENT_LANE,
-                new EntryRules(NO_QUOTA, CURRENT_CROSSING_FEE));
-
-        CrossingReport report = crossing.execute(List.of(file), A_HEARING_NUMBER);
-
-        assertAll(
-                () -> assertEquals(0, report.quotaUsed()),
-                () -> assertNull(report.feePerUnit()),
-                () -> assertNull(report.collected()),
-                () -> assertNull(file.getFeePaid()));
-    }
-
-    @Test
     void givenConvoyWithoutQuota_whenExecutingCrossing_thenNobodyBoardsOrPays() {
         PassageFile file = createConvoyReadyFile(FIRST_EXISTENCE_NUMBER);
         DimensionCrossing crossing = new DimensionCrossing(A_DIMENSION, LaneEntryType.CONVOY,

@@ -44,6 +44,7 @@ class HearingReportQueryTest {
     private static final int PORTAL_QUOTA = 2;
     private static final int CURRENT_QUOTA = 200;
     private static final int OTHER_DIMENSION_PORTAL_QUOTA = 5;
+    private static final int EXPECTED_OTHER_DIMENSION_PORTAL_QUOTA_LOST = 4;
     private static final BigDecimal PORTAL_FEE = new BigDecimal("100.00");
     private static final BigDecimal CURRENT_FEE = new BigDecimal("1000.00");
     private static final BigDecimal OTHER_DIMENSION_PORTAL_FEE = new BigDecimal("30.00");
@@ -163,6 +164,7 @@ class HearingReportQueryTest {
                 () -> assertEquals(EXPECTED_CURRENT_FEE_PER_UNIT, salariaCurrent.feePerUnit()),
                 () -> assertEquals(EXPECTED_CURRENT_COLLECTED, salariaCurrent.collected()),
                 () -> assertEquals(List.of(OTHER_DIMENSION_TRAVELLER), boucaniaPortal.boardedTravellers()),
+                () -> assertEquals(EXPECTED_OTHER_DIMENSION_PORTAL_QUOTA_LOST, boucaniaPortal.quotaLost()),
                 () -> assertEquals(OTHER_DIMENSION_PORTAL_FEE, boucaniaPortal.feePerUnit()),
                 () -> assertEquals(OTHER_DIMENSION_PORTAL_FEE, boucaniaPortal.collected()),
                 () -> assertNull(consulate.getCurrentPassageFile(WAITING_PORTAL_TRAVELLER).getFeePaid()),

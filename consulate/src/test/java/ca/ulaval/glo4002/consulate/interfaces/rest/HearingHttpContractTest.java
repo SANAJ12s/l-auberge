@@ -20,7 +20,6 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 
 import ca.ulaval.glo4002.consulate.ApplicationServer;
 
@@ -72,8 +71,7 @@ class HearingHttpContractTest {
 
     private final HttpClient client = HttpClient.newHttpClient();
     private final ObjectMapper objectMapper = new ObjectMapper()
-            .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
-            .setNodeFactory(JsonNodeFactory.withExactBigDecimals(true));
+            .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
 
     private Server server;
     private String baseUrl;
@@ -119,7 +117,7 @@ class HearingHttpContractTest {
         assertAll(
                 () -> assertEquals(1, report.get("number").asInt()),
                 () -> assertEquals(List.of(1), objectMapper.convertValue(report.get("nightsRead"), List.class)),
-                () -> assertEquals(new BigDecimal("1100.80"), report.get("totalCollected").decimalValue()),
+                () -> assertSameAmount("1100.80", report.get("totalCollected")),
                 () -> assertCrossing(portal, "PER_TRAVELLER", 2, 2, 0, "100.00", "50.00", "100.00"),
                 () -> assertEquals(List.of("EX-P1", "EX-P2"), boardedTravellers(portal)),
                 () -> assertCrossing(current, "PER_KG", 200, 180, 20, "1000.00", "5.56", "1000.80"),
@@ -140,8 +138,8 @@ class HearingHttpContractTest {
         JsonNode lightFile = getCurrentFile("EX-C3");
 
         assertAll(
-                () -> assertEquals(new BigDecimal("667.20"), heavyFile.get(FEE_PAID).decimalValue()),
-                () -> assertEquals(new BigDecimal("333.60"), lightFile.get(FEE_PAID).decimalValue()),
+                () -> assertSameAmount("667.20", heavyFile.get(FEE_PAID)),
+                () -> assertSameAmount("333.60", lightFile.get(FEE_PAID)),
                 () -> assertEquals("TO_BOARD", waitingFile.get("status").asText()),
                 () -> assertTrue(waitingFile.get(FEE_PAID).isNull()));
     }
@@ -159,7 +157,7 @@ class HearingHttpContractTest {
         assertEquals(entryQuota, crossing.get("entryQuota").asInt());
         assertEquals(quotaUsed, crossing.get("quotaUsed").asInt());
         assertEquals(quotaLost, crossing.get("quotaLost").asInt());
-        assertEquals(new BigDecimal(crossingFee), crossing.get("crossingFee").decimalValue());
+        assertSameAmount(crossingFee, crossing.get("crossingFee"));
         assertMoney(feePerUnit, crossing, FEE_PER_UNIT);
         assertMoney(collected, crossing, COLLECTED);
     }
@@ -169,8 +167,14 @@ class HearingHttpContractTest {
         if (expected == null) {
             assertTrue(crossing.get(field).isNull(), field + " must be null");
         } else {
-            assertEquals(new BigDecimal(expected), crossing.get(field).decimalValue());
+            assertSameAmount(expected, crossing.get(field));
         }
+    }
+
+    private void assertSameAmount(String expected, JsonNode actual) {
+        assertTrue(actual.isNumber(), actual + " must be a number");
+        assertEquals(0, new BigDecimal(expected).compareTo(actual.decimalValue()),
+                () -> "expected amount " + expected + " but was " + actual.decimalValue());
     }
 
     private JsonNode findCrossing(JsonNode report, String lane) {

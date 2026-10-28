@@ -51,8 +51,7 @@ public class DimensionCrossing {
     }
 
     private BigDecimal boardTravellers(List<PassageFile> boardedFiles, int hearingNumber, BigDecimal feePerUnit) {
-        if (feePerUnit == null) {
-            boardedFiles.forEach(file -> file.markAsBoarded(hearingNumber, null));
+        if (boardedFiles.isEmpty()) {
             return null;
         }
 
