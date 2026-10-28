@@ -110,7 +110,8 @@ class ConsulateTest {
     @Test
     void givenEveryoneBoards_whenHearing_thenNobodyIsWaiting() {
         openLane(HomeDimension.SALARIA, LaneEntryType.PORTAL, 4);
-        receiveStays(stay("Q1", HomeDimension.SALARIA, 70, Species.QUIDAM), stay("Q2", HomeDimension.SALARIA, 80, Species.QUIDAM));
+        receiveStays(stay("Q1", HomeDimension.SALARIA, 70, Species.QUIDAM),
+                stay("Q2", HomeDimension.SALARIA, 80, Species.QUIDAM));
 
         consulate.executeHearing();
 
@@ -119,7 +120,8 @@ class ConsulateTest {
 
     @Test
     void givenALaneThatNeverOpened_whenHearing_thenWaitingTravellersCountsTheFilesToBoard() {
-        receiveStays(stay("Q1", HomeDimension.NIMBE, 70, Species.QUIDAM), stay("Q2", HomeDimension.NIMBE, 80, Species.QUIDAM));
+        receiveStays(stay("Q1", HomeDimension.NIMBE, 70, Species.QUIDAM),
+                stay("Q2", HomeDimension.NIMBE, 80, Species.QUIDAM));
 
         consulate.executeHearing();
 
@@ -138,7 +140,8 @@ class ConsulateTest {
         return new Stay(existenceNumber, dimension, massKg, species);
     }
 
-    // Each traveller is admitted and leaves in the same night, so their file is ready to board at the next hearing.
+    // Each traveller is admitted and leaves in the same night, so their file is
+    // ready to board at the next hearing.
     private void receiveStays(Stay... stays) {
         Facts facts = new Facts();
         for (Stay stay : stays) {

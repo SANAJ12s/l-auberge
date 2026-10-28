@@ -106,7 +106,8 @@ public class Consulate {
                         currentHearing);
     }
 
-    // Once the crossings are done, a lane's waiting travellers are the files still to board for it, whether they were
+    // Once the crossings are done, a lane's waiting travellers are the files still
+    // to board for it, whether they were
     // examined and passed over or the lane never opened.
     private void updateWaitingTravellers() {
         for (HomeDimension dimension : HomeDimension.values()) {
