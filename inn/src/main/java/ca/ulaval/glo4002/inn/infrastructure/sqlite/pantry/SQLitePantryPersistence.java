@@ -18,8 +18,15 @@ import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
 public class SQLitePantryPersistence {
 
     private static final String SELECT_FOOD_RESERVES_SQL = """
-            SELECT food_type, max_capacity, stocked_quantity, total_discarded, total_overflowed
+            SELECT food_type, max_capacity, stocked_quantity, total_discarded, total_overflowed, cooking_capacity,
+                   total_cooking_capacity, demand, stock_at_service_time, freshness_keeper
             FROM food_reserves
+            """;
+    private static final String SELECT_COOKS_SQL = """
+            SELECT cook_name
+            FROM food_reserve_cooks
+            WHERE food_type = ?
+            ORDER BY position
             """;
     private static final String SELECT_SHIPMENTS_SQL = """
             SELECT quantity, stocked_at_night, discarded_at_night
@@ -38,12 +45,19 @@ public class SQLitePantryPersistence {
             ORDER BY id
             """;
     private static final String DELETE_SHIPMENTS_SQL = "DELETE FROM shipments";
+    private static final String DELETE_COOKS_SQL = "DELETE FROM food_reserve_cooks";
     private static final String DELETE_FOOD_RESERVES_SQL = "DELETE FROM food_reserves";
     private static final String DELETE_ORDERS_SQL = "DELETE FROM processed_orders";
     private static final String DELETE_SUBSCRIPTIONS_SQL = "DELETE FROM subscriptions";
     private static final String INSERT_FOOD_RESERVE_SQL = """
-            INSERT INTO food_reserves (food_type, max_capacity, stocked_quantity, total_discarded, total_overflowed)
-            VALUES (?, ?, ?, ?, ?)
+            INSERT INTO food_reserves (food_type, max_capacity, stocked_quantity, total_discarded, total_overflowed,
+                                       cooking_capacity, total_cooking_capacity, demand, stock_at_service_time,
+                                       freshness_keeper)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """;
+    private static final String INSERT_COOK_SQL = """
+            INSERT INTO food_reserve_cooks (food_type, position, cook_name)
+            VALUES (?, ?, ?)
             """;
     private static final String INSERT_SHIPMENT_SQL = """
             INSERT INTO shipments (food_type, quantity, stocked_at_night, discarded_at_night)
@@ -76,6 +90,7 @@ public class SQLitePantryPersistence {
 
     public void save(Pantry pantry) {
         database.update(DELETE_SHIPMENTS_SQL);
+        database.update(DELETE_COOKS_SQL);
         database.update(DELETE_FOOD_RESERVES_SQL);
         database.update(DELETE_ORDERS_SQL);
         database.update(DELETE_SUBSCRIPTIONS_SQL);
@@ -87,9 +102,16 @@ public class SQLitePantryPersistence {
     private FoodReserve readFoodReserve(ResultSet resultSet) throws SQLException {
         FoodType foodType = FoodType.valueOf(resultSet.getString("food_type"));
         List<Shipment> shipments = database.query(SELECT_SHIPMENTS_SQL, this::readShipment, foodType);
+        List<String> cooks = database.query(SELECT_COOKS_SQL, this::readCookName, foodType);
         return new FoodReserve(foodType, resultSet.getInt("max_capacity"), shipments,
                 resultSet.getInt("stocked_quantity"), resultSet.getInt("total_discarded"),
-                resultSet.getInt("total_overflowed"));
+                resultSet.getInt("total_overflowed"), resultSet.getInt("cooking_capacity"),
+                resultSet.getInt("total_cooking_capacity"), resultSet.getInt("demand"),
+                resultSet.getInt("stock_at_service_time"), cooks, resultSet.getString("freshness_keeper"));
+    }
+
+    private String readCookName(ResultSet resultSet) throws SQLException {
+        return resultSet.getString("cook_name");
     }
 
     private Shipment readShipment(ResultSet resultSet) throws SQLException {
@@ -111,10 +133,16 @@ public class SQLitePantryPersistence {
 
     private void saveFoodReserve(FoodReserve foodReserve) {
         database.update(INSERT_FOOD_RESERVE_SQL, foodReserve.getFoodType(), foodReserve.getMaxCapacity(),
-                foodReserve.getStockedQuantity(), foodReserve.getTotalDiscarded(), foodReserve.getTotalOverflowed());
+                foodReserve.getStockedQuantity(), foodReserve.getTotalDiscarded(), foodReserve.getTotalOverflowed(),
+                foodReserve.getCookingCapacity(), foodReserve.getTotalCookingCapacity(), foodReserve.getDemand(),
+                foodReserve.getStockAtServiceTime(), foodReserve.getFreshnessKeeper());
         for (Shipment shipment : foodReserve.getShipments()) {
             database.update(INSERT_SHIPMENT_SQL, foodReserve.getFoodType(), shipment.getQuantity(),
                     shipment.getStockedAtNight(), shipment.getDiscardedAtNight());
+        }
+        List<String> cooks = foodReserve.getCooks();
+        for (int position = 0; position < cooks.size(); position++) {
+            database.update(INSERT_COOK_SQL, foodReserve.getFoodType(), position, cooks.get(position));
         }
     }
 

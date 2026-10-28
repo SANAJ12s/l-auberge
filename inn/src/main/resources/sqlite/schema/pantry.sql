@@ -3,7 +3,20 @@ CREATE TABLE IF NOT EXISTS food_reserves (
     max_capacity INTEGER NOT NULL,
     stocked_quantity INTEGER NOT NULL,
     total_discarded INTEGER NOT NULL,
-    total_overflowed INTEGER NOT NULL
+    total_overflowed INTEGER NOT NULL,
+    cooking_capacity INTEGER NOT NULL,
+    total_cooking_capacity INTEGER NOT NULL,
+    demand INTEGER NOT NULL,
+    stock_at_service_time INTEGER NOT NULL,
+    freshness_keeper TEXT
+);
+
+CREATE TABLE IF NOT EXISTS food_reserve_cooks (
+    food_type TEXT NOT NULL,
+    position INTEGER NOT NULL,
+    cook_name TEXT NOT NULL,
+    PRIMARY KEY (food_type, position),
+    FOREIGN KEY (food_type) REFERENCES food_reserves (food_type)
 );
 
 CREATE TABLE IF NOT EXISTS shipments (
