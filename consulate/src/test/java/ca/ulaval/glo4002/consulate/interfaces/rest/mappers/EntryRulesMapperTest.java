@@ -25,7 +25,7 @@ class EntryRulesMapperTest {
     private final EntryRulesMapper mapper = new EntryRulesMapper(new LaneMapper());
 
     @Test
-    void whenMappingRequest_thenBuildsNewLanesFromRequestOnly() {
+    void whenMappingRequest_thenDomainHasCorrectLanes() {
         Lanes lanes = mapper.toDomain(CONVOY_ONLY_REQUEST);
 
         Lane convoy = lanes.get(LaneEntryType.CONVOY);

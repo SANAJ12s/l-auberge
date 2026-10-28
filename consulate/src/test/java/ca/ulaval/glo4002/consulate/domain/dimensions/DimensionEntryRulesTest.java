@@ -162,7 +162,8 @@ class DimensionEntryRulesTest {
 
         dimensionEntryRules.getEffectiveRules()
                 .get(A_DIMENSION)
-                .updateLaneRules(List.of(new Lane(LaneEntryType.CONVOY, new EntryRules(6, new BigDecimal("300.00")))));
+                .updateLaneRules(List.of(
+                        new Lane(LaneEntryType.CONVOY, new EntryRules(ANOTHER_QUOTA, new BigDecimal(ANOTHER_FEE)))));
 
         Lane effectivePortal = dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION)
                 .get(LaneEntryType.PORTAL);
@@ -189,7 +190,8 @@ class DimensionEntryRulesTest {
         dimensionEntryRules.submitRules(A_DIMENSION, submittedRules);
 
         submittedRules.get(LaneEntryType.PORTAL).closeLane();
-        submittedRules.putLanes(List.of(new Lane(LaneEntryType.CONVOY, new EntryRules(6, new BigDecimal("300.00")))));
+        submittedRules.putLanes(
+                List.of(new Lane(LaneEntryType.CONVOY, new EntryRules(ANOTHER_QUOTA, new BigDecimal(ANOTHER_FEE)))));
 
         Lanes pendingRules = dimensionEntryRules.getPendingRules().get(A_DIMENSION);
         assertAll(

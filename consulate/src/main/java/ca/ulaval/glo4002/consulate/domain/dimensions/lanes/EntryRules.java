@@ -16,10 +16,6 @@ public class EntryRules {
     private EntryRules() {
     }
 
-    /**
-     * Rebuilds stored rules as they were, including the null quota and fee of a
-     * closed lane.
-     */
     public static EntryRules restore(Integer entryQuota, BigDecimal crossingFee) {
         EntryRules entryRules = new EntryRules();
         entryRules.entryQuota = entryQuota;
