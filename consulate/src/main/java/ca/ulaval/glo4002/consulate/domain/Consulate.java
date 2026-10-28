@@ -95,14 +95,25 @@ public class Consulate {
 
         EntryRules entryRules = lane.getEntryRules();
 
-        return new DimensionCrossing(
+        CrossingReport crossingReport = new DimensionCrossing(
                 dimension,
                 lane.getLaneEntryType(),
-                entryRules)
-                .execute(
-                        passageFiles.getPassageFilesReadyToBoard(dimension,
+                entryRules).execute(
+                        passageFiles.getPassageFilesReadyToBoard(
+                                dimension,
                                 lane.getLaneEntryType()),
                         currentHearing);
+
+        addWaitingTravellers(crossingReport);
+
+        return crossingReport;
+    }
+
+    private void addWaitingTravellers(CrossingReport crossingReport) {
+        dimensionEntryRules.setTravellerAmountToCorrespondingLane(
+                crossingReport.dimension(),
+                crossingReport.lane(),
+                crossingReport.boardedTravellers().size());
     }
 
     private List<Integer> processUnreadNightLogs() {
@@ -182,12 +193,6 @@ public class Consulate {
         return dimensionEntryRules.getEffectiveRules();
     }
 
-    /**
-     * Activates the latest pending entry rules for each dimension.
-     *
-     * Must be called once at the beginning of each hearing, before opening
-     * dimension passages.
-     */
     public void applyPendingRules() {
         dimensionEntryRules.applyPendingRules();
     }

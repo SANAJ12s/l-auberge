@@ -3,6 +3,7 @@ package ca.ulaval.glo4002.consulate.domain.dimensions;
 import java.util.EnumMap;
 import java.util.Map;
 
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 
 public class DimensionEntryRules {
@@ -38,5 +39,10 @@ public class DimensionEntryRules {
     public void applyPendingRules() {
         effectiveRules.putAll(pendingRules);
         pendingRules.clear();
+    }
+
+    public void setTravellerAmountToCorrespondingLane(HomeDimension dimension, LaneEntryType laneEntryType,
+            int amount) {
+        findEffectiveRulesByDimension(dimension).setWaitingTravellerToLaneOfEntryType(laneEntryType, amount);
     }
 }

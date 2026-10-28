@@ -4,8 +4,6 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 
-import ca.ulaval.glo4002.consulate.domain.Species;
-
 public class Lanes extends HashMap<LaneEntryType, Lane> {
 
     public Lanes() {
@@ -28,6 +26,10 @@ public class Lanes extends HashMap<LaneEntryType, Lane> {
         putAll(newLanes);
     }
 
+    public Lane getByLaneEntryType(LaneEntryType laneEntryType) {
+        return this.get(laneEntryType);
+    }
+
     public void updateLaneRules(List<Lane> lanes) {
         for (Lane lane : lanes) {
             this.get(lane.getLaneEntryType())
@@ -46,12 +48,7 @@ public class Lanes extends HashMap<LaneEntryType, Lane> {
                 .forEach(entry -> entry.getValue().closeLane());
     }
 
-    public Lane findValidLaneFor(Species species) {
-        Lane lane = this.get(species.getLaneEntryType());
-        if (lane.isOpen()) {
-            return lane;
-        } else {
-            return null;
-        }
+    public void setWaitingTravellerToLaneOfEntryType(LaneEntryType laneEntryType, int amount) {
+        getByLaneEntryType(laneEntryType).setWaitingTravellers(amount);
     }
 }
