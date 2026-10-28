@@ -62,7 +62,7 @@ public class Inn {
     }
 
     public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers, Staff staff,
-            FrontDesk frontDesk) {
+            FrontDesk frontDesk, LastNightSummary lastNightSummary) {
         this.frontDesk = frontDesk;
         this.currentNight = currentNight;
         this.pantry = pantry;
@@ -71,6 +71,7 @@ public class Inn {
         this.lastNightSummarySnapshotter = new LastNightSummarySnapshotter(pantry, departures);
         this.staff = staff;
         this.employeeDispatcher = new EmployeeDispatcher();
+        this.lastNightSummary = lastNightSummary;
     }
 
     public int getCurrentNight() {
