@@ -6,8 +6,6 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import ca.ulaval.glo4002.consulate.domain.Species;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 class LanesTest {
@@ -15,7 +13,7 @@ class LanesTest {
     private static final LaneEntryType PORTAL = LaneEntryType.PORTAL;
     private static final LaneEntryType CURRENT = LaneEntryType.CURRENT;
     private static final LaneEntryType CONVOY = LaneEntryType.CONVOY;
-    private static final Species A_SPECIES = Species.PLANTAGENET;
+    private static final int AN_AMOUNT = 3;
 
     private static final EntryRules SOME_RULES = new EntryRules(300, BigDecimal.valueOf(1000));
 
@@ -64,21 +62,23 @@ class LanesTest {
     }
 
     @Test
-    void givenClosedAssociatedLane_whenFindValidLaneFor_thenFindsNull() {
-        lanes.get(A_SPECIES.getLaneEntryType()).closeLane();
+    void whenGetLaneByEntryType_thenGetsLane() {
+        List<Lane> newLanes = List.of(lanePortal);
+        lanes.putLanes(newLanes);
 
-        Lane result = lanes.findValidLaneFor(A_SPECIES);
+        Lane result = lanes.getByLaneEntryType(PORTAL);
 
-        assertNull(result);
+        assertEquals(lanePortal, result);
     }
 
     @Test
-    void givenOpenAssociatedLane_whenFindValidLaneFor_thenFindsLane() {
-        lanes.get(A_SPECIES.getLaneEntryType()).setLaneStatus(LaneStatus.SERVED);
+    void whenSettingTravellersToCorrespondingLane_thenSetsInRightLane() {
+        List<Lane> newLanes = List.of(lanePortal);
+        lanes.putLanes(newLanes);
 
-        Lane result = lanes.findValidLaneFor(A_SPECIES);
+        lanes.setWaitingTravellerToLaneOfEntryType(PORTAL, AN_AMOUNT);
 
-        assertEquals(lanes.get(A_SPECIES.getLaneEntryType()), result);
+        assertEquals(AN_AMOUNT, lanePortal.getWaitingTravellers());
     }
 
 }

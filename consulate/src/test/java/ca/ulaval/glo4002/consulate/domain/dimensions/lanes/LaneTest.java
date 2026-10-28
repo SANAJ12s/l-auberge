@@ -58,15 +58,6 @@ class LaneTest {
     }
 
     @Test
-    void whenAddWaitingTraveller_thenIncrementsValueOfTravellers() {
-        lane.setWaitingTravellers(AN_AMOUNT);
-
-        lane.addWaitingTraveller();
-
-        assertEquals(AN_AMOUNT + 1, lane.getWaitingTravellers());
-    }
-
-    @Test
     void givenClosedLane_whenCheckingIfOpen_thenFalse() {
         lane.closeLane();
 

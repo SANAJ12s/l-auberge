@@ -32,10 +32,6 @@ public class Lane {
         setDepartureThreshold(calculateDepartureThreshold());
     }
 
-    public void addWaitingTraveller() {
-        this.waitingTravellers++;
-    }
-
     public LaneEntryType getLaneEntryType() {
         return laneEntryType;
     }
