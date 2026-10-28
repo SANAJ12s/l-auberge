@@ -1,5 +1,7 @@
 package ca.ulaval.glo4002.consulate.infrastructure.sqlite;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -23,11 +25,13 @@ import ca.ulaval.glo4002.consulate.domain.DepartureFact;
 import ca.ulaval.glo4002.consulate.domain.Fact;
 import ca.ulaval.glo4002.consulate.domain.Facts;
 import ca.ulaval.glo4002.consulate.domain.NightLog;
+import ca.ulaval.glo4002.consulate.domain.NightOutOfOrderException;
 import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStatus;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 import ca.ulaval.glo4002.consulate.domain.files.FileNotFoundException;
 import ca.ulaval.glo4002.consulate.domain.files.FileStatus;
@@ -55,6 +59,7 @@ class SQLiteConsulateRepositoryTest {
     private static final String STAYING_TRAVELLER = "EX-S1";
     private static final String RETURNING_TRAVELLER = "EX-P1";
     private static final String UNKNOWN_TRAVELLER = "EX-UNKNOWN";
+    private static final String ROLLBACK_FAILURE = "rollback failed";
 
     @TempDir
     private Path temporaryDirectory;
@@ -200,6 +205,95 @@ class SQLiteConsulateRepositoryTest {
     }
 
     @Test
+    void givenTravellerWithTwoVisits_whenRestarting_thenBothVisitsAreRestored() {
+        Consulate consulate = createConsulateWithHistory();
+        consulate.executeHearing();
+        new SQLiteConsulateRepository(databasePath()).save(consulate);
+
+        Consulate restoredConsulate = new SQLiteConsulateRepository(databasePath()).getConsulate();
+
+        PassageFile firstVisit = restoredConsulate.getVisitPassageFile(RETURNING_TRAVELLER, 1);
+        PassageFile secondVisit = restoredConsulate.getVisitPassageFile(RETURNING_TRAVELLER, 2);
+        assertAll(
+                () -> assertEquals(describe(consulate.getVisitPassageFile(RETURNING_TRAVELLER, 1)),
+                        describe(firstVisit)),
+                () -> assertEquals(describe(consulate.getVisitPassageFile(RETURNING_TRAVELLER, 2)),
+                        describe(secondVisit)),
+                () -> assertEquals(HomeDimension.SALARIA, firstVisit.getDimension()),
+                () -> assertEquals(HomeDimension.BOUCANIA, secondVisit.getDimension()),
+                () -> assertEquals(describe(secondVisit),
+                        describe(restoredConsulate.getCurrentPassageFile(RETURNING_TRAVELLER))));
+    }
+
+    @Test
+    void givenTwoSuccessiveSubmissions_whenRestartingAndHoldingHearing_thenLastSubmissionBecomesEffective() {
+        Consulate consulate = createConsulateWithOpenLanes();
+        consulate.submitRules(HomeDimension.SALARIA, lanes(portal(5, "40.00")));
+        consulate.submitRules(HomeDimension.SALARIA, lanes(portal(7, "60.00")));
+        new SQLiteConsulateRepository(databasePath()).save(consulate);
+
+        Consulate restoredConsulate = new SQLiteConsulateRepository(databasePath()).getConsulate();
+        restoredConsulate.executeHearing();
+
+        Lane portal = restoredConsulate.getEffectiveRules().get(HomeDimension.SALARIA).get(LaneEntryType.PORTAL);
+        assertAll(
+                () -> assertEquals(7, portal.getEntryRules().getEntryQuota()),
+                () -> assertEquals(new BigDecimal("60.00"), portal.getEntryRules().getCrossingFee()),
+                () -> assertTrue(restoredConsulate.getPendingRules().isEmpty()));
+    }
+
+    @Test
+    void givenServedLaneWithZeroQuota_whenRestarting_thenItStaysServedWithZeroQuota() {
+        Consulate consulate = new Consulate();
+        consulate.submitRules(HomeDimension.SALARIA, lanes(portal(0, "10.00")));
+        consulate.addNightLog(new NightLog(FIRST_NIGHT, new Facts()));
+        consulate.executeHearing();
+        new SQLiteConsulateRepository(databasePath()).save(consulate);
+
+        Consulate restoredConsulate = new SQLiteConsulateRepository(databasePath()).getConsulate();
+
+        Lane portal = restoredConsulate.getEffectiveRules().get(HomeDimension.SALARIA).get(LaneEntryType.PORTAL);
+        assertAll(
+                () -> assertEquals(LaneStatus.SERVED, portal.getLaneStatus()),
+                () -> assertEquals(0, portal.getEntryRules().getEntryQuota()),
+                () -> assertEquals(new BigDecimal("10.00"), portal.getEntryRules().getCrossingFee()));
+    }
+
+    @Test
+    void givenReceivedNights_whenRestartingAndAddingAlreadyReceivedNight_thenItIsRejectedAndNothingIsSaved() {
+        new SQLiteConsulateRepository(databasePath()).save(createConsulateWithOpenLanes());
+        SQLiteConsulateRepository repository = new SQLiteConsulateRepository(databasePath());
+        List<String> stateBeforeRejection = describe(repository.getConsulate());
+        ConsulateService service = new ConsulateService(repository);
+
+        assertAll(
+                () -> assertThrows(NightOutOfOrderException.class,
+                        () -> service.addNightLog(new NightLog(SECOND_NIGHT, new Facts()))),
+                () -> assertThrows(NightOutOfOrderException.class,
+                        () -> service.addNightLog(new NightLog(FIRST_NIGHT, new Facts()))),
+                () -> assertEquals(stateBeforeRejection, describe(repository.getConsulate())));
+    }
+
+    @Test
+    void givenFailingSaveAndFailingRollback_whenSaving_thenInitialFailureKeepsRollbackFailureAsSuppressed() {
+        SQLiteConsulateRepository repository = new SQLiteConsulateRepository(connectionFactoryWithFailingRollback());
+        Facts facts = new Facts();
+        facts.addFact(new ArrivalFact(null, HomeDimension.SALARIA, A_MASS_KG, Species.QUIDAM));
+        Consulate unsavableConsulate = new Consulate();
+        unsavableConsulate.addNightLog(new NightLog(FIRST_NIGHT, facts));
+        unsavableConsulate.executeHearing();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> repository.save(unsavableConsulate));
+
+        Throwable initialFailure = exception.getCause();
+        assertAll(
+                () -> assertTrue(initialFailure.getMessage().contains("NOT NULL"), initialFailure.getMessage()),
+                () -> assertEquals(1, initialFailure.getSuppressed().length),
+                () -> assertEquals(ROLLBACK_FAILURE, initialFailure.getSuppressed()[0].getMessage()));
+    }
+
+    @Test
     void givenRepository_whenGettingConsulateTwice_thenEachOperationWorksOnItsOwnInstance() {
         SQLiteConsulateRepository repository = new SQLiteConsulateRepository(databasePath());
         Consulate firstInstance = repository.getConsulate();
@@ -281,6 +375,28 @@ class SQLiteConsulateRepositoryTest {
         consulate.submitRules(HomeDimension.BOUCANIA, lanes(portal(5, "30.00")));
         consulate.submitRules(HomeDimension.SALARIA, lanes(portal(3, "90.00")));
         return consulate;
+    }
+
+    private SQLiteConnectionFactory connectionFactoryWithFailingRollback() {
+        return new SQLiteConnectionFactory(databasePath()) {
+
+            @Override
+            public Connection openConnection() {
+                Connection connection = super.openConnection();
+                return (Connection) Proxy.newProxyInstance(Connection.class.getClassLoader(),
+                        new Class<?>[]{Connection.class},
+                        (proxy, method, arguments) -> {
+                            if (method.getName().equals("rollback")) {
+                                throw new SQLException(ROLLBACK_FAILURE);
+                            }
+                            try {
+                                return method.invoke(connection, arguments);
+                            } catch (InvocationTargetException exception) {
+                                throw exception.getCause();
+                            }
+                        });
+            }
+        };
     }
 
     private Consulate createConsulateWithOpenLanes() {

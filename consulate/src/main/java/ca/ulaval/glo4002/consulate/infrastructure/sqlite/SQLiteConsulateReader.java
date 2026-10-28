@@ -1,5 +1,6 @@
 package ca.ulaval.glo4002.consulate.infrastructure.sqlite;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -178,12 +179,11 @@ class SQLiteConsulateReader {
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
                     LaneEntryType laneEntryType = LaneEntryType.valueOf(resultSet.getString("lane"));
+                    LaneStatus laneStatus = LaneStatus.valueOf(resultSet.getString("status"));
                     Lane lane = new Lane(
                             laneEntryType,
-                            LaneStatus.valueOf(resultSet.getString("status")),
-                            EntryRules.restore(
-                                    getNullableInteger(resultSet, "entry_quota"),
-                                    getMoney(resultSet, "crossing_fee")),
+                            laneStatus,
+                            readEntryRules(resultSet, laneStatus),
                             resultSet.getInt("waiting_travellers"),
                             getNullableInteger(resultSet, "departure_threshold"));
                     rules.computeIfAbsent(HomeDimension.valueOf(resultSet.getString(DIMENSION)),
@@ -193,6 +193,19 @@ class SQLiteConsulateReader {
             }
         }
         return rules;
+    }
+
+    /**
+     * A served lane always has a crossing fee, so it is rebuilt through the
+     * constructor that requires one; a closed lane keeps its null rules.
+     */
+    private EntryRules readEntryRules(ResultSet resultSet, LaneStatus laneStatus) throws SQLException {
+        Integer entryQuota = getNullableInteger(resultSet, "entry_quota");
+        BigDecimal crossingFee = getMoney(resultSet, "crossing_fee");
+        if (laneStatus == LaneStatus.SERVED) {
+            return new EntryRules(entryQuota, crossingFee);
+        }
+        return EntryRules.restore(entryQuota, crossingFee);
     }
 
     /**

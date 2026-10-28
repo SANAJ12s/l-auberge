@@ -70,6 +70,7 @@ class SQLiteConnectionFactoryTest {
     private int foreignKeysSetting(Connection connection) throws SQLException {
         try (Statement statement = connection.createStatement();
                 ResultSet resultSet = statement.executeQuery("PRAGMA foreign_keys")) {
+            assertTrue(resultSet.next(), "PRAGMA foreign_keys must return a row");
             return resultSet.getInt(1);
         }
     }

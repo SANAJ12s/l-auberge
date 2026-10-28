@@ -29,6 +29,8 @@ final class ConsulateTestServer implements AutoCloseable {
     private final String baseUrl;
 
     private ConsulateTestServer(String persistence, Path sqlitePath) throws Exception {
+        String previousPersistence = System.getProperty(PERSISTENCE_PROPERTY);
+        String previousSqlitePath = System.getProperty(SQLITE_PATH_PROPERTY);
         System.setProperty(PERSISTENCE_PROPERTY, persistence);
         if (sqlitePath != null) {
             System.setProperty(SQLITE_PATH_PROPERTY, sqlitePath.toString());
@@ -44,8 +46,16 @@ final class ConsulateTestServer implements AutoCloseable {
             server.start();
             baseUrl = "http://localhost:" + ((ServerConnector) server.getConnectors()[0]).getLocalPort();
         } finally {
-            System.clearProperty(PERSISTENCE_PROPERTY);
-            System.clearProperty(SQLITE_PATH_PROPERTY);
+            restoreProperty(PERSISTENCE_PROPERTY, previousPersistence);
+            restoreProperty(SQLITE_PATH_PROPERTY, previousSqlitePath);
+        }
+    }
+
+    private static void restoreProperty(String name, String previousValue) {
+        if (previousValue == null) {
+            System.clearProperty(name);
+        } else {
+            System.setProperty(name, previousValue);
         }
     }
 

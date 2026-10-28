@@ -34,7 +34,7 @@ public class SQLiteConsulateRepository implements ConsulateRepository {
                 connection.commit();
                 return consulate;
             } catch (SQLException | RuntimeException exception) {
-                connection.rollback();
+                rollback(connection, exception);
                 throw exception;
             }
         } catch (SQLException exception) {
@@ -50,11 +50,19 @@ public class SQLiteConsulateRepository implements ConsulateRepository {
                 new SQLiteConsulateWriter(connection).write(consulate);
                 connection.commit();
             } catch (SQLException | RuntimeException exception) {
-                connection.rollback();
+                rollback(connection, exception);
                 throw exception;
             }
         } catch (SQLException exception) {
             throw new IllegalStateException("Unable to save consulate to SQLite database", exception);
+        }
+    }
+
+    private void rollback(Connection connection, Exception initialException) {
+        try {
+            connection.rollback();
+        } catch (SQLException rollbackException) {
+            initialException.addSuppressed(rollbackException);
         }
     }
 }
