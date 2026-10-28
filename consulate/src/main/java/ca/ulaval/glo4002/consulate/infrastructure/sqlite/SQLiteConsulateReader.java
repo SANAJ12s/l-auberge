@@ -13,15 +13,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateStatus;
-import ca.ulaval.glo4002.consulate.domain.DepartureFact;
-import ca.ulaval.glo4002.consulate.domain.Fact;
-import ca.ulaval.glo4002.consulate.domain.FactType;
-import ca.ulaval.glo4002.consulate.domain.Facts;
-import ca.ulaval.glo4002.consulate.domain.NightLog;
-import ca.ulaval.glo4002.consulate.domain.NightLogs;
 import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
@@ -56,11 +49,6 @@ class SQLiteConsulateReader {
     private static final String SELECT_CONSULATE_SQL = """
             SELECT current_hearing, last_received_night, last_read_night FROM consulate WHERE id = 1
             """;
-    private static final String SELECT_NIGHT_LOGS_SQL = "SELECT night FROM night_log ORDER BY position";
-    private static final String SELECT_NIGHT_FACTS_SQL = """
-            SELECT night, type, existence_number, dimension, mass_kg, species
-            FROM night_fact ORDER BY night, position
-            """;
     private static final String SELECT_PASSAGE_FILES_SQL = """
             SELECT existence_number, visit, dimension, mass_kg, species, opened_at_hearing, status,
                 boarded_at_hearing, fee_paid
@@ -86,9 +74,11 @@ class SQLiteConsulateReader {
             """;
 
     private final Connection connection;
+    private final SQLiteNightLogsPersistence nightLogsPersistence;
 
     SQLiteConsulateReader(Connection connection) {
         this.connection = connection;
+        this.nightLogsPersistence = new SQLiteNightLogsPersistence(connection);
     }
 
     Consulate read() throws SQLException {
@@ -103,7 +93,7 @@ class SQLiteConsulateReader {
                     resultSet.getInt("last_read_night"));
 
             return new Consulate(
-                    readNightLogs(),
+                    nightLogsPersistence.load(),
                     readPassageFiles(),
                     new DimensionEntryRules(
                             readLaneRules(SQLiteConsulateWriter.EFFECTIVE_RULES),
@@ -111,43 +101,6 @@ class SQLiteConsulateReader {
                     status,
                     readLastHearing());
         }
-    }
-
-    private NightLogs readNightLogs() throws SQLException {
-        Map<Integer, Facts> factsByNight = readFactsByNight();
-        NightLogs nightLogs = new NightLogs();
-        try (PreparedStatement statement = connection.prepareStatement(SELECT_NIGHT_LOGS_SQL);
-                ResultSet resultSet = statement.executeQuery()) {
-            while (resultSet.next()) {
-                int night = resultSet.getInt(NIGHT);
-                nightLogs.add(new NightLog(night, factsByNight.getOrDefault(night, new Facts())));
-            }
-        }
-        return nightLogs;
-    }
-
-    private Map<Integer, Facts> readFactsByNight() throws SQLException {
-        Map<Integer, Facts> factsByNight = new HashMap<>();
-        try (PreparedStatement statement = connection.prepareStatement(SELECT_NIGHT_FACTS_SQL);
-                ResultSet resultSet = statement.executeQuery()) {
-            while (resultSet.next()) {
-                factsByNight.computeIfAbsent(resultSet.getInt(NIGHT), night -> new Facts())
-                        .addFact(toFact(resultSet));
-            }
-        }
-        return factsByNight;
-    }
-
-    private Fact toFact(ResultSet resultSet) throws SQLException {
-        String existenceNumber = resultSet.getString(EXISTENCE_NUMBER);
-        return switch (FactType.valueOf(resultSet.getString("type"))) {
-            case TRAVELLER_ADMITTED -> new ArrivalFact(
-                    existenceNumber,
-                    HomeDimension.valueOf(resultSet.getString(DIMENSION)),
-                    resultSet.getInt(MASS_KG),
-                    Species.valueOf(resultSet.getString(SPECIES)));
-            case TRAVELLER_LEFT -> new DepartureFact(existenceNumber);
-        };
     }
 
     private PassageFiles readPassageFiles() throws SQLException {

@@ -8,12 +8,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateStatus;
-import ca.ulaval.glo4002.consulate.domain.DepartureFact;
-import ca.ulaval.glo4002.consulate.domain.Fact;
-import ca.ulaval.glo4002.consulate.domain.NightLog;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
@@ -45,11 +41,6 @@ class SQLiteConsulateWriter {
             INSERT INTO consulate (id, current_hearing, last_received_night, last_read_night)
             VALUES (1, ?, ?, ?)
             """;
-    private static final String INSERT_NIGHT_LOG_SQL = "INSERT INTO night_log (position, night) VALUES (?, ?)";
-    private static final String INSERT_NIGHT_FACT_SQL = """
-            INSERT INTO night_fact (night, position, type, existence_number, dimension, mass_kg, species)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-            """;
     private static final String INSERT_PASSAGE_FILE_SQL = """
             INSERT INTO passage_file (existence_number, visit, dimension, mass_kg, species, opened_at_hearing,
                 status, boarded_at_hearing, fee_paid)
@@ -75,15 +66,17 @@ class SQLiteConsulateWriter {
             """;
 
     private final Connection connection;
+    private final SQLiteNightLogsPersistence nightLogsPersistence;
 
     SQLiteConsulateWriter(Connection connection) {
         this.connection = connection;
+        this.nightLogsPersistence = new SQLiteNightLogsPersistence(connection);
     }
 
     void write(Consulate consulate) throws SQLException {
         deleteAll();
         writeStatus(consulate.getStatus());
-        writeNightLogs(consulate.getNightLogs());
+        nightLogsPersistence.save(consulate.getNightLogs());
         writePassageFiles(consulate.getPassageFiles());
         writeLaneRules(EFFECTIVE_RULES, consulate.getEffectiveRules());
         writeLaneRules(PENDING_RULES, consulate.getPendingRules());
@@ -107,46 +100,6 @@ class SQLiteConsulateWriter {
             statement.setInt(2, status.lastReceivedNight());
             statement.setInt(3, status.lastReadNight());
             statement.executeUpdate();
-        }
-    }
-
-    private void writeNightLogs(List<NightLog> nightLogs) throws SQLException {
-        try (PreparedStatement logStatement = connection.prepareStatement(INSERT_NIGHT_LOG_SQL);
-                PreparedStatement factStatement = connection.prepareStatement(INSERT_NIGHT_FACT_SQL)) {
-            for (int position = 0; position < nightLogs.size(); position++) {
-                NightLog nightLog = nightLogs.get(position);
-                logStatement.setInt(1, position);
-                logStatement.setInt(2, nightLog.getNight());
-                logStatement.addBatch();
-                addFacts(factStatement, nightLog);
-            }
-            logStatement.executeBatch();
-            factStatement.executeBatch();
-        }
-    }
-
-    private void addFacts(PreparedStatement statement, NightLog nightLog) throws SQLException {
-        List<Fact> facts = nightLog.getFacts();
-        for (int position = 0; position < facts.size(); position++) {
-            Fact fact = facts.get(position);
-            if (fact == null) {
-                continue;
-            }
-            statement.setInt(1, nightLog.getNight());
-            statement.setInt(2, position);
-            statement.setString(3, fact.getFactType().name());
-            if (fact instanceof ArrivalFact arrivalFact) {
-                statement.setString(4, arrivalFact.getExistenceNumber());
-                statement.setString(5, arrivalFact.getHomeDimension().name());
-                statement.setInt(6, arrivalFact.getMassKg());
-                statement.setString(7, arrivalFact.getSpecies().name());
-            } else if (fact instanceof DepartureFact departureFact) {
-                statement.setString(4, departureFact.getExistenceNumber());
-                statement.setString(5, null);
-                setNullableInteger(statement, 6, null);
-                statement.setString(7, null);
-            }
-            statement.addBatch();
         }
     }
 
