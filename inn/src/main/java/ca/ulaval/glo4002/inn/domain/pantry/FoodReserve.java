@@ -104,11 +104,11 @@ public class FoodReserve {
                 .sorted(Comparator.comparingInt(index -> shipments.get(index).getStockedAtNight()))
                 .toList();
 
-        int servable = getAvailableFood(indexesOrderedByExpiry, Math.min(feedingQuantity, cookingCapacity));
+        int servableAmount = getAvailableFood(indexesOrderedByExpiry, Math.min(feedingQuantity, cookingCapacity));
 
-        stockedQuantity -= servable;
-        cookingCapacity -= servable;
-        return servable;
+        stockedQuantity -= servableAmount;
+        cookingCapacity -= servableAmount;
+        return servableAmount;
     }
 
     private int getAvailableFood(List<Integer> indexesOrderedByExpiry, int requestedQuantity) {
