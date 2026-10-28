@@ -29,6 +29,10 @@ public class Lanes extends HashMap<LaneEntryType, Lane> {
         }
     }
 
+    public Lanes copy() {
+        return new Lanes(values().stream().map(Lane::copy).toList());
+    }
+
     public void putLanes(List<Lane> lanes) {
         for (Lane lane : lanes) {
             put(lane.getLaneEntryType(), lane);

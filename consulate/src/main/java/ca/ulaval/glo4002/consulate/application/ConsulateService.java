@@ -21,13 +21,13 @@ public class ConsulateService {
         this.repository = repository;
     }
 
-    public void addNightLog(NightLog newNightLog) {
+    public synchronized void addNightLog(NightLog newNightLog) {
         Consulate consulate = repository.getConsulate();
         consulate.addNightLog(newNightLog);
         repository.save(consulate);
     }
 
-    public int executeHearing() {
+    public synchronized int executeHearing() {
         Consulate consulate = repository.getConsulate();
         int hearingNumber = consulate.executeHearing();
         repository.save(consulate);
@@ -54,9 +54,10 @@ public class ConsulateService {
         return consulate.getLastHearingReport();
     }
 
-    public void submitRules(HomeDimension dimension, Lanes lanes) {
+    public synchronized void submitRules(HomeDimension dimension, Lanes lanes) {
         Consulate consulate = repository.getConsulate();
         consulate.submitRules(dimension, lanes);
+        repository.save(consulate);
     }
 
     public Map<HomeDimension, Lanes> getEffectiveRules() {
@@ -64,9 +65,10 @@ public class ConsulateService {
         return consulate.getEffectiveRules();
     }
 
-    public void applyPendingRules() {
+    public synchronized void applyPendingRules() {
         Consulate consulate = repository.getConsulate();
         consulate.applyPendingRules();
+        repository.save(consulate);
     }
 
 }

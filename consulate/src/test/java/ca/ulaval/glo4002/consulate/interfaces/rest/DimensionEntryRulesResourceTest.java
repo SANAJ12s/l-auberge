@@ -17,6 +17,7 @@ import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.EntryRulesMapper;
 import jakarta.ws.rs.core.Response;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -56,6 +57,15 @@ class DimensionEntryRulesResourceTest {
         resource.submitRules(ANY_DIMENSION, AN_ENTRY_RULES_REQUEST);
 
         verify(service).submitRules(ANY_DIMENSION, SUBMITTED_LANES);
+    }
+
+    @Test
+    void whenSubmitRules_thenDoesNotStartFromEffectiveRules() {
+        when(mapper.toDomain(AN_ENTRY_RULES_REQUEST)).thenReturn(SUBMITTED_LANES);
+
+        resource.submitRules(ANY_DIMENSION, AN_ENTRY_RULES_REQUEST);
+
+        verify(service, never()).getEffectiveRules();
     }
 
     @Test

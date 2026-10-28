@@ -21,15 +21,20 @@ public class PassageFile implements Comparable<PassageFile> {
 
     public PassageFile(String existenceNumber, int visit, HomeDimension dimension, int massKg, Species species,
             int openedAtHearing) {
+        this(existenceNumber, visit, dimension, massKg, species, openedAtHearing, FileStatus.IN_STAY, null, null);
+    }
+
+    public PassageFile(String existenceNumber, int visit, HomeDimension dimension, int massKg, Species species,
+            int openedAtHearing, FileStatus status, Integer boardedAtHearing, BigDecimal feePaid) {
         this.existenceNumber = existenceNumber;
         this.visit = visit;
         this.dimension = dimension;
         this.massKg = massKg;
         this.species = species;
         this.openedAtHearing = openedAtHearing;
-        this.status = FileStatus.IN_STAY;
-        this.boardedAtHearing = null;
-        this.feePaid = null;
+        this.status = status;
+        this.boardedAtHearing = boardedAtHearing;
+        this.feePaid = feePaid;
     }
 
     public void changeStatus(FileStatus status) {
