@@ -193,10 +193,6 @@ public class Consulate {
         return dimensionEntryRules.getEffectiveRules();
     }
 
-    /**
-     * Activates the latest pending entry rules for each dimension. Must be called
-     * once at the beginning of each hearing, before opening dimension passages.
-     */
     public void applyPendingRules() {
         dimensionEntryRules.applyPendingRules();
     }
