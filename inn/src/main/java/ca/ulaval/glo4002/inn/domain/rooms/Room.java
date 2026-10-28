@@ -23,11 +23,13 @@ public class Room {
         this.occupants = new ArrayList<>();
     }
 
-    public Room(RoomNumber roomNumber, Ambiance ambiance, int roomCapacity, List<Occupant> occupants) {
+    public Room(RoomNumber roomNumber, Ambiance ambiance, int roomCapacity, List<Occupant> occupants,
+            Boolean cleanedLastNight) {
         this.roomNumber = roomNumber;
         this.ambiance = ambiance;
         this.roomCapacity = roomCapacity;
-        this.occupants = occupants;
+        this.occupants = new ArrayList<>(occupants);
+        this.cleanedLastNight = cleanedLastNight;
     }
 
     public RoomNumber getRoomNumber() {

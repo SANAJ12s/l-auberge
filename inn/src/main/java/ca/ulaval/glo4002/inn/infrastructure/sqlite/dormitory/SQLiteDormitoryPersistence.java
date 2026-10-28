@@ -23,11 +23,11 @@ import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
 public class SQLiteDormitoryPersistence {
 
     private static final String SELECT_ROOMS_SQL = """
-            SELECT room_number, atmosphere, gravity, temperature, room_capacity
+            SELECT room_number, atmosphere, gravity, temperature, room_capacity, cleaned_last_night
             FROM rooms
             """;
     private static final String SELECT_OCCUPANTS_SQL = """
-            SELECT existence_number, traveller_name
+            SELECT existence_number, traveller_name, present
             FROM occupants
             WHERE room_number = ?
             ORDER BY id
@@ -35,18 +35,18 @@ public class SQLiteDormitoryPersistence {
     private static final String SELECT_REJECTED_ROOMS_SQL = """
             SELECT room_number, operation, reason, rejected_night
             FROM rejected_rooms
-            ORDER BY room_number
+            ORDER BY id
             """;
     private static final String DELETE_OCCUPANTS_SQL = "DELETE FROM occupants";
     private static final String DELETE_ROOMS_SQL = "DELETE FROM rooms";
     private static final String DELETE_REJECTED_ROOMS_SQL = "DELETE FROM rejected_rooms";
     private static final String INSERT_ROOM_SQL = """
-            INSERT INTO rooms (room_number, atmosphere, gravity, temperature, room_capacity)
-            VALUES (?, ?, ?, ?, ?)
+            INSERT INTO rooms (room_number, atmosphere, gravity, temperature, room_capacity, cleaned_last_night)
+            VALUES (?, ?, ?, ?, ?, ?)
             """;
     private static final String INSERT_OCCUPANT_SQL = """
-            INSERT INTO occupants (room_number, existence_number, traveller_name)
-            VALUES (?, ?, ?)
+            INSERT INTO occupants (room_number, existence_number, traveller_name, present)
+            VALUES (?, ?, ?, ?)
             """;
     private static final String INSERT_REJECTED_ROOM_SQL = """
             INSERT INTO rejected_rooms (room_number, operation, reason, rejected_night)
@@ -83,12 +83,13 @@ public class SQLiteDormitoryPersistence {
                 Gravity.valueOf(resultSet.getString("gravity")),
                 Temperature.valueOf(resultSet.getString("temperature")));
         List<Occupant> occupants = database.query(SELECT_OCCUPANTS_SQL, this::readOccupant, roomNumber.roomNumber());
-        return new Room(roomNumber, ambiance, resultSet.getInt("room_capacity"), occupants);
+        return new Room(roomNumber, ambiance, resultSet.getInt("room_capacity"), occupants,
+                SQLiteDatabase.nullableBoolean(resultSet, "cleaned_last_night"));
     }
 
     private Occupant readOccupant(ResultSet resultSet) throws SQLException {
         return new Occupant(new ExistenceNumber(resultSet.getString("existence_number")),
-                resultSet.getString("traveller_name"));
+                resultSet.getString("traveller_name"), resultSet.getBoolean("present"));
     }
 
     private RejectedRoom readRejectedRoom(ResultSet resultSet) throws SQLException {
@@ -101,10 +102,10 @@ public class SQLiteDormitoryPersistence {
         int roomNumber = room.getRoomNumber().roomNumber();
         Ambiance ambiance = room.getAmbiance();
         database.update(INSERT_ROOM_SQL, roomNumber, ambiance.atmosphere(), ambiance.gravity(), ambiance.temperature(),
-                room.getRoomCapacity());
+                room.getRoomCapacity(), room.getCleanedLastNight());
         for (Occupant occupant : room.getOccupants()) {
             database.update(INSERT_OCCUPANT_SQL, roomNumber, occupant.existenceNumber().value(),
-                    occupant.travellerName());
+                    occupant.travellerName(), occupant.isPresent());
         }
     }
 

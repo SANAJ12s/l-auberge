@@ -11,6 +11,12 @@ public class Occupant {
         this.travellerName = travellerName;
     }
 
+    public Occupant(ExistenceNumber existenceNumber, String travellerName, boolean present) {
+        this.existenceNumber = existenceNumber;
+        this.travellerName = travellerName;
+        this.present = present;
+    }
+
     public ExistenceNumber existenceNumber() {
         return existenceNumber;
     }
