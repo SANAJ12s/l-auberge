@@ -1,5 +1,7 @@
+
 package ca.ulaval.glo4002.consulate.domain.dimensions;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -37,12 +39,15 @@ public class DimensionEntryRules {
     }
 
     public void applyPendingRules() {
-        effectiveRules.putAll(pendingRules);
+        pendingRules.forEach(
+                (dimension, lanes) -> effectiveRules.get(dimension).updateLaneRules(new ArrayList<>(lanes.values())));
+
         pendingRules.clear();
     }
 
-    public void setTravellerAmountToCorrespondingLane(HomeDimension dimension, LaneEntryType laneEntryType,
-            int amount) {
-        findEffectiveRulesByDimension(dimension).setWaitingTravellerToLaneOfEntryType(laneEntryType, amount);
+    public void setTravellerAmountToCorrespondingLane(
+            HomeDimension dimension, LaneEntryType laneEntryType, int amount) {
+        findEffectiveRulesByDimension(dimension)
+                .setWaitingTravellerToLaneOfEntryType(laneEntryType, amount);
     }
 }

@@ -33,8 +33,7 @@ public class DimensionEntryRulesResource {
             @PathParam("dimension") HomeDimension dimension,
             EntryRulesRequest request) {
 
-        Lanes actualRules = service.getEffectiveRules().get(dimension);
-        Lanes submittedRules = mapper.toDomain(request, actualRules);
+        Lanes submittedRules = mapper.toDomain(request);
         service.submitRules(dimension, submittedRules);
 
         return Response.accepted().build();
