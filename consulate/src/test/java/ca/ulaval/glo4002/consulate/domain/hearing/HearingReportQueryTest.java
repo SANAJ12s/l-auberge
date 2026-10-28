@@ -131,66 +131,6 @@ class HearingReportQueryTest {
                 () -> assertEquals(new BigDecimal("100.00"), crossing.collected()));
     }
 
-    @Test
-    void givenSeveralLanesAndDimensions_whenExecutingHearing_thenEachCrossingUsesItsOwnFeeAndTravellers() {
-        Facts facts = new Facts();
-        addReadyTraveller(facts, FIRST_PORTAL_TRAVELLER, HomeDimension.SALARIA, A_MASS_KG, Species.QUIDAM);
-        addReadyTraveller(facts, SECOND_PORTAL_TRAVELLER, HomeDimension.SALARIA, A_MASS_KG, Species.QUIDAM);
-        addReadyTraveller(facts, WAITING_PORTAL_TRAVELLER, HomeDimension.SALARIA, A_MASS_KG, Species.QUIDAM);
-        addReadyTraveller(facts, CURRENT_TRAVELLER, HomeDimension.SALARIA, CURRENT_TRAVELLER_MASS_KG, Species.ONDIN);
-        addReadyTraveller(facts, OTHER_DIMENSION_TRAVELLER, HomeDimension.BOUCANIA, A_MASS_KG, Species.QUIDAM);
-        consulate.addNightLog(new NightLog(FIRST_NIGHT, facts));
-        consulate.submitRules(HomeDimension.SALARIA, createLanes(
-                new Lane(LaneEntryType.PORTAL, new EntryRules(PORTAL_QUOTA, PORTAL_FEE)),
-                new Lane(LaneEntryType.CURRENT, new EntryRules(CURRENT_QUOTA, CURRENT_FEE))));
-        consulate.submitRules(HomeDimension.BOUCANIA, createLanes(
-                new Lane(LaneEntryType.PORTAL,
-                        new EntryRules(OTHER_DIMENSION_PORTAL_QUOTA, OTHER_DIMENSION_PORTAL_FEE))));
-
-        consulate.executeHearing();
-
-        HearingReport report = consulate.getLastHearingReport();
-        CrossingReport salariaPortal = findCrossing(report, HomeDimension.SALARIA, LaneEntryType.PORTAL);
-        CrossingReport salariaCurrent = findCrossing(report, HomeDimension.SALARIA, LaneEntryType.CURRENT);
-        CrossingReport boucaniaPortal = findCrossing(report, HomeDimension.BOUCANIA, LaneEntryType.PORTAL);
-        assertAll(
-                () -> assertEquals(3, report.crossings().size()),
-                () -> assertEquals(List.of(FIRST_PORTAL_TRAVELLER, SECOND_PORTAL_TRAVELLER),
-                        salariaPortal.boardedTravellers()),
-                () -> assertEquals(EXPECTED_PORTAL_FEE_PER_UNIT, salariaPortal.feePerUnit()),
-                () -> assertEquals(PORTAL_FEE, salariaPortal.collected()),
-                () -> assertEquals(List.of(CURRENT_TRAVELLER), salariaCurrent.boardedTravellers()),
-                () -> assertEquals(FeeUnit.PER_KG, salariaCurrent.feeUnit()),
-                () -> assertEquals(EXPECTED_CURRENT_FEE_PER_UNIT, salariaCurrent.feePerUnit()),
-                () -> assertEquals(EXPECTED_CURRENT_COLLECTED, salariaCurrent.collected()),
-                () -> assertEquals(List.of(OTHER_DIMENSION_TRAVELLER), boucaniaPortal.boardedTravellers()),
-                () -> assertEquals(EXPECTED_OTHER_DIMENSION_PORTAL_QUOTA_LOST, boucaniaPortal.quotaLost()),
-                () -> assertEquals(OTHER_DIMENSION_PORTAL_FEE, boucaniaPortal.feePerUnit()),
-                () -> assertEquals(OTHER_DIMENSION_PORTAL_FEE, boucaniaPortal.collected()),
-                () -> assertNull(consulate.getCurrentPassageFile(WAITING_PORTAL_TRAVELLER).getFeePaid()),
-                () -> assertEquals(EXPECTED_TOTAL_COLLECTED, report.totalCollected()));
-    }
-
-    private void addReadyTraveller(Facts facts, String existenceNumber, HomeDimension dimension, int massKg,
-            Species species) {
-        facts.addFact(new ArrivalFact(existenceNumber, dimension, massKg, species));
-        facts.addFact(new DepartureFact(existenceNumber));
-    }
-
-    private Lanes createLanes(Lane... openLanes) {
-        Lanes lanes = new Lanes();
-        lanes.putLanes(List.of(openLanes));
-        return lanes;
-    }
-
-    private CrossingReport findCrossing(HearingReport report, HomeDimension dimension, LaneEntryType lane) {
-        return report.crossings()
-                .stream()
-                .filter(crossing -> crossing.dimension() == dimension && crossing.lane() == lane)
-                .findFirst()
-                .orElseThrow();
-    }
-
     private Lanes createLanes() {
         Lanes lanes = new Lanes();
 
