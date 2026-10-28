@@ -13,6 +13,7 @@ export class StayService {
   }
 
   // The inn's "present" list also holds guests whose stay is only booked; they arrive once it turns ACTIVE.
+  // Rendering only: this decides who the inn scene draws sitting in the room. No rule is applied to what is sent.
   async getTravellersInInn() {
     const present = await this.innGateway.getPresentTravellers()
     const details = await Promise.all(present.map((t) => this.innGateway.getTraveller(t.existenceNumber)))

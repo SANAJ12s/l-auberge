@@ -140,8 +140,6 @@ class ConsulateTest {
         return new Stay(existenceNumber, dimension, massKg, species);
     }
 
-    // Each traveller is admitted and leaves in the same night, so their file is
-    // ready to board at the next hearing.
     private void receiveStays(Stay... stays) {
         Facts facts = new Facts();
         for (Stay stay : stays) {

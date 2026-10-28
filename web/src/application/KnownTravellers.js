@@ -2,6 +2,8 @@ const STORAGE_KEY = 'known-travellers'
 
 // The travellers this browser has booked or seen at the inn, with their species. The consulate never lists the files
 // waiting to board, so this is how the UI knows whom to ask about. Kept in the browser so it survives a reload.
+// Rendering only: it just lets the consulate scene draw each waiting traveller as themselves. It validates nothing and
+// is never sent to the backend; without it the scene shows generic figures from the lanes' waiting counts.
 export class KnownTravellers {
   constructor(storage = globalThis.localStorage) {
     this.storage = storage

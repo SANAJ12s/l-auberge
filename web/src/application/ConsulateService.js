@@ -5,6 +5,7 @@ export class ConsulateService {
   }
 
   // The files still waiting to board among the travellers this browser knows: the consulate lists none itself.
+  // Rendering only: the result just picks the sprites the consulate scene draws in each lane.
   async getWaitingFiles() {
     const files = await Promise.all(
       this.knownTravellers.toCheck().map(async (id) => {

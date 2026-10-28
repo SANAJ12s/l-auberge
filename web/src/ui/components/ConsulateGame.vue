@@ -3,8 +3,10 @@
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import kaplay from 'kaplay'
 import { freshFontNames } from '../fontNames.js'
-import { onTypedCharacter } from '../typedCharacters.js'
+import { onCopiedText, onPastedText, onSelectAll, onTypedCharacter } from '../typedCharacters.js'
+import { addFieldTextWithSelection, createFieldSelection, editSelected, isDoubleClick, textWidth, visibleRange } from '../fieldSelection.js'
 import { hideLoadingBar } from '../hideLoadingBar.js'
+import { addTextLayer, OWN_SELECTION } from '../textLayer.js'
 import gauntletCursor from '../../assets/RPG UI pack (by Franuka)/Individual files/2x/Cursors/Gauntlet.png'
 import gauntletMagicCursor from '../../assets/RPG UI pack (by Franuka)/Individual files/2x/Cursors/Gauntlet_Magic.png'
 
@@ -56,6 +58,7 @@ const emit = defineEmits(['refresh', 'hold-hearing', 'submit-rules', 'look-up', 
 
 const container = ref(null)
 let k = null
+let stopTextLayer = null // removes the selectable text layer over the canvas
 let hearingText = null
 let actionErrorText = null
 let holdBtn = null
@@ -427,7 +430,8 @@ function rebuildBookPage(direction = null) {
 // ───────────── text fields and steppers ─────────────
 
 const TEXT_FIELD = { width: 170, height: 40 }
-let focusedField = null // { page, form, key, max, allow } while a field has the keyboard
+let focusedField = null // { page, form, key } while a field has the keyboard
+const selection = createFieldSelection() // the selected text of the focused field
 const stopTyping = [] // removes the keyboard listeners when the book goes away
 
 function setField(form, key, value) {
@@ -438,7 +442,7 @@ function setField(form, key, value) {
 
 // A box you type in: click it, type, Backspace deletes, Enter or touching any other control lets go. The label is
 // printed inside the box ahead of the value, and long values scroll so the end stays visible. `side` = page.
-function addTextField(side, y, label, form, key, { max = 24, allow = null } = {}) {
+function addTextField(side, y, label, form, key) {
   const { width, height } = TEXT_FIELD
   const focused = focusedField?.form === form && focusedField.key === key
   const typed = String(form[key])
@@ -446,18 +450,29 @@ function addTextField(side, y, label, form, key, { max = 24, allow = null } = {}
   // BGbox_01A has a 12px transparent margin, so the visible frame is the field's rectangle.
   field.add([k.sprite('foodCard', { width: width + 24, height: height + 24 }), k.pos(-12, -12), k.z(11)])
   const room = Math.max(1, BOX_CHARS - label.length - 1)
-  const shown = typed || focused ? `${label} ${typed.slice(-room)}${focused ? '_' : ''}` : label
-  field.add([
-    k.text(shown, { size: 17, font: FONT.rpgTitle, letterSpacing: -2 }),
-    k.pos(16, height / 2),
-    k.anchor('left'),
-    k.color(...(typed || focused ? PAGE_BODY : PAGE_SUB)),
-    k.z(13),
-  ])
+  const visible = typed.slice(-room)
+  const shown = typed || focused ? `${label} ${visible}${focused ? '_' : ''}` : label
+  const textStyle = { size: 17, font: FONT.rpgTitle, letterSpacing: -2 }
+  const selected = focused ? visibleRange(selection.range(), typed.length, visible.length) : null
+  if (selected) {
+    addFieldTextWithSelection(k, field, { prefix: `${label} `, visible, from: selected[0], to: selected[1], color: PAGE_BODY, textStyle, x: 16, y: height / 2, cursor: true })
+  } else {
+    field.add([
+      k.text(shown, textStyle),
+      OWN_SELECTION,
+      k.pos(16, height / 2),
+      k.anchor('left'),
+      k.color(...(typed || focused ? PAGE_BODY : PAGE_SUB)),
+      k.z(13),
+    ])
+  }
   field.onHover(() => k.setCursor(CURSOR_CLICKABLE))
   field.onHoverEnd(() => k.setCursor(CURSOR_DEFAULT))
   field.onClick(() => {
-    focusedField = { page: bookSection, form, key, max, allow }
+    // A double-click selects the whole value; pressing and dragging selects part of it.
+    if (isDoubleClick() && focused && typed) selection.selectAll(typed)
+    else selection.startDrag(k, { left: field.pos.x + 16 + textWidth(k, `${label} `, textStyle), offset: typed.length - visible.length, visible, textStyle })
+    focusedField = { page: bookSection, form, key }
     rebuildBookPage()
   })
 }
@@ -465,15 +480,39 @@ function addTextField(side, y, label, form, key, { max = 24, allow = null } = {}
 // Keyboard for the focused field (registered once, with the book).
 function listenForTyping() {
   const typing = () => focusedField && focusedField.page === bookSection && bookState === 'open' && !pageAnim
-  const edit = (change) => {
+  const edit = (change, deleting = false) => {
     if (!typing()) return
     const { form, key } = focusedField
-    form[key] = change(String(form[key]))
+    const value = String(form[key])
+    const range = selection.range()
+    form[key] = range ? editSelected(value, range, change, { deleting }) : change(value)
+    selection.clear()
     rebuildBookPage()
   }
-  const append = (ch) => (value) => (value.length < focusedField.max && (!focusedField.allow || focusedField.allow.test(ch)) ? value + ch : value)
+  const append = (ch) => (value) => value + ch
   stopTyping.push(onTypedCharacter((ch) => edit(append(ch))))
-  k.onKeyPressRepeat('backspace', () => edit((value) => value.slice(0, -1)))
+  stopTyping.push(onPastedText((text) => edit((value) => [...text].reduce((v, ch) => append(ch)(v), value))))
+  stopTyping.push(
+    onCopiedText(() => {
+      if (!typing()) return null
+      const value = String(focusedField.form[focusedField.key])
+      const range = selection.range()
+      return range ? value.slice(...range) : value
+    }),
+  )
+  stopTyping.push(
+    onSelectAll(() => {
+      if (!typing()) return false
+      selection.selectAll(String(focusedField.form[focusedField.key]))
+      rebuildBookPage()
+      return true
+    }),
+  )
+  k.onMouseMove(() => {
+    if (selection.isDragging() && selection.dragMove(k)) rebuildBookPage()
+  })
+  k.onMouseRelease(() => selection.endDrag())
+  k.onKeyPressRepeat('backspace', () => edit((value) => value.slice(0, -1), true))
   k.onKeyPress('enter', () => {
     if (!typing()) return
     focusedField = null
@@ -675,7 +714,7 @@ function chooseDimension(value) {
   setField(rulesForm, 'dimension', value)
 }
 
-// The lanes to deposit: those with both a quota and a fee. Returns { lanes } or { problem }.
+// The lanes to deposit: the ones not left empty (an empty lane closes). The consulate judges the values.
 function rulesToSend() {
   const dimension = props.dimensions.find((d) => d.dimension === rulesForm.dimension) ?? { lanes: [] }
   const draft = draftFor(rulesForm.dimension)
@@ -683,9 +722,6 @@ function rulesToSend() {
   for (const name of LANES) {
     const { entryQuota, crossingFee } = draft[name]
     if (entryQuota === '' && crossingFee === '') continue // left empty: the lane closes
-    if (entryQuota === '' || crossingFee === '' || Number.isNaN(Number(crossingFee))) {
-      return { problem: `Check ${laneName(name)}` } // a lane needs both a quota and a fee, or neither
-    }
     lanes.push({ lane: laneOf(dimension, name)?.lane ?? name, entryQuota: Number(entryQuota), crossingFee: Number(crossingFee) })
   }
   return { lanes }
@@ -693,11 +729,7 @@ function rulesToSend() {
 
 function sendRules() {
   focusedField = null
-  const { lanes, problem } = rulesToSend()
-  if (problem) {
-    rulesMessage = { text: problem, error: true }
-    return rebuildBookPage()
-  }
+  const { lanes } = rulesToSend()
   rulesPending = true
   rulesMessage = { text: 'Sending...' }
   emit('submit-rules', { dimension: rulesForm.dimension, lanes })
@@ -715,8 +747,8 @@ function showRulesForm() {
   addRulesHeading(PAGE_CONTENT_X[0] + 14, QUOTA_HEADING_Y, 'Quota')
   const draft = draftFor(rulesForm.dimension)
   LANES.forEach((name, i) => {
-    addTextField(0, QUOTA_FIELD_Y[i], laneName(name), draft[name], 'entryQuota', { max: 5, allow: /\d/ })
-    addTextField(1, FEE_FIELD_Y[i], laneName(name), draft[name], 'crossingFee', { max: 7, allow: /[\d.]/ })
+    addTextField(0, QUOTA_FIELD_Y[i], laneName(name), draft[name], 'entryQuota')
+    addTextField(1, FEE_FIELD_Y[i], laneName(name), draft[name], 'crossingFee')
   })
   addRulesHeading(PAGE_CONTENT_X[1] + 14, PAGE_TOP[1] + 14, 'Fee')
   addDimensionBadge(PAGE_CONTENT_X[1] + 160, PAGE_TOP[1] + ISLAND_BADGE_DY, rulesForm.dimension) // the dimension being edited
@@ -735,14 +767,13 @@ const FILE_STATUS_Y = 360
 
 function sendLookUp() {
   focusedField = null
-  const id = fileForm.existenceNumber.trim()
-  if (id) emit('look-up', { existenceNumber: id, visit: fileForm.visit === '' ? null : Number(fileForm.visit) })
+  emit('look-up', { existenceNumber: fileForm.existenceNumber, visit: fileForm.visit === '' ? null : Number(fileForm.visit) })
   rebuildBookPage()
 }
 
 function showFiles() {
   addTextField(0, FILE_FIELD_Y[0], 'ID', fileForm, 'existenceNumber')
-  addTextField(0, FILE_FIELD_Y[1], 'Visit', fileForm, 'visit', { max: 3, allow: /\d/ })
+  addTextField(0, FILE_FIELD_Y[1], 'Visit', fileForm, 'visit')
   addBookButton(...FILE_BUTTON_POS, 'Look up', sendLookUp)
   const file = props.passageFile
   const note = props.errors.file ?? (props.hasLookedUp && !file ? 'No such file.' : null)
@@ -926,6 +957,7 @@ onMounted(async () => {
     global: false,
   })
   hideLoadingBar(k)
+  stopTextLayer = addTextLayer(k, container.value)
   k.setCursor(CURSOR_DEFAULT)
   k.loadSprite('buttonNormal', buttonNormal)
   k.loadSprite('buttonSelected', buttonSelected)
@@ -985,6 +1017,7 @@ watch(
 
 onBeforeUnmount(() => {
   stopTyping.forEach((stop) => stop())
+  if (stopTextLayer) stopTextLayer()
   if (k) k.quit()
 })
 </script>

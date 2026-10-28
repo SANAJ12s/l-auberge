@@ -2,8 +2,10 @@
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import kaplay from 'kaplay'
 import { freshFontNames } from '../fontNames.js'
-import { onTypedCharacter } from '../typedCharacters.js'
+import { onCopiedText, onPastedText, onSelectAll, onTypedCharacter } from '../typedCharacters.js'
+import { addFieldTextWithSelection, createFieldSelection, editSelected, isDoubleClick, textWidth, visibleRange } from '../fieldSelection.js'
 import { hideLoadingBar } from '../hideLoadingBar.js'
+import { addTextLayer, OWN_SELECTION } from '../textLayer.js'
 import InnScene from './InnScene.vue'
 import gauntletCursor from '../../assets/RPG UI pack (by Franuka)/Individual files/2x/Cursors/Gauntlet.png'
 import gauntletMagicCursor from '../../assets/RPG UI pack (by Franuka)/Individual files/2x/Cursors/Gauntlet_Magic.png'
@@ -122,6 +124,7 @@ const emit = defineEmits([
 
 const container = ref(null)
 let k = null
+let stopTextLayer = null // removes the selectable text layer over the canvas
 let nightText = null
 let nightErrorText = null
 let nextNightBtn = null
@@ -247,10 +250,15 @@ function addBookSprite(x, y, sprite) {
 const TITLE_GOLD = [176, 104, 8] // #B06808, a deeper gold than the night counter so it stands out on the page
 
 // Big golden title with a dark drop shadow so it stays readable on the page. (x, y) = center.
+const BOOK_TITLE_MAX_WIDTH = 170 // what fits a page with a margin on both sides
 function addBookTitle(x, y, label) {
+  // A long title ("Travellers") tightens its letters, in whole pixels, until it fits the page.
+  const style = { size: 34, font: FONT.rpgTitle }
+  const width = k.formatText({ text: label, ...style }).width
+  if (width > BOOK_TITLE_MAX_WIDTH) style.letterSpacing = -Math.ceil((width - BOOK_TITLE_MAX_WIDTH) / label.length)
   ;[1, 0].forEach((o) =>
     addBookObj(x + o, y + o, [
-      k.text(label, { size: 34, font: FONT.rpgTitle }),
+      k.text(label, style),
       k.anchor('center'),
       k.color(...(o ? INK : TITLE_GOLD)),
       k.z(o ? 12 : 13),
@@ -259,7 +267,7 @@ function addBookTitle(x, y, label) {
 }
 
 // Real-book layout: five bookmarks stick out of the right edge. Orders opens the order form, Rooms the room
-// plan, Pantry lists the stock, Subs the standing orders, Stays the travellers at the inn. Everything is shown
+// plan, Pantry lists the stock, Subs the standing orders, Travellers the guests at the inn. Everything is shown
 // inside the book. Orders, Rooms, Subs and Stays also hang bookmarks from the foot of the book (like the food
 // ones) for their other pages: view orders; rejected rooms, add room and reconfigure room; subscribe;
 // traveller look-up and book stay. All of them hang from the bottom right; only the X that shuts the book hangs at the bottom left, and it is always there.
@@ -269,7 +277,7 @@ const BOOK_SECTIONS = [
   { id: 'pantry', tab: 'Tab03', label: 'Pantry' }, // green
   { id: 'rooms', tab: 'Tab05', label: 'Rooms' }, // blue
   { id: 'subscriptions', tab: 'Tab04', label: 'Subs' }, // orange
-  { id: 'stays', tab: 'Tab02', label: 'Stays' }, // purple: everyone at the inn
+  { id: 'stays', tab: 'Tab02', label: 'Travellers' }, // purple: everyone at the inn
 ]
 const CLOSE_TAB = { id: 'close', tab: 'Tab01', label: 'Close', pos: [72, 456], bottom: true, keep: true, icon: true } // red
 // Bottom bookmarks, by the group of pages they belong to. `pos` is the ribbon centre; `title` heads the page.
@@ -281,7 +289,7 @@ const BOTTOM_TABS = {
     { id: 'reconfigure-room', tab: 'Tab04', label: 'Reconfigure', title: 'Reconfigure', pos: [408, 456], bottom: true }, // orange
   ],
   stays: [
-    { id: 'traveller', tab: 'Tab01', label: 'Traveller', title: 'Traveller', pos: [300, 456], bottom: true }, // red
+    { id: 'traveller', tab: 'Tab01', label: 'Look up', title: 'Traveller', pos: [300, 456], bottom: true }, // red
     { id: 'book-stay', tab: 'Tab03', label: 'Add stay', title: 'Book stay', pos: [354, 456], bottom: true }, // green
   ],
   subscriptions: [{ id: 'subscribe', tab: 'Tab05', label: 'Subscribe', title: 'New sub', pos: [300, 456], bottom: true }], // blue
@@ -757,7 +765,6 @@ const ORDER_QUANTITY_Y = 222 // stepper label; the stepper itself sits 32 below
 const ORDER_DELAY_Y = 298
 const ORDER_BUTTON_POS = [376, 384]
 const ORDER_STATUS_Y = 372
-const STEPPER_MAX = 999
 let orderFood = ORDER_FOODS[0]
 let orderQuantity = 1
 let orderDelay = 0
@@ -802,14 +809,14 @@ function addStepper(side, label, labelY, shown, onPrev, onNext, size = 34, gap =
   addPageArrow(nextX, y, 'Right', onNext)
 }
 
-function addNumberStepper(side, label, labelY, value, min, onChange, gap) {
+function addNumberStepper(side, label, labelY, value, onChange, gap) {
   addStepper(
     side,
     label,
     labelY,
     value,
-    () => onChange(Math.max(min, value - 1)),
-    () => onChange(Math.min(STEPPER_MAX, value + 1)),
+    () => onChange(value - 1),
+    () => onChange(value + 1),
     34,
     gap,
   )
@@ -866,11 +873,11 @@ function showOrderPage() {
       k.z(13),
     ])
   }
-  addNumberStepper(1, 'Quantity', ORDER_QUANTITY_Y, orderQuantity, 1, (v) => {
+  addNumberStepper(1, 'Quantity', ORDER_QUANTITY_Y, orderQuantity, (v) => {
     orderQuantity = v
     rebuildBookPage()
   })
-  addNumberStepper(1, 'Delay (nights)', ORDER_DELAY_Y, orderDelay, 0, (v) => {
+  addNumberStepper(1, 'Delay (nights)', ORDER_DELAY_Y, orderDelay, (v) => {
     orderDelay = v
     rebuildBookPage()
   })
@@ -915,7 +922,7 @@ function showOrdersList() {
 
 // Rooms: one room per spread (settings and free places on the left, occupants on the right), and the
 // rejected rooms the same way (what was refused on the left, the reason on the right).
-const MAX_OCCUPANT_LINES = 8
+const OCCUPANTS_PER_SPREAD = 2 // a room with more occupants gets one spread per pair of them
 const MAX_REASON_LINES = 8
 const BOX_CHARS = 14 // a text box holds about this many characters of the page font
 const FACE_BOX_CHARS = 11 // the headshot takes some of the box's width
@@ -937,27 +944,31 @@ function addPageNote(text) {
   addBookText(BOOK_PAGES_X[0], PANTRY_PAGE_TOP[0] + 12, text, 17, PAGE_BODY, FONT.rpgTitle)
 }
 
-function occupantLine({ travellerName, existenceNumber }) {
-  const id = ` #${existenceNumber}`
-  return travellerName.slice(0, Math.max(3, BOX_CHARS - id.length)) + id
-}
-
 function showRoomPlan() {
   if (props.isRoomsLoading) return addPageNote('Loading...')
   if (props.roomsError) return addPageNote(props.roomsError)
   if (!props.rooms.length) return addPageNote('No rooms yet.')
+  const spreads = props.rooms.flatMap((room) => {
+    const pages = Math.max(1, Math.ceil(room.occupants.length / OCCUPANTS_PER_SPREAD))
+    return Array.from({ length: pages }, (_, page) => ({
+      room,
+      page,
+      pages,
+      occupants: room.occupants.slice(page * OCCUPANTS_PER_SPREAD, (page + 1) * OCCUPANTS_PER_SPREAD),
+    }))
+  })
   showRecordSpreads(
-    props.rooms,
-    (x, top, room) => {
+    spreads,
+    (x, top, { room }) => {
       addBookText(x + 14, top + 14, `Room ${room.roomNumber}`, 17, TITLE_GOLD, FONT.rpgTitle)
       addTextBox(x, top + 36, [room.atmosphere, room.gravity, room.temperature])
       addTextBox(x, top + 120, [`Free ${room.freePlaces}/${room.capacity}`])
     },
-    (x, top, room) => {
-      addBookText(x + 14, top + 14, 'Occupants', 17, TITLE_GOLD, FONT.rpgTitle)
-      const names = room.occupants.map(occupantLine)
-      const shown = names.length > MAX_OCCUPANT_LINES ? [...names.slice(0, MAX_OCCUPANT_LINES - 1), `+${names.length - MAX_OCCUPANT_LINES + 1} more`] : names
-      addTextBox(x, top + 36, shown.length ? shown : ['Nobody'])
+    (x, top, { occupants, page, pages }) => {
+      addBookText(x + 14, top + 14, pages > 1 ? `Occupants ${page + 1}/${pages}` : 'Occupants', 17, TITLE_GOLD, FONT.rpgTitle)
+      if (!occupants.length) return addTextBox(x, top + 36, ['Nobody'])
+      // Every attribute of the occupant, on a card with their species' headshot.
+      occupants.forEach((o, i) => addTextBox(x, top + 36 + i * STAYS_BOX_STEP, travellerCardLines(o), o.species))
     },
   )
 }
@@ -1031,12 +1042,12 @@ function sendRoomForm(formId) {
 
 function showRoomForm(formId) {
   const [numberY, atmosphereY, gravityY] = ROOM_FIELD_Y
-  addNumberStepper(0, 'Room number', numberY, roomForm.roomNumber, 1, (v) => setRoomField('roomNumber', v))
+  addNumberStepper(0, 'Room number', numberY, roomForm.roomNumber, (v) => setRoomField('roomNumber', v))
   ;[['atmosphere', 'Atmosphere', atmosphereY, 0], ['gravity', 'Gravity', gravityY, 0], ['temperature', 'Temperature', numberY, 1]].forEach(
     ([field, label, y, side]) =>
       addChoiceStepper(side, label, y, ROOM_CHOICES[field], roomForm[field], (v) => setRoomField(field, v)),
   )
-  addNumberStepper(1, 'Capacity', atmosphereY, roomForm.capacity, 1, (v) => setRoomField('capacity', v))
+  addNumberStepper(1, 'Capacity', atmosphereY, roomForm.capacity, (v) => setRoomField('capacity', v))
   if (roomMessage) {
     addBookObj(BOOK_PAGES_X[1], ROOM_STATUS_Y, [
       k.text(roomMessage.text, { size: 17, font: FONT.rpgTitle, width: ORDER_FOOD_SIZE[0], letterSpacing: -2 }),
@@ -1196,13 +1207,9 @@ function sendCancelSubscription(name) {
 
 function sendSubscribe() {
   focusedField = null
-  if (!subForm.subscriptionName.trim()) {
-    subMessage = { text: 'Type a name first.', error: true }
-    return rebuildBookPage()
-  }
   subPending = { kind: 'subscribe', page: 'subscribe' }
   subMessage = { text: 'Sending...' }
-  emit('subscribe', { ...subForm, subscriptionName: subForm.subscriptionName.trim() })
+  emit('subscribe', { ...subForm })
   rebuildBookPage()
 }
 
@@ -1210,7 +1217,8 @@ function sendSubscribe() {
 // Backspace deletes, Enter or touching any other control lets go. Fields sit on left pages; the label is
 // printed inside the box ahead of the value, and long values scroll so the end stays visible.
 const TEXT_FIELD = { width: 170, height: 40 }
-let focusedField = null // { page, form, key, max, digits } while a field has the keyboard
+let focusedField = null // { page, form, key } while a field has the keyboard
+const selection = createFieldSelection() // the selected text of the focused field
 const stopTyping = [] // removes the keyboard listeners when the book goes away
 
 function setField(form, key, value) {
@@ -1219,7 +1227,7 @@ function setField(form, key, value) {
   rebuildBookPage()
 }
 
-function addTextField(y, label, form, key, { max = 24, digits = false } = {}) {
+function addTextField(y, label, form, key) {
   const { width, height } = TEXT_FIELD
   const focused = focusedField?.form === form && focusedField.key === key
   const typed = String(form[key])
@@ -1227,18 +1235,29 @@ function addTextField(y, label, form, key, { max = 24, digits = false } = {}) {
   // BGbox_01A has a 12px transparent margin, so the visible frame is the field's rectangle.
   field.add([k.sprite('foodCard', { width: width + 24, height: height + 24 }), k.pos(-12, -12), k.z(11)])
   const room = Math.max(1, BOX_CHARS - label.length - 1)
-  const shown = typed || focused ? `${label} ${typed.slice(-room)}${focused ? '_' : ''}` : label
-  field.add([
-    k.text(shown, { size: 17, font: FONT.rpgTitle, letterSpacing: -2 }),
-    k.pos(16, height / 2),
-    k.anchor('left'),
-    k.color(...(typed || focused ? PAGE_BODY : PAGE_SUB)),
-    k.z(13),
-  ])
+  const visible = typed.slice(-room)
+  const shown = typed || focused ? `${label} ${visible}${focused ? '_' : ''}` : label
+  const textStyle = { size: 17, font: FONT.rpgTitle, letterSpacing: -2 }
+  const selected = focused ? visibleRange(selection.range(), typed.length, visible.length) : null
+  if (selected) {
+    addFieldTextWithSelection(k, field, { prefix: `${label} `, visible, from: selected[0], to: selected[1], color: PAGE_BODY, textStyle, x: 16, y: height / 2, cursor: true })
+  } else {
+    field.add([
+      k.text(shown, textStyle),
+      OWN_SELECTION,
+      k.pos(16, height / 2),
+      k.anchor('left'),
+      k.color(...(typed || focused ? PAGE_BODY : PAGE_SUB)),
+      k.z(13),
+    ])
+  }
   field.onHover(() => k.setCursor(CURSOR_CLICKABLE))
   field.onHoverEnd(() => k.setCursor(CURSOR_DEFAULT))
   field.onClick(() => {
-    focusedField = { page: bookSection, form, key, max, digits }
+    // A double-click selects the whole value; pressing and dragging selects part of it.
+    if (isDoubleClick() && focused && typed) selection.selectAll(typed)
+    else selection.startDrag(k, { left: field.pos.x + 16 + textWidth(k, `${label} `, textStyle), offset: typed.length - visible.length, visible, textStyle })
+    focusedField = { page: bookSection, form, key }
     rebuildBookPage()
   })
 }
@@ -1246,15 +1265,39 @@ function addTextField(y, label, form, key, { max = 24, digits = false } = {}) {
 // Keyboard for the focused field (registered once, with the book).
 function listenForTyping() {
   const typing = () => focusedField && focusedField.page === bookSection && bookState === 'open' && !pageAnim
-  const edit = (change) => {
+  const edit = (change, deleting = false) => {
     if (!typing()) return
     const { form, key } = focusedField
-    form[key] = change(String(form[key]))
+    const value = String(form[key])
+    const range = selection.range()
+    form[key] = range ? editSelected(value, range, change, { deleting }) : change(value)
+    selection.clear()
     rebuildBookPage()
   }
-  const append = (ch) => (value) => (value.length < focusedField.max && (!focusedField.digits || /\d/.test(ch)) ? value + ch : value)
+  const append = (ch) => (value) => value + ch
   stopTyping.push(onTypedCharacter((ch) => edit(append(ch))))
-  k.onKeyPressRepeat('backspace', () => edit((value) => value.slice(0, -1)))
+  stopTyping.push(onPastedText((text) => edit((value) => [...text].reduce((v, ch) => append(ch)(v), value))))
+  stopTyping.push(
+    onCopiedText(() => {
+      if (!typing()) return null
+      const value = String(focusedField.form[focusedField.key])
+      const range = selection.range()
+      return range ? value.slice(...range) : value
+    }),
+  )
+  stopTyping.push(
+    onSelectAll(() => {
+      if (!typing()) return false
+      selection.selectAll(String(focusedField.form[focusedField.key]))
+      rebuildBookPage()
+      return true
+    }),
+  )
+  k.onMouseMove(() => {
+    if (selection.isDragging() && selection.dragMove(k)) rebuildBookPage()
+  })
+  k.onMouseRelease(() => selection.endDrag())
+  k.onKeyPressRepeat('backspace', () => edit((value) => value.slice(0, -1), true))
   k.onKeyPress('enter', () => {
     if (!typing()) return
     focusedField = null
@@ -1265,13 +1308,13 @@ function listenForTyping() {
 function showSubscribeForm() {
   addTextField(236, 'Name', subForm, 'subscriptionName')
   addChoiceStepper(0, 'Food', 296, SUB_FOODS, subForm.foodType, (v) => setField(subForm, 'foodType', v))
-  addNumberStepper(1, 'Quantity', ROOM_FIELD_Y[0], subForm.quantity, 1, (v) => setField(subForm, 'quantity', v))
-  addNumberStepper(1, 'Period (nights)', ROOM_FIELD_Y[1], subForm.period, 1, (v) => setField(subForm, 'period', v))
+  addNumberStepper(1, 'Quantity', ROOM_FIELD_Y[0], subForm.quantity, (v) => setField(subForm, 'quantity', v))
+  addNumberStepper(1, 'Period (nights)', ROOM_FIELD_Y[1], subForm.period, (v) => setField(subForm, 'period', v))
   if (subMessage) addStatusText(BOOK_PAGES_X[1], SUB_STATUS_Y, subMessage)
   addBookButton(...SUB_BUTTON_POS, 'Subscribe', sendSubscribe, () => props.isSubscriptionSubmitting)
 }
 
-// Stays. "Stays" lists everyone the inn has present, three guests per spread, each with their species' headshot.
+// Travellers. "Travellers" lists everyone the inn has present, three guests per spread, each with their species' headshot.
 // "Traveller" looks a traveller up by existence number and pages through their stays. "Add stay" asks for
 // a new one; like orders and subscriptions, it is queued by the inn until the night runs.
 const STAY_SPECIES = ['QUIDAM', 'PYROPHORE', 'PLANTAGENET', 'ONDIN', 'MENHIR']
@@ -1296,8 +1339,7 @@ let stayMessage = null // { text, error } shown under the booking form
 function sendLookUp() {
   focusedField = null
   recordSpread = 0
-  const id = lookupForm.existenceNumber.trim()
-  if (id) emit('look-up', id)
+  emit('look-up', lookupForm.existenceNumber)
   rebuildBookPage()
 }
 
@@ -1340,23 +1382,12 @@ function showTravellerPage() {
 function sendBookStay() {
   focusedField = null
   const { existenceNumber, travellerName, massKg } = stayForm
-  const problem = !existenceNumber.trim()
-    ? 'Type an ID first.'
-    : !travellerName.trim()
-      ? 'Type a name first.'
-      : !Number(massKg)
-        ? 'Type the mass.'
-        : null
-  if (problem) {
-    stayMessage = { text: problem, error: true }
-    return rebuildBookPage()
-  }
   stayPending = true
   stayMessage = { text: 'Sending...' }
   emit('book-stay', {
     ...stayForm,
-    existenceNumber: existenceNumber.trim(),
-    travellerName: travellerName.trim(),
+    existenceNumber,
+    travellerName,
     massKg: Number(massKg),
   })
   rebuildBookPage()
@@ -1365,10 +1396,16 @@ function sendBookStay() {
 // Four-line cards: the left page only has room for one (the page curl and the arrow), the right page for two.
 const STAYS_SLOTS = [[0, 0], [1, 0], [1, 1]] // [side, row] of each card in a spread
 const STAYS_BOX_STEP = 102
-const mealLine = (satisfied) => (satisfied === null ? 'No meal yet' : satisfied ? 'Well fed' : 'Still hungry')
+const mealLine = (satisfied) => (satisfied == null ? 'No meal yet' : satisfied ? 'Well fed' : 'Still hungry')
 
-function stayCardLines(t) {
-  return [t.travellerName.slice(0, FACE_BOX_CHARS), t.species.slice(0, FACE_BOX_CHARS), `#${t.existenceNumber} R${t.roomNumber ?? '-'}`.slice(0, FACE_BOX_CHARS), mealLine(t.lastMealSatisfied)]
+// Name, species, existence number and room, and the last meal: everything the inn says about a traveller.
+function travellerCardLines(t) {
+  return [
+    String(t.travellerName ?? '').slice(0, FACE_BOX_CHARS),
+    String(t.species ?? '').slice(0, FACE_BOX_CHARS),
+    `#${t.existenceNumber} R${t.roomNumber ?? '-'}`.slice(0, FACE_BOX_CHARS),
+    mealLine(t.lastMealSatisfied),
+  ]
 }
 
 function showStaysList() {
@@ -1380,7 +1417,7 @@ function showStaysList() {
   recordSpread = Math.min(recordSpread, spreads - 1)
   props.presentTravellers.slice(recordSpread * perSpread, (recordSpread + 1) * perSpread).forEach((t, i) => {
     const [side, row] = STAYS_SLOTS[i]
-    addTextBox(PANTRY_CONTENT_X[side], PANTRY_PAGE_TOP[side] + 8 + row * STAYS_BOX_STEP, stayCardLines(t), t.species)
+    addTextBox(PANTRY_CONTENT_X[side], PANTRY_PAGE_TOP[side] + 8 + row * STAYS_BOX_STEP, travellerCardLines(t), t.species)
   })
   addSpreadArrows(recordSpread, spreads, (delta) => {
     recordSpread += delta
@@ -1391,11 +1428,11 @@ function showStaysList() {
 function showBookStayForm() {
   addTextField(224, 'ID', stayForm, 'existenceNumber')
   addTextField(270, 'Name', stayForm, 'travellerName')
-  addTextField(316, 'Mass', stayForm, 'massKg', { max: 5, digits: true })
+  addTextField(316, 'Mass', stayForm, 'massKg')
   addChoiceStepper(0, 'Species', 364, STAY_SPECIES, stayForm.species, (v) => setField(stayForm, 'species', v), STAY_GAP)
   addChoiceStepper(1, 'Home dimension', 196, STAY_DIMENSIONS, stayForm.homeDimension, (v) => setField(stayForm, 'homeDimension', v), STAY_GAP)
   addChoiceStepper(1, 'Package', 242, STAY_PACKAGES, stayForm.roomPackage, (v) => setField(stayForm, 'roomPackage', v), STAY_GAP)
-  addNumberStepper(1, 'Nights', 288, stayForm.nights, 1, (v) => setField(stayForm, 'nights', v), STAY_GAP)
+  addNumberStepper(1, 'Nights', 288, stayForm.nights, (v) => setField(stayForm, 'nights', v), STAY_GAP)
   if (stayMessage) addStatusText(BOOK_PAGES_X[1], STAY_STATUS_Y, stayMessage)
   addBookButton(...STAY_BUTTON_POS, 'Book', sendBookStay, () => props.isBooking)
 }
@@ -1557,7 +1594,7 @@ function makeBook() {
     k.color(...NIGHT_TEXT),
     k.z(9),
   ])
-  k.onKeyPress('escape', closeBook)
+  k.onKeyPress('escape', () => scrollState === 'closed' && closeBook()) // with the scroll up, Escape only puts the scroll away
   listenForTyping()
 }
 
@@ -1671,10 +1708,32 @@ function addSpeciesBlocks() {
   })
 }
 
+// The book and the clipboard stay open under the scroll, but the scroll is on top: what is behind it must not
+// react to clicks meant for the scroll. Kaplay hands a click to every clickable under the pointer whatever is drawn
+// over it, so everything clickable is paused while the scroll is up.
+let blockedBehindScroll = []
+
+function blockBehindScroll() {
+  blockedBehindScroll = k.get('*', { recursive: true }).filter((obj) => obj.has('area') && !obj.paused)
+  blockedBehindScroll.forEach((obj) => (obj.paused = true))
+  k.setCursor(CURSOR_DEFAULT)
+}
+
+function unblockBehindScroll() {
+  blockedBehindScroll.forEach((obj) => (obj.paused = false))
+  blockedBehindScroll = []
+}
+
+// True for text hidden behind the open scroll, so the selectable text layer leaves it out.
+function coveredByScroll(obj, point) {
+  if (scrollState === 'closed' || scrollObjs.includes(obj)) return false
+  const [w, h] = SCROLL_IMAGE_SIZE
+  return Math.abs(point.x - k.width() / 2) < (w * SCROLL_OPEN_SCALE) / 2 && Math.abs(point.y - k.height() / 2) < (h * SCROLL_OPEN_SCALE) / 2
+}
+
 function openScroll() {
   if (scrollState !== 'closed') return
-  if (bookState === 'open') closeBook()
-  closeClipboard()
+  blockBehindScroll()
   scrollState = 'opening'
   scrollIcon.hidden = true
   scrollLabels.forEach((t) => (t.hidden = true))
@@ -1707,6 +1766,7 @@ function closeScroll() {
     scrollIcon.hidden = false
     scrollLabels.forEach((t) => (t.hidden = false))
     scrollState = 'closed'
+    unblockBehindScroll()
   })
 }
 
@@ -1773,6 +1833,7 @@ let clipObjs = [] // the view buttons and the X: kept while the clipboard is ope
 let clipPageObjs = [] // the current view: redrawn on every change
 let clipTabs = []
 let clipFocused = false // the Hire form's name field has the keyboard
+const clipSelection = createFieldSelection() // ...and the selected part of its value
 let clipSpread = 0
 let staffingPolicy = STAFFING_POLICIES[0] // what the next night staffs first; Next Night sends it
 const hireForm = { staffName: '', species: STAFF_SPECIES[0] }
@@ -1943,17 +2004,28 @@ function addClipField(x, y, width) {
   const field = addBookObj(x, y, [k.area({ shape: new k.Rect(k.vec2(0, 0), width, height) }), k.z(12)])
   field.add([k.sprite('foodCard', { width: width + 24, height: height + 24 }), k.pos(-12, -12), k.z(11)])
   const room = CLIP_NAME_MAX - 'Name'.length
-  const shown = typed || focused ? `Name ${typed.slice(-room)}${focused ? '_' : ''}` : 'Name'
-  field.add([
-    k.text(shown, { size: 17, font: FONT.rpgTitle, letterSpacing: -2 }),
-    k.pos(16, height / 2),
-    k.anchor('left'),
-    k.color(...(typed || focused ? PAGE_BODY : PAGE_SUB)),
-    k.z(13),
-  ])
+  const visible = typed.slice(-room)
+  const shown = typed || focused ? `Name ${visible}${focused ? '_' : ''}` : 'Name'
+  const textStyle = { size: 17, font: FONT.rpgTitle, letterSpacing: -2 }
+  const selected = focused ? visibleRange(clipSelection.range(), typed.length, visible.length) : null
+  if (selected) {
+    addFieldTextWithSelection(k, field, { prefix: 'Name ', visible, from: selected[0], to: selected[1], color: PAGE_BODY, textStyle, x: 16, y: height / 2, cursor: true })
+  } else {
+    field.add([
+      k.text(shown, textStyle),
+      OWN_SELECTION,
+      k.pos(16, height / 2),
+      k.anchor('left'),
+      k.color(...(typed || focused ? PAGE_BODY : PAGE_SUB)),
+      k.z(13),
+    ])
+  }
   field.onHover(() => k.setCursor(CURSOR_CLICKABLE))
   field.onHoverEnd(() => k.setCursor(CURSOR_DEFAULT))
   field.onClick(() => {
+    // A double-click selects the whole name; pressing and dragging selects part of it.
+    if (isDoubleClick() && focused && typed) clipSelection.selectAll(typed)
+    else clipSelection.startDrag(k, { left: field.pos.x + 16 + textWidth(k, 'Name ', textStyle), offset: typed.length - visible.length, visible, textStyle })
     clipFocused = true
     rebuildClip()
   })
@@ -1961,11 +2033,7 @@ function addClipField(x, y, width) {
 
 function sendHire() {
   clipFocused = false
-  const staffName = hireForm.staffName.trim()
-  if (!staffName) {
-    hireMessage = { text: 'Type a name first.', error: true }
-    return rebuildClip()
-  }
+  const staffName = hireForm.staffName
   hirePending = staffName
   hireMessage = { text: 'Sending...' }
   emit('hire', { staffName, species: hireForm.species })
@@ -2089,13 +2157,36 @@ function closeClipboard() {
 // Keyboard for the Hire form's name field (registered once).
 function listenForStaffTyping() {
   const typing = () => clipFocused && clipState === 'open' && clipView === 'hire'
-  const edit = (change) => {
+  const edit = (change, deleting = false) => {
     if (!typing()) return
-    hireForm.staffName = change(hireForm.staffName)
+    const range = clipSelection.range()
+    hireForm.staffName = range ? editSelected(hireForm.staffName, range, change, { deleting }) : change(hireForm.staffName)
+    clipSelection.clear()
     rebuildClip()
   }
-  stopTyping.push(onTypedCharacter((ch) => edit((value) => (value.length < CLIP_NAME_MAX ? value + ch : value))))
-  k.onKeyPressRepeat('backspace', () => edit((value) => value.slice(0, -1)))
+  const append = (ch) => (value) => value + ch
+  stopTyping.push(onTypedCharacter((ch) => edit(append(ch))))
+  stopTyping.push(onPastedText((text) => edit((value) => [...text].reduce((v, ch) => append(ch)(v), value))))
+  stopTyping.push(
+    onCopiedText(() => {
+      if (!typing()) return null
+      const range = clipSelection.range()
+      return range ? hireForm.staffName.slice(...range) : hireForm.staffName
+    }),
+  )
+  stopTyping.push(
+    onSelectAll(() => {
+      if (!typing()) return false
+      clipSelection.selectAll(hireForm.staffName)
+      rebuildClip()
+      return true
+    }),
+  )
+  k.onMouseMove(() => {
+    if (clipSelection.isDragging() && clipSelection.dragMove(k)) rebuildClip()
+  })
+  k.onMouseRelease(() => clipSelection.endDrag())
+  k.onKeyPressRepeat('backspace', () => edit((value) => value.slice(0, -1), true))
   k.onKeyPress('enter', () => {
     if (!typing()) return
     clipFocused = false
@@ -2120,7 +2211,7 @@ function makeClipboard() {
   clipIcon.onHover(() => k.setCursor(CURSOR_CLICKABLE))
   clipIcon.onHoverEnd(() => k.setCursor(CURSOR_DEFAULT))
   clipIcon.onClick(openClipboard)
-  k.onKeyPress('escape', closeClipboard)
+  k.onKeyPress('escape', () => scrollState === 'closed' && closeClipboard())
   listenForStaffTyping()
 }
 
@@ -2195,6 +2286,7 @@ onMounted(async () => {
     global: false,
   })
   hideLoadingBar(k)
+  stopTextLayer = addTextLayer(k, container.value, { isCovered: coveredByScroll })
   k.setCursor(CURSOR_DEFAULT)
   k.loadSprite('nextNightNormal', nextNightNormal)
   k.loadSprite('nextNightSelected', nextNightSelected)
@@ -2309,6 +2401,7 @@ watch(
 
 onBeforeUnmount(() => {
   stopTyping.forEach((stop) => stop())
+  if (stopTextLayer) stopTextLayer()
   if (k) k.quit()
 })
 </script>

@@ -88,3 +88,30 @@ input[type='radio'],
 .inn-hotspot {
   cursor: url('./assets/RPG UI pack (by Franuka)/Individual files/2x/Cursors/Gauntlet_Magic.png') 5 5, pointer !important;
 }
+
+/* Everything can be selected, including the invisible text layer that textLayer.js lays over the game canvas. */
+html,
+body,
+button {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.text-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none; /* only its text takes the mouse: the rest falls through to the canvas */
+}
+.text-layer span {
+  position: absolute;
+  white-space: pre;
+  color: transparent;
+  pointer-events: auto;
+  transform-origin: 0 0;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.text-layer ::selection {
+  background: rgba(70, 110, 210, 0.55);
+}
