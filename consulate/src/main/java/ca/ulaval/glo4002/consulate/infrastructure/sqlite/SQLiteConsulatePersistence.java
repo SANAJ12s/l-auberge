@@ -72,11 +72,11 @@ class SQLiteConsulatePersistence {
     }
 
     private void deleteAll() throws SQLException {
+        hearingReportPersistence.deleteAll();
+        entryRulesPersistence.deleteAll();
+        passageFilesPersistence.deleteAll();
+        nightLogsPersistence.deleteAll();
         try (Statement statement = connection.createStatement()) {
-            hearingReportPersistence.deleteAll();
-            entryRulesPersistence.deleteAll();
-            passageFilesPersistence.deleteAll();
-            nightLogsPersistence.deleteAll();
             statement.executeUpdate(DELETE_CONSULATE_SQL);
         }
     }
