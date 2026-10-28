@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import kaplay from 'kaplay'
+import { freshFontNames } from '../fontNames.js'
 import InnScene from './InnScene.vue'
 import gauntletCursor from '../../assets/RPG UI pack (by Franuka)/Individual files/2x/Cursors/Gauntlet.png'
 import gauntletMagicCursor from '../../assets/RPG UI pack (by Franuka)/Individual files/2x/Cursors/Gauntlet_Magic.png'
@@ -42,6 +43,8 @@ const pageArrows = import.meta.glob(
 )
 import rpgFont from '../../assets/RPG UI pack (by Franuka)/Fonts/FantasyRPGtext (size 12).ttf'
 import rpgTitleFont from '../../assets/RPG UI pack (by Franuka)/Fonts/FantasyRPGtitle (size 17).ttf'
+
+const FONT = freshFontNames('rpg', 'rpgTitle', 'scroll')
 
 const CURSOR_DEFAULT =`url("${gauntletCursor}") 5 5, auto`
 const CURSOR_CLICKABLE = `url("${gauntletMagicCursor}") 5 5, pointer`
@@ -126,7 +129,7 @@ const BUTTON_TEXT = [255, 255, 255] // #FFFFFF
 // so the glyphs stay crisp instead of being smudged by a stamped fake bold.
 function addButtonText(parent, label, w, color = BUTTON_TEXT, origin = [0, 0], z = 6) {
   return parent.add([
-    k.text(label, { size: 17, font: 'rpgTitle', align: 'center', width: w - 24 }),
+    k.text(label, { size: 17, font: FONT.rpgTitle, align: 'center', width: w - 24 }),
     k.pos(...origin),
     k.anchor('center'),
     k.color(...color),
@@ -224,7 +227,7 @@ const TITLE_GOLD = [176, 104, 8] // #B06808, a deeper gold than the night counte
 function addBookTitle(x, y, label) {
   ;[1, 0].forEach((o) =>
     addBookObj(x + o, y + o, [
-      k.text(label, { size: 34, font: 'rpgTitle' }),
+      k.text(label, { size: 34, font: FONT.rpgTitle }),
       k.anchor('center'),
       k.color(...(o ? INK : TITLE_GOLD)),
       k.z(o ? 12 : 13),
@@ -331,7 +334,7 @@ function addBottomTab(section) {
   if (section.icon) ribbon.add([k.sprite('closeIcon'), k.pos(0, -4), k.anchor('center'), k.z(13)])
   const hint = [1, 0].map((o) =>
     obj.add([
-      k.text(section.label, { size: 34, font: 'rpgTitle' }),
+      k.text(section.label, { size: 34, font: FONT.rpgTitle }),
       k.pos(o, 44 + o),
       k.anchor('top'),
       k.color(...(o ? INK : NIGHT_TEXT)),
@@ -368,7 +371,7 @@ function addBookTab(section, y) {
   // Bookmarks carry no text, so the name appears beside the flag on hover.
   const hint = [1, 0].map((o) =>
     obj.add([
-      k.text(section.label, { size: 34, font: 'rpgTitle' }),
+      k.text(section.label, { size: 34, font: FONT.rpgTitle }),
       k.pos(34 + o, o),
       k.anchor('left'),
       k.color(...(o ? INK : NIGHT_TEXT)),
@@ -415,7 +418,7 @@ function addPageArrow(x, y, dir, onPick) {
   bookMenu.push(arrow)
 }
 
-function addBookText(x, y, label, size, color, font = 'rpg', letterSpacing = 0) {
+function addBookText(x, y, label, size, color, font = FONT.rpg, letterSpacing = 0) {
   const obj = k.add([
     k.text(label, { size, font, letterSpacing }),
     k.pos(BOOK_OPEN_POS[0] + x, BOOK_OPEN_POS[1] + y),
@@ -466,7 +469,7 @@ function addFoodTab(item, index) {
   ])
   const hint = [1, 0].map((o) =>
     obj.add([
-      k.text(item.foodType, { size: 34, font: 'rpgTitle' }),
+      k.text(item.foodType, { size: 34, font: FONT.rpgTitle }),
       k.pos(o, 44 + o),
       k.anchor('top'),
       k.color(...(o ? INK : NIGHT_TEXT)),
@@ -529,11 +532,11 @@ function drawFoodCard(item, x, y) {
     k.z(11),
   ])
   addBookObj(x + 8, y + 4, [k.sprite(foodStyle(item).icon), k.z(12)])
-  addBookText(x + 42, y + 18, item.foodType, 17, PAGE_HEADING, 'rpgTitle')
+  addBookText(x + 42, y + 18, item.foodType, 17, PAGE_HEADING, FONT.rpgTitle)
   addStockBar(x + 6, y + 22, item)
-  addBookText(x + 104, y + 39, `${item.stockedQuantity}/${item.maxCapacity}`, 17, PAGE_BODY, 'rpgTitle')
-  addBookText(x + 18, y + 58, `Discarded ${item.totalDiscarded}`, 17, PAGE_BODY, 'rpgTitle')
-  addBookText(x + 18, y + 78, `Overflowed ${item.totalOverflowed}`, 17, PAGE_BODY, 'rpgTitle')
+  addBookText(x + 104, y + 39, `${item.stockedQuantity}/${item.maxCapacity}`, 17, PAGE_BODY, FONT.rpgTitle)
+  addBookText(x + 18, y + 58, `Discarded ${item.totalDiscarded}`, 17, PAGE_BODY, FONT.rpgTitle)
+  addBookText(x + 18, y + 78, `Overflowed ${item.totalOverflowed}`, 17, PAGE_BODY, FONT.rpgTitle)
 }
 
 // Framed text box used on the one-food pages. `lines` is a list of strings (a leading space = sub-line).
@@ -558,7 +561,7 @@ function addTextBox(x, y, lines, face = null) {
   }
   lines.forEach((text, i) => {
     const textY = y + (h - lines.length * 20) / 2 + 10 + i * 20
-    addBookText(x + textIndent, textY, text, 17, text.startsWith(' ') ? PAGE_SUB : PAGE_BODY, 'rpgTitle', -2)
+    addBookText(x + textIndent, textY, text, 17, text.startsWith(' ') ? PAGE_SUB : PAGE_BODY, FONT.rpgTitle, -2)
   })
 }
 
@@ -570,7 +573,7 @@ function drawFoodStats(item, x, top) {
   addBookObj(x - 6, y - 2, [k.sprite(foodStyle(item).icon), k.scale(2), k.z(12)])
   // The name sits beside the icon: shrink long ones (rpgTitle is ~0.86 * size wide per character) so they stay on the page.
   const nameSize = Math.min(34, Math.floor(FOOD_NAME_WIDTH / (item.foodType.length * 0.86)))
-  addBookText(x + 66, y + 30, item.foodType, nameSize, PAGE_HEADING, 'rpgTitle')
+  addBookText(x + 66, y + 30, item.foodType, nameSize, PAGE_HEADING, FONT.rpgTitle)
   addStockBar(x + 40, y + 42, item)
   addTextBox(x, y + 70, [`Stocked ${item.stockedQuantity}/${item.maxCapacity}`])
   addTextBox(x, y + 112, [`Discarded ${item.totalDiscarded}`])
@@ -599,7 +602,7 @@ function foodDetailPages(item) {
       h: 0,
       draw: (x, top) => {
         const title = groups.length > 1 ? `Shipments ${index + 1}/${groups.length}` : 'Shipments'
-        addBookText(x + 14, top + 14, title, 17, TITLE_GOLD, 'rpgTitle')
+        addBookText(x + 14, top + 14, title, 17, TITLE_GOLD, FONT.rpgTitle)
         let boxTop = top + 36
         group.forEach((lines) => {
           addTextBox(x, boxTop, lines)
@@ -616,13 +619,13 @@ const PANTRY_FIRST_CARD_DROP = 10
 // Sums over every food type, shown under the first card.
 function drawPantryTotals(x, y) {
   const sum = (key) => props.pantryItems.reduce((total, item) => total + item[key], 0)
-  addBookText(x + 14, y + 6, 'Total', 17, TITLE_GOLD, 'rpgTitle')
+  addBookText(x + 14, y + 6, 'Total', 17, TITLE_GOLD, FONT.rpgTitle)
   const lines = [
     `Stock ${sum('stockedQuantity')}/${sum('maxCapacity')}`,
     `Discarded ${sum('totalDiscarded')}`,
     `Overflowed ${sum('totalOverflowed')}`,
   ]
-  lines.forEach((text, i) => addBookText(x + 18, y + 26 + i * 19, text, 17, PAGE_BODY, 'rpgTitle'))
+  lines.forEach((text, i) => addBookText(x + 18, y + 26 + i * 19, text, 17, PAGE_BODY, FONT.rpgTitle))
 }
 
 function pantryOverviewPages() {
@@ -645,9 +648,9 @@ function pantryOverviewPages() {
 }
 
 function showPantryPages() {
-  if (props.isPantryLoading) return addBookText(BOOK_PAGES_X[0], PANTRY_PAGE_TOP[0] + 12, 'Loading...', 17, PAGE_BODY, 'rpgTitle')
-  if (props.pantryError) return addBookText(BOOK_PAGES_X[0], PANTRY_PAGE_TOP[0] + 12, props.pantryError, 17, PAGE_BODY, 'rpgTitle')
-  if (!props.pantryItems.length) return addBookText(BOOK_PAGES_X[0], PANTRY_PAGE_TOP[0] + 12, 'No pantry data.', 17, PAGE_BODY, 'rpgTitle')
+  if (props.isPantryLoading) return addBookText(BOOK_PAGES_X[0], PANTRY_PAGE_TOP[0] + 12, 'Loading...', 17, PAGE_BODY, FONT.rpgTitle)
+  if (props.pantryError) return addBookText(BOOK_PAGES_X[0], PANTRY_PAGE_TOP[0] + 12, props.pantryError, 17, PAGE_BODY, FONT.rpgTitle)
+  if (!props.pantryItems.length) return addBookText(BOOK_PAGES_X[0], PANTRY_PAGE_TOP[0] + 12, 'No pantry data.', 17, PAGE_BODY, FONT.rpgTitle)
 
   props.pantryItems.forEach(addFoodTab)
   const chosen = props.pantryItems.find((item) => item.foodType === pantryFood)
@@ -747,7 +750,7 @@ function addFoodChoice(type, y) {
   row.add([k.sprite(`Checkbox_01A_${orderFood === type ? 'On' : 'Off'}`), k.pos(6, 4), k.z(12)])
   row.add([k.sprite(style.icon), k.pos(32, 4), k.z(12)])
   row.add([
-    k.text(type, { size: 17, font: 'rpgTitle' }),
+    k.text(type, { size: 17, font: FONT.rpgTitle }),
     k.pos(64, h / 2), // MINERAL has to end before the frame's right-hand ornament
     k.anchor('left'),
     k.color(...(orderFood === type ? PAGE_HEADING : PAGE_BODY)),
@@ -765,10 +768,10 @@ function addFoodChoice(type, y) {
 function addStepper(side, label, labelY, shown, onPrev, onNext, size = 34, gap = 32) {
   const [prevX, valueX, nextX] = STEPPER_X[side]
   const y = labelY + gap
-  addBookText(BOOK_PAGES_X[side], labelY, label, 17, PAGE_HEADING, 'rpgTitle')
+  addBookText(BOOK_PAGES_X[side], labelY, label, 17, PAGE_HEADING, FONT.rpgTitle)
   addPageArrow(prevX, y, 'Left', onPrev)
   addBookObj(valueX, y, [
-    k.text(String(shown), { size, font: 'rpgTitle', letterSpacing: size < 34 ? -2 : 0 }),
+    k.text(String(shown), { size, font: FONT.rpgTitle, letterSpacing: size < 34 ? -2 : 0 }),
     k.anchor('center'),
     k.color(...PAGE_BODY),
     k.z(13),
@@ -835,7 +838,7 @@ function showOrderPage() {
   ORDER_FOODS.forEach((type, i) => addFoodChoice(type, ORDER_FOOD_TOP + i * ORDER_FOOD_STEP))
   if (orderMessage) {
     addBookObj(BOOK_PAGES_X[0], ORDER_STATUS_Y, [
-      k.text(orderMessage.text, { size: 17, font: 'rpgTitle', width: ORDER_FOOD_SIZE[0], letterSpacing: -2 }),
+      k.text(orderMessage.text, { size: 17, font: FONT.rpgTitle, width: ORDER_FOOD_SIZE[0], letterSpacing: -2 }),
       k.color(...(orderMessage.error ? PAGE_SUB : PAGE_BODY)),
       k.z(13),
     ])
@@ -862,8 +865,8 @@ function orderLines(order) {
 }
 
 function showOrdersList() {
-  if (props.orderError) return addBookText(BOOK_PAGES_X[0], PANTRY_PAGE_TOP[0] + 12, props.orderError, 17, PAGE_BODY, 'rpgTitle')
-  if (!props.orders.length) return addBookText(BOOK_PAGES_X[0], PANTRY_PAGE_TOP[0] + 12, 'No orders yet.', 17, PAGE_BODY, 'rpgTitle')
+  if (props.orderError) return addBookText(BOOK_PAGES_X[0], PANTRY_PAGE_TOP[0] + 12, props.orderError, 17, PAGE_BODY, FONT.rpgTitle)
+  if (!props.orders.length) return addBookText(BOOK_PAGES_X[0], PANTRY_PAGE_TOP[0] + 12, 'No orders yet.', 17, PAGE_BODY, FONT.rpgTitle)
 
   const pageCount = Math.ceil(props.orders.length / ORDERS_PER_PAGE)
   const spreads = Math.ceil(pageCount / 2)
@@ -873,7 +876,7 @@ function showOrdersList() {
     if (page >= pageCount) return
     const x = PANTRY_CONTENT_X[side]
     const top = PANTRY_PAGE_TOP[side]
-    addBookText(x + 14, top + 14, pageCount > 1 ? `Orders ${page + 1}/${pageCount}` : 'Orders', 17, TITLE_GOLD, 'rpgTitle')
+    addBookText(x + 14, top + 14, pageCount > 1 ? `Orders ${page + 1}/${pageCount}` : 'Orders', 17, TITLE_GOLD, FONT.rpgTitle)
     let boxTop = top + 36
     props.orders.slice(page * ORDERS_PER_PAGE, (page + 1) * ORDERS_PER_PAGE).forEach((order) => {
       const lines = orderLines(order)
@@ -908,7 +911,7 @@ function showRecordSpreads(records, drawLeft, drawRight) {
 }
 
 function addPageNote(text) {
-  addBookText(BOOK_PAGES_X[0], PANTRY_PAGE_TOP[0] + 12, text, 17, PAGE_BODY, 'rpgTitle')
+  addBookText(BOOK_PAGES_X[0], PANTRY_PAGE_TOP[0] + 12, text, 17, PAGE_BODY, FONT.rpgTitle)
 }
 
 function occupantLine({ travellerName, existenceNumber }) {
@@ -923,12 +926,12 @@ function showRoomPlan() {
   showRecordSpreads(
     props.rooms,
     (x, top, room) => {
-      addBookText(x + 14, top + 14, `Room ${room.roomNumber}`, 17, TITLE_GOLD, 'rpgTitle')
+      addBookText(x + 14, top + 14, `Room ${room.roomNumber}`, 17, TITLE_GOLD, FONT.rpgTitle)
       addTextBox(x, top + 36, [room.atmosphere, room.gravity, room.temperature])
       addTextBox(x, top + 120, [`Free ${room.freePlaces}/${room.capacity}`])
     },
     (x, top, room) => {
-      addBookText(x + 14, top + 14, 'Occupants', 17, TITLE_GOLD, 'rpgTitle')
+      addBookText(x + 14, top + 14, 'Occupants', 17, TITLE_GOLD, FONT.rpgTitle)
       const names = room.occupants.map(occupantLine)
       const shown = names.length > MAX_OCCUPANT_LINES ? [...names.slice(0, MAX_OCCUPANT_LINES - 1), `+${names.length - MAX_OCCUPANT_LINES + 1} more`] : names
       addTextBox(x, top + 36, shown.length ? shown : ['Nobody'])
@@ -961,11 +964,11 @@ function showRejectedRooms() {
   showRecordSpreads(
     props.rejectedRooms,
     (x, top, rejection) => {
-      addBookText(x + 14, top + 14, `Room ${rejection.roomNumber}`, 17, TITLE_GOLD, 'rpgTitle')
+      addBookText(x + 14, top + 14, `Room ${rejection.roomNumber}`, 17, TITLE_GOLD, FONT.rpgTitle)
       addTextBox(x, top + 36, [rejection.operation, `Night ${rejection.rejectedNight}`])
     },
     (x, top, rejection) => {
-      addBookText(x + 14, top + 14, 'Reason', 17, TITLE_GOLD, 'rpgTitle')
+      addBookText(x + 14, top + 14, 'Reason', 17, TITLE_GOLD, FONT.rpgTitle)
       const lines = wrapLines(rejection.reason)
       const shown = lines.length > MAX_REASON_LINES ? [...lines.slice(0, MAX_REASON_LINES - 1), '...'] : lines
       addTextBox(x, top + 36, shown)
@@ -1013,7 +1016,7 @@ function showRoomForm(formId) {
   addNumberStepper(1, 'Capacity', atmosphereY, roomForm.capacity, 1, (v) => setRoomField('capacity', v))
   if (roomMessage) {
     addBookObj(BOOK_PAGES_X[1], ROOM_STATUS_Y, [
-      k.text(roomMessage.text, { size: 17, font: 'rpgTitle', width: ORDER_FOOD_SIZE[0], letterSpacing: -2 }),
+      k.text(roomMessage.text, { size: 17, font: FONT.rpgTitle, width: ORDER_FOOD_SIZE[0], letterSpacing: -2 }),
       k.color(...(roomMessage.error ? PAGE_SUB : PAGE_BODY)),
       k.z(13),
     ])
@@ -1042,7 +1045,7 @@ function showLastNight() {
   ].forEach(([heading, entries, linesOf], side) => {
     const x = PANTRY_CONTENT_X[side]
     const top = PANTRY_PAGE_TOP[side]
-    addBookText(x + 14, top + 14, heading, 17, TITLE_GOLD, 'rpgTitle')
+    addBookText(x + 14, top + 14, heading, 17, TITLE_GOLD, FONT.rpgTitle)
     const first = recordSpread * SUMMARY_PER_PAGE
     const shown = entries.slice(first, first + SUMMARY_PER_PAGE)
     if (!entries.length) addTextBox(x, top + 36, ['None'])
@@ -1067,7 +1070,7 @@ let subMessage = null // { text, error } shown under the controls
 
 function addStatusText(x, y, message) {
   addBookObj(x, y, [
-    k.text(message.text, { size: 17, font: 'rpgTitle', width: ORDER_FOOD_SIZE[0], letterSpacing: -2 }),
+    k.text(message.text, { size: 17, font: FONT.rpgTitle, width: ORDER_FOOD_SIZE[0], letterSpacing: -2 }),
     k.color(...(message.error ? PAGE_SUB : PAGE_BODY)),
     k.z(13),
   ])
@@ -1080,14 +1083,14 @@ function showSubscriptions() {
   showRecordSpreads(
     props.subscriptions,
     (x, top, sub) => {
-      addBookText(x + 14, top + 14, 'Subscription', 17, TITLE_GOLD, 'rpgTitle')
+      addBookText(x + 14, top + 14, 'Subscription', 17, TITLE_GOLD, FONT.rpgTitle)
       const nameLines = wrapLines(sub.subscriptionName)
       const shownName = nameLines.length > 3 ? [...nameLines.slice(0, 2), '...'] : nameLines
       addTextBox(x, top + 36, shownName)
       addTextBox(x, top + 36 + textBoxHeight(shownName) + 6, [`${sub.quantity} ${sub.foodType}`, `Period ${sub.period}`])
     },
     (x, top, sub) => {
-      addBookText(x + 14, top + 14, 'Status', 17, TITLE_GOLD, 'rpgTitle')
+      addBookText(x + 14, top + 14, 'Status', 17, TITLE_GOLD, FONT.rpgTitle)
       const detail = sub.status === 'ACTIVE' ? [`Next night ${sub.nextDeliveryNight}`] : wrapLines(sub.refusalReason ?? '')
       const lines = [sub.status, ...detail].slice(0, MAX_REASON_LINES)
       addTextBox(x, top + 36, lines)
@@ -1140,7 +1143,7 @@ function addTextField(y, label, form, key, { max = 24, digits = false } = {}) {
   const room = Math.max(1, BOX_CHARS - label.length - 1)
   const shown = typed || focused ? `${label} ${typed.slice(-room)}${focused ? '_' : ''}` : label
   field.add([
-    k.text(shown, { size: 17, font: 'rpgTitle', letterSpacing: -2 }),
+    k.text(shown, { size: 17, font: FONT.rpgTitle, letterSpacing: -2 }),
     k.pos(16, height / 2),
     k.anchor('left'),
     k.color(...(typed || focused ? PAGE_BODY : PAGE_SUB)),
@@ -1236,11 +1239,11 @@ function showTravellerPage() {
   const x = PANTRY_CONTENT_X[1]
   const top = PANTRY_PAGE_TOP[1]
   if (!stays.length) {
-    addBookText(x + 14, top + 14, 'Stays', 17, TITLE_GOLD, 'rpgTitle')
+    addBookText(x + 14, top + 14, 'Stays', 17, TITLE_GOLD, FONT.rpgTitle)
     return addTextBox(x, top + 36, ['No stays yet'])
   }
   recordSpread = Math.min(recordSpread, stays.length - 1)
-  addBookText(x + 14, top + 14, `Stay ${recordSpread + 1}/${stays.length}`, 17, TITLE_GOLD, 'rpgTitle')
+  addBookText(x + 14, top + 14, `Stay ${recordSpread + 1}/${stays.length}`, 17, TITLE_GOLD, FONT.rpgTitle)
   addTextBox(x, top + 36, [...stayLines(stays[recordSpread]), homeDimension])
   addSpreadArrows(recordSpread, stays.length, (delta) => {
     recordSpread += delta
@@ -1461,7 +1464,7 @@ function makeBook() {
   const labelX = BOOK_CLOSED_POS[0] + (bx + bw / 2) * BOOK_CLOSED_SCALE
   const labelY = BOOK_CLOSED_POS[1] + (by + bh * 0.4) * BOOK_CLOSED_SCALE // middle of the cover
   bookLabel = k.add([
-    k.text("Innkeeper's\nBook", { size: 17, font: 'rpgTitle', align: 'center' }),
+    k.text("Innkeeper's\nBook", { size: 17, font: FONT.rpgTitle, align: 'center' }),
     k.pos(labelX, labelY),
     k.anchor('center'),
     k.color(...NIGHT_TEXT),
@@ -1529,7 +1532,7 @@ function addScrollObj(comps) {
 }
 
 function addScrollText(x, y, label, size, color, anchor = 'left') {
-  addScrollObj([k.text(label, { size, font: 'scroll' }), k.pos(x, y), k.anchor(anchor), k.color(...color)])
+  addScrollObj([k.text(label, { size, font: FONT.scroll }), k.pos(x, y), k.anchor(anchor), k.color(...color)])
 }
 
 function addSpeciesBlocks() {
@@ -1626,7 +1629,7 @@ function makeScroll() {
   // 795 at mid-height), so the label is centred on the paper, not on the image.
   const paperCentre = k.vec2(NEXT_NIGHT_MARGIN + SCROLL_PAPER_CENTRE_X * SCROLL_CLOSED_SCALE, scrollIconCentre().y)
   scrollLabels = [
-    k.add([k.text('Species', { size: 17, font: 'rpgTitle' }), k.pos(paperCentre), k.anchor('center'), k.color(...INK), k.z(10)]),
+    k.add([k.text('Species', { size: 17, font: FONT.rpgTitle }), k.pos(paperCentre), k.anchor('center'), k.color(...INK), k.z(10)]),
   ]
   scrollIcon.onHover(() => k.setCursor(CURSOR_CLICKABLE))
   scrollIcon.onHoverEnd(() => k.setCursor(CURSOR_DEFAULT))
@@ -1647,7 +1650,7 @@ function buildScene() {
     k.z(9),
   ])
   nightText = nightPanel.add([
-    k.text('', { size: 17, font: 'rpgTitle', align: 'center', width: bannerW - 36 }),
+    k.text('', { size: 17, font: FONT.rpgTitle, align: 'center', width: bannerW - 36 }),
     k.pos(-bannerW / 2, bannerH / 2),
     k.anchor('center'),
     k.color(...NIGHT_TEXT),
@@ -1656,7 +1659,7 @@ function buildScene() {
   updateNightText()
 
   nightErrorText = k.add([
-    k.text('', { size: 24, font: 'rpg', align: 'center', width: 760 }),
+    k.text('', { size: 24, font: FONT.rpg, align: 'center', width: 760 }),
     k.pos(width / 2, wallHeight + 100),
     k.anchor('center'),
     k.color(...ERROR_TEXT),
@@ -1712,9 +1715,9 @@ onMounted(async () => {
   k.loadSprite('foodCard', foodCard, { slice9: { left: 28, right: 28, top: 28, bottom: 28 } })
   Object.entries(pantryParts).forEach(([path, url]) => k.loadSprite(path.split('/').pop().replace('.png', ''), url))
   k.loadSprite('divider', divider)
-  k.loadFont('rpg', fontBlobUrl, { filter: 'nearest' })
-  k.loadFont('scroll', scrollFont)
-  k.loadFont('rpgTitle', titleBlobUrl, { filter: 'nearest' })
+  k.loadFont(FONT.rpg, fontBlobUrl, { filter: 'nearest' })
+  k.loadFont(FONT.scroll, scrollFont)
+  k.loadFont(FONT.rpgTitle, titleBlobUrl, { filter: 'nearest' })
   const bookStrip = (from, to) => ({ sliceX: 8, sliceY: 1, anims: { run: { from, to, speed: 16 } } })
   k.loadSprite('bookOpening', bookOpening, bookStrip(0, 7))
   k.loadSprite('bookClosing', bookClosing, bookStrip(0, 7))

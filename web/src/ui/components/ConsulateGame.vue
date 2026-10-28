@@ -2,6 +2,7 @@
 // The consulate's UI: the same Kaplay book as the inn's (see InnGame.vue), drawn over the consulate scene.
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import kaplay from 'kaplay'
+import { freshFontNames } from '../fontNames.js'
 import gauntletCursor from '../../assets/RPG UI pack (by Franuka)/Individual files/2x/Cursors/Gauntlet.png'
 import gauntletMagicCursor from '../../assets/RPG UI pack (by Franuka)/Individual files/2x/Cursors/Gauntlet_Magic.png'
 
@@ -28,8 +29,11 @@ const pageArrows = import.meta.glob('../../assets/RPG UI pack */Individual files
   query: '?url',
   import: 'default',
 })
+const speciesSheets = import.meta.glob('../../assets/carrefour_sprites/*_sheet.png', { eager: true, query: '?url', import: 'default' })
 import rpgFont from '../../assets/RPG UI pack (by Franuka)/Fonts/FantasyRPGtext (size 12).ttf'
 import rpgTitleFont from '../../assets/RPG UI pack (by Franuka)/Fonts/FantasyRPGtitle (size 17).ttf'
+
+const FONT = freshFontNames('rpg', 'rpgTitle')
 
 const CURSOR_DEFAULT = `url("${gauntletCursor}") 5 5, auto`
 const CURSOR_CLICKABLE = `url("${gauntletMagicCursor}") 5 5, pointer`
@@ -71,7 +75,7 @@ const PRESSED_LABEL_NUDGE = 3
 
 function addButtonText(parent, label, w, origin = [0, 0], z = 6) {
   return parent.add([
-    k.text(label, { size: 17, font: 'rpgTitle', align: 'center', width: w - 24 }),
+    k.text(label, { size: 17, font: FONT.rpgTitle, align: 'center', width: w - 24 }),
     k.pos(...origin),
     k.anchor('center'),
     k.color(...WOOD_FRAME_DARK),
@@ -151,14 +155,14 @@ function addBookObj(x, y, comps) {
   return obj
 }
 
-function addBookText(x, y, label, size, color, font = 'rpg', letterSpacing = 0) {
+function addBookText(x, y, label, size, color, font = FONT.rpg, letterSpacing = 0) {
   addBookObj(x, y, [k.text(label, { size, font, letterSpacing }), k.anchor('left'), k.color(...color), k.z(13)])
 }
 
 // Big golden title with a dark drop shadow so it stays readable on the page. (x, y) = centre.
 function addBookTitle(x, y, label) {
   ;[1, 0].forEach((o) =>
-    addBookObj(x + o, y + o, [k.text(label, { size: 34, font: 'rpgTitle' }), k.anchor('center'), k.color(...(o ? INK : TITLE_GOLD)), k.z(o ? 12 : 13)]),
+    addBookObj(x + o, y + o, [k.text(label, { size: 34, font: FONT.rpgTitle }), k.anchor('center'), k.color(...(o ? INK : TITLE_GOLD)), k.z(o ? 12 : 13)]),
   )
 }
 
@@ -214,7 +218,7 @@ function addBookTab(section, y) {
   const obj = k.add([k.pos(BOOK_OPEN_POS[0] + BOOK_TAB_X, BOOK_OPEN_POS[1] + y), k.area({ shape: new k.Rect(k.vec2(-w / 2, -h / 2), w, h) }), k.z(12)])
   const flag = obj.add([k.sprite(`${section.tab}_Right_Normal`), k.pos(0, 0), k.anchor('center'), k.z(12)])
   const hint = [1, 0].map((o) =>
-    obj.add([k.text(section.label, { size: 34, font: 'rpgTitle' }), k.pos(34 + o, o), k.anchor('left'), k.color(...(o ? INK : NIGHT_TEXT)), k.z(o ? 13 : 14), k.opacity(0)]),
+    obj.add([k.text(section.label, { size: 34, font: FONT.rpgTitle }), k.pos(34 + o, o), k.anchor('left'), k.color(...(o ? INK : NIGHT_TEXT)), k.z(o ? 13 : 14), k.opacity(0)]),
   )
   wireBookmark(obj, { section, flag, hovered: false }, hint)
   bookMenu.push(obj)
@@ -226,7 +230,7 @@ function addBottomTab(section) {
   const ribbon = obj.add([k.sprite(`${section.tab}_Bottom_Normal`), k.pos(0, 0), k.anchor('center'), k.z(12)])
   if (section.icon) ribbon.add([k.sprite('closeIcon'), k.pos(0, -4), k.anchor('center'), k.z(13)])
   const hint = [1, 0].map((o) =>
-    obj.add([k.text(section.label, { size: 34, font: 'rpgTitle' }), k.pos(o, 44 + o), k.anchor('top'), k.color(...(o ? INK : NIGHT_TEXT)), k.z(o ? 13 : 14), k.opacity(0)]),
+    obj.add([k.text(section.label, { size: 34, font: FONT.rpgTitle }), k.pos(o, 44 + o), k.anchor('top'), k.color(...(o ? INK : NIGHT_TEXT)), k.z(o ? 13 : 14), k.opacity(0)]),
   )
   wireBookmark(obj, { section, flag: ribbon, hovered: false }, hint)
   return obj
@@ -273,25 +277,48 @@ const NAV_Y = 412
 const ARROW_X = [76, 440] // centres of the prev / next arrows, at the outer foot of each page
 const BOX_CHARS = 14 // a text box holds about this many characters of the page font
 
-// Framed text box. `lines` is a list of strings (a leading space = sub-line).
+// Framed text box. `lines` is a list of strings (a leading space = sub-line). `face` is a species name: the box
+// then shows its headshot on the left, with the text beside it.
 const TEXT_BOX_WIDTH = 170
+const FACE_BOX_CHARS = 11 // the headshot takes some of the box's width
 const textBoxHeight = (lines) => Math.max(40, 18 + lines.length * 20) // the frame's 9-slice breaks below this
 
-function addTextBox(x, y, lines) {
+// Headshots: the first idle frame of each species' sprite sheet (6 x 2 frames of 32 x 32), cropped to the head.
+// `span` is the x-range the sprite really covers inside the 16 x 16 crop, used to centre it.
+const SPECIES_HEADS = {
+  quidam: { head: [7, 2], span: [2, 16] },
+  pyrophore: { head: [9, 0], span: [2, 14] },
+  plantagenet: { head: [7, 1], span: [1, 16] },
+  ondin: { head: [8, 2], span: [1, 16] },
+  menhir: { head: [10, 1], span: [0, 13] },
+}
+const SPECIES_SHEET = [192, 64]
+const HEAD_CROP = 16
+const HEAD_SCALE = 3
+
+function addTextBox(x, y, lines, face = null) {
   const h = textBoxHeight(lines)
+  const key = String(face).toLowerCase()
+  const head = face && SPECIES_HEADS[key]
+  const textIndent = head ? HEAD_CROP * HEAD_SCALE + 20 : 22 // with a headshot, the text starts to its right
   addBookObj(x - 12, y - 12, [k.sprite('foodCard', { width: TEXT_BOX_WIDTH + 24, height: h + 24 }), k.z(11)])
+  if (head) {
+    const size = HEAD_CROP * HEAD_SCALE
+    const quad = k.quad(head.head[0] / SPECIES_SHEET[0], head.head[1] / SPECIES_SHEET[1], HEAD_CROP / SPECIES_SHEET[0], HEAD_CROP / SPECIES_SHEET[1])
+    addBookObj(x + 8 + ((HEAD_CROP - head.span[0] - head.span[1]) * HEAD_SCALE) / 2, y + (h - size) / 2, [k.sprite(`${key}Sheet`, { quad }), k.scale(HEAD_SCALE), k.z(12)])
+  }
   lines.forEach((text, i) => {
     const textY = y + (h - lines.length * 20) / 2 + 10 + i * 20
-    addBookText(x + 22, textY, text, 17, text.startsWith(' ') ? PAGE_SUB : PAGE_BODY, 'rpgTitle', -2)
+    addBookText(x + textIndent, textY, text, 17, text.startsWith(' ') ? PAGE_SUB : PAGE_BODY, FONT.rpgTitle, -2)
   })
 }
 
 function addPageNote(text) {
-  addBookText(BOOK_PAGES_X[0], PAGE_TOP[0] + 12, text, 17, PAGE_BODY, 'rpgTitle')
+  addBookText(BOOK_PAGES_X[0], PAGE_TOP[0] + 12, text, 17, PAGE_BODY, FONT.rpgTitle)
 }
 
 function addStatusText(x, y, message) {
-  addBookObj(x, y, [k.text(message.text, { size: 17, font: 'rpgTitle', width: TEXT_BOX_WIDTH, letterSpacing: -2 }), k.color(...(message.error ? PAGE_SUB : PAGE_BODY)), k.z(13)])
+  addBookObj(x, y, [k.text(message.text, { size: 17, font: FONT.rpgTitle, width: TEXT_BOX_WIDTH, letterSpacing: -2 }), k.color(...(message.error ? PAGE_SUB : PAGE_BODY)), k.z(13)])
 }
 
 // Sign-style button from the pack. (x, y) = centre. `busy` greys it out.
@@ -398,7 +425,7 @@ function addTextField(side, y, label, form, key, { max = 24, allow = null } = {}
   const room = Math.max(1, BOX_CHARS - label.length - 1)
   const shown = typed || focused ? `${label} ${typed.slice(-room)}${focused ? '_' : ''}` : label
   field.add([
-    k.text(shown, { size: 17, font: 'rpgTitle', letterSpacing: -2 }),
+    k.text(shown, { size: 17, font: FONT.rpgTitle, letterSpacing: -2 }),
     k.pos(16, height / 2),
     k.anchor('left'),
     k.color(...(typed || focused ? PAGE_BODY : PAGE_SUB)),
@@ -441,9 +468,9 @@ function addChoiceStepper(side, label, labelY, options, current, onChange) {
   const [prevX, valueX, nextX] = STEPPER_X[side]
   const y = labelY + 32
   const step = (delta) => onChange(options[(options.indexOf(current) + delta + options.length) % options.length])
-  addBookText(BOOK_PAGES_X[side], labelY, label, 17, PAGE_HEADING, 'rpgTitle')
+  addBookText(BOOK_PAGES_X[side], labelY, label, 17, PAGE_HEADING, FONT.rpgTitle)
   addPageArrow(prevX, y, 'Left', () => step(-1))
-  addBookObj(valueX, y, [k.text(current, { size: 17, font: 'rpgTitle', letterSpacing: -2 }), k.anchor('center'), k.color(...PAGE_BODY), k.z(13)])
+  addBookObj(valueX, y, [k.text(current, { size: 17, font: FONT.rpgTitle, letterSpacing: -2 }), k.anchor('center'), k.color(...PAGE_BODY), k.z(13)])
   addPageArrow(nextX, y, 'Right', () => step(1))
 }
 
@@ -465,8 +492,11 @@ function showStatus() {
   addTextBox(x, top + 128, [`Read ${props.status.lastReadNight}`])
 }
 
-// One spread per dimension that crossed in the last hearing: quota and fee on the left, who boarded on the right.
-const MAX_BOARDED_LINES = 5
+// One spread per crossing of the last hearing (a dimension's lane): quota and fee on the left, who boarded and what
+// each paid on the right. A lane that nobody boarded has no per-unit fee or collected amount.
+const MAX_BOARDED_LINES = 4
+const FEE_UNIT_LABEL = { PER_KG: 'Per kg', PER_TRAVELLER: 'Each' }
+const quotaLine = (c) => `Quota ${c.quotaUsed}/${c.entryQuota}`
 function showHearing() {
   if (props.errors.hearing) return addPageNote(props.errors.hearing)
   const report = props.lastHearing
@@ -475,23 +505,24 @@ function showHearing() {
   showRecordSpreads(
     report.crossings,
     (x, top, crossing) => {
-      addBookText(x + 14, top + 14, crossing.dimension, 17, TITLE_GOLD, 'rpgTitle')
-      addTextBox(x, top + 36, [`Quota ${crossing.quotaUsed}/${crossing.entryQuota}`, `Lost ${crossing.quotaLost}`])
-      addTextBox(x, top + 100, [`Fee ${money(crossing.crossingFee)}`, `Got ${money(crossing.collected)}`])
+      addBookText(x + 14, top + 14, crossing.dimension, 17, TITLE_GOLD, FONT.rpgTitle)
+      addTextBox(x, top + 36, [laneName(crossing.lane), quotaLine(crossing), `Lost ${crossing.quotaLost}`])
+      addTextBox(x, top + 120, [`Fee ${money(crossing.crossingFee)}`, `Got ${money(crossing.collected)}`])
     },
     (x, top, crossing) => {
-      addBookText(x + 14, top + 14, `Boarded (hearing ${report.number})`, 17, TITLE_GOLD, 'rpgTitle')
+      addBookText(x + 14, top + 14, `Boarded (hearing ${report.number})`, 17, TITLE_GOLD, FONT.rpgTitle)
       const ids = crossing.boardedTravellers.map(idLine)
       const shown = ids.length > MAX_BOARDED_LINES ? [...ids.slice(0, MAX_BOARDED_LINES - 1), `+${ids.length - MAX_BOARDED_LINES + 1} more`] : ids
       const lines = shown.length ? shown : ['Nobody']
       addTextBox(x, top + 36, lines)
-      addTextBox(x, top + 36 + textBoxHeight(lines) + 6, [`Total ${money(report.totalCollected)}`])
+      const unit = FEE_UNIT_LABEL[crossing.feeUnit] ?? 'Each'
+      addTextBox(x, top + 36 + textBoxHeight(lines) + 6, [`${unit} ${crossing.feePerUnit == null ? '-' : money(crossing.feePerUnit)}`, `Total ${money(report.totalCollected)}`])
     },
   )
 }
 
 const laneOf = (dimension, name) => dimension.lanes.find((l) => String(l.lane).toUpperCase() === name)
-const laneName = (name) => name[0] + name.slice(1).toLowerCase()
+const laneName = (name) => String(name)[0] + String(name).slice(1).toLowerCase()
 
 // One spread per dimension: lane statuses and the queue on the left, the rules in force on the right.
 function showDimensions() {
@@ -500,13 +531,14 @@ function showDimensions() {
   showRecordSpreads(
     props.dimensions,
     (x, top, dimension) => {
-      addBookText(x + 14, top + 14, dimension.dimension, 17, TITLE_GOLD, 'rpgTitle')
+      addBookText(x + 14, top + 14, dimension.dimension, 17, TITLE_GOLD, FONT.rpgTitle)
       addTextBox(x, top + 36, LANES.map((name) => `${name} ${laneOf(dimension, name)?.status ?? '-'}`))
       const waiting = dimension.lanes.reduce((n, l) => n + l.waitingTravellers, 0)
-      addTextBox(x, top + 120, [`Waiting ${waiting}`])
+      const threshold = laneOf(dimension, 'CONVOY')?.departureThreshold // travellers a convoy needs before it leaves
+      addTextBox(x, top + 120, [`Waiting ${waiting}`, `Convoy min ${threshold ?? '-'}`])
     },
     (x, top, dimension) => {
-      addBookText(x + 14, top + 14, 'Rules', 17, TITLE_GOLD, 'rpgTitle')
+      addBookText(x + 14, top + 14, 'Rules', 17, TITLE_GOLD, FONT.rpgTitle)
       const rule = (name, pick) => `${laneName(name)} ${pick(laneOf(dimension, name)) ?? '-'}`
       addTextBox(x, top + 36, LANES.map((name) => rule(name, (l) => l?.entryQuota)))
       addTextBox(x, top + 36 + 78 + 6, LANES.map((name) => rule(name, (l) => (l?.crossingFee == null ? null : money(l.crossingFee)))))
@@ -568,9 +600,9 @@ function showRulesForm() {
 
 // Passage files: type an existence number (and a visit, or none for the current one) on the left, read the file on the right.
 const fileForm = { existenceNumber: '', visit: '' }
-const FILE_FIELD_Y = [224, 270]
-const FILE_BUTTON_POS = [BOOK_PAGES_X[0] + TEXT_FIELD.width / 2, 346]
-const FILE_STATUS_Y = 372
+const FILE_FIELD_Y = [218, 262]
+const FILE_BUTTON_POS = [BOOK_PAGES_X[0] + TEXT_FIELD.width / 2, 330]
+const FILE_STATUS_Y = 360
 
 function sendLookUp() {
   focusedField = null
@@ -589,7 +621,8 @@ function showFiles() {
   if (!file) return
   const x = PAGE_CONTENT_X[1]
   const top = PAGE_TOP[1]
-  addTextBox(x, top, [idLine(file.existenceNumber), `Visit ${file.visit}`, file.dimension, `${file.massKg} kg`])
+  addTextBox(BOOK_PAGES_X[0], FILE_STATUS_Y + 4, [file.dimension.slice(0, BOX_CHARS)]) // under the button
+  addTextBox(x, top, [idLine(file.existenceNumber).slice(0, FACE_BOX_CHARS), file.species.slice(0, FACE_BOX_CHARS), laneName(file.lane), `V${file.visit} ${file.massKg}kg`], file.species)
   addTextBox(x, top + 104, [file.status, `Opened ${file.openedAtHearing}`, `Boarded ${file.boardedAtHearing ?? '-'}`, `Fee ${money(file.feePaid)}`])
 }
 
@@ -702,7 +735,7 @@ function makeBook() {
   })
   const labelX = BOOK_CLOSED_POS[0] + (bx + bw / 2) * BOOK_CLOSED_SCALE
   const labelY = BOOK_CLOSED_POS[1] + (by + bh * 0.4) * BOOK_CLOSED_SCALE // middle of the cover
-  bookLabel = k.add([k.text('Consulate\nBook', { size: 17, font: 'rpgTitle', align: 'center' }), k.pos(labelX, labelY), k.anchor('center'), k.color(...NIGHT_TEXT), k.z(9)])
+  bookLabel = k.add([k.text('Consulate\nBook', { size: 17, font: FONT.rpgTitle, align: 'center' }), k.pos(labelX, labelY), k.anchor('center'), k.color(...NIGHT_TEXT), k.z(9)])
   k.onKeyPress('escape', closeBook)
   listenForTyping()
 }
@@ -720,7 +753,7 @@ function buildScene() {
 
   const panel = k.add([k.sprite('banner'), k.pos(width - MARGIN, MARGIN), k.anchor('topright'), k.z(9)])
   hearingText = panel.add([
-    k.text('', { size: 17, font: 'rpgTitle', align: 'center', width: bannerW - 36 }),
+    k.text('', { size: 17, font: FONT.rpgTitle, align: 'center', width: bannerW - 36 }),
     k.pos(-bannerW / 2, bannerH / 2),
     k.anchor('center'),
     k.color(...NIGHT_TEXT),
@@ -731,7 +764,7 @@ function buildScene() {
   makeButton(width - MARGIN - bannerW - MARGIN - BUTTON_SIZE[0], MARGIN, 'Leave', () => emit('leave'))
 
   actionErrorText = k.add([
-    k.text('', { size: 24, font: 'rpg', align: 'center', width: 760 }),
+    k.text('', { size: 24, font: FONT.rpg, align: 'center', width: 760 }),
     k.pos(width / 2, height - 36),
     k.anchor('center'),
     k.color(...ERROR_TEXT),
@@ -771,9 +804,10 @@ onMounted(async () => {
   Object.entries(packTabs).forEach(([path, url]) => k.loadSprite(path.split('/').pop().replace('.png', ''), url))
   Object.entries(pageArrows).forEach(([path, url]) => k.loadSprite(path.split('/').pop().replace('.png', ''), url))
   k.loadSprite('closeIcon', closeIcon)
+  Object.entries(speciesSheets).forEach(([path, url]) => k.loadSprite(path.split('/').pop().replace('_sheet.png', 'Sheet'), url))
   k.loadSprite('foodCard', foodCard, { slice9: { left: 28, right: 28, top: 28, bottom: 28 } })
-  k.loadFont('rpg', fontBlobUrl, { filter: 'nearest' })
-  k.loadFont('rpgTitle', titleBlobUrl, { filter: 'nearest' })
+  k.loadFont(FONT.rpg, fontBlobUrl, { filter: 'nearest' })
+  k.loadFont(FONT.rpgTitle, titleBlobUrl, { filter: 'nearest' })
   const bookStrip = (from, to) => ({ sliceX: 8, sliceY: 1, anims: { run: { from, to, speed: 16 } } })
   k.loadSprite('bookOpening', bookOpening, bookStrip(0, 7))
   k.loadSprite('bookClosing', bookClosing, bookStrip(0, 7))

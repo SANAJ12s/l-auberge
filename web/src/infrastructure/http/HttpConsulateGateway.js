@@ -99,6 +99,6 @@ export class HttpConsulateGateway extends ConsulateGateway {
       throw await failure(response, 'Failed to fetch the passage file')
     }
     const f = await response.json()
-    return new PassageFile(f.existenceNumber, f.visit, f.dimension, f.massKg, f.status, f.openedAtHearing, f.boardedAtHearing, f.feePaid)
+    return new PassageFile(f.existenceNumber, f.visit, f.dimension, f.species, f.lane, f.massKg, f.status, f.openedAtHearing, f.boardedAtHearing, f.feePaid)
   }
 }
