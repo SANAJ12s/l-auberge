@@ -4,6 +4,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
@@ -15,7 +16,7 @@ import ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers.stays.SQLiteStaysP
 public class SQLiteTravellersPersistence {
 
     private static final String SELECT_TRAVELLERS_SQL = """
-            SELECT existence_number, traveller_name, species, mass_kg, home_dimension
+            SELECT existence_number, traveller_name, species, mass_kg, home_dimension, departure_cause
             FROM travellers
             """;
     private static final String DELETE_TRAVELLERS_SQL = "DELETE FROM travellers";
@@ -48,10 +49,12 @@ public class SQLiteTravellersPersistence {
 
     private Traveller readTraveller(ResultSet resultSet) throws SQLException {
         ExistenceNumber existenceNumber = new ExistenceNumber(resultSet.getString("existence_number"));
+        Cause departureCause = SQLiteDatabase.nullableEnum(resultSet, "departure_cause", Cause.class);
         return new Traveller(existenceNumber, resultSet.getString("traveller_name"),
                 Species.valueOf(resultSet.getString("species")), resultSet.getInt("mass_kg"),
                 HomeDimension.valueOf(resultSet.getString("home_dimension")),
-                staysPersistence.load(existenceNumber.value()));
+                staysPersistence.load(existenceNumber.value()),
+                departureCause == null ? null : new Departure(existenceNumber, departureCause));
     }
 
     private void saveTraveller(Traveller traveller) {

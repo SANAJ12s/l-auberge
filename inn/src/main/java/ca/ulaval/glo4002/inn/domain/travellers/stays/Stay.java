@@ -33,6 +33,21 @@ public class Stay {
         this.totalBilledAmount = new Piece(0);
     }
 
+    public Stay(Status status, int reservedAtNight, RoomPackage roomPackage, int stayDuration, RoomNumber roomNumber,
+            Integer firstNight, Integer lastNight, RefusalReason refusalReason, Piece totalBilledAmount,
+            Boolean lastMealSatisfied) {
+        this.status = status;
+        this.reservedAtNight = reservedAtNight;
+        this.roomPackage = roomPackage;
+        this.stayDuration = stayDuration;
+        this.roomNumber = roomNumber;
+        this.firstNight = firstNight;
+        this.lastNight = lastNight;
+        this.refusalReason = refusalReason;
+        this.totalBilledAmount = totalBilledAmount;
+        this.lastMealSatisfied = lastMealSatisfied;
+    }
+
     public void addNightlyFeeToBilledAmount() {
         Piece nightlyFee = roomPackage.getPiecesPerNight();
 

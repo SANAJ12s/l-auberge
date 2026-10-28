@@ -16,7 +16,7 @@ public class SQLiteStaysPersistence {
 
     private static final String SELECT_STAYS_SQL = """
             SELECT status, reserved_at_night, room_package, stay_duration, room_number, first_night, last_night,
-                   refusal_reason, total_billed_amount
+                   refusal_reason, total_billed_amount, last_meal_satisfied
             FROM stays
             WHERE traveller_existence_number = ?
             ORDER BY id
@@ -24,8 +24,9 @@ public class SQLiteStaysPersistence {
     private static final String DELETE_STAYS_SQL = "DELETE FROM stays";
     private static final String INSERT_STAY_SQL = """
             INSERT INTO stays (traveller_existence_number, status, reserved_at_night, room_package, stay_duration,
-                               room_number, first_night, last_night, refusal_reason, total_billed_amount)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                               room_number, first_night, last_night, refusal_reason, total_billed_amount,
+                               last_meal_satisfied)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
 
     private final SQLiteDatabase database;
@@ -48,17 +49,21 @@ public class SQLiteStaysPersistence {
         for (Stay stay : stays) {
             database.update(INSERT_STAY_SQL, existenceNumber, stay.getStatus(), stay.getReservedAtNight(),
                     stay.getRoomPackage(), stay.getStayDuration(), roomNumberOf(stay), stay.getFirstNight(),
-                    stay.getLastNight(), stay.getRefusalReason(), stay.getTotalBilledAmount().getAmount());
+                    stay.getLastNight(), stay.getRefusalReason(), stay.getTotalBilledAmount().getAmount(),
+                    stay.getLastMealSatisfied());
         }
     }
 
     private Stay readStay(ResultSet resultSet) throws SQLException {
-        Stay stay = new Stay(Status.valueOf(resultSet.getString("status")), resultSet.getInt("reserved_at_night"),
+        Integer roomNumber = SQLiteDatabase.nullableInt(resultSet, "room_number");
+        return new Stay(Status.valueOf(resultSet.getString("status")), resultSet.getInt("reserved_at_night"),
                 RoomPackage.valueOf(resultSet.getString("room_package")), resultSet.getInt("stay_duration"),
-                new RoomNumber(resultSet.getInt("room_number")),
-                SQLiteDatabase.nullableEnum(resultSet, "refusal_reason", RefusalReason.class));
-        stay.setTotalBilledAmount(new Piece(resultSet.getFloat("total_billed_amount")));
-        return stay;
+                roomNumber == null ? null : new RoomNumber(roomNumber),
+                SQLiteDatabase.nullableInt(resultSet, "first_night"),
+                SQLiteDatabase.nullableInt(resultSet, "last_night"),
+                SQLiteDatabase.nullableEnum(resultSet, "refusal_reason", RefusalReason.class),
+                new Piece(resultSet.getFloat("total_billed_amount")),
+                SQLiteDatabase.nullableBoolean(resultSet, "last_meal_satisfied"));
     }
 
     private Integer roomNumberOf(Stay stay) {

@@ -43,13 +43,15 @@ public class Traveller {
             Species species,
             int travellerMassKg,
             HomeDimension homeDimension,
-            Stays stays) {
+            Stays stays,
+            Departure departure) {
         this.existenceNumber = existenceNumber;
         this.travellerName = travellerName;
         this.species = species;
         this.travellerMassKg = travellerMassKg;
         this.homeDimension = homeDimension;
         this.stays = stays;
+        this.departure = departure;
     }
 
     public void addStay(Stay stay) {

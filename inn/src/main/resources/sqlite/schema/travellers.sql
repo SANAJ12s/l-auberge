@@ -19,5 +19,6 @@ CREATE TABLE IF NOT EXISTS stays (
     last_night INTEGER,
     refusal_reason TEXT,
     total_billed_amount REAL NOT NULL,
+    last_meal_satisfied INTEGER,
     FOREIGN KEY (traveller_existence_number) REFERENCES travellers (existence_number)
 );
