@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -39,6 +40,7 @@ class SQLitePassageFilesPersistence {
                 status, boarded_at_hearing, fee_paid)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
+    private static final String DELETE_PASSAGE_FILES_SQL = "DELETE FROM passage_file";
 
     private final Connection connection;
 
@@ -83,6 +85,12 @@ class SQLitePassageFilesPersistence {
                 statement.addBatch();
             }
             statement.executeBatch();
+        }
+    }
+
+    void deleteAll() throws SQLException {
+        try (Statement statement = connection.createStatement()) {
+            statement.executeUpdate(DELETE_PASSAGE_FILES_SQL);
         }
     }
 }
