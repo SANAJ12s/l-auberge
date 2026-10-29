@@ -10,6 +10,8 @@ services:
     container_name: inn_container
     environment:
         JAVA_OPTS: "-Dpersistence=memory -Dconsulate.url=http://consulate:9092" # ou sqlite
+    volumes:
+      - inn_data:/tmp/glo4002
     ports:
       - "9091:9091"
     networks:
@@ -23,7 +25,7 @@ services:
           APP: "consulate"
     container_name: consulate_container
     environment:
-        JAVA_OPTS: "-Dpersistence=memory -Dconsulate.sqlite.path=/home/app/data/consulate.db" # persistence : memory ou sqlite
+        JAVA_OPTS: "-Dpersistence=memory -Dconsulate.sqlite.path=/home/app/data/consulate.db"
     volumes:
       - consulate_data:/home/app/data
     ports:
@@ -49,4 +51,5 @@ networks:
         driver: bridge
 
 volumes:
+    inn_data:
     consulate_data:

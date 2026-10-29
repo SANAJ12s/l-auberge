@@ -35,7 +35,7 @@ FROM eclipse-temurin:25-jre-alpine AS runner
 RUN adduser --disabled-password --gecos "" app
 WORKDIR /home/app
 USER app
-# Owned by the app user so a named volume mounted here (SQLite data) stays writable.
+RUN mkdir -p /tmp/glo4002
 RUN mkdir -p data
 
 COPY --from=build --chown=app:app /dist/lib lib

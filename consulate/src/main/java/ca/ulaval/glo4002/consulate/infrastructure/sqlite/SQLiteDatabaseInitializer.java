@@ -11,8 +11,11 @@ import java.util.List;
 public class SQLiteDatabaseInitializer {
 
     private static final List<String> SCHEMA_RESOURCES = List.of(
-            "/sqlite/schema/01-consulate.sql",
-            "/sqlite/schema/02-pending-submission.sql");
+            "/sqlite/schema/consulate.sql",
+            "/sqlite/schema/night-logs.sql",
+            "/sqlite/schema/passage-files.sql",
+            "/sqlite/schema/entry-rules.sql",
+            "/sqlite/schema/hearing-report.sql");
 
     private final SQLiteConnectionFactory connectionFactory;
 

@@ -21,10 +21,6 @@ import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.setNullableInteger;
 
-/**
- * Loads and saves the night logs and their facts with the connection of the
- * current transaction.
- */
 class SQLiteNightLogsPersistence {
 
     private static final String NIGHT = "night";

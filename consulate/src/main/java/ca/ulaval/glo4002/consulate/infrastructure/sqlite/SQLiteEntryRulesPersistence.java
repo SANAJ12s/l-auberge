@@ -25,10 +25,6 @@ import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.ge
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.setMoney;
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.setNullableInteger;
 
-/**
- * Loads and saves the effective and pending entry rules of every dimension with
- * the connection of the current transaction.
- */
 class SQLiteEntryRulesPersistence {
 
     private static final String EFFECTIVE_RULES = "EFFECTIVE";
@@ -96,10 +92,6 @@ class SQLiteEntryRulesPersistence {
         return rules;
     }
 
-    /**
-     * A served lane always has a crossing fee, so it is rebuilt through the
-     * constructor that requires one; a closed lane keeps its null rules.
-     */
     private EntryRules loadEntryRules(ResultSet resultSet, LaneStatus laneStatus) throws SQLException {
         Integer entryQuota = getNullableInteger(resultSet, "entry_quota");
         BigDecimal crossingFee = getMoney(resultSet, "crossing_fee");
@@ -109,12 +101,6 @@ class SQLiteEntryRulesPersistence {
         return EntryRules.restore(entryQuota, crossingFee);
     }
 
-    /**
-     * Databases written before pending_submission existed stored each pending
-     * submission with the default closed lanes added. Submitted lanes are always
-     * served, so the closed ones are dropped for those dimensions; an empty
-     * submission then stays empty and closes every lane when applied.
-     */
     private Map<HomeDimension, Lanes> loadPendingRules() throws SQLException {
         Map<HomeDimension, Lanes> rules = loadLaneRules(PENDING_RULES);
         Set<HomeDimension> submittedDimensions = loadPendingSubmissions();

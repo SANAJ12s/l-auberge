@@ -19,10 +19,6 @@ import ca.ulaval.glo4002.consulate.domain.hearing.HearingReport;
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.getMoney;
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.setMoney;
 
-/**
- * Loads and saves the report of the last hearing as it was produced, with the
- * connection of the current transaction.
- */
 class SQLiteHearingReportPersistence {
 
     private static final String EXISTENCE_NUMBER = "existence_number";

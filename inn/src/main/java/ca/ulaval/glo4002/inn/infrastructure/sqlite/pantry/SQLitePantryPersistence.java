@@ -1,10 +1,7 @@
 package ca.ulaval.glo4002.inn.infrastructure.sqlite.pantry;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -16,378 +13,147 @@ import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Shipment;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import ca.ulaval.glo4002.inn.domain.pantry.SubscriptionStatus;
-import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteConnectionFactory;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
 
 public class SQLitePantryPersistence {
 
-    private static final int PANTRY_ID = 1;
-
-    private static final String SAVE_PANTRY_SQL = """
-            INSERT INTO pantry (id)
-            VALUES (?)
-            ON CONFLICT(id) DO NOTHING
+    private static final String SELECT_FOOD_RESERVES_SQL = """
+            SELECT food_type, max_capacity, stocked_quantity, total_discarded, total_overflowed, cooking_capacity,
+                   total_cooking_capacity, demand, stock_at_service_time, freshness_keeper
+            FROM food_reserves
             """;
-
-    private static final String SAVE_ORDER_SQL = """
-            INSERT INTO processed_orders (
-                food_type,
-                quantity,
-                ordered_at_night,
-                delivery_night,
-                pantry_id
-            )
-            VALUES (?, ?, ?, ?, ?)
+    private static final String SELECT_COOKS_SQL = """
+            SELECT cook_name
+            FROM food_reserve_cooks
+            WHERE food_type = ?
+            ORDER BY position
             """;
-
+    private static final String SELECT_SHIPMENTS_SQL = """
+            SELECT quantity, stocked_at_night, discarded_at_night
+            FROM shipments
+            WHERE food_type = ?
+            ORDER BY id
+            """;
     private static final String SELECT_ORDERS_SQL = """
             SELECT food_type, quantity, ordered_at_night, delivery_night
             FROM processed_orders
-            WHERE pantry_id = ?
             ORDER BY id
             """;
-
-    private static final String DELETE_ORDERS_SQL = """
-            DELETE FROM processed_orders
-            WHERE pantry_id = ?
-            """;
-
     private static final String SELECT_SUBSCRIPTIONS_SQL = """
             SELECT name, food_type, quantity, period, status, refusal_reason, next_delivery_night
             FROM subscriptions
-            WHERE pantry_id = ?
             ORDER BY id
             """;
-
-    private static final String DELETE_SUBSCRIPTIONS_SQL = """
-            DELETE FROM subscriptions
-            WHERE pantry_id = ?
+    private static final String DELETE_SHIPMENTS_SQL = "DELETE FROM shipments";
+    private static final String DELETE_COOKS_SQL = "DELETE FROM food_reserve_cooks";
+    private static final String DELETE_FOOD_RESERVES_SQL = "DELETE FROM food_reserves";
+    private static final String DELETE_ORDERS_SQL = "DELETE FROM processed_orders";
+    private static final String DELETE_SUBSCRIPTIONS_SQL = "DELETE FROM subscriptions";
+    private static final String INSERT_FOOD_RESERVE_SQL = """
+            INSERT INTO food_reserves (food_type, max_capacity, stocked_quantity, total_discarded, total_overflowed,
+                                       cooking_capacity, total_cooking_capacity, demand, stock_at_service_time,
+                                       freshness_keeper)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """;
+    private static final String INSERT_COOK_SQL = """
+            INSERT INTO food_reserve_cooks (food_type, position, cook_name)
+            VALUES (?, ?, ?)
+            """;
+    private static final String INSERT_SHIPMENT_SQL = """
+            INSERT INTO shipments (food_type, quantity, stocked_at_night, discarded_at_night)
+            VALUES (?, ?, ?, ?)
+            """;
+    private static final String INSERT_ORDER_SQL = """
+            INSERT INTO processed_orders (food_type, quantity, ordered_at_night, delivery_night)
+            VALUES (?, ?, ?, ?)
+            """;
+    private static final String INSERT_SUBSCRIPTION_SQL = """
+            INSERT INTO subscriptions (name, food_type, quantity, period, status, refusal_reason, next_delivery_night)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
             """;
 
-    private static final String SAVE_SUBSCRIPTION_SQL = """
-            INSERT INTO subscriptions (
-                pantry_id,
-                name,
-                food_type,
-                quantity,
-                period,
-                status,
-                refusal_reason,
-                next_delivery_night
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """;
+    private final SQLiteDatabase database;
 
-    private static final String SELECT_FOOD_RESERVES_SQL = """
-            SELECT food_type,
-                   max_capacity,
-                   stocked_quantity,
-                   total_discarded,
-                   total_overflowed
-            FROM food_reserves
-            WHERE pantry_id = ?
-            """;
-
-    private static final String SELECT_SHIPMENTS_SQL = """
-            SELECT quantity,
-                   stocked_at_night,
-                   discarded_at_night
-            FROM shipments
-            WHERE pantry_id = ?
-              AND food_type = ?
-            ORDER BY id
-            """;
-
-    private static final String SAVE_FOOD_RESERVE_SQL = """
-            INSERT INTO food_reserves (
-                pantry_id,
-                food_type,
-                max_capacity,
-                stocked_quantity,
-                total_discarded,
-                total_overflowed
-            )
-            VALUES (?, ?, ?, ?, ?, ?)
-            ON CONFLICT(pantry_id, food_type) DO UPDATE SET
-                max_capacity = excluded.max_capacity,
-                stocked_quantity = excluded.stocked_quantity,
-                total_discarded = excluded.total_discarded,
-                total_overflowed = excluded.total_overflowed
-            """;
-
-    private static final String DELETE_SHIPMENTS_SQL = """
-            DELETE FROM shipments
-            WHERE pantry_id = ?
-              AND food_type = ?
-            """;
-
-    private static final String SAVE_SHIPMENT_SQL = """
-            INSERT INTO shipments (
-                pantry_id,
-                food_type,
-                quantity,
-                stocked_at_night,
-                discarded_at_night
-            )
-            VALUES (?, ?, ?, ?, ?)
-            """;
-
-    private final SQLiteConnectionFactory connectionFactory;
-
-    public SQLitePantryPersistence(SQLiteConnectionFactory connectionFactory) {
-        this.connectionFactory = connectionFactory;
+    public SQLitePantryPersistence(SQLiteDatabase database) {
+        this.database = database;
     }
 
     public Pantry load() {
-        Map<FoodType, FoodReserve> foodReserves = loadFoodReserves();
-        List<ProcessedOrder> orders = loadOrders();
-        List<Subscription> subscriptions = loadSubscriptions();
-
-        if (foodReserves.isEmpty()) {
-            Pantry defaultPantry = new Pantry();
-            return new Pantry(defaultPantry.getFoodReserves(), orders, subscriptions);
+        Map<FoodType, FoodReserve> foodReserves = new EnumMap<>(FoodType.class);
+        for (FoodReserve foodReserve : database.query(SELECT_FOOD_RESERVES_SQL, this::readFoodReserve)) {
+            foodReserves.put(foodReserve.getFoodType(), foodReserve);
         }
+        List<ProcessedOrder> orders = database.query(SELECT_ORDERS_SQL, this::readOrder);
+        List<Subscription> subscriptions = database.query(SELECT_SUBSCRIPTIONS_SQL, this::readSubscription);
         return new Pantry(foodReserves, orders, subscriptions);
     }
 
     public void save(Pantry pantry) {
-        savePantry();
-        saveOrders(pantry.getOrders());
-        saveSubscriptions(pantry.getSubscriptions());
-        saveFoodReserves(pantry.getFoodReserves());
+        database.update(DELETE_SHIPMENTS_SQL);
+        database.update(DELETE_COOKS_SQL);
+        database.update(DELETE_FOOD_RESERVES_SQL);
+        database.update(DELETE_ORDERS_SQL);
+        database.update(DELETE_SUBSCRIPTIONS_SQL);
+        pantry.getFoodReserves().values().forEach(this::saveFoodReserve);
+        pantry.getOrders().forEach(this::saveOrder);
+        pantry.getSubscriptions().forEach(this::saveSubscription);
     }
 
-    public void savePantry() {
-        try (Connection connection = connectionFactory.openConnection();
-                PreparedStatement statement = connection.prepareStatement(SAVE_PANTRY_SQL)) {
+    private FoodReserve readFoodReserve(ResultSet resultSet) throws SQLException {
+        FoodType foodType = FoodType.valueOf(resultSet.getString("food_type"));
+        List<Shipment> shipments = database.query(SELECT_SHIPMENTS_SQL, this::readShipment, foodType);
+        List<String> cooks = database.query(SELECT_COOKS_SQL, this::readCookName, foodType);
+        return new FoodReserve(foodType, resultSet.getInt("max_capacity"), shipments,
+                resultSet.getInt("stocked_quantity"), resultSet.getInt("total_discarded"),
+                resultSet.getInt("total_overflowed"), resultSet.getInt("cooking_capacity"),
+                resultSet.getInt("total_cooking_capacity"), resultSet.getInt("demand"),
+                resultSet.getInt("stock_at_service_time"), cooks, resultSet.getString("freshness_keeper"));
+    }
 
-            statement.setInt(1, PANTRY_ID);
-            statement.executeUpdate();
+    private String readCookName(ResultSet resultSet) throws SQLException {
+        return resultSet.getString("cook_name");
+    }
 
-        } catch (SQLException exception) {
-            throw new IllegalStateException("Unable to save pantry in SQLite database", exception);
+    private Shipment readShipment(ResultSet resultSet) throws SQLException {
+        return new Shipment(resultSet.getInt("quantity"), resultSet.getInt("stocked_at_night"),
+                SQLiteDatabase.nullableInt(resultSet, "discarded_at_night"));
+    }
+
+    private ProcessedOrder readOrder(ResultSet resultSet) throws SQLException {
+        return new ProcessedOrder(FoodType.valueOf(resultSet.getString("food_type")), resultSet.getInt("quantity"),
+                resultSet.getInt("ordered_at_night"), resultSet.getInt("delivery_night"));
+    }
+
+    private Subscription readSubscription(ResultSet resultSet) throws SQLException {
+        return new Subscription(resultSet.getString("name"), FoodType.valueOf(resultSet.getString("food_type")),
+                resultSet.getInt("quantity"), resultSet.getInt("period"),
+                SubscriptionStatus.valueOf(resultSet.getString("status")), resultSet.getString("refusal_reason"),
+                SQLiteDatabase.nullableInt(resultSet, "next_delivery_night"));
+    }
+
+    private void saveFoodReserve(FoodReserve foodReserve) {
+        database.update(INSERT_FOOD_RESERVE_SQL, foodReserve.getFoodType(), foodReserve.getMaxCapacity(),
+                foodReserve.getStockedQuantity(), foodReserve.getTotalDiscarded(), foodReserve.getTotalOverflowed(),
+                foodReserve.getCookingCapacity(), foodReserve.getTotalCookingCapacity(), foodReserve.getDemand(),
+                foodReserve.getStockAtServiceTime(), foodReserve.getFreshnessKeeper());
+        for (Shipment shipment : foodReserve.getShipments()) {
+            database.update(INSERT_SHIPMENT_SQL, foodReserve.getFoodType(), shipment.getQuantity(),
+                    shipment.getStockedAtNight(), shipment.getDiscardedAtNight());
+        }
+        List<String> cooks = foodReserve.getCooks();
+        for (int position = 0; position < cooks.size(); position++) {
+            database.update(INSERT_COOK_SQL, foodReserve.getFoodType(), position, cooks.get(position));
         }
     }
 
-    public void saveOrders(List<ProcessedOrder> orders) {
-        try (Connection connection = connectionFactory.openConnection()) {
-            deleteOrders(connection);
-            for (ProcessedOrder order : orders) {
-                saveOrder(connection, order);
-            }
-
-        } catch (SQLException exception) {
-            throw new IllegalStateException("Unable to save orders in SQLite database", exception);
-        }
+    private void saveOrder(ProcessedOrder order) {
+        database.update(INSERT_ORDER_SQL, order.foodType(), order.quantity(), order.orderedAtNight(),
+                order.deliveryNight());
     }
 
-    private List<ProcessedOrder> loadOrders() {
-        List<ProcessedOrder> orders = new ArrayList<>();
-        try (Connection connection = connectionFactory.openConnection();
-                PreparedStatement statement = connection.prepareStatement(SELECT_ORDERS_SQL)) {
-
-            statement.setInt(1, PANTRY_ID);
-
-            try (ResultSet resultSet = statement.executeQuery()) {
-                while (resultSet.next()) {
-                    FoodType foodType = FoodType.valueOf(resultSet.getString("food_type"));
-                    int quantity = resultSet.getInt("quantity");
-                    int orderedAtNight = resultSet.getInt("ordered_at_night");
-                    int deliveryNight = resultSet.getInt("delivery_night");
-                    orders.add(new ProcessedOrder(foodType, quantity, orderedAtNight, deliveryNight));
-                }
-            }
-
-        } catch (SQLException exception) {
-            throw new IllegalStateException("Unable to load orders from SQLite database", exception);
-        }
-
-        return orders;
-    }
-
-    private List<Subscription> loadSubscriptions() {
-        List<Subscription> subscriptions = new ArrayList<>();
-
-        try (Connection connection = connectionFactory.openConnection();
-                PreparedStatement statement = connection.prepareStatement(SELECT_SUBSCRIPTIONS_SQL)) {
-
-            statement.setInt(1, PANTRY_ID);
-
-            try (ResultSet resultSet = statement.executeQuery()) {
-                while (resultSet.next()) {
-                    String name = resultSet.getString("name");
-                    FoodType foodType = FoodType.valueOf(resultSet.getString("food_type"));
-                    int quantity = resultSet.getInt("quantity");
-                    int period = resultSet.getInt("period");
-                    SubscriptionStatus status = SubscriptionStatus.valueOf(resultSet.getString("status"));
-                    String refusalReason = resultSet.getString("refusal_reason");
-                    int deliveryNight = resultSet.getInt("next_delivery_night");
-                    Integer nextDeliveryNight = resultSet.wasNull() ? null : deliveryNight;
-                    subscriptions.add(new Subscription(name, foodType, quantity, period, status, refusalReason,
-                            nextDeliveryNight));
-                }
-            }
-
-        } catch (SQLException exception) {
-            throw new IllegalStateException("Unable to load subscriptions from SQLite database", exception);
-        }
-        return subscriptions;
-    }
-
-    public void saveSubscriptions(List<Subscription> subscriptions) {
-        try (Connection connection = connectionFactory.openConnection()) {
-            deleteSubscriptions(connection);
-
-            for (Subscription subscription : subscriptions) {
-                saveSubscription(connection, subscription);
-            }
-
-        } catch (SQLException exception) {
-            throw new IllegalStateException("Unable to save subscriptions in SQLite database", exception);
-        }
-    }
-
-    private void deleteSubscriptions(Connection connection) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(DELETE_SUBSCRIPTIONS_SQL)) {
-            statement.setInt(1, PANTRY_ID);
-            statement.executeUpdate();
-        }
-    }
-
-    private void saveSubscription(
-            Connection connection,
-            Subscription subscription) throws SQLException {
-
-        try (PreparedStatement statement = connection.prepareStatement(SAVE_SUBSCRIPTION_SQL)) {
-            statement.setInt(1, PANTRY_ID);
-            statement.setString(2, subscription.getName());
-            statement.setString(3, subscription.getFoodType().toString());
-            statement.setInt(4, subscription.getQuantity());
-            statement.setInt(5, subscription.getPeriod());
-            statement.setString(6, subscription.getStatus().toString());
-            statement.setString(7, subscription.getRefusalReason());
-            statement.setObject(8, subscription.getNextDeliveryNight());
-            statement.executeUpdate();
-        }
-    }
-
-    private void deleteOrders(Connection connection) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(DELETE_ORDERS_SQL)) {
-            statement.setInt(1, PANTRY_ID);
-            statement.executeUpdate();
-        }
-    }
-
-    private void saveOrder(Connection connection,
-            ProcessedOrder processedOrder) throws SQLException {
-
-        try (PreparedStatement statement = connection.prepareStatement(SAVE_ORDER_SQL)) {
-            statement.setString(1, processedOrder.foodType().toString());
-            statement.setInt(2, processedOrder.quantity());
-            statement.setInt(3, processedOrder.orderedAtNight());
-            statement.setInt(4, processedOrder.deliveryNight());
-            statement.setInt(5, PANTRY_ID);
-            statement.executeUpdate();
-        }
-    }
-
-    private Map<FoodType, FoodReserve> loadFoodReserves() {
-        Map<FoodType, FoodReserve> foodReserves = new EnumMap<>(FoodType.class);
-        try (Connection connection = connectionFactory.openConnection();
-                PreparedStatement statement = connection.prepareStatement(SELECT_FOOD_RESERVES_SQL)) {
-            statement.setInt(1, PANTRY_ID);
-            try (ResultSet resultSet = statement.executeQuery()) {
-                while (resultSet.next()) {
-                    FoodType foodType = FoodType.valueOf(resultSet.getString("food_type"));
-
-                    int maxCapacity = resultSet.getInt("max_capacity");
-                    int stockedQuantity = resultSet.getInt("stocked_quantity");
-                    int totalDiscarded = resultSet.getInt("total_discarded");
-                    int totalOverflowed = resultSet.getInt("total_overflowed");
-                    List<Shipment> shipments = loadShipments(foodType);
-
-                    FoodReserve foodReserve = new FoodReserve(foodType, maxCapacity, shipments, stockedQuantity,
-                            totalDiscarded, totalOverflowed);
-                    foodReserves.put(foodType, foodReserve);
-                }
-            }
-
-        } catch (SQLException exception) {
-            throw new IllegalStateException("Unable to load food reserves from SQLite database", exception);
-        }
-
-        return foodReserves;
-    }
-
-    private List<Shipment> loadShipments(FoodType foodType) {
-        List<Shipment> shipments = new ArrayList<>();
-        try (Connection connection = connectionFactory.openConnection();
-                PreparedStatement statement = connection.prepareStatement(SELECT_SHIPMENTS_SQL)) {
-            statement.setInt(1, PANTRY_ID);
-            statement.setString(2, foodType.toString());
-            try (ResultSet resultSet = statement.executeQuery()) {
-
-                while (resultSet.next()) {
-                    int quantity = resultSet.getInt("quantity");
-                    int stockedAtNight = resultSet.getInt("stocked_at_night");
-                    int discardedAtNightValue = resultSet.getInt("discarded_at_night");
-                    Integer discardedAtNight = resultSet.wasNull() ? null : discardedAtNightValue;
-                    Shipment shipment = new Shipment(quantity, stockedAtNight, discardedAtNight);
-                    shipments.add(shipment);
-                }
-            }
-
-        } catch (SQLException exception) {
-            throw new IllegalStateException("Unable to load shipments from SQLite database", exception);
-        }
-        return shipments;
-    }
-
-    public void saveFoodReserves(Map<FoodType, FoodReserve> foodReserves) {
-        try (Connection connection = connectionFactory.openConnection()) {
-            for (FoodReserve foodReserve : foodReserves.values()) {
-                saveFoodReserve(connection, foodReserve);
-                deleteShipments(connection, foodReserve.getFoodType());
-                for (Shipment shipment : foodReserve.getShipments()) {
-                    saveShipment(connection, foodReserve.getFoodType(), shipment);
-                }
-            }
-
-        } catch (SQLException exception) {
-            throw new IllegalStateException("Unable to save food reserves in SQLite database", exception);
-        }
-    }
-
-    private void saveFoodReserve(
-            Connection connection, FoodReserve foodReserve) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(SAVE_FOOD_RESERVE_SQL)) {
-            statement.setInt(1, PANTRY_ID);
-            statement.setString(2, foodReserve.getFoodType().toString());
-            statement.setInt(3, foodReserve.getMaxCapacity());
-            statement.setInt(4, foodReserve.getStockedQuantity());
-            statement.setInt(5, foodReserve.getTotalDiscarded());
-            statement.setInt(6, foodReserve.getTotalOverflowed());
-            statement.executeUpdate();
-        }
-    }
-
-    private void deleteShipments(
-            Connection connection, FoodType foodType) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(DELETE_SHIPMENTS_SQL)) {
-            statement.setInt(1, PANTRY_ID);
-            statement.setString(2, foodType.toString());
-            statement.executeUpdate();
-        }
-    }
-
-    private void saveShipment(
-            Connection connection, FoodType foodType, Shipment shipment) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(SAVE_SHIPMENT_SQL)) {
-            statement.setInt(1, PANTRY_ID);
-            statement.setString(2, foodType.toString());
-            statement.setInt(3, shipment.getQuantity());
-            statement.setInt(4, shipment.getStockedAtNight());
-            statement.setObject(5, shipment.getDiscardedAtNight());
-            statement.executeUpdate();
-        }
+    private void saveSubscription(Subscription subscription) {
+        database.update(INSERT_SUBSCRIPTION_SQL, subscription.getName(), subscription.getFoodType(),
+                subscription.getQuantity(), subscription.getPeriod(), subscription.getStatus(),
+                subscription.getRefusalReason(), subscription.getNextDeliveryNight());
     }
 }

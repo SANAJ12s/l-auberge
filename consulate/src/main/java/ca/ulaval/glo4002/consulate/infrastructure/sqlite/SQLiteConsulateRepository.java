@@ -7,11 +7,6 @@ import java.sql.SQLException;
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateRepository;
 
-/**
- * Loads a new Consulate instance for each call and saves the whole aggregate in
- * one transaction, so a failed operation never leaves a partially modified
- * aggregate behind.
- */
 public class SQLiteConsulateRepository implements ConsulateRepository {
 
     private final SQLiteConnectionFactory connectionFactory;

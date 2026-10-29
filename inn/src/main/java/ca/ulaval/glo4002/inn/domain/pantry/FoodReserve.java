@@ -29,13 +29,25 @@ public class FoodReserve {
             List<Shipment> shipments,
             int stockedQuantity,
             int totalDiscarded,
-            int totalOverflowed) {
+            int totalOverflowed,
+            int cookingCapacity,
+            int totalCookingCapacity,
+            int demand,
+            int stockAtServiceTime,
+            List<String> cooks,
+            String freshnessKeeper) {
         this.foodType = foodType;
         this.maxCapacity = maxCapacity;
         this.shipments = new ArrayList<>(shipments);
         this.stockedQuantity = stockedQuantity;
         this.totalDiscarded = totalDiscarded;
         this.totalOverflowed = totalOverflowed;
+        this.cookingCapacity = cookingCapacity;
+        this.totalCookingCapacity = totalCookingCapacity;
+        this.demand = demand;
+        this.stockAtServiceTime = stockAtServiceTime;
+        this.cooks = new ArrayList<>(cooks);
+        this.freshnessKeeper = freshnessKeeper;
     }
 
     public FoodReserve(FoodType foodType, int maxCapacity) {
@@ -96,6 +108,30 @@ public class FoodReserve {
 
     public int getTotalOverflowed() {
         return totalOverflowed;
+    }
+
+    public int getCookingCapacity() {
+        return cookingCapacity;
+    }
+
+    public int getTotalCookingCapacity() {
+        return totalCookingCapacity;
+    }
+
+    public int getDemand() {
+        return demand;
+    }
+
+    public int getStockAtServiceTime() {
+        return stockAtServiceTime;
+    }
+
+    public List<String> getCooks() {
+        return List.copyOf(cooks);
+    }
+
+    public String getFreshnessKeeper() {
+        return freshnessKeeper;
     }
 
     public int sendFoodToOccupant(int feedingQuantity) {

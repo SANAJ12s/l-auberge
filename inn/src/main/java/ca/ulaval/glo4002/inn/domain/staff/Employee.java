@@ -22,6 +22,16 @@ public class Employee {
         this.currentFoodType = null;
     }
 
+    public Employee(String name, Species species, int consecutiveNights, boolean exhausted, Post currentPost,
+            FoodType currentFoodType) {
+        this.staffName = name;
+        this.species = species;
+        this.consecutiveNights = consecutiveNights;
+        this.exhausted = exhausted;
+        this.currentPost = currentPost;
+        this.currentFoodType = currentFoodType;
+    }
+
     public String getName() {
         return staffName;
     }

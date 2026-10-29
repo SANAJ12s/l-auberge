@@ -23,6 +23,11 @@ public class Dormitory {
         this.rejectedRooms = new RejectedRooms();
     }
 
+    public Dormitory(Rooms rooms, RejectedRooms rejectedRooms) {
+        this.rooms = rooms;
+        this.rejectedRooms = rejectedRooms;
+    }
+
     public Rooms getRooms() {
         return rooms;
     }

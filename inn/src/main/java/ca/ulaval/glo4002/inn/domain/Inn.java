@@ -23,7 +23,7 @@ import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
 
 public class Inn {
 
-    private final FrontDesk frontDesk = new FrontDesk();
+    private final FrontDesk frontDesk;
 
     private int currentNight;
     private final Pantry pantry;
@@ -40,6 +40,7 @@ public class Inn {
     public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers,
             LastNightSummarySnapshotter lastNightSummarySnapshotter, Staff staff,
             EmployeeDispatcher employeeDispatcher) {
+        this.frontDesk = new FrontDesk();
         this.currentNight = currentNight;
         this.pantry = pantry;
         this.dormitory = dormitory;
@@ -50,6 +51,7 @@ public class Inn {
     }
 
     public Inn() {
+        this.frontDesk = new FrontDesk();
         this.currentNight = 0;
         this.pantry = new Pantry();
         this.dormitory = new Dormitory();
@@ -57,6 +59,19 @@ public class Inn {
         this.lastNightSummarySnapshotter = new LastNightSummarySnapshotter(pantry, departures);
         this.staff = new Staff();
         this.employeeDispatcher = new EmployeeDispatcher();
+    }
+
+    public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers, Staff staff,
+            FrontDesk frontDesk, LastNightSummary lastNightSummary) {
+        this.frontDesk = frontDesk;
+        this.currentNight = currentNight;
+        this.pantry = pantry;
+        this.dormitory = dormitory;
+        this.travellers = travellers;
+        this.lastNightSummarySnapshotter = new LastNightSummarySnapshotter(pantry, departures);
+        this.staff = staff;
+        this.employeeDispatcher = new EmployeeDispatcher();
+        this.lastNightSummary = lastNightSummary;
     }
 
     public int getCurrentNight() {
@@ -125,12 +140,20 @@ public class Inn {
         return pantry.getSubscriptions();
     }
 
+    public Dormitory getDormitory() {
+        return dormitory;
+    }
+
     public Rooms getRooms() {
         return dormitory.getRooms();
     }
 
     public RejectedRooms getRejectedRooms() {
         return dormitory.getRejectedRooms();
+    }
+
+    public Travellers getTravellers() {
+        return travellers;
     }
 
     public Traveller getTraveller(ExistenceNumber existenceNumber) {
@@ -147,6 +170,10 @@ public class Inn {
 
     public Staff getStaff() {
         return staff;
+    }
+
+    public FrontDesk getFrontDesk() {
+        return frontDesk;
     }
 
     public void cancelSubscription(String subscriptionName) {

@@ -9,11 +9,6 @@ import java.sql.Statement;
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateStatus;
 
-/**
- * Rebuilds the Consulate from its stored state without replaying any business
- * operation, and replaces that stored state, with the connection of the current
- * transaction.
- */
 class SQLiteConsulatePersistence {
 
     private static final String DELETE_CONSULATE_SQL = "DELETE FROM consulate";

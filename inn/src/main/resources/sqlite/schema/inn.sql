@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS inn (
+    id INTEGER PRIMARY KEY,
+    current_night INTEGER NOT NULL
+);

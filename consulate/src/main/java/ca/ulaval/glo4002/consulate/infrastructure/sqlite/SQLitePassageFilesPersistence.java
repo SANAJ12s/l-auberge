@@ -19,10 +19,6 @@ import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.ge
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.setMoney;
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.setNullableInteger;
 
-/**
- * Loads and saves every visit's passage file with the connection of the current
- * transaction.
- */
 class SQLitePassageFilesPersistence {
 
     private static final String EXISTENCE_NUMBER = "existence_number";
