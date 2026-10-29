@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.inn.domain;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -65,8 +66,6 @@ class PieceTest {
     @Test
     void givenBiggerPiece_whenSubtracting_thenThrowsIllegalArgumentException() {
         Piece biggerPiece = new Piece(AN_AMOUNT + 1);
-
-        System.out.println(biggerPiece.getAmount());
 
         assertThrows(IllegalArgumentException.class, () -> piece.subtract(biggerPiece));
     }
