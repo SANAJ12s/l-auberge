@@ -16,7 +16,13 @@ training in the future)
 Utilisation principalement de Claude et de Chat GPT. Tout le code a ensuite été révu par un humain
 pour s'assurer de sa qualité et de son respect des standards du cours.
 
+- UI au complet comme demandé dans l'énnoncé
 - Aide pour le débogage (ex: Erreurs de Jersey, HK2 binder, etc.)
 - Création de tickets Jira (GitLab) pour séparer les stories en plus petites issues
-- Refactor, extension et délégation pour les classes SQLite
+- Refactor, extension et délégation pour les classes SQLite (en grande partie écrites par Claude)
+- Génération au complet d'un comparateur pour Inn et Consulate pour les tests de repository
 - Création de squelettes de tests
+- Résolution de conflits de branches
+- Brainstorming d'idées de design au début d'une itération
+- Revalidation des critères d'acceptation en comparant avec le code
+- Ércirture de certains fichiers sans logique comme des mappers ou dto
