@@ -94,7 +94,7 @@ public class Inn {
     }
 
     public LastNightSummary snapshotLastNightSummary() {
-        return lastNightSummarySnapshotter.snapshotLastNightSummary(currentNight - 1, shift);
+        return lastNightSummarySnapshotter.snapshotLastNightSummary(currentNight, shift);
     }
 
     private void executePendingActions() {
