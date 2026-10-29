@@ -66,8 +66,6 @@ class PieceTest {
     void givenBiggerPiece_whenSubtracting_thenThrowsIllegalArgumentException() {
         Piece biggerPiece = new Piece(AN_AMOUNT + 1);
 
-        System.out.println(biggerPiece.getAmount());
-
         assertThrows(IllegalArgumentException.class, () -> piece.subtract(biggerPiece));
     }
 
