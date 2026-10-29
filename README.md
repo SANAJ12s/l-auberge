@@ -20,3 +20,4 @@ pour s'assurer de sa qualité et de son respect des standards du cours.
 - Création de tickets Jira (GitLab) pour séparer les stories en plus petites issues
 - Refactor, extension et délégation pour les classes SQLite
 - Création de squelettes de tests
+- Gestion de merge conflicts
