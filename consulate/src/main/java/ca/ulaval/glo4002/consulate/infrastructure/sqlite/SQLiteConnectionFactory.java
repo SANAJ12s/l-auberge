@@ -19,10 +19,6 @@ public class SQLiteConnectionFactory {
         this.databasePath = databasePath;
     }
 
-    /**
-     * Opens a connection with foreign keys enforced. SQLite disables them by
-     * default and the setting only applies to the connection that sets it.
-     */
     public Connection openConnection() {
         Path absoluteDatabasePath = databasePath.toAbsolutePath().normalize();
         Path parentDirectory = absoluteDatabasePath.getParent();

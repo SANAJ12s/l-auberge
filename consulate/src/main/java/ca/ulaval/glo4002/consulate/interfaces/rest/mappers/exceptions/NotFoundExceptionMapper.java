@@ -30,10 +30,6 @@ public class NotFoundExceptionMapper implements ExceptionMapper<NotFoundExceptio
         return Response.status(Status.NOT_FOUND).build();
     }
 
-    /*
-     * If making requests in a browser, they will try to fetch a favicon, and this
-     * just pollutes the logs
-     */
     private boolean shouldLogNotFoundException(String path) {
         return !path.startsWith("/favicon");
     }

@@ -15,10 +15,6 @@ import org.glassfish.jersey.servlet.ServletContainer;
 
 import ca.ulaval.glo4002.consulate.ApplicationServer;
 
-/**
- * Starts the real consulate application on a free port with the requested
- * persistence mode, as -Dpersistence would in production.
- */
 final class ConsulateTestServer implements AutoCloseable {
 
     private static final String PERSISTENCE_PROPERTY = "persistence";

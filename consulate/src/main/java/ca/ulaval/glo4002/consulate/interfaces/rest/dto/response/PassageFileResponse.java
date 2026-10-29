@@ -20,7 +20,7 @@ public class PassageFileResponse {
     public int massKg;
     public FileStatus status;
     public int openedAtHearing;
-    public Integer boardedAtHearing; // peut être null
+    public Integer boardedAtHearing;
     public BigDecimal feePaid;
 
     @JsonCreator

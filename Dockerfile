@@ -36,7 +36,6 @@ RUN adduser --disabled-password --gecos "" app
 WORKDIR /home/app
 USER app
 RUN mkdir -p /tmp/glo4002
-# Owned by the app user so a named volume mounted here (SQLite data) stays writable.
 RUN mkdir -p data
 
 COPY --from=build --chown=app:app /dist/lib lib

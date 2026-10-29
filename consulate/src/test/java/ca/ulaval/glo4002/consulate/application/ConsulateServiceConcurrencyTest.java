@@ -75,10 +75,6 @@ class ConsulateServiceConcurrencyTest {
         return new Lanes(List.of(new Lane(LaneEntryType.PORTAL, new EntryRules(quota, new BigDecimal("10.00")))));
     }
 
-    /**
-     * Counts operations between getConsulate and save, slowing loads down to make
-     * overlapping operations visible.
-     */
     private static final class RecordingRepository implements ConsulateRepository {
 
         private static final long LOAD_DELAY_MILLIS = 10;

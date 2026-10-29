@@ -1,0 +1,167 @@
+package ca.ulaval.glo4002.inn.domain;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.Collection;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Set;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
+import ca.ulaval.glo4002.inn.domain.pantry.actions.CancelSubscriptionAction;
+import ca.ulaval.glo4002.inn.domain.pantry.actions.PlaceOrderAction;
+import ca.ulaval.glo4002.inn.domain.rooms.Room;
+import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
+import ca.ulaval.glo4002.inn.domain.rooms.actions.ConfigureRoomAction;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
+import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
+import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
+import ca.ulaval.glo4002.inn.domain.travellers.Species;
+import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
+import ca.ulaval.glo4002.inn.domain.travellers.actions.RequestStayAction;
+
+import static org.junit.jupiter.api.Assertions.fail;
+
+public abstract class InnRepositoryTest {
+
+    private static final int A_QUANTITY = 12;
+    private static final int A_DELIVERY_DELAY = 2;
+    private static final int NO_DELIVERY_DELAY = 0;
+    private static final String A_SUBSCRIPTION_NAME = "Verger";
+    private static final int A_PERIOD = 3;
+    private static final Species A_SPECIES = Species.QUIDAM;
+    private static final Species ANOTHER_SPECIES = Species.ONDIN;
+    private static final int A_ROOM_NUMBER = 101;
+    private static final int ANOTHER_ROOM_NUMBER = 102;
+    private static final int A_ROOM_CAPACITY = 2;
+    private static final int A_MASS_KG = 70;
+    private static final TravellerInfo A_TRAVELLER_INFO = new TravellerInfo(new ExistenceNumber("EX-4417-Q"),
+            "Aliqua", A_SPECIES, A_MASS_KG, HomeDimension.SALARIA);
+    private static final TravellerInfo ANOTHER_TRAVELLER_INFO = new TravellerInfo(new ExistenceNumber("EX-1234-O"),
+            "Ondine", ANOTHER_SPECIES, A_MASS_KG, HomeDimension.NIMBE);
+    private static final int A_STAY_DURATION = 3;
+    private static final String A_MEAT_COOK_NAME = "Pyra";
+    private static final String A_PLANT_COOK_NAME = "Planta";
+    private static final String A_HOUSEKEEPER_NAME = "Ortie";
+    private static final String ANOTHER_EMPLOYEE_NAME = "Bran";
+    private static final Set<String> NIGHT_WORKING_STATE = Set.of(
+            "lastNightLog", "shift", "departures", "lastNightSummarySnapshotter", "pantry.servings");
+    private static final String JAVA_PACKAGE_PREFIX = "java.";
+
+    private InnRepository repository;
+
+    protected abstract InnRepository createInnRepository();
+
+    protected abstract InnRepository reopenInnRepository();
+
+    @BeforeEach
+    void setUp() {
+        repository = createInnRepository();
+    }
+
+    @Test
+    void givenASavedInn_whenTheRepositoryIsReopened_thenTheSavedInnStateIsRestored() {
+        Inn savedInn = aLoadedInn();
+        repository.save(savedInn);
+
+        Inn restoredInn = reopenInnRepository().getInn();
+
+        assertSameState(savedInn, restoredInn);
+    }
+
+    private Inn aLoadedInn() {
+        Inn inn = new Inn();
+        inn.placeOrder(FoodType.PLANT, A_QUANTITY, NO_DELIVERY_DELAY);
+        inn.placeOrder(FoodType.MEAT, A_QUANTITY, NO_DELIVERY_DELAY);
+        inn.placeOrder(FoodType.MINERAL, A_QUANTITY, A_DELIVERY_DELAY);
+        inn.subscribe(A_SUBSCRIPTION_NAME, FoodType.MEAT, A_QUANTITY, A_PERIOD);
+        inn.configureRoom(new Room(new RoomNumber(A_ROOM_NUMBER), A_SPECIES.getSuitableAmbiance(), A_ROOM_CAPACITY));
+        inn.configureRoom(new Room(new RoomNumber(A_ROOM_NUMBER), A_SPECIES.getSuitableAmbiance(), A_ROOM_CAPACITY));
+        inn.requestAStay(A_TRAVELLER_INFO, RoomPackage.COMFORT, A_STAY_DURATION);
+        inn.hireEmployee(A_MEAT_COOK_NAME, Species.PYROPHORE);
+        inn.hireEmployee(A_PLANT_COOK_NAME, Species.PLANTAGENET);
+        inn.hireEmployee(A_HOUSEKEEPER_NAME, A_SPECIES);
+        inn.executeNight(StaffingPolicy.KITCHEN_FIRST);
+        inn.addFoodAction(new PlaceOrderAction(FoodType.MINERAL, A_QUANTITY, A_DELIVERY_DELAY));
+        inn.addFoodAction(new CancelSubscriptionAction(A_SUBSCRIPTION_NAME));
+        inn.addRoomAction(new ConfigureRoomAction(new Room(new RoomNumber(ANOTHER_ROOM_NUMBER),
+                ANOTHER_SPECIES.getSuitableAmbiance(), A_ROOM_CAPACITY)));
+        inn.addRoomAction(new RequestStayAction(ANOTHER_TRAVELLER_INFO, RoomPackage.MODEST, A_STAY_DURATION));
+        inn.addEmployeeAction(new HireEmployeeAction(ANOTHER_EMPLOYEE_NAME, ANOTHER_SPECIES));
+        return inn;
+    }
+
+    private static void assertSameState(Inn expected, Inn actual) {
+        compare(expected, actual, "");
+    }
+
+    private static void compare(Object expected, Object actual, String path) {
+        if (NIGHT_WORKING_STATE.contains(path)) {
+            return;
+        }
+        if (expected == null || actual == null) {
+            check(expected == actual, path, expected, actual);
+        } else if (expected instanceof Map<?, ?> expectedMap && actual instanceof Map<?, ?> actualMap) {
+            compareMaps(expectedMap, actualMap, path);
+        } else if (expected instanceof Collection<?> expectedItems && actual instanceof Collection<?> actualItems) {
+            compareCollections(expectedItems, actualItems, path);
+        } else if (expected.getClass() != actual.getClass()) {
+            check(false, path, expected.getClass().getName(), actual.getClass().getName());
+        } else if (expected instanceof Enum<?> || expected.getClass().getName().startsWith(JAVA_PACKAGE_PREFIX)) {
+            check(expected.equals(actual), path, expected, actual);
+        } else {
+            compareFields(expected, actual, path);
+        }
+    }
+
+    private static void compareMaps(Map<?, ?> expected, Map<?, ?> actual, String path) {
+        check(expected.size() == actual.size(), path + ".size()", expected.size(), actual.size());
+        for (Map.Entry<?, ?> entry : expected.entrySet()) {
+            String entryPath = path + "[" + entry.getKey() + "]";
+            check(actual.containsKey(entry.getKey()), entryPath, entry.getValue(), null);
+            compare(entry.getValue(), actual.get(entry.getKey()), entryPath);
+        }
+    }
+
+    private static void compareCollections(Collection<?> expected, Collection<?> actual, String path) {
+        check(expected.size() == actual.size(), path + ".size()", expected.size(), actual.size());
+        Iterator<?> actualItems = actual.iterator();
+        int index = 0;
+        for (Object expectedItem : expected) {
+            compare(expectedItem, actualItems.next(), path + "[" + index + "]");
+            index++;
+        }
+    }
+
+    private static void compareFields(Object expected, Object actual, String path) {
+        for (Class<?> type = expected.getClass(); type != Object.class; type = type.getSuperclass()) {
+            for (Field field : type.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers()) || field.isSynthetic()) {
+                    continue;
+                }
+                field.setAccessible(true);
+                String fieldPath = path.isEmpty() ? field.getName() : path + "." + field.getName();
+                compare(valueOf(field, expected), valueOf(field, actual), fieldPath);
+            }
+        }
+    }
+
+    private static Object valueOf(Field field, Object owner) {
+        try {
+            return field.get(owner);
+        } catch (IllegalAccessException exception) {
+            throw new IllegalStateException("Unable to read field " + field.getName(), exception);
+        }
+    }
+
+    private static void check(boolean condition, String path, Object expected, Object actual) {
+        if (!condition) {
+            fail(path + ": expected <" + expected + "> but was <" + actual + ">");
+        }
+    }
+}

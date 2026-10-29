@@ -6,10 +6,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
 
-/**
- * Monetary values are stored as text so that their exact scale survives a
- * restart (667.20 stays 667.20).
- */
 final class SQLiteColumns {
 
     private SQLiteColumns() {
