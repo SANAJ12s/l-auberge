@@ -246,7 +246,7 @@ onMounted(checkHeartbeat)
         @subscriptions="refreshSubscriptions"
         @subscribe="subscribe"
         @cancel-subscription="cancelSubscription"
-        @room-plan="refreshRooms"
+        @room-plan="refreshRooms(); refreshPresent()"
         @rejected-rooms="refreshRejectedRooms"
         @configure-room="onConfigureRoom"
         @reconfigure-room="onReconfigureRoom"
