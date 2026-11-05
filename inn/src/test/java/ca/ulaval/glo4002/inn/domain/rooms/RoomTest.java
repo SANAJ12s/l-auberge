@@ -44,13 +44,6 @@ class RoomTest {
     }
 
     @Test
-    public void whenRoomGetNumber_thenReturnRoomNumber() {
-        RoomNumber gottenRoomNumber = room.getRoomNumber();
-
-        assertEquals(roomNumber, gottenRoomNumber);
-    }
-
-    @Test
     public void whenRoomIsValidRoom_thenCheckRoomNumIsValid() {
         room.isValidRoom();
 

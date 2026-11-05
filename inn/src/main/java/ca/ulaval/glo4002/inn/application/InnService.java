@@ -14,7 +14,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
-import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 import jakarta.inject.Inject;
 
 public class InnService {

@@ -14,7 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.FreshnessPolicy;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Shift;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
@@ -129,9 +129,9 @@ class EmployeeDispatcherTest {
         hire(ANOTHER_EMPLOYEE_NAME, Species.PLANTAGENET);
         hire(AN_EMPLOYEE_NAME, Species.MENHIR);
 
-        Shift shift = establishShift(StaffingPolicy.KITCHEN_FIRST);
+        ShiftSummary shiftSummary = establishShift(StaffingPolicy.KITCHEN_FIRST);
 
-        assertEquals(List.of(AN_EMPLOYEE_NAME, ANOTHER_EMPLOYEE_NAME), shift.resting());
+        assertEquals(List.of(AN_EMPLOYEE_NAME, ANOTHER_EMPLOYEE_NAME), shiftSummary.resting());
     }
 
     @Test
@@ -140,9 +140,9 @@ class EmployeeDispatcherTest {
         hire(ANOTHER_EMPLOYEE_NAME, Species.PLANTAGENET);
         givenOccupiedAmbiances(PLANTAGENET_AMBIANCE);
 
-        Shift shift = establishShift(StaffingPolicy.HOUSEKEEPING_FIRST);
+        ShiftSummary shiftSummary = establishShift(StaffingPolicy.HOUSEKEEPING_FIRST);
 
-        assertEquals(ONE_EMPLOYEE, shift.resting().size());
+        assertEquals(ONE_EMPLOYEE, shiftSummary.resting().size());
     }
 
     @Test
@@ -151,9 +151,9 @@ class EmployeeDispatcherTest {
         hire(Species.ONDIN);
         givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
 
-        Shift shift = establishShift(StaffingPolicy.KITCHEN_FIRST);
+        ShiftSummary shiftSummary = establishShift(StaffingPolicy.KITCHEN_FIRST);
 
-        assertEquals(ONE_EMPLOYEE, shift.resting().size());
+        assertEquals(ONE_EMPLOYEE, shiftSummary.resting().size());
     }
 
     @Test
@@ -257,18 +257,18 @@ class EmployeeDispatcherTest {
     void givenHalfOrMoreExpires_whenEstablishShift_thenFreshnessFirst() {
         givenHalfOrMoreExpiring();
 
-        Shift shift = establishShift(StaffingPolicy.KITCHEN_FIRST);
+        ShiftSummary shiftSummary = establishShift(StaffingPolicy.KITCHEN_FIRST);
 
-        assertEquals(FreshnessPolicy.FRESHNESS_FIRST, shift.freshnessPolicy());
+        assertEquals(FreshnessPolicy.FRESHNESS_FIRST, shiftSummary.freshnessPolicy());
     }
 
     @Test
     void givenLessThanHalfExpires_whenEstablishShift_thenServiceFirst() {
         givenLessThanHalfExpiring();
 
-        Shift shift = establishShift(StaffingPolicy.KITCHEN_FIRST);
+        ShiftSummary shiftSummary = establishShift(StaffingPolicy.KITCHEN_FIRST);
 
-        assertEquals(FreshnessPolicy.SERVICE_FIRST, shift.freshnessPolicy());
+        assertEquals(FreshnessPolicy.SERVICE_FIRST, shiftSummary.freshnessPolicy());
     }
 
     @Test
@@ -333,18 +333,18 @@ class EmployeeDispatcherTest {
         hire(ANOTHER_EMPLOYEE_NAME, Species.PLANTAGENET);
         givenExpiringReserve(FoodType.PLANT);
 
-        Shift shift = establishShift(StaffingPolicy.KITCHEN_FIRST);
+        ShiftSummary shiftSummary = establishShift(StaffingPolicy.KITCHEN_FIRST);
 
-        assertEquals(ONE_EMPLOYEE, shift.resting().size());
+        assertEquals(ONE_EMPLOYEE, shiftSummary.resting().size());
     }
 
     @Test
     void givenAnExhaustedEmployee_whenEstablishShift_thenIsListedExhausted() {
         hireExhausted();
 
-        Shift shift = establishShift(StaffingPolicy.KITCHEN_FIRST);
+        ShiftSummary shiftSummary = establishShift(StaffingPolicy.KITCHEN_FIRST);
 
-        assertEquals(List.of(AN_EXHAUSTED_EMPLOYEE), shift.exhausted());
+        assertEquals(List.of(AN_EXHAUSTED_EMPLOYEE), shiftSummary.exhausted());
     }
 
     @Test
@@ -357,7 +357,7 @@ class EmployeeDispatcherTest {
         verify(exhaustedEmployee, never()).assignPost(any(), any());
     }
 
-    private Shift establishShift(StaffingPolicy policy) {
+    private ShiftSummary establishShift(StaffingPolicy policy) {
         return dispatcher.establishShift(policy, staff, rooms, pantry, travellers, A_NIGHT);
     }
 

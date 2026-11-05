@@ -4,19 +4,22 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
-public class Staff extends ArrayList<Employee> {
+public class Staff {
+
+    ArrayList<Employee> employees;
 
     public void addEmployee(String staffName, Species species) {
         if (!this.employeeAlreadyExists(staffName)) {
             Employee newEmployee = new Employee(staffName, species);
-            this.add(newEmployee);
+            employees.add(newEmployee);
         }
     }
 
     private boolean employeeAlreadyExists(String staffName) {
-        for (Employee employee : this) {
+        for (Employee employee : employees) {
             if (employee.getName().equals(staffName)) {
                 return true;
             }
@@ -25,8 +28,30 @@ public class Staff extends ArrayList<Employee> {
     }
 
     public List<Employee> getAvailableEmployees() {
-        return this.stream()
-                .filter(e -> !e.isExhausted())
+        return employees.stream()
+                .filter(employee -> !employee.isExhausted())
                 .collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    public List<Employee> getExhaustedEmployees() {
+        return employees.stream()
+                .filter(employee -> !employee.isExhausted())
+                .collect(Collectors.toList());
+    }
+
+    public Employee getAvailableEmployeeSuitableFor(Ambiance ambiance) {
+        return getAvailableEmployees()
+                .stream()
+                .filter(e -> e.isSuitableAmbiance(ambiance))
+                .findFirst()
+                .orElse(null);
+    }
+
+    public void startNight() {
+        employees.forEach(Employee::startNight);
+    }
+
+    public void endNight() {
+        employees.forEach(Employee::endNight);
     }
 }

@@ -5,7 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.FreshnessPolicy;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Shift;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
@@ -17,29 +17,35 @@ import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 public class EmployeeDispatcher {
 
     private static final List<FoodType> RESERVE_ORDER = List.of(FoodType.MEAT, FoodType.PLANT, FoodType.MINERAL);
+    private List<Employee> availableStaff;
 
-    public Shift establishShift(StaffingPolicy policy, Staff staff, Rooms rooms, Pantry pantry,
-            Travellers travellers, int night) {
-        staff.forEach(Employee::startNight);
-        List<String> exhausted = namesOf(staff.stream().filter(Employee::isExhausted).toList());
-        List<Employee> available = availableByName(staff);
+    public ShiftSummary establishShift(StaffingPolicy policy, Staff staff, Rooms rooms, Pantry pantry,
+                                       Travellers travellers, int night) {
+        staff.startNight();
+
+        List<String> exhausted = namesOf(staff.getExhaustedEmployees());
+        availableStaff = availableByName(staff);
+
         List<HouseKeeper> housekeeping = List.of();
         FreshnessPolicy freshnessPolicy = null;
+
         switch (policy) {
             case HOUSEKEEPING_FIRST -> {
-                housekeeping = assignHousekeeping(available, rooms);
-                freshnessPolicy = assignKitchen(available, pantry, night, travellers);
+                housekeeping = assignHousekeeping(rooms);
+                freshnessPolicy = assignKitchen(pantry, night, travellers);
             }
             case KITCHEN_FIRST -> {
-                freshnessPolicy = assignKitchen(available, pantry, night, travellers);
-                housekeeping = assignHousekeeping(available, rooms);
+                freshnessPolicy = assignKitchen(pantry, night, travellers);
+                housekeeping = assignHousekeeping(rooms);
             }
         }
-        List<String> resting = namesOf(available);
-        staff.forEach(Employee::endNight);
+
+        List<String> resting = namesOf(availableStaff);
+
+        staff.endNight();
 
         StaffingPolicy staffingPolicy = policy == StaffingPolicy.INVALID ? null : policy;
-        return new Shift(staffingPolicy, freshnessPolicy, housekeeping, List.of(), resting, exhausted);
+        return new ShiftSummary(staffingPolicy, freshnessPolicy, housekeeping, List.of(), resting, exhausted);
     }
 
     private List<Employee> availableByName(Staff staff) {
@@ -52,19 +58,18 @@ public class EmployeeDispatcher {
         return employees.stream().map(Employee::getName).sorted().toList();
     }
 
-    public List<HouseKeeper> assignHousekeeping(List<Employee> available, Rooms rooms) {
+    public List<HouseKeeper> assignHousekeeping(Rooms rooms) {
         List<HouseKeeper> housekeeping = new ArrayList<>();
-        rooms.resetCleaning();
+
         for (Ambiance ambiance : rooms.occupiedAmbiancesByLowestRoomNumber()) {
             List<Room> occupiedRooms = rooms.occupiedRoomsWith(ambiance);
-            Employee housekeeper = available.stream()
+            Employee housekeeper = availableStaff.stream()
                     .filter(e -> e.isSuitableAmbiance(ambiance))
                     .findFirst()
                     .orElse(null);
             if (housekeeper != null) {
                 housekeeper.assignPost(Post.HOUSEKEEPING, null);
                 rooms.clean(ambiance);
-                available.remove(housekeeper);
             }
             housekeeping.add(new HouseKeeper(
                     Species.suitedTo(ambiance),
@@ -72,67 +77,84 @@ public class EmployeeDispatcher {
                     occupiedRooms.stream().mapToInt(Room::countPresentOccupants).sum(),
                     housekeeper == null ? null : housekeeper.getName()));
         }
+
+        removeEmployedStaff(housekeeping.stream().map(HouseKeeper::staffName).toList());
         return housekeeping;
     }
 
-    public FreshnessPolicy assignKitchen(List<Employee> available, Pantry pantry, int currentNight,
-            Travellers travellers) {
+    public FreshnessPolicy assignKitchen(Pantry pantry, int currentNight,
+                                         Travellers travellers) {
         if (pantry.halfOrMoreExpires(currentNight)) {
-            assignFreshness(available, pantry, currentNight);
-            assignCooks(available, travellers, pantry);
+            assignFreshness(pantry, currentNight);
+            assignCooks(travellers, pantry);
             return FreshnessPolicy.FRESHNESS_FIRST;
         }
-        assignCooks(available, travellers, pantry);
-        assignFreshness(available, pantry, currentNight);
+        assignCooks(travellers, pantry);
+        assignFreshness(pantry, currentNight);
         return FreshnessPolicy.SERVICE_FIRST;
     }
 
-    private void assignFreshness(List<Employee> available, Pantry pantry, int currentNight) {
+    private void assignFreshness(Pantry pantry, int currentNight) {
         pantry.resetFreshness();
+        List<String> staffNames = new ArrayList<>();
+
         for (FoodType foodType : RESERVE_ORDER) {
             if (!pantry.hasExpiringReserveAt(foodType, currentNight)) {
                 continue;
             }
-            available.stream()
+            availableStaff.stream()
                     .filter(e -> e.produces(foodType))
                     .min(Comparator.comparingInt((Employee e) -> e.cookingYield(foodType))
                             .thenComparing(Employee::getName))
                     .ifPresent(e -> {
                         e.assignPost(Post.FRESHNESS, foodType);
                         pantry.keepFresh(foodType, e.getName());
-                        available.remove(e);
+                        staffNames.add(e.getName());
                     });
         }
+        removeEmployedStaff(staffNames);
     }
 
-    private void assignCooks(List<Employee> available, Travellers travellers, Pantry pantry) {
+    private void assignCooks(Travellers travellers, Pantry pantry) {
         pantry.resetCooks();
+        List<String> staffNames = new ArrayList<>();
+
         for (FoodType foodType : RESERVE_ORDER) {
             int demand = travellers.demandFor(foodType);
             pantry.setDemand(foodType, demand);
+
             int capacity = 0;
             while (capacity < demand) {
-                Employee bestCook = bestCookFor(available, foodType);
+                Employee bestCook = bestCookFor(foodType);
                 if (bestCook == null) {
                     break;
                 }
 
                 bestCook.assignPost(Post.KITCHEN, foodType);
-                available.remove(bestCook);
+                staffNames.add(bestCook.getName());
+
                 capacity += bestCook.cookingYield(foodType);
                 pantry.addCook(foodType, bestCook);
             }
         }
+
+        removeEmployedStaff(staffNames);
     }
 
-    private Employee bestCookFor(List<Employee> available, FoodType foodType) {
-        return available.stream()
+    private Employee bestCookFor(FoodType foodType) {
+        return availableStaff.stream()
                 .filter(employee -> employee.produces(foodType))
-                .sorted(Comparator
-                        .comparingInt((Employee employee) -> employee.cookingYield(foodType))
+                .min(Comparator.comparingInt((Employee employee) -> employee.cookingYield(foodType))
                         .reversed()
                         .thenComparing(Employee::getName))
-                .findFirst()
                 .orElse(null);
+    }
+
+    private void removeEmployedStaff(List<String> staffNames) {
+        List<Employee> employedStaff = availableStaff.stream()
+                .filter(employee -> staffNames.contains(employee.getName()))
+                .toList();
+
+        availableStaff.removeAll(employedStaff);
     }
 }

@@ -11,7 +11,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummarySnapshotter;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Shift;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.nightLog.Facts;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
@@ -29,7 +29,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
-import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -70,7 +70,7 @@ class InnTest {
     private static final int A_NUMBER_OF_NIGHTS = 3;
     private static final int ZERO_NIGHTS = 0;
     private static final StaffingPolicy A_STAFFING_POLICY = StaffingPolicy.KITCHEN_FIRST;
-    private static final Shift A_SHIFT = new Shift(A_STAFFING_POLICY, null, List.of(), List.of(), List.of(),
+    private static final ShiftSummary A_SHIFT_SUMMARY = new ShiftSummary(A_STAFFING_POLICY, null, List.of(), List.of(), List.of(),
             List.of());
 
     private Inn inn;
@@ -213,11 +213,11 @@ class InnTest {
 
     @Test
     void whenExecuteNight_thenSnapshotReceivesTheEstablishedShift() {
-        when(employeeDispatcher.establishShift(any(), any(), any(), any(), any(), anyInt())).thenReturn(A_SHIFT);
+        when(employeeDispatcher.establishShift(any(), any(), any(), any(), any(), anyInt())).thenReturn(A_SHIFT_SUMMARY);
 
         inn.executeNight(A_STAFFING_POLICY);
 
-        verify(snapshotter).snapshotLastNightSummary(THE_NEXT_NIGHT, A_SHIFT);
+        verify(snapshotter).snapshotLastNightSummary(THE_NEXT_NIGHT, A_SHIFT_SUMMARY);
     }
 
     @Test
@@ -275,12 +275,12 @@ class InnTest {
     void whenSnapshotLastNightSummary_thenDeligateToLastNightSummarySnapshoter() {
         inn.snapshotLastNightSummary();
 
-        verify(snapshotter).snapshotLastNightSummary(eq(A_NIGHT), any(Shift.class));
+        verify(snapshotter).snapshotLastNightSummary(eq(A_NIGHT), any(ShiftSummary.class));
     }
 
     @Test
     void whenSnapshotLastNightSummary_thenReturnNightSummarySnapshot() {
-        when(snapshotter.snapshotLastNightSummary(eq(A_NIGHT), any(Shift.class))).thenReturn(A_SUMMARY);
+        when(snapshotter.snapshotLastNightSummary(eq(A_NIGHT), any(ShiftSummary.class))).thenReturn(A_SUMMARY);
 
         LastNightSummary summary = inn.snapshotLastNightSummary();
 

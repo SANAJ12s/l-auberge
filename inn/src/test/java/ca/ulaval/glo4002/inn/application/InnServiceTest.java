@@ -21,10 +21,9 @@ import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.*;
 import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
-import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
