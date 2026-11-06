@@ -24,7 +24,7 @@ public class Pantry {
     private final Servings servings = new Servings();
 
     public Pantry(Map<FoodType, FoodReserve> foodReserves, List<ProcessedOrder> orders,
-                  List<Subscription> subscriptions) {
+            List<Subscription> subscriptions) {
         this.orders = new ArrayList<>(orders);
         this.subscriptions = new ArrayList<>(subscriptions);
         this.foodReserves = new EnumMap<>(foodReserves);

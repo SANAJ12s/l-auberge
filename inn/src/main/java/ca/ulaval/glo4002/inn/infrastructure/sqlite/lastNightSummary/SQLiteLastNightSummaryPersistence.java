@@ -8,6 +8,7 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.FreshnessPolicy;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
@@ -19,7 +20,6 @@ import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 
 public class SQLiteLastNightSummaryPersistence {
 
@@ -144,7 +144,8 @@ public class SQLiteLastNightSummaryPersistence {
             return;
         }
         ShiftSummary shiftSummary = summary.shiftSummary();
-        database.update(INSERT_SUMMARY_SQL, summary.night(), shiftSummary.staffingPolicy(), shiftSummary.freshnessPolicy());
+        database.update(INSERT_SUMMARY_SQL, summary.night(), shiftSummary.staffingPolicy(),
+                shiftSummary.freshnessPolicy());
         summary.servings().forEach(this::saveServing);
         summary.departures().forEach(this::saveDeparture);
         saveHouseKeepers(shiftSummary.houseKeeping());

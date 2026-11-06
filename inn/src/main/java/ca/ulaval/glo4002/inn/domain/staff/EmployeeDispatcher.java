@@ -20,7 +20,7 @@ public class EmployeeDispatcher {
     private List<Employee> availableStaff;
 
     public ShiftSummary establishShift(StaffingPolicy policy, Staff staff, Rooms rooms, Pantry pantry,
-                                       Travellers travellers, int night) {
+            Travellers travellers, int night) {
         staff.startNight();
 
         List<String> exhausted = namesOf(staff.getExhaustedEmployees());
@@ -83,7 +83,7 @@ public class EmployeeDispatcher {
     }
 
     public FreshnessPolicy assignKitchen(Pantry pantry, int currentNight,
-                                         Travellers travellers) {
+            Travellers travellers) {
         if (pantry.halfOrMoreExpires(currentNight)) {
             assignFreshness(pantry, currentNight);
             assignCooks(travellers, pantry);

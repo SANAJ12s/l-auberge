@@ -1,6 +1,5 @@
 package ca.ulaval.glo4002.inn.interfaces.rest;
 
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -8,6 +7,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.application.InnService;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StaffingPolicyRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.LastNightResponse;

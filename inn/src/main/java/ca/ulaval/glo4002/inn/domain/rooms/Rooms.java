@@ -1,14 +1,11 @@
 package ca.ulaval.glo4002.inn.domain.rooms;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
-import ca.ulaval.glo4002.inn.domain.staff.Employee;
-import ca.ulaval.glo4002.inn.domain.staff.HouseKeeper;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
 public class Rooms {
@@ -58,7 +55,6 @@ public class Rooms {
     private Room existingRoom(Room room) {
         return rooms.get(room.getRoomNumber());
     }
-
 
     private List<Room> getOccupiedRoomsByRoomNumber() {
         return rooms.values()

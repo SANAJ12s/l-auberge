@@ -14,12 +14,29 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 
 public enum Species {
 
-    QUIDAM,
-    PYROPHORE,
-    PLANTAGENET,
-    ONDIN,
-    MENHIR,
-    INVALID;
+    QUIDAM(
+            new Ambiance(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.TEMPERATE),
+            List.of(FoodType.MEAT, FoodType.PLANT)),
+    PYROPHORE(
+            new Ambiance(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.HOT),
+            List.of(FoodType.MEAT)),
+    PLANTAGENET(
+            new Ambiance(Atmosphere.HUMID, Gravity.NORMAL, Temperature.HOT),
+            List.of(FoodType.PLANT)),
+    MERFOLK(
+            new Ambiance(Atmosphere.HUMID, Gravity.LIGHT, Temperature.COLD),
+            List.of(FoodType.PLANT)),
+    MENHIR(
+            new Ambiance(Atmosphere.STANDARD, Gravity.HEAVY, Temperature.COLD),
+            List.of(FoodType.MINERAL));
+
+    private final Ambiance suitableAmbiance;
+    private final List<FoodType> suitableFoodTypes;
+
+    Species(Ambiance suitableAmbiance, List<FoodType> suitableFoodTypes) {
+        this.suitableAmbiance = suitableAmbiance;
+        this.suitableFoodTypes = suitableFoodTypes;
+    }
 
     public static Species fromString(String value) {
         for (Species species : Species.values()) {
@@ -27,46 +44,32 @@ public enum Species {
                 return species;
             }
         }
-        return Species.INVALID;
+        return null;
     }
 
     public Ambiance getSuitableAmbiance() {
-        return switch (this) {
-            case QUIDAM -> new Ambiance(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.TEMPERATE);
-            case PYROPHORE -> new Ambiance(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.HOT);
-            case PLANTAGENET -> new Ambiance(Atmosphere.HUMID, Gravity.NORMAL, Temperature.HOT);
-            case ONDIN -> new Ambiance(Atmosphere.HUMID, Gravity.LIGHT, Temperature.COLD);
-            case MENHIR -> new Ambiance(Atmosphere.STANDARD, Gravity.HEAVY, Temperature.COLD);
-            case INVALID -> new Ambiance(Atmosphere.INVALID, Gravity.INVALID, Temperature.INVALID);
-        };
+        return suitableAmbiance;
     }
 
     public static List<Species> suitedTo(Ambiance ambiance) {
         return Arrays.stream(values())
-                .filter(species -> species != INVALID)
                 .filter(species -> species.getSuitableAmbiance().equals(ambiance))
                 .sorted(Comparator.comparing(Species::name))
                 .toList();
     }
 
     public List<FoodType> getSuitableFoodTypes() {
-        return switch (this) {
-            case QUIDAM -> List.of(FoodType.MEAT, FoodType.PLANT);
-            case PYROPHORE -> List.of(FoodType.MEAT);
-            case PLANTAGENET, ONDIN -> List.of(FoodType.PLANT);
-            case MENHIR -> List.of(FoodType.MINERAL);
-            case INVALID -> List.of(FoodType.INVALID);
-        };
+        return suitableFoodTypes;
     }
 
     public Map<FoodType, Integer> cookingYields() {
+        // TODO: changer pour propriété d'enum ?
         return switch (this) {
             case QUIDAM -> quantities(6, 6, 2);
             case PYROPHORE -> quantities(2, 10, 0);
             case PLANTAGENET -> quantities(10, 0, 2);
-            case ONDIN -> quantities(8, 4, 0);
+            case MERFOLK -> quantities(8, 4, 0);
             case MENHIR -> quantities(0, 2, 12);
-            case INVALID -> quantities(0, 0, 0);
         };
     }
 

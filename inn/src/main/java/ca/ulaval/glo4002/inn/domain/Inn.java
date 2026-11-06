@@ -3,6 +3,7 @@ package ca.ulaval.glo4002.inn.domain;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummarySnapshotter;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.nightLog.Facts;
@@ -19,7 +20,6 @@ import ca.ulaval.glo4002.inn.domain.staff.EmployeeDispatcher;
 import ca.ulaval.glo4002.inn.domain.staff.Staff;
 import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 
 public class Inn {
 
@@ -38,8 +38,8 @@ public class Inn {
     private NightLog lastNightLog;
 
     public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers,
-               LastNightSummarySnapshotter lastNightSummarySnapshotter, Staff staff,
-               EmployeeDispatcher employeeDispatcher) {
+            LastNightSummarySnapshotter lastNightSummarySnapshotter, Staff staff,
+            EmployeeDispatcher employeeDispatcher) {
         this.frontDesk = new FrontDesk();
         this.currentNight = currentNight;
         this.pantry = pantry;
@@ -62,7 +62,7 @@ public class Inn {
     }
 
     public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers, Staff staff,
-               FrontDesk frontDesk, LastNightSummary lastNightSummary) {
+            FrontDesk frontDesk, LastNightSummary lastNightSummary) {
         this.frontDesk = frontDesk;
         this.currentNight = currentNight;
         this.pantry = pantry;

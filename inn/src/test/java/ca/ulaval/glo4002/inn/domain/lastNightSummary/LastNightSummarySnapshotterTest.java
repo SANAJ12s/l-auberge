@@ -26,7 +26,8 @@ public class LastNightSummarySnapshotterTest {
             new ReserveSummary(FoodType.MEAT, 12, List.of("Brann"), 10, null, 40));
     private static final ShiftSummary A_SHIFT_SUMMARY = new ShiftSummary(StaffingPolicy.HOUSEKEEPING_FIRST,
             FreshnessPolicy.SERVICE_FIRST, List.of(), List.of(), List.of("Aquarelle"), List.of("Aliqua"));
-    private static final ShiftSummary A_SHIFT_SUMMARY_WITH_RESERVES = new ShiftSummary(StaffingPolicy.HOUSEKEEPING_FIRST,
+    private static final ShiftSummary A_SHIFT_SUMMARY_WITH_RESERVES = new ShiftSummary(
+            StaffingPolicy.HOUSEKEEPING_FIRST,
             FreshnessPolicy.SERVICE_FIRST, List.of(), SOME_RESERVES, List.of("Aquarelle"), List.of("Aliqua"));
     private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, ANY_SERVINGS,
             ANY_DEPARTURES, A_SHIFT_SUMMARY_WITH_RESERVES);
