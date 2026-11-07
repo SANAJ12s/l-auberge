@@ -1,6 +1,7 @@
 package ca.ulaval.glo4002.inn.domain.travellers;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
@@ -14,12 +15,22 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 
 public enum Species {
 
-    QUIDAM,
-    PYROPHORE,
-    PLANTAGENET,
-    ONDIN,
-    MENHIR,
-    INVALID;
+    QUIDAM(new Ambiance(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.TEMPERATE), Diet.OMNIVORE, yields(6, 6, 2)),
+    PYROPHORE(new Ambiance(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.HOT), Diet.CARNIVORE, yields(2, 10, 0)),
+    PLANTAGENET(new Ambiance(Atmosphere.HUMID, Gravity.NORMAL, Temperature.HOT), Diet.HERBIVORE, yields(10, 0, 2)),
+    ONDIN(new Ambiance(Atmosphere.HUMID, Gravity.LIGHT, Temperature.COLD), Diet.HERBIVORE, yields(8, 4, 0)),
+    MENHIR(new Ambiance(Atmosphere.STANDARD, Gravity.HEAVY, Temperature.COLD), Diet.LITHOVORE, yields(0, 2, 12)),
+    INVALID(new Ambiance(Atmosphere.INVALID, Gravity.INVALID, Temperature.INVALID), Diet.INVALID, yields(0, 0, 0));
+
+    private final Ambiance suitableAmbiance;
+    private final Diet diet;
+    private final Map<FoodType, Integer> cookingYields;
+
+    Species(Ambiance suitableAmbiance, Diet diet, Map<FoodType, Integer> cookingYields) {
+        this.suitableAmbiance = suitableAmbiance;
+        this.diet = diet;
+        this.cookingYields = cookingYields;
+    }
 
     public static Species fromString(String value) {
         for (Species species : Species.values()) {
@@ -31,14 +42,7 @@ public enum Species {
     }
 
     public Ambiance getSuitableAmbiance() {
-        return switch (this) {
-            case QUIDAM -> new Ambiance(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.TEMPERATE);
-            case PYROPHORE -> new Ambiance(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.HOT);
-            case PLANTAGENET -> new Ambiance(Atmosphere.HUMID, Gravity.NORMAL, Temperature.HOT);
-            case ONDIN -> new Ambiance(Atmosphere.HUMID, Gravity.LIGHT, Temperature.COLD);
-            case MENHIR -> new Ambiance(Atmosphere.STANDARD, Gravity.HEAVY, Temperature.COLD);
-            case INVALID -> new Ambiance(Atmosphere.INVALID, Gravity.INVALID, Temperature.INVALID);
-        };
+        return suitableAmbiance;
     }
 
     public static List<Species> suitedTo(Ambiance ambiance) {
@@ -50,35 +54,22 @@ public enum Species {
     }
 
     public List<FoodType> getSuitableFoodTypes() {
-        return switch (this) {
-            case QUIDAM -> List.of(FoodType.MEAT, FoodType.PLANT);
-            case PYROPHORE -> List.of(FoodType.MEAT);
-            case PLANTAGENET, ONDIN -> List.of(FoodType.PLANT);
-            case MENHIR -> List.of(FoodType.MINERAL);
-            case INVALID -> List.of(FoodType.INVALID);
-        };
+        return diet.getFoodTypes();
     }
 
     public Map<FoodType, Integer> cookingYields() {
-        return switch (this) {
-            case QUIDAM -> quantities(6, 6, 2);
-            case PYROPHORE -> quantities(2, 10, 0);
-            case PLANTAGENET -> quantities(10, 0, 2);
-            case ONDIN -> quantities(8, 4, 0);
-            case MENHIR -> quantities(0, 2, 12);
-            case INVALID -> quantities(0, 0, 0);
-        };
-    }
-
-    private static Map<FoodType, Integer> quantities(int plant, int meat, int mineral) {
-        Map<FoodType, Integer> quantities = new EnumMap<>(FoodType.class);
-        quantities.put(FoodType.PLANT, plant);
-        quantities.put(FoodType.MEAT, meat);
-        quantities.put(FoodType.MINERAL, mineral);
-        return quantities;
+        return cookingYields;
     }
 
     public boolean produces(FoodType foodType) {
-        return cookingYields().get(foodType) > 0;
+        return cookingYields.get(foodType) > 0;
+    }
+
+    private static Map<FoodType, Integer> yields(int plant, int meat, int mineral) {
+        Map<FoodType, Integer> yields = new EnumMap<>(FoodType.class);
+        yields.put(FoodType.PLANT, plant);
+        yields.put(FoodType.MEAT, meat);
+        yields.put(FoodType.MINERAL, mineral);
+        return Collections.unmodifiableMap(yields);
     }
 }
