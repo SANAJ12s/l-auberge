@@ -92,6 +92,11 @@ public class Subscription {
         nextDeliveryNight = null;
     }
 
+    public void deliverTo(Pantry pantry, int night) {
+        pantry.stock(foodType, quantity, night);
+        processDelivery();
+    }
+
     public void processDelivery() {
         nextDeliveryNight += period;
     }

@@ -2,7 +2,7 @@ package ca.ulaval.glo4002.inn.domain.pantry;
 
 public class Shipment {
 
-    private final int quantity;
+    private int quantity;
     private final int stockedAtNight;
     private Integer discardedAtNight;
 
@@ -28,6 +28,15 @@ public class Shipment {
 
     public void discard(int night) {
         this.discardedAtNight = night;
+    }
+
+    public int take(int requestedQuantity) {
+        if (!isInStock()) {
+            return 0;
+        }
+        int takenQuantity = Math.min(quantity, requestedQuantity);
+        quantity -= takenQuantity;
+        return takenQuantity;
     }
 
     public int getQuantity() {

@@ -47,17 +47,20 @@ public class Pantry {
 
     public void stockDeliveries(int night) {
         for (ProcessedOrder order : orders) {
-            if (order.deliveryNight() == night) {
-                foodReserves.get(order.foodType()).stock(order.quantity(), night);
+            if (order.isDueAt(night)) {
+                order.deliverTo(this, night);
             }
         }
         for (Subscription subscription : subscriptions) {
             if (subscription.isDueAt(night)) {
-                foodReserves.get(subscription.getFoodType()).stock(subscription.getQuantity(), night);
-                subscription.processDelivery();
+                subscription.deliverTo(this, night);
             }
         }
-        orders.removeIf(order -> order.deliveryNight() == night);
+        orders.removeIf(order -> order.isDueAt(night));
+    }
+
+    public void stock(FoodType foodType, int quantity, int night) {
+        foodReserves.get(foodType).stock(quantity, night);
     }
 
     public void discardExpired(int night) {
@@ -77,11 +80,9 @@ public class Pantry {
     }
 
     public void cancelSubscription(String subscriptionName) {
-        for (Subscription subscription : subscriptions) {
-            if (subscription.isActive() && subscription.getName().equals(subscriptionName)) {
-                subscription.cancel();
-                return;
-            }
+        Subscription subscription = findActiveSubscription(subscriptionName);
+        if (subscription != null) {
+            subscription.cancel();
         }
     }
 
@@ -103,12 +104,14 @@ public class Pantry {
     }
 
     public boolean hasActiveSubscription(String subscriptionName) {
-        for (Subscription subscription : subscriptions) {
-            if (subscription.isActive() && subscription.getName().equals(subscriptionName)) {
-                return true;
-            }
-        }
-        return false;
+        return findActiveSubscription(subscriptionName) != null;
+    }
+
+    private Subscription findActiveSubscription(String subscriptionName) {
+        return subscriptions.stream()
+                .filter(subscription -> subscription.isActive() && subscription.getName().equals(subscriptionName))
+                .findFirst()
+                .orElse(null);
     }
 
     public int sendFoodToOccupant(FoodType foodType, int quantity) {
