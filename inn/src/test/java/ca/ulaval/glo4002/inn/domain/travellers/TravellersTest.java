@@ -83,10 +83,10 @@ class TravellersTest {
     }
 
     @Test
-    void whenCreateTraveller_thenGetsAddedToMap() {
+    void whenCreateTraveller_thenCanBeFoundByExistenceNumber() {
         travellers.createTraveller(traveller);
 
-        assertEquals(traveller, travellers.get(existenceNumber));
+        assertEquals(traveller, travellers.findTraveller(existenceNumber));
     }
 
     @Test
