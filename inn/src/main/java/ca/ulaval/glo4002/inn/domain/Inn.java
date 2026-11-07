@@ -3,6 +3,7 @@ package ca.ulaval.glo4002.inn.domain;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummarySnapshotter;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Shift;
 import ca.ulaval.glo4002.inn.domain.nightLog.Facts;
@@ -18,7 +19,6 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.staff.Staff;
 import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
-import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
 
 public class Inn {
 

@@ -7,6 +7,7 @@ import java.util.List;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
@@ -19,7 +20,6 @@ import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
-import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
 
 public class SQLiteLastNightSummaryPersistence {
 

@@ -1,7 +1,6 @@
 package ca.ulaval.glo4002.inn.domain.lastNightSummary;
 
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
-import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
 
 public class LastNightSummarySnapshotter {
 
