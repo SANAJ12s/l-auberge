@@ -27,10 +27,10 @@ class ConsulateTest {
     private static final NightLog ANOTHER_LOG_OF_THE_RECEIVED_NIGHT = new NightLog(A_RECEIVED_NIGHT, new Facts());
     private static final NightLog AN_EARLIER_NIGHT_LOG = new NightLog(AN_EARLIER_NIGHT, new Facts());
     private static final NightLog A_LATER_NIGHT_LOG = new NightLog(A_LATER_NIGHT, new Facts());
-    private static final Passage A_HEAVY_HYLEE_PASSAGE = new Passage("T1", HomeDimension.HYLEE, 120, Species.ONDIN);
+    private static final Passage A_HEAVY_HYLEE_PASSAGE = new Passage("T1", HomeDimension.HYLEE, 120, Species.MERFOLK);
     private static final Passage A_MEDIUM_HYLEE_PASSAGE = new Passage("T2", HomeDimension.HYLEE, 90,
             Species.PLANTAGENET);
-    private static final Passage A_LIGHT_HYLEE_PASSAGE = new Passage("T3", HomeDimension.HYLEE, 60, Species.ONDIN);
+    private static final Passage A_LIGHT_HYLEE_PASSAGE = new Passage("T3", HomeDimension.HYLEE, 60, Species.MERFOLK);
     private static final Passage A_FIRST_TESSELLE_PASSAGE = new Passage("M1", HomeDimension.TESSELLE, 500,
             Species.MENHIR);
     private static final Passage A_SECOND_TESSELLE_PASSAGE = new Passage("M2", HomeDimension.TESSELLE, 500,

@@ -35,7 +35,7 @@ public abstract class InnRepositoryTest {
     private static final String A_SUBSCRIPTION_NAME = "Verger";
     private static final int A_PERIOD = 3;
     private static final Species A_SPECIES = Species.QUIDAM;
-    private static final Species ANOTHER_SPECIES = Species.ONDIN;
+    private static final Species ANOTHER_SPECIES = Species.MERFOLK;
     private static final int A_ROOM_NUMBER = 101;
     private static final int ANOTHER_ROOM_NUMBER = 102;
     private static final int A_ROOM_CAPACITY = 2;

@@ -53,7 +53,7 @@ class PassageFileTest {
                 () -> assertEquals(LaneEntryType.PORTAL, createPassageFile(Species.QUIDAM).getLaneEntryType()),
                 () -> assertEquals(LaneEntryType.PORTAL, createPassageFile(Species.PYROPHORE).getLaneEntryType()),
                 () -> assertEquals(LaneEntryType.CURRENT, createPassageFile(Species.PLANTAGENET).getLaneEntryType()),
-                () -> assertEquals(LaneEntryType.CURRENT, createPassageFile(Species.ONDIN).getLaneEntryType()),
+                () -> assertEquals(LaneEntryType.CURRENT, createPassageFile(Species.MERFOLK).getLaneEntryType()),
                 () -> assertEquals(LaneEntryType.CONVOY, createPassageFile(Species.MENHIR).getLaneEntryType()));
     }
 

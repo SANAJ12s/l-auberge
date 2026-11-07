@@ -18,7 +18,7 @@ public enum Species {
     QUIDAM(new Ambiance(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.TEMPERATE), Diet.OMNIVORE, yields(6, 6, 2)),
     PYROPHORE(new Ambiance(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.HOT), Diet.CARNIVORE, yields(2, 10, 0)),
     PLANTAGENET(new Ambiance(Atmosphere.HUMID, Gravity.NORMAL, Temperature.HOT), Diet.HERBIVORE, yields(10, 0, 2)),
-    ONDIN(new Ambiance(Atmosphere.HUMID, Gravity.LIGHT, Temperature.COLD), Diet.HERBIVORE, yields(8, 4, 0)),
+    MERFOLK(new Ambiance(Atmosphere.HUMID, Gravity.LIGHT, Temperature.COLD), Diet.HERBIVORE, yields(8, 4, 0)),
     MENHIR(new Ambiance(Atmosphere.STANDARD, Gravity.HEAVY, Temperature.COLD), Diet.LITHOVORE, yields(0, 2, 12)),
     INVALID(new Ambiance(Atmosphere.INVALID, Gravity.INVALID, Temperature.INVALID), Diet.INVALID, yields(0, 0, 0));
 

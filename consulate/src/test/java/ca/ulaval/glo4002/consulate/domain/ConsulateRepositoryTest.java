@@ -63,7 +63,7 @@ public abstract class ConsulateRepositoryTest {
                 new ArrivalFact(ANOTHER_TRAVELLER, A_DIMENSION, A_MASS_KG, Species.MENHIR))));
         consulate.executeHearing();
         consulate.addNightLog(new NightLog(A_LATER_NIGHT, factsOf(
-                new ArrivalFact(A_LATE_TRAVELLER, A_DIMENSION, A_MASS_KG, Species.ONDIN),
+                new ArrivalFact(A_LATE_TRAVELLER, A_DIMENSION, A_MASS_KG, Species.MERFOLK),
                 new DepartureFact(ANOTHER_TRAVELLER))));
         consulate.submitRules(A_DIMENSION, lanesWith(ANOTHER_ENTRY_QUOTA, ANOTHER_CROSSING_FEE));
         return consulate;

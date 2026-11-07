@@ -7,7 +7,7 @@ public enum Species {
     QUIDAM(LaneEntryType.PORTAL),
     PYROPHORE(LaneEntryType.PORTAL),
     PLANTAGENET(LaneEntryType.CURRENT),
-    ONDIN(LaneEntryType.CURRENT),
+    MERFOLK(LaneEntryType.CURRENT),
     MENHIR(LaneEntryType.CONVOY),
     INVALID(LaneEntryType.INVALID);
 

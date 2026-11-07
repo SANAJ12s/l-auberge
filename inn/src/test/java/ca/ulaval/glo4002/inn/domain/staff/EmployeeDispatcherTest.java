@@ -148,7 +148,7 @@ class EmployeeDispatcherTest {
     @Test
     void givenACoveredReserve_whenEstablishShift_thenExtraCookRests() {
         hire(Species.PLANTAGENET);
-        hire(Species.ONDIN);
+        hire(Species.MERFOLK);
         givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
 
         Shift shift = establishShift(StaffingPolicy.KITCHEN_FIRST);

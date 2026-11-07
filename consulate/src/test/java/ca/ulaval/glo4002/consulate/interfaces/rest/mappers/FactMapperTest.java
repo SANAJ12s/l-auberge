@@ -20,14 +20,14 @@ class FactMapperTest {
     @Test
     void givenTravellerAdmission_whenToDomain_thenMapsTravellerInformation() {
         FactItemRequest request = new FactItemRequest(
-                "TRAVELLER_ADMITTED", AN_EXISTENCE_NUMBER, "SALARIA", A_MASS_KG, "ONDIN");
+                "TRAVELLER_ADMITTED", AN_EXISTENCE_NUMBER, "SALARIA", A_MASS_KG, "MERFOLK");
 
         ArrivalFact arrivalFact = (ArrivalFact) factMapper.toDomain(request);
 
         assertAll(
                 () -> assertEquals(AN_EXISTENCE_NUMBER, arrivalFact.getExistenceNumber()),
                 () -> assertEquals(HomeDimension.SALARIA, arrivalFact.getHomeDimension()),
-                () -> assertEquals(Species.ONDIN, arrivalFact.getSpecies()),
+                () -> assertEquals(Species.MERFOLK, arrivalFact.getSpecies()),
                 () -> assertEquals(A_MASS_KG, arrivalFact.getMassKg()));
     }
 }
