@@ -148,7 +148,7 @@ public class SQLiteLastNightSummaryPersistence {
         summary.servings().forEach(this::saveServing);
         summary.departures().forEach(this::saveDeparture);
         saveHouseKeepers(shift.houseKeeping());
-        saveReserves(shift.reserves());
+        saveReserves(summary.reserves());
         shift.resting().forEach(staffName -> database.update(INSERT_RESTING_EMPLOYEE_SQL, staffName));
         shift.exhausted().forEach(staffName -> database.update(INSERT_EXHAUSTED_EMPLOYEE_SQL, staffName));
     }
@@ -175,10 +175,10 @@ public class SQLiteLastNightSummaryPersistence {
                 SQLiteDatabase.nullableEnum(resultSet, "staffing_policy", StaffingPolicy.class),
                 SQLiteDatabase.nullableEnum(resultSet, "freshness_policy", FreshnessPolicy.class),
                 database.query(SELECT_HOUSEKEEPERS_SQL, this::readHouseKeeper),
-                database.query(SELECT_RESERVES_SQL, this::readReserve),
                 database.query(SELECT_RESTING_EMPLOYEES_SQL, this::readStaffName),
                 database.query(SELECT_EXHAUSTED_EMPLOYEES_SQL, this::readStaffName));
-        return new LastNightSummary(resultSet.getInt("night"), servings, departures, shift);
+        return new LastNightSummary(resultSet.getInt("night"), servings, departures, shift,
+                database.query(SELECT_RESERVES_SQL, this::readReserve));
     }
 
     private Serving readServing(ResultSet resultSet) throws SQLException {

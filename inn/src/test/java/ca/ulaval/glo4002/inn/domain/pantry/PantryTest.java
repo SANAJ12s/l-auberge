@@ -371,33 +371,28 @@ public class PantryTest {
     }
 
     @Test
-    void givenServingAdded_whenTakingServingSnapshot_thenSnapshotContainsServing() {
+    void givenServingAdded_whenGetServings_thenServingsContainIt() {
         pantry.addServings(A_SERVING);
-        Servings snapshot = new Servings();
 
-        pantry.addServingSnapshot(snapshot);
+        Servings servings = pantry.getServings();
 
-        assertTrue(snapshot.contains(A_SERVING));
+        assertTrue(servings.contains(A_SERVING));
     }
 
     @Test
-    void givenServingAdded_whenClearingServings_thenSnapshotIsEmpty() {
+    void givenServingAdded_whenClearingServings_thenServingsAreEmpty() {
         pantry.addServings(A_SERVING);
+
         pantry.clearServings();
-        Servings snapshot = new Servings();
 
-        pantry.addServingSnapshot(snapshot);
-
-        assertTrue(snapshot.isEmpty());
+        assertTrue(pantry.getServings().isEmpty());
     }
 
     @Test
-    void givenNoServing_whenTakingServingSnapshot_thenSnapshotIsEmpty() {
-        Servings snapshot = new Servings();
+    void givenNoServing_whenGetServings_thenServingsAreEmpty() {
+        Servings servings = pantry.getServings();
 
-        pantry.addServingSnapshot(snapshot);
-
-        assertTrue(snapshot.isEmpty());
+        assertTrue(servings.isEmpty());
     }
 
     private void givenReserve(FoodReserve reserve, int stockedQuantity, int expiringQuantity) {

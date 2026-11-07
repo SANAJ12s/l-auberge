@@ -10,7 +10,6 @@ public record Shift(
         StaffingPolicy staffingPolicy,
         FreshnessPolicy freshnessPolicy,
         List<HouseKeeper> houseKeeping,
-        List<ReserveSummary> reserves,
         List<String> resting,
         List<String> exhausted) {
 }

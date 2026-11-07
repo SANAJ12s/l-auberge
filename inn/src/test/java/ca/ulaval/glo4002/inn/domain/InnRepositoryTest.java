@@ -50,7 +50,7 @@ public abstract class InnRepositoryTest {
     private static final String A_HOUSEKEEPER_NAME = "Ortie";
     private static final String ANOTHER_EMPLOYEE_NAME = "Bran";
     private static final Set<String> NIGHT_WORKING_STATE = Set.of(
-            "lastNightLog", "shift", "departures", "lastNightSummarySnapshotter", "pantry.servings");
+            "lastNightLog", "staff.currentShift", "travellers.departures", "pantry.servings");
     private static final String JAVA_PACKAGE_PREFIX = "java.";
 
     private InnRepository repository;

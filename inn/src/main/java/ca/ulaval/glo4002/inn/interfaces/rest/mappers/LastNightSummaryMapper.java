@@ -1,5 +1,7 @@
 package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 
+import java.util.List;
+
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
@@ -20,7 +22,7 @@ public class LastNightSummaryMapper {
                 nightSummary.night(),
                 nightSummary.servings().stream().map(this::toServingResponse).toList(),
                 nightSummary.departures().stream().map(this::toDepartureResponse).toList(),
-                toShiftResponse(nightSummary.shift()));
+                toShiftResponse(nightSummary.shift(), nightSummary.reserves()));
     }
 
     private ServingResponse toServingResponse(Serving serving) {
@@ -35,12 +37,12 @@ public class LastNightSummaryMapper {
         return new DepartureResponse(departure.existenceNumber().value(), departure.cause().name());
     }
 
-    private ShiftResponse toShiftResponse(Shift shift) {
+    private ShiftResponse toShiftResponse(Shift shift, List<ReserveSummary> reserves) {
         return new ShiftResponse(
                 nameOrNull(shift.staffingPolicy()),
                 nameOrNull(shift.freshnessPolicy()),
                 shift.houseKeeping().stream().map(this::toHousekeepingResponse).toList(),
-                shift.reserves().stream().map(this::toReserveResponse).toList(),
+                reserves.stream().map(this::toReserveResponse).toList(),
                 shift.resting(),
                 shift.exhausted());
     }

@@ -43,10 +43,9 @@ class LastNightSummaryMapperTest {
     private static final ReserveSummary A_RESERVE = new ReserveSummary(A_FOOD_TYPE, A_DEMAND, List.of(A_COOK),
             A_CAPACITY, A_FRESHNESS_KEEPER, A_STOCK_AT_SERVICE_TIME);
     private static final Shift A_SHIFT = new Shift(A_STAFFING_POLICY, A_FRESHNESS_POLICY,
-            List.of(A_HOUSEKEEPING_ENTRY), List.of(A_RESERVE), List.of(A_RESTING_EMPLOYEE),
-            List.of(AN_EXHAUSTED_EMPLOYEE));
+            List.of(A_HOUSEKEEPING_ENTRY), List.of(A_RESTING_EMPLOYEE), List.of(AN_EXHAUSTED_EMPLOYEE));
     private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, new Servings(),
-            new Departures(), A_SHIFT);
+            new Departures(), A_SHIFT, List.of(A_RESERVE));
 
     private final LastNightSummaryMapper mapper = new LastNightSummaryMapper();
 

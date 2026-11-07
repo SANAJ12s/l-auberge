@@ -20,6 +20,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 public class Travellers {
 
     private final Map<ExistenceNumber, Traveller> travellers = new HashMap<>();
+    private Departures departures = new Departures();
 
     public Travellers() {
     }
@@ -61,8 +62,13 @@ public class Travellers {
         return List.copyOf(travellers.values());
     }
 
-    public void checkinWaitingTravellers(int night, Rooms rooms, Departures departures, FactLog factLog) {
-        departures.clear();
+    public Departures getDepartures() {
+        Departures snapshot = new Departures();
+        snapshot.addAll(departures);
+        return snapshot;
+    }
+
+    public void checkinWaitingTravellers(int night, Rooms rooms, FactLog factLog) {
         for (Traveller traveller : travellers.values()) {
             traveller.resetDeparture();
             Stay stay = traveller.findStayStartingAt(night);
@@ -75,7 +81,8 @@ public class Travellers {
         }
     }
 
-    public void checkoutOccupants(int night, Rooms rooms, Departures departures, FactLog factLog) {
+    public void checkoutOccupants(int night, Rooms rooms, FactLog factLog) {
+        departures = new Departures();
         disgustOccupantsOfDirtyRooms(rooms, night);
         for (Traveller traveller : travellers.values()) {
             Stay stay = traveller.findStayEndingAt(night);

@@ -7,7 +7,6 @@ import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.InnRepository;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummarySnapshotter;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.dormitory.SQLiteDormitoryPersistence;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.frontDesk.SQLiteFrontDeskPersistence;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.lastNightSummary.SQLiteLastNightSummaryPersistence;
@@ -72,7 +71,7 @@ public class SQLiteInnRepository implements InnRepository {
         }
         return new Inn(currentNights.getFirst(), pantryPersistence.load(), dormitoryPersistence.load(),
                 travellersPersistence.load(), staffPersistence.load(), frontDeskPersistence.load(),
-                lastNightSummaryPersistence.load(), new LastNightSummarySnapshotter());
+                lastNightSummaryPersistence.load());
     }
 
     private Integer readCurrentNight(ResultSet resultSet) throws SQLException {

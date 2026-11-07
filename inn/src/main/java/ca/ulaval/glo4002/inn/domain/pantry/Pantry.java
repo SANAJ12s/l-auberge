@@ -126,10 +126,10 @@ public class Pantry {
         servings.clear();
     }
 
-    public void addServingSnapshot(Servings servingsSnapshot) {
-        if (servings != null) {
-            servingsSnapshot.addAll(servings);
-        }
+    public Servings getServings() {
+        Servings snapshot = new Servings();
+        snapshot.addAll(servings);
+        return snapshot;
     }
 
     public boolean halfOrMoreExpires(int night) {
