@@ -19,7 +19,7 @@ public class Traveller {
     private Species species;
     private int travellerMassKg;
     private HomeDimension homeDimension;
-    private Stays stays;
+    private StayHistory stayHistory;
     private Departure departure;
 
     public Traveller(
@@ -33,7 +33,7 @@ public class Traveller {
         this.species = species;
         this.travellerMassKg = travellerMassKg;
         this.homeDimension = homeDimension;
-        this.stays = new Stays();
+        this.stayHistory = new StayHistory();
         this.departure = new Departure(existenceNumber, Cause.STAY_COMPLETED);
     }
 
@@ -43,19 +43,19 @@ public class Traveller {
             Species species,
             int travellerMassKg,
             HomeDimension homeDimension,
-            Stays stays,
+            StayHistory stayHistory,
             Departure departure) {
         this.existenceNumber = existenceNumber;
         this.travellerName = travellerName;
         this.species = species;
         this.travellerMassKg = travellerMassKg;
         this.homeDimension = homeDimension;
-        this.stays = stays;
+        this.stayHistory = stayHistory;
         this.departure = departure;
     }
 
     public void addStay(Stay stay) {
-        stays.addStay(stay);
+        stayHistory.addStay(stay);
     }
 
     public ExistenceNumber getExistenceNumber() {
@@ -78,16 +78,16 @@ public class Traveller {
         return homeDimension;
     }
 
-    public Stays getStays() {
-        return stays;
+    public StayHistory getStayHistory() {
+        return stayHistory;
     }
 
     public boolean hasAlreadyBookedAStay() {
-        return stays.hasActiveOrBooked();
+        return stayHistory.hasActiveOrBooked();
     }
 
     public boolean occupiesARoom() {
-        return stays.hasActive();
+        return stayHistory.hasActive();
     }
 
     public RoomPackage getCurrentRoomPackage() {
@@ -109,19 +109,19 @@ public class Traveller {
     }
 
     private Optional<Stay> findCurrentStay() {
-        return stays.findCurrent();
+        return stayHistory.findCurrent();
     }
 
     public Stay findStayStartingAt(int night) {
-        return stays.findStartingAt(night);
+        return stayHistory.findStartingAt(night);
     }
 
     public Stay findStayEndingAt(int night) {
-        return stays.findEndingAt(night);
+        return stayHistory.findEndingAt(night);
     }
 
     public Stay findStaySpentAt(int night) {
-        return stays.findSpentAt(night);
+        return stayHistory.findSpentAt(night);
     }
 
     public List<FoodType> findSuitableFoodTypes() {

@@ -9,7 +9,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.RefusalReason;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.Stays;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.StayHistory;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
 
 public class SQLiteStaysPersistence {
@@ -35,18 +35,18 @@ public class SQLiteStaysPersistence {
         this.database = database;
     }
 
-    public Stays load(String existenceNumber) {
-        Stays stays = new Stays();
-        database.query(SELECT_STAYS_SQL, this::readStay, existenceNumber).forEach(stays::addStay);
-        return stays;
+    public StayHistory load(String existenceNumber) {
+        StayHistory stayHistory = new StayHistory();
+        database.query(SELECT_STAYS_SQL, this::readStay, existenceNumber).forEach(stayHistory::addStay);
+        return stayHistory;
     }
 
     public void deleteAll() {
         database.update(DELETE_STAYS_SQL);
     }
 
-    public void save(String existenceNumber, Stays stays) {
-        for (Stay stay : stays.getAll()) {
+    public void save(String existenceNumber, StayHistory stayHistory) {
+        for (Stay stay : stayHistory.getAll()) {
             database.update(INSERT_STAY_SQL, existenceNumber, stay.getStatus(), stay.getReservedAtNight(),
                     stay.getRoomPackage(), stay.getStayDuration(), roomNumberOf(stay), stay.getFirstNight(),
                     stay.getLastNight(), stay.getRefusalReason(), stay.getTotalBilledAmount().getAmount(),

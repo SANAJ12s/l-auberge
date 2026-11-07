@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class Stays {
+public class StayHistory {
 
     private final List<Stay> stays = new ArrayList<>();
 

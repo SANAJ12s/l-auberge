@@ -57,7 +57,7 @@ public class SQLiteTravellersPersistence {
         String existenceNumber = traveller.getExistenceNumber().value();
         database.update(INSERT_TRAVELLER_SQL, existenceNumber, traveller.getTravellerName(), traveller.getSpecies(),
                 traveller.getTravellerMassKg(), traveller.getHomeDimension(), departureCauseOf(traveller));
-        staysPersistence.save(existenceNumber, traveller.getStays());
+        staysPersistence.save(existenceNumber, traveller.getStayHistory());
     }
 
     private Cause departureCauseOf(Traveller traveller) {

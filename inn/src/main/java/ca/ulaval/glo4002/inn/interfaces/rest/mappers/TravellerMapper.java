@@ -23,7 +23,7 @@ public class TravellerMapper {
                 traveller.getSpecies().toString(),
                 traveller.getTravellerMassKg(),
                 traveller.getHomeDimension().toString(),
-                traveller.getStays()
+                traveller.getStayHistory()
                         .getAll()
                         .stream()
                         .map(stayMapper::toResponse)

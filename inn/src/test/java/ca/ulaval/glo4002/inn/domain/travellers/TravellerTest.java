@@ -56,7 +56,7 @@ class TravellerTest {
     void whenAddStay_thenStayIsKept() {
         traveller.addStay(stay);
 
-        assertEquals(List.of(stay), traveller.getStays().getAll());
+        assertEquals(List.of(stay), traveller.getStayHistory().getAll());
     }
 
     @Test

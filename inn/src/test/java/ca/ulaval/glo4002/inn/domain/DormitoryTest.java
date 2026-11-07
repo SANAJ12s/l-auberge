@@ -176,7 +176,8 @@ class DormitoryTest {
 
         dormitory.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
-        assertEquals(RefusalReason.ALREADY_STAYING, traveller.getStays().getAll().getLast().getRefusalReason());
+        assertEquals(RefusalReason.ALREADY_STAYING,
+                traveller.getStayHistory().getAll().getLast().getRefusalReason());
     }
 
     @Test
@@ -190,6 +191,6 @@ class DormitoryTest {
     }
 
     private Stay theStay() {
-        return traveller.getStays().getAll().getFirst();
+        return traveller.getStayHistory().getAll().getFirst();
     }
 }
