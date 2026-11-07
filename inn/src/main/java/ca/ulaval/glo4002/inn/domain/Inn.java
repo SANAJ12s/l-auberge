@@ -6,7 +6,7 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummarySnapshotter;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Shift;
-import ca.ulaval.glo4002.inn.domain.nightLog.Facts;
+import ca.ulaval.glo4002.inn.domain.nightLog.FactLog;
 import ca.ulaval.glo4002.inn.domain.nightLog.NightLog;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
@@ -76,15 +76,15 @@ public class Inn {
     }
 
     private LastNightSummary processConsequences(StaffingPolicy policy) {
-        Facts facts = new Facts();
-        travellers.checkinWaitingTravellers(currentNight, dormitory.getRooms(), departures, facts);
+        FactLog factLog = new FactLog();
+        travellers.checkinWaitingTravellers(currentNight, dormitory.getRooms(), departures, factLog);
         Shift shift = staff.establishShift(policy, dormitory.getRooms(), pantry, travellers, currentNight);
         pantry.stockDeliveries(currentNight);
         pantry.discardExpired(currentNight);
         travellers.serveOccupants(pantry, currentNight);
-        travellers.checkoutOccupants(currentNight, dormitory.getRooms(), departures, facts);
+        travellers.checkoutOccupants(currentNight, dormitory.getRooms(), departures, factLog);
         travellers.billOccupants(currentNight);
-        lastNightLog = new NightLog(currentNight, facts);
+        lastNightLog = new NightLog(currentNight, factLog);
         return lastNightSummarySnapshotter.snapshotLastNightSummary(currentNight, pantry, departures, shift);
     }
 

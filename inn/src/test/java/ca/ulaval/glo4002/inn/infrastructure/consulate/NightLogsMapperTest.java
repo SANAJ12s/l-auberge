@@ -10,7 +10,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.nightLog.ArrivalFact;
 import ca.ulaval.glo4002.inn.domain.nightLog.DepartureFact;
-import ca.ulaval.glo4002.inn.domain.nightLog.Facts;
+import ca.ulaval.glo4002.inn.domain.nightLog.FactLog;
 import ca.ulaval.glo4002.inn.domain.nightLog.NightLog;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
@@ -45,20 +45,20 @@ class NightLogsMapperTest {
 
     @Test
     void whenToRequest_thenRequestIsForTheLogNight() {
-        NightLogsRequest request = nightLogsMapper.toRequest(new NightLog(A_NIGHT, new Facts()));
+        NightLogsRequest request = nightLogsMapper.toRequest(new NightLog(A_NIGHT, new FactLog()));
 
         assertEquals(A_NIGHT, request.night());
     }
 
     @Test
     void givenSeveralFacts_whenToRequest_thenFactRequestsKeepTheirOrder() {
-        Facts facts = new Facts();
-        facts.addFact(AN_ARRIVAL_FACT);
-        facts.addFact(A_DEPARTURE_FACT);
+        FactLog factLog = new FactLog();
+        factLog.addFact(AN_ARRIVAL_FACT);
+        factLog.addFact(A_DEPARTURE_FACT);
         when(factMapper.toRequest(AN_ARRIVAL_FACT)).thenReturn(AN_ARRIVAL_REQUEST);
         when(factMapper.toRequest(A_DEPARTURE_FACT)).thenReturn(A_DEPARTURE_REQUEST);
 
-        NightLogsRequest request = nightLogsMapper.toRequest(new NightLog(A_NIGHT, facts));
+        NightLogsRequest request = nightLogsMapper.toRequest(new NightLog(A_NIGHT, factLog));
 
         assertEquals(List.of(AN_ARRIVAL_REQUEST, A_DEPARTURE_REQUEST), request.facts());
     }

@@ -3,7 +3,7 @@ package ca.ulaval.glo4002.inn.domain.nightLog;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Facts {
+public class FactLog {
 
     private final List<Fact> facts = new ArrayList<>();
 

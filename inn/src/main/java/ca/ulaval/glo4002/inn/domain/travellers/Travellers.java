@@ -8,7 +8,7 @@ import java.util.Map;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
 import ca.ulaval.glo4002.inn.domain.nightLog.ArrivalFact;
 import ca.ulaval.glo4002.inn.domain.nightLog.DepartureFact;
-import ca.ulaval.glo4002.inn.domain.nightLog.Facts;
+import ca.ulaval.glo4002.inn.domain.nightLog.FactLog;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
@@ -61,7 +61,7 @@ public class Travellers {
         return List.copyOf(travellers.values());
     }
 
-    public void checkinWaitingTravellers(int night, Rooms rooms, Departures departures, Facts facts) {
+    public void checkinWaitingTravellers(int night, Rooms rooms, Departures departures, FactLog factLog) {
         departures.clear();
         for (Traveller traveller : travellers.values()) {
             traveller.resetDeparture();
@@ -69,13 +69,13 @@ public class Travellers {
             if (stay != null) {
                 stay.setStatus(Status.ACTIVE);
                 rooms.checkIn(stay.getRoomNumber(), traveller.getExistenceNumber());
-                facts.addFact(new ArrivalFact(traveller.getExistenceNumber(), traveller.getHomeDimension(),
+                factLog.addFact(new ArrivalFact(traveller.getExistenceNumber(), traveller.getHomeDimension(),
                         traveller.getTravellerMassKg(), traveller.getSpecies()));
             }
         }
     }
 
-    public void checkoutOccupants(int night, Rooms rooms, Departures departures, Facts facts) {
+    public void checkoutOccupants(int night, Rooms rooms, Departures departures, FactLog factLog) {
         disgustOccupantsOfDirtyRooms(rooms, night);
         for (Traveller traveller : travellers.values()) {
             Stay stay = traveller.findStayEndingAt(night);
@@ -83,7 +83,7 @@ public class Travellers {
                 departures.addDeparture(traveller.getDeparture());
                 stay.setStatus(Status.ENDED);
                 rooms.releasePlace(stay.getRoomNumber(), traveller.getExistenceNumber());
-                facts.addFact(new DepartureFact(traveller.getExistenceNumber()));
+                factLog.addFact(new DepartureFact(traveller.getExistenceNumber()));
             }
         }
     }
