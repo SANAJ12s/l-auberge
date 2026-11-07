@@ -20,7 +20,6 @@ import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
-import ca.ulaval.glo4002.inn.domain.staff.EmployeeDispatcher;
 import ca.ulaval.glo4002.inn.domain.staff.Staff;
 import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
@@ -95,14 +94,12 @@ class InnTest {
     private Traveller knownTraveller;
     @Mock
     private Staff staff;
-    @Mock
-    private EmployeeDispatcher employeeDispatcher;
     @Captor
     private ArgumentCaptor<Subscription> subscriptionCaptor;
 
     @BeforeEach
     void setUp() {
-        inn = new Inn(A_NIGHT, pantry, dormitory, travellers, snapshotter, staff, employeeDispatcher);
+        inn = new Inn(A_NIGHT, pantry, dormitory, travellers, snapshotter, staff);
     }
 
     @Test
@@ -114,8 +111,7 @@ class InnTest {
 
     @Test
     void whenExecuteNight_thenNightNumberIncrements() {
-        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, dormitory, travellers, snapshotter, staff,
-                employeeDispatcher);
+        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, dormitory, travellers, snapshotter, staff);
 
         int night1 = innFirstNight.executeNight(A_STAFFING_POLICY);
         int night2 = innFirstNight.executeNight(A_STAFFING_POLICY);
@@ -180,11 +176,10 @@ class InnTest {
 
         inn.executeNight(A_STAFFING_POLICY);
 
-        InOrder inOrder = inOrder(travellers, employeeDispatcher, pantry);
+        InOrder inOrder = inOrder(travellers, staff, pantry);
         inOrder.verify(travellers)
                 .checkinWaitingTravellers(eq(THE_NEXT_NIGHT), eq(rooms), any(Departures.class), any(Facts.class));
-        inOrder.verify(employeeDispatcher)
-                .establishShift(A_STAFFING_POLICY, staff, rooms, pantry, travellers, THE_NEXT_NIGHT);
+        inOrder.verify(staff).establishShift(A_STAFFING_POLICY, rooms, pantry, travellers, THE_NEXT_NIGHT);
         inOrder.verify(pantry).stockDeliveries(THE_NEXT_NIGHT);
         inOrder.verify(pantry).discardExpired(THE_NEXT_NIGHT);
         inOrder.verify(travellers).serveOccupants(pantry, THE_NEXT_NIGHT);
@@ -213,7 +208,7 @@ class InnTest {
 
     @Test
     void whenExecuteNight_thenSnapshotReceivesTheEstablishedShift() {
-        when(employeeDispatcher.establishShift(any(), any(), any(), any(), any(), anyInt())).thenReturn(A_SHIFT);
+        when(staff.establishShift(any(), any(), any(), any(), anyInt())).thenReturn(A_SHIFT);
 
         inn.executeNight(A_STAFFING_POLICY);
 
@@ -269,22 +264,6 @@ class InnTest {
         List<Subscription> subscriptions = inn.getSubscriptions();
 
         assertEquals(A_SUBSCRIPTION_LIST, subscriptions);
-    }
-
-    @Test
-    void whenSnapshotLastNightSummary_thenDeligateToLastNightSummarySnapshoter() {
-        inn.snapshotLastNightSummary();
-
-        verify(snapshotter).snapshotLastNightSummary(eq(A_NIGHT), any(Shift.class));
-    }
-
-    @Test
-    void whenSnapshotLastNightSummary_thenReturnNightSummarySnapshot() {
-        when(snapshotter.snapshotLastNightSummary(eq(A_NIGHT), any(Shift.class))).thenReturn(A_SUMMARY);
-
-        LastNightSummary summary = inn.snapshotLastNightSummary();
-
-        assertEquals(A_SUMMARY, summary);
     }
 
     @Test

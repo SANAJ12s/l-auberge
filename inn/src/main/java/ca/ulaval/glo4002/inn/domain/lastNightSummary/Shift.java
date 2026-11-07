@@ -13,8 +13,4 @@ public record Shift(
         List<ReserveSummary> reserves,
         List<String> resting,
         List<String> exhausted) {
-
-    public static Shift empty() {
-        return new Shift(null, null, List.of(), List.of(), List.of(), List.of());
-    }
 }
