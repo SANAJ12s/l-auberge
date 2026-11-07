@@ -13,7 +13,6 @@ import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundException;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 
@@ -73,7 +72,7 @@ public class Travellers {
             traveller.resetDeparture();
             Stay stay = traveller.findStayStartingAt(night);
             if (stay != null) {
-                stay.setStatus(Status.ACTIVE);
+                stay.activate();
                 rooms.checkIn(stay.getRoomNumber(), traveller.getExistenceNumber());
                 factLog.addFact(new ArrivalFact(traveller.getExistenceNumber(), traveller.getHomeDimension(),
                         traveller.getTravellerMassKg(), traveller.getSpecies()));
@@ -88,7 +87,7 @@ public class Travellers {
             Stay stay = traveller.findStayEndingAt(night);
             if (stay != null) {
                 departures.addDeparture(traveller.getDeparture());
-                stay.setStatus(Status.ENDED);
+                stay.end();
                 rooms.releasePlace(stay.getRoomNumber(), traveller.getExistenceNumber());
                 factLog.addFact(new DepartureFact(traveller.getExistenceNumber()));
             }
