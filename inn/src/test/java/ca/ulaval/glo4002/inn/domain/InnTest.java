@@ -74,7 +74,7 @@ class InnTest {
     private static final int A_STOCK_AT_SERVICE_TIME = 40;
     private static final List<ReserveSummary> SOME_RESERVES = List.of(new ReserveSummary(A_FOOD_TYPE, A_DEMAND,
             List.of(A_COOK), A_COOKING_CAPACITY, NO_FRESHNESS_KEEPER, A_STOCK_AT_SERVICE_TIME));
-    private static final Servings THE_PANTRY_SERVINGS = new Servings();
+    private static final Servings THE_TRAVELLERS_SERVINGS = new Servings();
 
     private Inn inn;
 
@@ -226,13 +226,13 @@ class InnTest {
     }
 
     @Test
-    void whenExecuteNight_thenLastNightSummaryHoldsThePantryServings() {
+    void whenExecuteNight_thenLastNightSummaryHoldsTheTravellersServings() {
         givenAnEstablishedShift();
-        when(pantry.getServings()).thenReturn(THE_PANTRY_SERVINGS);
+        when(travellers.getServings()).thenReturn(THE_TRAVELLERS_SERVINGS);
 
         inn.executeNight(A_STAFFING_POLICY);
 
-        assertSame(THE_PANTRY_SERVINGS, inn.getLastNightSummary().servings());
+        assertSame(THE_TRAVELLERS_SERVINGS, inn.getLastNightSummary().servings());
     }
 
     @Test

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
 import ca.ulaval.glo4002.inn.domain.nightLog.ArrivalFact;
 import ca.ulaval.glo4002.inn.domain.nightLog.DepartureFact;
 import ca.ulaval.glo4002.inn.domain.nightLog.FactLog;
@@ -20,6 +21,7 @@ public class Travellers {
 
     private final Map<ExistenceNumber, Traveller> travellers = new HashMap<>();
     private Departures departures = new Departures();
+    private Servings servings = new Servings();
 
     public Travellers() {
     }
@@ -67,6 +69,12 @@ public class Travellers {
         return snapshot;
     }
 
+    public Servings getServings() {
+        Servings snapshot = new Servings();
+        snapshot.addAll(servings);
+        return snapshot;
+    }
+
     public void checkinWaitingTravellers(int night, Rooms rooms, FactLog factLog) {
         for (Traveller traveller : travellers.values()) {
             traveller.resetDeparture();
@@ -105,10 +113,10 @@ public class Travellers {
 
     public void serveOccupants(Pantry pantry, int night) {
         List<Traveller> orderedTravellers = presentOrderByRoomPackage();
-        pantry.clearServings();
+        servings = new Servings();
         pantry.recordStockAtServiceTime();
         for (Traveller traveller : orderedTravellers) {
-            traveller.serveTraveller(pantry, night);
+            traveller.serveTraveller(pantry, night, servings);
         }
     }
 

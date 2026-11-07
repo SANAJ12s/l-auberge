@@ -6,6 +6,7 @@ import java.util.Optional;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
@@ -132,26 +133,25 @@ public class Traveller {
         return (int) Math.ceil(Math.ceil((double) travellerMassKg / 40) / numberOfFoodTypes);
     }
 
-    public void serveTraveller(Pantry pantry, int night) {
+    public void serveTraveller(Pantry pantry, int night, Servings servings) {
         if (!occupiesARoom()) {
             return;
         }
 
-        boolean mealSatisfied = takeMealFrom(pantry);
+        boolean mealSatisfied = takeMealFrom(pantry, servings);
         findStaySpentAt(night).recordMeal(mealSatisfied);
         if (!mealSatisfied) {
             finishStayEarly(night);
         }
     }
 
-    private boolean takeMealFrom(Pantry pantry) {
+    private boolean takeMealFrom(Pantry pantry, Servings servings) {
         List<FoodType> suitableFoodTypes = findSuitableFoodTypes();
         int quantity = calculerPortion(suitableFoodTypes.size());
         boolean mealSatisfied = true;
         for (FoodType foodType : suitableFoodTypes) {
             int receivedQuantity = pantry.sendFoodToOccupant(foodType, quantity);
-            Serving serving = new Serving(existenceNumber, foodType, quantity, receivedQuantity);
-            pantry.addServings(serving);
+            servings.add(new Serving(existenceNumber, foodType, quantity, receivedQuantity));
             if (quantity > receivedQuantity) {
                 mealSatisfied = false;
             }

@@ -9,6 +9,8 @@ import org.junit.jupiter.api.function.Executable;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
 import ca.ulaval.glo4002.inn.domain.nightLog.ArrivalFact;
 import ca.ulaval.glo4002.inn.domain.nightLog.Fact;
 import ca.ulaval.glo4002.inn.domain.nightLog.FactLog;
@@ -56,6 +58,7 @@ class TravellersTest {
     private static final int NO_DEMAND = 0;
     private static final List<FoodType> SUITABLE_FOOD_TYPES = List.of(FoodType.MEAT, FoodType.PLANT);
     private static final int A_SHARE = 2;
+    private static final Serving A_SERVING = new Serving(AN_EXISTENCE_NUMBER, FoodType.MEAT, A_SHARE, A_SHARE);
 
     @Mock
     Traveller traveller;
@@ -284,12 +287,22 @@ class TravellersTest {
     }
 
     @Test
-    void whenServeOccupants_thenPreviousServingsAreCleared() {
-        travellers.createTraveller(traveller);
+    void givenAServedTraveller_whenGetServings_thenHoldsHisServing() {
+        givenAServedTraveller();
 
         travellers.serveOccupants(pantry, A_NIGHT);
 
-        verify(pantry).clearServings();
+        assertEquals(List.of(A_SERVING), travellers.getServings());
+    }
+
+    @Test
+    void whenServeOccupants_thenPreviousServingsAreCleared() {
+        givenAServedTraveller();
+
+        travellers.serveOccupants(pantry, A_NIGHT);
+        travellers.serveOccupants(pantry, A_NIGHT);
+
+        assertEquals(List.of(A_SERVING), travellers.getServings());
     }
 
     @Test
@@ -299,7 +312,7 @@ class TravellersTest {
 
         travellers.serveOccupants(pantry, A_NIGHT);
 
-        verify(traveller).serveTraveller(pantry, A_NIGHT);
+        verify(traveller).serveTraveller(eq(pantry), eq(A_NIGHT), any(Servings.class));
     }
 
     @Test
@@ -350,6 +363,15 @@ class TravellersTest {
 
     private Stay aStay(Status status) {
         return new Stay(status, A_RESERVATION_NIGHT, A_ROOM_PACKAGE, A_STAY_DURATION, A_ROOM_NUMBER, NO_REFUSAL_REASON);
+    }
+
+    private void givenAServedTraveller() {
+        when(traveller.getCurrentRoomPackage()).thenReturn(A_ROOM_PACKAGE);
+        doAnswer(invocation -> {
+            invocation.getArgument(2, Servings.class).add(A_SERVING);
+            return null;
+        }).when(traveller).serveTraveller(eq(pantry), eq(A_NIGHT), any());
+        travellers.createTraveller(traveller);
     }
 
     private Room aRoomOccupiedByTheTraveller() {

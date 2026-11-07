@@ -81,7 +81,7 @@ public class Inn {
     }
 
     private LastNightSummary snapshotLastNightSummary() {
-        return new LastNightSummary(currentNight, pantry.getServings(), travellers.getDepartures(),
+        return new LastNightSummary(currentNight, travellers.getServings(), travellers.getDepartures(),
                 staff.getCurrentShift(), pantry.summarizeReserves());
     }
 
