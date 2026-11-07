@@ -1,0 +1,103 @@
+package ca.ulaval.glo4002.inn.domain.staff;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
+import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.travellers.Species;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class FreshnessDispatchTest {
+
+    private static final int A_NIGHT = 6;
+    private static final String AN_EMPLOYEE_NAME = "A";
+    private static final String ANOTHER_EMPLOYEE_NAME = "B";
+    private static final int ONE_EMPLOYEE = 1;
+
+    @Mock
+    private Pantry pantry;
+
+    private final Set<FoodType> expiringFoodTypes = EnumSet.noneOf(FoodType.class);
+    private final List<Employee> available = new ArrayList<>();
+
+    private FreshnessDispatch freshnessDispatch;
+
+    @BeforeEach
+    void setUp() {
+        freshnessDispatch = new FreshnessDispatch(pantry, A_NIGHT);
+        when(pantry.hasExpiringReserveAt(any(), eq(A_NIGHT)))
+                .thenAnswer(invocation -> expiringFoodTypes.contains(invocation.getArgument(0)));
+    }
+
+    @Test
+    void givenAnExpiringReserve_whenAssign_thenLowestYieldKeepsItFresh() {
+        addAvailable(Species.PLANTAGENET);
+        Employee pyrophore = addAvailable(Species.PYROPHORE);
+        givenExpiringReserve(FoodType.PLANT);
+
+        freshnessDispatch.assign(available);
+
+        assertEquals(Post.FRESHNESS, pyrophore.getCurrentPost());
+    }
+
+    @Test
+    void givenEqualYields_whenAssign_thenFirstByNameKeepsItFresh() {
+        addAvailable(ANOTHER_EMPLOYEE_NAME, Species.PLANTAGENET);
+        Employee firstByName = addAvailable(AN_EMPLOYEE_NAME, Species.PLANTAGENET);
+        givenExpiringReserve(FoodType.PLANT);
+
+        freshnessDispatch.assign(available);
+
+        assertEquals(Post.FRESHNESS, firstByName.getCurrentPost());
+    }
+
+    @Test
+    void givenOnlyZeroYieldEmployees_whenAssign_thenNobodyKeepsItFresh() {
+        Employee menhir = addAvailable(Species.MENHIR);
+        givenExpiringReserve(FoodType.PLANT);
+
+        freshnessDispatch.assign(available);
+
+        assertNull(menhir.getCurrentPost());
+    }
+
+    @Test
+    void givenAnExpiringReserve_whenAssign_thenOnlyOneKeeperIsPosted() {
+        addAvailable(AN_EMPLOYEE_NAME, Species.PLANTAGENET);
+        addAvailable(ANOTHER_EMPLOYEE_NAME, Species.PLANTAGENET);
+        givenExpiringReserve(FoodType.PLANT);
+
+        freshnessDispatch.assign(available);
+
+        assertEquals(ONE_EMPLOYEE, available.size());
+    }
+
+    private Employee addAvailable(Species species) {
+        return addAvailable(species.name(), species);
+    }
+
+    private Employee addAvailable(String staffName, Species species) {
+        Employee employee = new Employee(staffName, species);
+        available.add(employee);
+        return employee;
+    }
+
+    private void givenExpiringReserve(FoodType foodType) {
+        expiringFoodTypes.add(foodType);
+    }
+}
