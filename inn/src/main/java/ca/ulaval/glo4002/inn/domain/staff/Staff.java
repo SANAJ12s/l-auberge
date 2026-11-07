@@ -5,7 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Shift;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
@@ -14,7 +14,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 public class Staff {
 
     private final List<Employee> employees;
-    private Shift currentShift;
+    private ShiftSummary currentShift;
 
     public Staff() {
         this.employees = new ArrayList<>();
@@ -45,11 +45,11 @@ public class Staff {
         employees.forEach(Employee::endNight);
 
         StaffingPolicy staffingPolicy = policy == StaffingPolicy.INVALID ? null : policy;
-        currentShift = new Shift(staffingPolicy, kitchen.getFreshnessPolicy(), housekeeping.getHouseKeepers(), resting,
-                exhausted);
+        currentShift = new ShiftSummary(staffingPolicy, kitchen.getFreshnessPolicy(), housekeeping.getHouseKeepers(),
+                resting, exhausted);
     }
 
-    public Shift getCurrentShift() {
+    public ShiftSummary getCurrentShift() {
         return currentShift;
     }
 

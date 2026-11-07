@@ -11,7 +11,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Shift;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
@@ -138,8 +138,8 @@ class StaffTest {
 
         establishShift(StaffingPolicy.KITCHEN_FIRST);
 
-        Shift shift = staff.getCurrentShift();
-        assertEquals(List.of(AN_EMPLOYEE_NAME, ANOTHER_EMPLOYEE_NAME), shift.resting());
+        ShiftSummary shiftSummary = staff.getCurrentShift();
+        assertEquals(List.of(AN_EMPLOYEE_NAME, ANOTHER_EMPLOYEE_NAME), shiftSummary.resting());
     }
 
     @Test
@@ -148,8 +148,8 @@ class StaffTest {
 
         establishShift(StaffingPolicy.KITCHEN_FIRST);
 
-        Shift shift = staff.getCurrentShift();
-        assertEquals(List.of(AN_EXHAUSTED_EMPLOYEE), shift.exhausted());
+        ShiftSummary shiftSummary = staff.getCurrentShift();
+        assertEquals(List.of(AN_EXHAUSTED_EMPLOYEE), shiftSummary.exhausted());
     }
 
     @Test

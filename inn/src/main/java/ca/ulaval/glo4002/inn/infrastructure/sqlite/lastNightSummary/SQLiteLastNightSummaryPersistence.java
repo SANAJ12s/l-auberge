@@ -11,7 +11,7 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Shift;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.staff.FreshnessPolicy;
@@ -143,14 +143,15 @@ public class SQLiteLastNightSummaryPersistence {
         if (summary == null) {
             return;
         }
-        Shift shift = summary.shift();
-        database.update(INSERT_SUMMARY_SQL, summary.night(), shift.staffingPolicy(), shift.freshnessPolicy());
+        ShiftSummary shiftSummary = summary.shiftSummary();
+        database.update(INSERT_SUMMARY_SQL, summary.night(), shiftSummary.staffingPolicy(),
+                shiftSummary.freshnessPolicy());
         summary.servings().forEach(this::saveServing);
         summary.departures().forEach(this::saveDeparture);
-        saveHouseKeepers(shift.houseKeeping());
+        saveHouseKeepers(shiftSummary.houseKeeping());
         saveReserves(summary.reserves());
-        shift.resting().forEach(staffName -> database.update(INSERT_RESTING_EMPLOYEE_SQL, staffName));
-        shift.exhausted().forEach(staffName -> database.update(INSERT_EXHAUSTED_EMPLOYEE_SQL, staffName));
+        shiftSummary.resting().forEach(staffName -> database.update(INSERT_RESTING_EMPLOYEE_SQL, staffName));
+        shiftSummary.exhausted().forEach(staffName -> database.update(INSERT_EXHAUSTED_EMPLOYEE_SQL, staffName));
     }
 
     private void deleteAll() {
@@ -171,13 +172,13 @@ public class SQLiteLastNightSummaryPersistence {
         servings.addAll(database.query(SELECT_SERVINGS_SQL, this::readServing));
         Departures departures = new Departures();
         departures.addAll(database.query(SELECT_DEPARTURES_SQL, this::readDeparture));
-        Shift shift = new Shift(
+        ShiftSummary shiftSummary = new ShiftSummary(
                 SQLiteDatabase.nullableEnum(resultSet, "staffing_policy", StaffingPolicy.class),
                 SQLiteDatabase.nullableEnum(resultSet, "freshness_policy", FreshnessPolicy.class),
                 database.query(SELECT_HOUSEKEEPERS_SQL, this::readHouseKeeper),
                 database.query(SELECT_RESTING_EMPLOYEES_SQL, this::readStaffName),
                 database.query(SELECT_EXHAUSTED_EMPLOYEES_SQL, this::readStaffName));
-        return new LastNightSummary(resultSet.getInt("night"), servings, departures, shift,
+        return new LastNightSummary(resultSet.getInt("night"), servings, departures, shiftSummary,
                 database.query(SELECT_RESERVES_SQL, this::readReserve));
     }
 

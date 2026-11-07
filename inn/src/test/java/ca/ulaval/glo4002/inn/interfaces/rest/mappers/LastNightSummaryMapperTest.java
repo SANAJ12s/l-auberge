@@ -8,7 +8,7 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Shift;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.staff.FreshnessPolicy;
@@ -42,10 +42,10 @@ class LastNightSummaryMapperTest {
             List.of(new RoomNumber(A_ROOM_NUMBER)), SOME_OCCUPANTS, A_HOUSEKEEPER);
     private static final ReserveSummary A_RESERVE = new ReserveSummary(A_FOOD_TYPE, A_DEMAND, List.of(A_COOK),
             A_CAPACITY, A_FRESHNESS_KEEPER, A_STOCK_AT_SERVICE_TIME);
-    private static final Shift A_SHIFT = new Shift(A_STAFFING_POLICY, A_FRESHNESS_POLICY,
+    private static final ShiftSummary A_SHIFT_SUMMARY = new ShiftSummary(A_STAFFING_POLICY, A_FRESHNESS_POLICY,
             List.of(A_HOUSEKEEPING_ENTRY), List.of(A_RESTING_EMPLOYEE), List.of(AN_EXHAUSTED_EMPLOYEE));
     private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, new Servings(),
-            new Departures(), A_SHIFT, List.of(A_RESERVE));
+            new Departures(), A_SHIFT_SUMMARY, List.of(A_RESERVE));
 
     private final LastNightSummaryMapper mapper = new LastNightSummaryMapper();
 

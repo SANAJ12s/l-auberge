@@ -11,7 +11,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Shift;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.nightLog.FactLog;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
@@ -65,7 +65,8 @@ class InnTest {
     private static final int A_NUMBER_OF_NIGHTS = 3;
     private static final int ZERO_NIGHTS = 0;
     private static final StaffingPolicy A_STAFFING_POLICY = StaffingPolicy.KITCHEN_FIRST;
-    private static final Shift A_SHIFT = new Shift(A_STAFFING_POLICY, null, List.of(), List.of(), List.of());
+    private static final ShiftSummary A_SHIFT_SUMMARY = new ShiftSummary(A_STAFFING_POLICY, null, List.of(),
+            List.of(), List.of());
     private static final int A_DEMAND = 12;
     private static final String A_COOK = "Brann";
     private static final int A_COOKING_CAPACITY = 10;
@@ -221,7 +222,7 @@ class InnTest {
 
         inn.executeNight(A_STAFFING_POLICY);
 
-        assertEquals(A_SHIFT, inn.getLastNightSummary().shift());
+        assertEquals(A_SHIFT_SUMMARY, inn.getLastNightSummary().shiftSummary());
     }
 
     @Test
@@ -383,6 +384,6 @@ class InnTest {
     }
 
     private void givenAnEstablishedShift() {
-        when(staff.getCurrentShift()).thenReturn(A_SHIFT);
+        when(staff.getCurrentShift()).thenReturn(A_SHIFT_SUMMARY);
     }
 }

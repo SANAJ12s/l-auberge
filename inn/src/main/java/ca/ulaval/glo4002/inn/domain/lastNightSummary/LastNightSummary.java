@@ -6,6 +6,6 @@ public record LastNightSummary(
         int night,
         Servings servings,
         Departures departures,
-        Shift shift,
+        ShiftSummary shiftSummary,
         List<ReserveSummary> reserves) {
 }

@@ -6,7 +6,7 @@ import ca.ulaval.glo4002.inn.domain.staff.FreshnessPolicy;
 import ca.ulaval.glo4002.inn.domain.staff.HouseKeeper;
 import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
 
-public record Shift(
+public record ShiftSummary(
         StaffingPolicy staffingPolicy,
         FreshnessPolicy freshnessPolicy,
         List<HouseKeeper> houseKeeping,
