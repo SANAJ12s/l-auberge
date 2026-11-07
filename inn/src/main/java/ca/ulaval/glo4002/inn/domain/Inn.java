@@ -34,37 +34,22 @@ public class Inn {
     private LastNightSummary lastNightSummary;
     private NightLog lastNightLog;
 
-    public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers,
-            LastNightSummarySnapshotter lastNightSummarySnapshotter, Staff staff) {
-        this.frontDesk = new FrontDesk();
-        this.currentNight = currentNight;
-        this.pantry = pantry;
-        this.dormitory = dormitory;
-        this.travellers = travellers;
-        this.lastNightSummarySnapshotter = lastNightSummarySnapshotter;
-        this.staff = staff;
-    }
-
     public Inn() {
-        this.frontDesk = new FrontDesk();
-        this.currentNight = 0;
-        this.pantry = new Pantry();
-        this.dormitory = new Dormitory();
-        this.travellers = new Travellers();
-        this.lastNightSummarySnapshotter = new LastNightSummarySnapshotter(pantry, departures);
-        this.staff = new Staff();
+        this(0, new Pantry(), new Dormitory(), new Travellers(), new Staff(), new FrontDesk(), null,
+                new LastNightSummarySnapshotter());
     }
 
     public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers, Staff staff,
-            FrontDesk frontDesk, LastNightSummary lastNightSummary) {
+            FrontDesk frontDesk, LastNightSummary lastNightSummary,
+            LastNightSummarySnapshotter lastNightSummarySnapshotter) {
         this.frontDesk = frontDesk;
         this.currentNight = currentNight;
         this.pantry = pantry;
         this.dormitory = dormitory;
         this.travellers = travellers;
-        this.lastNightSummarySnapshotter = new LastNightSummarySnapshotter(pantry, departures);
         this.staff = staff;
         this.lastNightSummary = lastNightSummary;
+        this.lastNightSummarySnapshotter = lastNightSummarySnapshotter;
     }
 
     public int getCurrentNight() {
@@ -100,7 +85,7 @@ public class Inn {
         travellers.checkoutOccupants(currentNight, dormitory.getRooms(), departures, facts);
         travellers.billOccupants(currentNight);
         lastNightLog = new NightLog(currentNight, facts);
-        return lastNightSummarySnapshotter.snapshotLastNightSummary(currentNight, shift);
+        return lastNightSummarySnapshotter.snapshotLastNightSummary(currentNight, pantry, departures, shift);
     }
 
     public void addFoodAction(Action action) {

@@ -40,12 +40,12 @@ public class LastNightSummarySnapshotterTest {
 
     @BeforeEach
     public void setUp() {
-        lastNightSummarySnapshotter = new LastNightSummarySnapshotter(pantry, ANY_DEPARTURES);
+        lastNightSummarySnapshotter = new LastNightSummarySnapshotter();
     }
 
     @Test
     void whenSnapshotLastNightSummary_thenPantryAddsServingsToSnapshot() {
-        lastNightSummarySnapshotter.snapshotLastNightSummary(A_NIGHT, A_SHIFT);
+        lastNightSummarySnapshotter.snapshotLastNightSummary(A_NIGHT, pantry, ANY_DEPARTURES, A_SHIFT);
 
         verify(pantry).addServingSnapshot(ANY_SERVINGS);
     }
@@ -54,7 +54,8 @@ public class LastNightSummarySnapshotterTest {
     void whenSnapshotLastNightSummary_thenSummaryHasPantryReserves() {
         when(pantry.summarizeReserves()).thenReturn(SOME_RESERVES);
 
-        LastNightSummary summary = lastNightSummarySnapshotter.snapshotLastNightSummary(A_NIGHT, A_SHIFT);
+        LastNightSummary summary = lastNightSummarySnapshotter.snapshotLastNightSummary(A_NIGHT, pantry,
+                ANY_DEPARTURES, A_SHIFT);
 
         assertEquals(A_SUMMARY, summary);
     }

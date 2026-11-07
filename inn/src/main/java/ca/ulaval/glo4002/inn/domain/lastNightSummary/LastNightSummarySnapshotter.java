@@ -5,15 +5,8 @@ import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
 
 public class LastNightSummarySnapshotter {
 
-    private final Pantry pantry;
-    private final Departures departures;
-
-    public LastNightSummarySnapshotter(Pantry pantry, Departures departures) {
-        this.pantry = pantry;
-        this.departures = departures;
-    }
-
-    public LastNightSummary snapshotLastNightSummary(int currentNight, Shift shift) {
+    public LastNightSummary snapshotLastNightSummary(int currentNight, Pantry pantry, Departures departures,
+            Shift shift) {
         Servings servingsSnapshot = new Servings();
         pantry.addServingSnapshot(servingsSnapshot);
         Departures departuresSnapshot = new Departures();

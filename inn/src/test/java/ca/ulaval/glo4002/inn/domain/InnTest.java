@@ -66,6 +66,7 @@ class InnTest {
             Species.QUIDAM, 100, HomeDimension.SALARIA);
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
     private static final RoomPackage NO_ROOM_PACKAGE = null;
+    private static final LastNightSummary NO_LAST_NIGHT_SUMMARY = null;
     private static final int A_NUMBER_OF_NIGHTS = 3;
     private static final int ZERO_NIGHTS = 0;
     private static final StaffingPolicy A_STAFFING_POLICY = StaffingPolicy.KITCHEN_FIRST;
@@ -99,7 +100,8 @@ class InnTest {
 
     @BeforeEach
     void setUp() {
-        inn = new Inn(A_NIGHT, pantry, dormitory, travellers, snapshotter, staff);
+        inn = new Inn(A_NIGHT, pantry, dormitory, travellers, staff, new FrontDesk(), NO_LAST_NIGHT_SUMMARY,
+                snapshotter);
     }
 
     @Test
@@ -111,7 +113,8 @@ class InnTest {
 
     @Test
     void whenExecuteNight_thenNightNumberIncrements() {
-        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, dormitory, travellers, snapshotter, staff);
+        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, dormitory, travellers, staff, new FrontDesk(),
+                NO_LAST_NIGHT_SUMMARY, snapshotter);
 
         int night1 = innFirstNight.executeNight(A_STAFFING_POLICY);
         int night2 = innFirstNight.executeNight(A_STAFFING_POLICY);
@@ -194,12 +197,12 @@ class InnTest {
 
         InOrder inOrder = inOrder(travellers, snapshotter);
         inOrder.verify(travellers).billOccupants(THE_NEXT_NIGHT);
-        inOrder.verify(snapshotter).snapshotLastNightSummary(eq(THE_NEXT_NIGHT), any());
+        inOrder.verify(snapshotter).snapshotLastNightSummary(eq(THE_NEXT_NIGHT), any(), any(), any());
     }
 
     @Test
     void whenExecuteNight_thenLastNightSummaryIsTheOneOfTheExecutedNight() {
-        when(snapshotter.snapshotLastNightSummary(eq(THE_NEXT_NIGHT), any())).thenReturn(A_SUMMARY);
+        when(snapshotter.snapshotLastNightSummary(eq(THE_NEXT_NIGHT), any(), any(), any())).thenReturn(A_SUMMARY);
 
         inn.executeNight(A_STAFFING_POLICY);
 
@@ -212,7 +215,7 @@ class InnTest {
 
         inn.executeNight(A_STAFFING_POLICY);
 
-        verify(snapshotter).snapshotLastNightSummary(THE_NEXT_NIGHT, A_SHIFT);
+        verify(snapshotter).snapshotLastNightSummary(eq(THE_NEXT_NIGHT), any(), any(), eq(A_SHIFT));
     }
 
     @Test
