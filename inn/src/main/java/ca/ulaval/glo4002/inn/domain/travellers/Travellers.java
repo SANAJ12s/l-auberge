@@ -54,7 +54,7 @@ public class Travellers extends HashMap<ExistenceNumber, Traveller> {
             Stay stay = traveller.findStayStartingAt(night);
             if (stay != null) {
                 stay.setStatus(Status.ACTIVE);
-                rooms.get(stay.getRoomNumber()).checkIn(traveller.getExistenceNumber());
+                rooms.checkIn(stay.getRoomNumber(), traveller.getExistenceNumber());
                 facts.addFact(new ArrivalFact(traveller.getExistenceNumber(), traveller.getHomeDimension(),
                         traveller.getTravellerMassKg(), traveller.getSpecies()));
             }
@@ -68,7 +68,7 @@ public class Travellers extends HashMap<ExistenceNumber, Traveller> {
             if (stay != null) {
                 departures.addDeparture(traveller.getDeparture());
                 stay.setStatus(Status.ENDED);
-                rooms.get(stay.getRoomNumber()).releasePlace(traveller.getExistenceNumber());
+                rooms.releasePlace(stay.getRoomNumber(), traveller.getExistenceNumber());
                 facts.addFact(new DepartureFact(traveller.getExistenceNumber()));
             }
         }
@@ -115,7 +115,7 @@ public class Travellers extends HashMap<ExistenceNumber, Traveller> {
     }
 
     private void disgustOccupantsOfDirtyRooms(Rooms rooms, int night) {
-        for (Room room : rooms.values()) {
+        for (Room room : rooms.getAll()) {
             if (room.isDirty()) {
                 room.getOccupants().forEach(occupant -> get(occupant.existenceNumber()).leaveDisgusted(night));
             }

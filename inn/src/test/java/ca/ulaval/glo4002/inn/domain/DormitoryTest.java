@@ -24,7 +24,6 @@ import ca.ulaval.glo4002.inn.domain.travellers.stays.RefusalReason;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DormitoryTest {
@@ -57,7 +56,7 @@ class DormitoryTest {
 
         dormitory.configureARoom(A_NIGHT, invalidRoom);
 
-        assertTrue(dormitory.getRooms().isEmpty());
+        assertTrue(dormitory.getRooms().getAll().isEmpty());
         assertTrue(dormitory.getRejectedRooms().getAll().isEmpty());
     }
 
@@ -65,7 +64,7 @@ class DormitoryTest {
     void whenConfiguringARoom_thenRoomIsAvailable() {
         dormitory.configureARoom(A_NIGHT, room);
 
-        assertSame(room, dormitory.getRooms().get(A_ROOM_NUMBER));
+        assertEquals(List.of(room), dormitory.getRooms().getAll());
     }
 
     @Test
@@ -87,7 +86,7 @@ class DormitoryTest {
 
         dormitory.configureARoom(A_NIGHT, roomWithSameNumber);
 
-        assertSame(room, dormitory.getRooms().get(A_ROOM_NUMBER));
+        assertEquals(List.of(room), dormitory.getRooms().getAll());
     }
 
     @Test
@@ -97,7 +96,7 @@ class DormitoryTest {
 
         dormitory.reconfigureARoom(A_NIGHT, invalidSettings);
 
-        assertSame(room, dormitory.getRooms().get(A_ROOM_NUMBER));
+        assertEquals(List.of(room), dormitory.getRooms().getAll());
         assertTrue(dormitory.getRejectedRooms().getAll().isEmpty());
     }
 
@@ -108,7 +107,7 @@ class DormitoryTest {
 
         dormitory.reconfigureARoom(A_NIGHT, newSettings);
 
-        assertSame(newSettings, dormitory.getRooms().get(A_ROOM_NUMBER));
+        assertEquals(List.of(newSettings), dormitory.getRooms().getAll());
     }
 
     @Test

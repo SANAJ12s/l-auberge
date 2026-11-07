@@ -71,6 +71,9 @@ class TravellersTest {
     @Mock
     Pantry pantry;
 
+    @Mock
+    Rooms rooms;
+
     Travellers travellers;
 
     @BeforeEach
@@ -149,7 +152,6 @@ class TravellersTest {
         Stay stay = aStay(Status.BOOKED);
         when(traveller.findStayStartingAt(A_NIGHT)).thenReturn(stay);
         travellers.createTraveller(traveller);
-        Rooms rooms = roomsWithTheTravellerAsOccupant();
 
         travellers.checkinWaitingTravellers(A_NIGHT, rooms, ANY_DEPARTURES, ANY_FACTS);
 
@@ -163,7 +165,6 @@ class TravellersTest {
         when(traveller.getSpecies()).thenReturn(A_SPECIES);
         when(traveller.getTravellerMassKg()).thenReturn(A_MASS_KG);
         travellers.createTraveller(traveller);
-        Rooms rooms = roomsWithTheTravellerAsOccupant();
         Facts facts = new Facts();
 
         travellers.checkinWaitingTravellers(A_NIGHT, rooms, ANY_DEPARTURES, facts);
@@ -180,20 +181,19 @@ class TravellersTest {
         travellers.createTraveller(traveller);
         Facts facts = new Facts();
 
-        travellers.checkinWaitingTravellers(A_NIGHT, new Rooms(), ANY_DEPARTURES, facts);
+        travellers.checkinWaitingTravellers(A_NIGHT, rooms, ANY_DEPARTURES, facts);
 
         assertTrue(facts.getAll().isEmpty());
     }
 
     @Test
-    void givenStayStartingAtNight_whenCheckinWaitingTravellers_thenOccupantIsPresent() {
+    void givenStayStartingAtNight_whenCheckinWaitingTravellers_thenTravellerIsCheckedInHisRoom() {
         when(traveller.findStayStartingAt(A_NIGHT)).thenReturn(aStay(Status.BOOKED));
         travellers.createTraveller(traveller);
-        Rooms rooms = roomsWithTheTravellerAsOccupant();
 
         travellers.checkinWaitingTravellers(A_NIGHT, rooms, ANY_DEPARTURES, ANY_FACTS);
 
-        assertTrue(rooms.get(A_ROOM_NUMBER).hasPresentOccupant());
+        verify(rooms).checkIn(A_ROOM_NUMBER, existenceNumber);
     }
 
     @Test
@@ -212,7 +212,6 @@ class TravellersTest {
         Stay stay = aStay(Status.ACTIVE);
         when(traveller.findStayEndingAt(A_NIGHT)).thenReturn(stay);
         travellers.createTraveller(traveller);
-        Rooms rooms = roomsWithTheTravellerAsOccupant();
 
         travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES, ANY_FACTS);
 
@@ -224,18 +223,16 @@ class TravellersTest {
         Stay stay = aStay(Status.ACTIVE);
         when(traveller.findStayEndingAt(A_NIGHT)).thenReturn(stay);
         travellers.createTraveller(traveller);
-        Rooms rooms = roomsWithTheTravellerAsOccupant();
 
         travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES, ANY_FACTS);
 
-        assertTrue(rooms.get(A_ROOM_NUMBER).isEmpty());
+        verify(rooms).releasePlace(A_ROOM_NUMBER, existenceNumber);
     }
 
     @Test
     void givenStayEndingAtNight_whenCheckoutOccupants_thenDepartureFactIsAdded() {
         when(traveller.findStayEndingAt(A_NIGHT)).thenReturn(aStay(Status.ACTIVE));
         travellers.createTraveller(traveller);
-        Rooms rooms = roomsWithTheTravellerAsOccupant();
         Facts facts = new Facts();
 
         travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES, facts);
@@ -248,17 +245,15 @@ class TravellersTest {
     @Test
     void givenNoStayEndingAtNight_whenCheckoutOccupants_thenTravellerStaysInTheRoom() {
         travellers.createTraveller(traveller);
-        Rooms rooms = roomsWithTheTravellerAsOccupant();
 
         travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES, ANY_FACTS);
 
-        assertFalse(rooms.get(A_ROOM_NUMBER).isEmpty());
+        verify(rooms, never()).releasePlace(any(), any());
     }
 
     @Test
     void givenNoStayEndingAtNight_whenCheckoutOccupants_thenNoFactIsAdded() {
         travellers.createTraveller(traveller);
-        Rooms rooms = roomsWithTheTravellerAsOccupant();
         Facts facts = new Facts();
 
         travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES, facts);
@@ -269,8 +264,9 @@ class TravellersTest {
     @Test
     void givenADirtyRoom_whenCheckoutOccupants_thenOccupantLeavesDisgusted() {
         travellers.createTraveller(traveller);
-        Rooms rooms = roomsWithTheTravellerAsOccupant();
-        rooms.get(A_ROOM_NUMBER).markUncleaned();
+        Room room = aRoomOccupiedByTheTraveller();
+        room.markUncleaned();
+        when(rooms.getAll()).thenReturn(List.of(room));
 
         travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES, ANY_FACTS);
 
@@ -280,8 +276,9 @@ class TravellersTest {
     @Test
     void givenACleanedRoom_whenCheckoutOccupants_thenOccupantDoesNotLeaveDisgusted() {
         travellers.createTraveller(traveller);
-        Rooms rooms = roomsWithTheTravellerAsOccupant();
-        rooms.get(A_ROOM_NUMBER).markCleaned();
+        Room room = aRoomOccupiedByTheTraveller();
+        room.markCleaned();
+        when(rooms.getAll()).thenReturn(List.of(room));
 
         travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES, ANY_FACTS);
 
@@ -357,11 +354,9 @@ class TravellersTest {
         return new Stay(status, A_RESERVATION_NIGHT, A_ROOM_PACKAGE, A_STAY_DURATION, A_ROOM_NUMBER, NO_REFUSAL_REASON);
     }
 
-    private Rooms roomsWithTheTravellerAsOccupant() {
+    private Room aRoomOccupiedByTheTraveller() {
         Room room = new Room(A_ROOM_NUMBER, AN_AMBIANCE, A_ROOM_CAPACITY);
         room.addOccupant(new Occupant(existenceNumber, A_TRAVELLER_NAME));
-        Rooms rooms = new Rooms();
-        rooms.configure(room);
-        return rooms;
+        return room;
     }
 }
