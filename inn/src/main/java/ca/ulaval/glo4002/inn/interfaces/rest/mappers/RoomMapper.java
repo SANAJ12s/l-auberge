@@ -85,7 +85,8 @@ public class RoomMapper {
     }
 
     public List<RejectedRoomsResponse> toResponse(RejectedRooms rejectedRooms) {
-        return rejectedRooms.stream()
+        return rejectedRooms.getAll()
+                .stream()
                 .map(this::toResponse)
                 .toList();
     }

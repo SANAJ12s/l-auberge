@@ -16,6 +16,7 @@ public class NightLogsMapper {
 
     public NightLogsRequest toRequest(NightLog nightLog) {
         List<FactItemRequest> factRequests = nightLog.facts()
+                .getAll()
                 .stream()
                 .map(factMapper::toRequest)
                 .toList();

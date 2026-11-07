@@ -46,7 +46,7 @@ public class SQLiteStaysPersistence {
     }
 
     public void save(String existenceNumber, Stays stays) {
-        for (Stay stay : stays) {
+        for (Stay stay : stays.getAll()) {
             database.update(INSERT_STAY_SQL, existenceNumber, stay.getStatus(), stay.getReservedAtNight(),
                     stay.getRoomPackage(), stay.getStayDuration(), roomNumberOf(stay), stay.getFirstNight(),
                     stay.getLastNight(), stay.getRefusalReason(), stay.getTotalBilledAmount().getAmount(),

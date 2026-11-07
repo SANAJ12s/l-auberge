@@ -83,11 +83,11 @@ public class Traveller {
     }
 
     public boolean hasAlreadyBookedAStay() {
-        return stays.stream().anyMatch(Stay::isActiveOrBooked);
+        return stays.hasActiveOrBooked();
     }
 
     public boolean occupiesARoom() {
-        return stays.stream().anyMatch(Stay::isActive);
+        return stays.hasActive();
     }
 
     public RoomPackage getCurrentRoomPackage() {
@@ -109,30 +109,19 @@ public class Traveller {
     }
 
     private Optional<Stay> findCurrentStay() {
-        return stays.stream()
-                .filter(Stay::isActiveOrBooked)
-                .findFirst();
+        return stays.findCurrent();
     }
 
     public Stay findStayStartingAt(int night) {
-        return stays.stream()
-                .filter(stay -> stay.startsAt(night))
-                .findFirst()
-                .orElse(null);
+        return stays.findStartingAt(night);
     }
 
     public Stay findStayEndingAt(int night) {
-        return stays.stream()
-                .filter(stay -> stay.endsAt(night))
-                .findFirst()
-                .orElse(null);
+        return stays.findEndingAt(night);
     }
 
     public Stay findStaySpentAt(int night) {
-        return stays.stream()
-                .filter(stay -> stay.hasSpentNight(night))
-                .findFirst()
-                .orElse(null);
+        return stays.findSpentAt(night);
     }
 
     public List<FoodType> findSuitableFoodTypes() {

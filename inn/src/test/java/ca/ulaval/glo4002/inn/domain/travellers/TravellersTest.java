@@ -168,7 +168,7 @@ class TravellersTest {
 
         travellers.checkinWaitingTravellers(A_NIGHT, rooms, ANY_DEPARTURES, facts);
 
-        ArrivalFact arrivalFact = (ArrivalFact) facts.getFirst();
+        ArrivalFact arrivalFact = (ArrivalFact) facts.getAll().getFirst();
         assertEquals(existenceNumber, arrivalFact.getExistenceNumber());
         assertEquals(A_HOME_DIMENSION, arrivalFact.getHomeDimension());
         assertEquals(A_SPECIES, arrivalFact.getSpecies());
@@ -182,7 +182,7 @@ class TravellersTest {
 
         travellers.checkinWaitingTravellers(A_NIGHT, new Rooms(), ANY_DEPARTURES, facts);
 
-        assertTrue(facts.isEmpty());
+        assertTrue(facts.getAll().isEmpty());
     }
 
     @Test
@@ -240,7 +240,7 @@ class TravellersTest {
 
         travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES, facts);
 
-        Fact departureFact = facts.getFirst();
+        Fact departureFact = facts.getAll().getFirst();
         assertEquals(FactType.TRAVELLER_LEFT, departureFact.getFactType());
         assertEquals(existenceNumber, departureFact.getExistenceNumber());
     }
@@ -263,7 +263,7 @@ class TravellersTest {
 
         travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES, facts);
 
-        assertTrue(facts.isEmpty());
+        assertTrue(facts.getAll().isEmpty());
     }
 
     @Test

@@ -64,8 +64,8 @@ public class SQLiteDormitoryPersistence {
         for (Room room : database.query(SELECT_ROOMS_SQL, this::readRoom)) {
             rooms.put(room.getRoomNumber(), room);
         }
-        RejectedRooms rejectedRooms = new RejectedRooms();
-        rejectedRooms.addAll(database.query(SELECT_REJECTED_ROOMS_SQL, this::readRejectedRoom));
+        RejectedRooms rejectedRooms = new RejectedRooms(
+                database.query(SELECT_REJECTED_ROOMS_SQL, this::readRejectedRoom));
         return new Dormitory(rooms, rejectedRooms);
     }
 
@@ -74,7 +74,7 @@ public class SQLiteDormitoryPersistence {
         database.update(DELETE_ROOMS_SQL);
         database.update(DELETE_REJECTED_ROOMS_SQL);
         dormitory.getRooms().values().forEach(this::saveRoom);
-        dormitory.getRejectedRooms().forEach(this::saveRejectedRoom);
+        dormitory.getRejectedRooms().getAll().forEach(this::saveRejectedRoom);
     }
 
     private Room readRoom(ResultSet resultSet) throws SQLException {

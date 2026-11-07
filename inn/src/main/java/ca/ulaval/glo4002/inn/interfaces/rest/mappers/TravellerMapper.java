@@ -24,6 +24,7 @@ public class TravellerMapper {
                 traveller.getTravellerMassKg(),
                 traveller.getHomeDimension().toString(),
                 traveller.getStays()
+                        .getAll()
                         .stream()
                         .map(stayMapper::toResponse)
                         .toList());

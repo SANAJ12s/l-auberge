@@ -1,10 +1,17 @@
 package ca.ulaval.glo4002.inn.domain.nightLog;
 
 import java.util.ArrayList;
+import java.util.List;
 
-public class Facts extends ArrayList<Fact> {
+public class Facts {
+
+    private final List<Fact> facts = new ArrayList<>();
 
     public void addFact(Fact fact) {
-        add(fact);
+        facts.add(fact);
+    }
+
+    public List<Fact> getAll() {
+        return List.copyOf(facts);
     }
 }
