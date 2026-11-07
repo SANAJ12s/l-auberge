@@ -78,20 +78,24 @@ public class Rooms {
     }
 
     public List<Ambiance> occupiedAmbiancesByLowestRoomNumber() {
-        return rooms.values()
+        return occupiedRoomsByNumber()
                 .stream()
-                .filter(Room::hasPresentOccupant)
-                .sorted(Comparator.comparingInt(room -> room.getRoomNumber().roomNumber()))
                 .map(Room::getAmbiance)
                 .distinct()
                 .toList();
     }
 
     public List<Room> occupiedRoomsWith(Ambiance ambiance) {
+        return occupiedRoomsByNumber()
+                .stream()
+                .filter(room -> room.getAmbiance().equals(ambiance))
+                .toList();
+    }
+
+    private List<Room> occupiedRoomsByNumber() {
         return rooms.values()
                 .stream()
                 .filter(Room::hasPresentOccupant)
-                .filter(room -> room.getAmbiance().equals(ambiance))
                 .sorted(Comparator.comparingInt(room -> room.getRoomNumber().roomNumber()))
                 .toList();
     }
