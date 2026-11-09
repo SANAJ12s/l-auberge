@@ -146,8 +146,8 @@ public class SQLiteLastNightSummaryPersistence {
         ShiftSummary shiftSummary = summary.shiftSummary();
         database.update(INSERT_SUMMARY_SQL, summary.night(), shiftSummary.staffingPolicy(),
                 shiftSummary.freshnessPolicy());
-        summary.servings().forEach(this::saveServing);
-        summary.departures().forEach(this::saveDeparture);
+        summary.servings().getAllServings().forEach(this::saveServing);
+        summary.departures().getAllDepartures().forEach(this::saveDeparture);
         saveHouseKeepers(shiftSummary.houseKeeping());
         saveReserves(shiftSummary.reserves());
         shiftSummary.resting().forEach(staffName -> database.update(INSERT_RESTING_EMPLOYEE_SQL, staffName));
@@ -169,9 +169,9 @@ public class SQLiteLastNightSummaryPersistence {
 
     private LastNightSummary readSummary(ResultSet resultSet) throws SQLException {
         Servings servings = new Servings();
-        servings.addAll(database.query(SELECT_SERVINGS_SQL, this::readServing));
+        servings.getAllServings().addAll(database.query(SELECT_SERVINGS_SQL, this::readServing));
         Departures departures = new Departures();
-        departures.addAll(database.query(SELECT_DEPARTURES_SQL, this::readDeparture));
+        departures.getAllDepartures().addAll(database.query(SELECT_DEPARTURES_SQL, this::readDeparture));
         ShiftSummary shiftSummary = new ShiftSummary(
                 SQLiteDatabase.nullableEnum(resultSet, "staffing_policy", StaffingPolicy.class),
                 SQLiteDatabase.nullableEnum(resultSet, "freshness_policy", FreshnessPolicy.class),

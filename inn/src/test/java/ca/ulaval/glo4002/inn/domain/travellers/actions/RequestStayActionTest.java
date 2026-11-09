@@ -20,7 +20,7 @@ class RequestStayActionTest {
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
     private static final int A_NUMBER_OF_NIGHTS = 3;
     private static final TravellerInfo TRAVELLER_INFO = new TravellerInfo(new ExistenceNumber("EX-01"), "Bob",
-            Species.ONDIN, 100, HomeDimension.BOUCANIA);
+            Species.MERFOLK, 100, HomeDimension.BOUCANIA);
 
     @Mock
     private Inn inn;

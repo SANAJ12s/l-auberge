@@ -25,7 +25,7 @@ class TravellerResourceTest {
     private static final int A_NUMBER = 67;
     private static final ExistenceNumber AN_EXISTANCE_NUMBER = new ExistenceNumber(AN_EXISTANCE_STRING_NUMBER);
     private static final String A_TRAVELLER_NAME = "Aliqua";
-    private static final Species A_SPECIES = Species.ONDIN;
+    private static final Species A_SPECIES = Species.MERFOLK;
     private static final int A_MASS = A_NUMBER;
     private static final HomeDimension A_HOME_DIMENSION = HomeDimension.BOUCANIA;
     private static final Traveller A_TRAVELLER = new Traveller(AN_EXISTANCE_NUMBER, A_TRAVELLER_NAME, A_SPECIES, A_MASS,
@@ -47,7 +47,7 @@ class TravellerResourceTest {
     }
 
     @Test
-    void GivenExistingTraveller_whenGetTravellerInformation_thenReturnOKStatusResponse() {
+    void givenExistingTraveller_whenGetTravellerInformation_thenReturnOKStatusResponse() {
         when(innService.getTraveller(AN_EXISTANCE_STRING_NUMBER)).thenReturn(A_TRAVELLER);
 
         Response response = travellerResource.getTravellerInformations(AN_EXISTANCE_STRING_NUMBER);
@@ -56,7 +56,7 @@ class TravellerResourceTest {
     }
 
     @Test
-    void GivenNonexistingTraveller_whenGetTravellerInformation_thenThrowsException() {
+    void givenNonexistingTraveller_whenGetTravellerInformation_thenThrowsException() {
         when(innService.getTraveller(AN_EXISTANCE_STRING_NUMBER)).thenThrow(TravellerNotFoundException.class);
 
         Executable getTravellerInformation = () -> travellerResource

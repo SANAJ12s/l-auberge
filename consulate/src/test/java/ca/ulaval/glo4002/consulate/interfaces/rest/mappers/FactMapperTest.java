@@ -1,5 +1,6 @@
 package ca.ulaval.glo4002.consulate.interfaces.rest.mappers;
 
+import ca.ulaval.glo4002.consulate.domain.DepartureFact;
 import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
@@ -29,5 +30,15 @@ class FactMapperTest {
                 () -> assertEquals(HomeDimension.SALARIA, arrivalFact.getHomeDimension()),
                 () -> assertEquals(Species.MERFOLK, arrivalFact.getSpecies()),
                 () -> assertEquals(A_MASS_KG, arrivalFact.getMassKg()));
+    }
+
+    @Test
+    void givenTravellerDeparture_whenToDomain_thenMapsTravellerInfo() {
+        FactItemRequest request = new FactItemRequest(
+                "TRAVELLER_LEFT", AN_EXISTENCE_NUMBER);
+
+        DepartureFact departureFact = (DepartureFact) factMapper.toDomain(request);
+
+        assertEquals(AN_EXISTENCE_NUMBER, departureFact.getExistenceNumber());
     }
 }

@@ -57,15 +57,15 @@ class DormitoryTest {
 
         dormitory.configureARoom(A_NIGHT, invalidRoom);
 
-        assertTrue(dormitory.getRooms().isEmpty());
-        assertTrue(dormitory.getRejectedRooms().isEmpty());
+        assertTrue(dormitory.getRooms().getAllRooms().isEmpty());
+        assertTrue(dormitory.getRejectedRooms().getAllRejectedRooms().isEmpty());
     }
 
     @Test
     void whenConfiguringARoom_thenRoomIsAvailable() {
         dormitory.configureARoom(A_NIGHT, room);
 
-        assertSame(room, dormitory.getRooms().get(A_ROOM_NUMBER));
+        assertSame(room, dormitory.getRooms().getRoomByRoomNumber(A_ROOM_NUMBER));
     }
 
     @Test
@@ -77,7 +77,7 @@ class DormitoryTest {
 
         RejectedRoom expectedRejection = new RejectedRoom(A_ROOM_NUMBER, Operation.SETUP,
                 Reason.ROOM_NUMBER_ALREADY_USED, A_NIGHT);
-        assertEquals(List.of(expectedRejection), dormitory.getRejectedRooms());
+        assertEquals(List.of(expectedRejection), dormitory.getRejectedRooms().getAllRejectedRooms());
     }
 
     @Test
@@ -87,7 +87,7 @@ class DormitoryTest {
 
         dormitory.configureARoom(A_NIGHT, roomWithSameNumber);
 
-        assertSame(room, dormitory.getRooms().get(A_ROOM_NUMBER));
+        assertSame(room, dormitory.getRooms().getRoomByRoomNumber(A_ROOM_NUMBER));
     }
 
     @Test
@@ -97,8 +97,8 @@ class DormitoryTest {
 
         dormitory.reconfigureARoom(A_NIGHT, invalidSettings);
 
-        assertSame(room, dormitory.getRooms().get(A_ROOM_NUMBER));
-        assertTrue(dormitory.getRejectedRooms().isEmpty());
+        assertSame(room, dormitory.getRooms().getRoomByRoomNumber(A_ROOM_NUMBER));
+        assertTrue(dormitory.getRejectedRooms().getAllRejectedRooms().isEmpty());
     }
 
     @Test
@@ -108,7 +108,7 @@ class DormitoryTest {
 
         dormitory.reconfigureARoom(A_NIGHT, newSettings);
 
-        assertSame(newSettings, dormitory.getRooms().get(A_ROOM_NUMBER));
+        assertSame(newSettings, dormitory.getRooms().getRoomByRoomNumber(A_ROOM_NUMBER));
     }
 
     @Test
@@ -177,7 +177,7 @@ class DormitoryTest {
 
         dormitory.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
-        assertEquals(RefusalReason.ALREADY_STAYING, traveller.getStays().getLast().getRefusalReason());
+        assertEquals(RefusalReason.ALREADY_STAYING, traveller.getStays().getAllStays().getLast().getRefusalReason());
     }
 
     @Test
@@ -191,6 +191,6 @@ class DormitoryTest {
     }
 
     private Stay theStay() {
-        return traveller.getStays().getFirst();
+        return traveller.getStays().getAllStays().getFirst();
     }
 }

@@ -123,7 +123,7 @@ class RoomsTest {
         rooms.configure(room);
         rooms.reconfigure(newRoom);
 
-        assertSame(newRoom, rooms.get(roomNumber));
+        assertSame(newRoom, rooms.getRoomByRoomNumber(roomNumber));
     }
 
     @Test

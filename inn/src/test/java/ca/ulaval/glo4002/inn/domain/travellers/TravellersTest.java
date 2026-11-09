@@ -83,7 +83,7 @@ class TravellersTest {
     void whenCreateTraveller_thenGetsAddedToMap() {
         travellers.createTraveller(traveller);
 
-        assertEquals(traveller, travellers.get(existenceNumber));
+        assertEquals(traveller, travellers.findTraveller(existenceNumber));
     }
 
     @Test
@@ -168,7 +168,7 @@ class TravellersTest {
 
         travellers.checkinWaitingTravellers(A_NIGHT, rooms, ANY_DEPARTURES, facts);
 
-        ArrivalFact arrivalFact = (ArrivalFact) facts.getFirst();
+        ArrivalFact arrivalFact = (ArrivalFact) facts.getAllFacts().getFirst();
         assertEquals(existenceNumber, arrivalFact.getExistenceNumber());
         assertEquals(A_HOME_DIMENSION, arrivalFact.getHomeDimension());
         assertEquals(A_SPECIES, arrivalFact.getSpecies());
@@ -182,7 +182,7 @@ class TravellersTest {
 
         travellers.checkinWaitingTravellers(A_NIGHT, new Rooms(), ANY_DEPARTURES, facts);
 
-        assertTrue(facts.isEmpty());
+        assertTrue(facts.getAllFacts().isEmpty());
     }
 
     @Test
@@ -193,7 +193,7 @@ class TravellersTest {
 
         travellers.checkinWaitingTravellers(A_NIGHT, rooms, ANY_DEPARTURES, ANY_FACTS);
 
-        assertTrue(rooms.get(A_ROOM_NUMBER).hasPresentOccupant());
+        assertTrue(rooms.getRoomByRoomNumber(A_ROOM_NUMBER).hasPresentOccupant());
     }
 
     @Test
@@ -228,7 +228,7 @@ class TravellersTest {
 
         travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES, ANY_FACTS);
 
-        assertTrue(rooms.get(A_ROOM_NUMBER).isEmpty());
+        assertTrue(rooms.getRoomByRoomNumber(A_ROOM_NUMBER).isEmpty());
     }
 
     @Test
@@ -240,7 +240,7 @@ class TravellersTest {
 
         travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES, facts);
 
-        Fact departureFact = facts.getFirst();
+        Fact departureFact = facts.getAllFacts().getFirst();
         assertEquals(FactType.TRAVELLER_LEFT, departureFact.getFactType());
         assertEquals(existenceNumber, departureFact.getExistenceNumber());
     }
@@ -252,7 +252,7 @@ class TravellersTest {
 
         travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES, ANY_FACTS);
 
-        assertFalse(rooms.get(A_ROOM_NUMBER).isEmpty());
+        assertFalse(rooms.getRoomByRoomNumber(A_ROOM_NUMBER).isEmpty());
     }
 
     @Test
@@ -263,14 +263,14 @@ class TravellersTest {
 
         travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES, facts);
 
-        assertTrue(facts.isEmpty());
+        assertTrue(facts.getAllFacts().isEmpty());
     }
 
     @Test
     void givenADirtyRoom_whenCheckoutOccupants_thenOccupantLeavesDisgusted() {
         travellers.createTraveller(traveller);
         Rooms rooms = roomsWithTheTravellerAsOccupant();
-        rooms.get(A_ROOM_NUMBER).markUncleaned();
+        rooms.getRoomByRoomNumber(A_ROOM_NUMBER).markUncleaned();
 
         travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES, ANY_FACTS);
 
@@ -281,7 +281,7 @@ class TravellersTest {
     void givenACleanedRoom_whenCheckoutOccupants_thenOccupantDoesNotLeaveDisgusted() {
         travellers.createTraveller(traveller);
         Rooms rooms = roomsWithTheTravellerAsOccupant();
-        rooms.get(A_ROOM_NUMBER).markCleaned();
+        rooms.getRoomByRoomNumber(A_ROOM_NUMBER).markCleaned();
 
         travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES, ANY_FACTS);
 

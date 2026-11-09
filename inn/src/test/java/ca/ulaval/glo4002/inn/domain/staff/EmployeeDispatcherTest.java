@@ -148,7 +148,7 @@ class EmployeeDispatcherTest {
     @Test
     void givenACoveredReserve_whenEstablishShift_thenExtraCookRests() {
         hire(Species.PLANTAGENET);
-        hire(Species.ONDIN);
+        hire(Species.MERFOLK);
         givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
 
         ShiftSummary shiftSummary = establishShift(StaffingPolicy.KITCHEN_FIRST);
@@ -367,13 +367,13 @@ class EmployeeDispatcherTest {
 
     private Employee hire(String staffName, Species species) {
         staff.addEmployee(staffName, species);
-        return staff.getLast();
+        return staff.getAllEmployees().getLast();
     }
 
     private void hireExhausted() {
         when(exhaustedEmployee.isExhausted()).thenReturn(true);
         when(exhaustedEmployee.getName()).thenReturn(AN_EXHAUSTED_EMPLOYEE);
-        staff.add(exhaustedEmployee);
+        staff.addEmployee(exhaustedEmployee.getName(), exhaustedEmployee.getSpecies());
     }
 
     private void givenOccupiedAmbiances(Ambiance... ambiances) {

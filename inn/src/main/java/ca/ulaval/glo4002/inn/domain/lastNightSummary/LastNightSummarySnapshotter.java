@@ -16,7 +16,7 @@ public class LastNightSummarySnapshotter {
         Servings servingsSnapshot = new Servings();
         pantry.addServingSnapshot(servingsSnapshot);
         Departures departuresSnapshot = new Departures();
-        departuresSnapshot.addAll(departures);
+        departuresSnapshot.addAllFrom(departures);
         ShiftSummary shiftSummarySnapshot = new ShiftSummary(
                 shiftSummary.staffingPolicy(),
                 shiftSummary.freshnessPolicy(),

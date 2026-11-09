@@ -36,7 +36,7 @@ public class SQLiteTravellersPersistence {
     public Travellers load() {
         Travellers travellers = new Travellers();
         for (Traveller traveller : database.query(SELECT_TRAVELLERS_SQL, this::readTraveller)) {
-            travellers.put(traveller.getExistenceNumber(), traveller);
+            travellers.createTraveller(traveller);
         }
         return travellers;
     }
@@ -44,7 +44,7 @@ public class SQLiteTravellersPersistence {
     public void save(Travellers travellers) {
         staysPersistence.deleteAll();
         database.update(DELETE_TRAVELLERS_SQL);
-        travellers.values().forEach(this::saveTraveller);
+        travellers.getAllTravellers().forEach(this::saveTraveller);
     }
 
     private Traveller readTraveller(ResultSet resultSet) throws SQLException {

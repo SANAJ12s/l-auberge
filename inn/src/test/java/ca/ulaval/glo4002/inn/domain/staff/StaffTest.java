@@ -37,13 +37,13 @@ class StaffTest {
 
         staff.addEmployee(A_NAME, ANOTHER_SPECIES);
 
-        assertEquals(ONE_EMPLOYEE, staff.size());
+        assertEquals(ONE_EMPLOYEE, staff.getAllEmployees().size());
     }
 
     @Test
     void givenAnExhaustedEmployee_whenGetAvailableEmployees_thenHeIsExcluded() {
         when(exhaustedEmployee.isExhausted()).thenReturn(true);
-        staff.add(exhaustedEmployee);
+        staff.getAllEmployees().add(exhaustedEmployee);
 
         List<Employee> availableEmployees = staff.getAvailableEmployees();
 

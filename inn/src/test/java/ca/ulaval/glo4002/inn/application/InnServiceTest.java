@@ -85,13 +85,6 @@ class InnServiceTest {
     }
 
     @Test
-    void whenExecuteNight_thenDelegatesToInn() {
-        service.executeNight(A_POLICY);
-
-        verify(inn).executeNight(A_POLICY);
-    }
-
-    @Test
     void whenExecuteNight_thenReturnsCurrentNight() {
         when(inn.executeNight(A_POLICY)).thenReturn(A_NIGHT);
 
@@ -162,14 +155,7 @@ class InnServiceTest {
     }
 
     @Test
-    void whengetRooms_thenDelegateToInn() {
-        service.getRooms();
-
-        verify(inn).getRooms();
-    }
-
-    @Test
-    void whengetRooms_thenReturnRooms() {
+    void whenGetRooms_thenReturnRooms() {
         when(inn.getRooms()).thenReturn(ROOMS);
 
         Rooms rooms = service.getRooms();

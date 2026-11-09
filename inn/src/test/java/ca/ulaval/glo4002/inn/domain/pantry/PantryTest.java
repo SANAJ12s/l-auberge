@@ -377,7 +377,7 @@ public class PantryTest {
 
         pantry.addServingSnapshot(snapshot);
 
-        assertTrue(snapshot.contains(A_SERVING));
+        assertTrue(snapshot.getAllServings().contains(A_SERVING));
     }
 
     @Test
@@ -388,7 +388,7 @@ public class PantryTest {
 
         pantry.addServingSnapshot(snapshot);
 
-        assertTrue(snapshot.isEmpty());
+        assertTrue(snapshot.getAllServings().isEmpty());
     }
 
     @Test
@@ -397,7 +397,7 @@ public class PantryTest {
 
         pantry.addServingSnapshot(snapshot);
 
-        assertTrue(snapshot.isEmpty());
+        assertTrue(snapshot.getAllServings().isEmpty());
     }
 
     private void givenReserve(FoodReserve reserve, int stockedQuantity, int expiringQuantity) {

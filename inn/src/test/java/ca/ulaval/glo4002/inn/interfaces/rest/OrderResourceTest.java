@@ -81,6 +81,6 @@ class OrderResourceTest {
     void whenGetOrders_thenReturnsOkStatus() {
         Response response = resource.getOrders();
 
-        assertEquals(OK_RESPONSE.getStatus(), response.getStatus());
+        assertEquals(Response.Status.OK.getStatusCode(), response.getStatus());
     }
 }

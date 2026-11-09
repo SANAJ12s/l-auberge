@@ -23,17 +23,17 @@ class StaysTest {
 
     @Test
     void whenAddStay_thenStayIsAdded() {
-        stays.add(stay1);
+        stays.addStay(stay1);
 
-        assertEquals(stay1, stays.getFirst());
+        assertEquals(stay1, stays.getAllStays().getFirst());
     }
 
     @Test
     void givenMultipleStays_whenAddStay_thenStayIsAddedInOrderOfExecution() {
-        stays.add(stay1);
-        stays.add(stay2);
+        stays.addStay(stay1);
+        stays.addStay(stay2);
 
-        assertEquals(stay1, stays.getFirst());
-        assertEquals(stay2, stays.getLast());
+        assertEquals(stay1, stays.getAllStays().getFirst());
+        assertEquals(stay2, stays.getAllStays().getLast());
     }
 }

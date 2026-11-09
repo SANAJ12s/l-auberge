@@ -27,6 +27,10 @@ public class Staff {
         return false;
     }
 
+    public ArrayList<Employee> getAllEmployees() {
+        return employees;
+    }
+
     public List<Employee> getAvailableEmployees() {
         return employees.stream()
                 .filter(employee -> !employee.isExhausted())
@@ -35,8 +39,8 @@ public class Staff {
 
     public List<Employee> getExhaustedEmployees() {
         return employees.stream()
-                .filter(employee -> !employee.isExhausted())
-                .collect(Collectors.toList());
+                .filter(Employee::isExhausted)
+                .toList();
     }
 
     public Employee getAvailableEmployeeSuitableFor(Ambiance ambiance) {

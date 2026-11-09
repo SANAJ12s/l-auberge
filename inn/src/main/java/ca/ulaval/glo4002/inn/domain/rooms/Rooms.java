@@ -1,16 +1,19 @@
 package ca.ulaval.glo4002.inn.domain.rooms;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
 public class Rooms {
 
-    private HashMap<RoomNumber, Room> rooms;
+    private HashMap<RoomNumber, Room> rooms = new HashMap<>();
 
     public void configure(Room room) {
         rooms.put(room.getRoomNumber(), room);
@@ -18,6 +21,14 @@ public class Rooms {
 
     public void reconfigure(Room room) {
         rooms.replace(room.getRoomNumber(), room);
+    }
+
+    public Room getRoomByRoomNumber(RoomNumber roomNumber) {
+        return rooms.get(roomNumber);
+    }
+
+    public List<Room> getAllRooms() {
+        return rooms.values().stream().toList();
     }
 
     public boolean exists(Room room) {
@@ -96,5 +107,20 @@ public class Rooms {
 
     public void clean(Ambiance ambiance) {
         occupiedRoomsWith(ambiance).forEach(Room::markCleaned);
+    }
+
+    public ArrayList<Occupant> getOccupantsOfDirtyRooms() {
+        ArrayList<Occupant> dirtyOccupants = new ArrayList<>();
+
+        for (Room room : rooms.values()) {
+            if (room.isDirty()) {
+                dirtyOccupants.addAll(room.getOccupants());
+            }
+        }
+        return dirtyOccupants;
+    }
+
+    public void putRoom(RoomNumber roomNumber, Room room) {
+        rooms.put(roomNumber, room);
     }
 }

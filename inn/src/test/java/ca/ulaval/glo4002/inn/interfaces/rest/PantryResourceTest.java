@@ -44,6 +44,6 @@ class PantryResourceTest {
     void whenGetPantry_thenReturnsOkStatus() {
         Response response = resource.getPantry();
 
-        assertEquals(OK_RESPONSE.getStatus(), response.getStatus());
+        assertEquals(Response.Status.OK.getStatusCode(), response.getStatus());
     }
 }

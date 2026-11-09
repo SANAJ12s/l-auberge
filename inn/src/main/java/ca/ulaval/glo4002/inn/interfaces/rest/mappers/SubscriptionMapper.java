@@ -28,10 +28,10 @@ public class SubscriptionMapper {
 
     public SubscribeAction toAction(SubscriptionRequest request) {
         return new SubscribeAction(
-                request.subscriptionName,
-                FoodType.fromString(request.foodType),
-                request.quantity,
-                request.period);
+                request.subscriptionName(),
+                FoodType.fromString(request.foodType()),
+                request.quantity(),
+                request.period());
     }
 
     public CancelSubscriptionAction toAction(String subscriptionName) {

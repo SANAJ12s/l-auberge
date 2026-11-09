@@ -43,8 +43,8 @@ class StaffMapperTest {
 
     @Test
     void whenToResponse_thenEmployeeIsMappedToResponse() {
-        staff.getFirst().assignPost(A_POST, A_FOOD_TYPE);
-        staff.getFirst().endNight();
+        staff.getAllEmployees().getFirst().assignPost(A_POST, A_FOOD_TYPE);
+        staff.getAllEmployees().getFirst().endNight();
 
         StaffResponse response = mapper.toResponse(staff).getFirst();
 

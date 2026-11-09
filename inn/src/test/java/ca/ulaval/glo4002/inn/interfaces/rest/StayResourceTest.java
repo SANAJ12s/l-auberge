@@ -68,7 +68,7 @@ class StayResourceTest {
     }
 
     @Test
-    void whenBookStay_thenDelegatesDemandStayActionToInnService() {
+    void whenBookStay_thenDelegatesBookAStayActionToRoomService() {
         stayResource.bookStay(A_STAY_REQUEST);
 
         verify(roomService).bookAStay(A_DEMAND_STAY_ACTION);

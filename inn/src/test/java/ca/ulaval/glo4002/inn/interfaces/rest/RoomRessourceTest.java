@@ -77,7 +77,7 @@ public class RoomRessourceTest {
     private RoomResource resource;
 
     @Test
-    void whenConfigureRoom_thenDelegateToInnService() {
+    void whenConfigureRoom_thenDelegateToRoomService() {
         when(mapper.toAction(A_ROOM_REQUEST)).thenReturn(A_ROOM_CONFIGURATION);
 
         resource.configureRoom(A_ROOM_REQUEST);
@@ -89,7 +89,7 @@ public class RoomRessourceTest {
     void whenConfigureRoom_thenReturnAcceptedStatus() {
         Response response = resource.configureRoom(A_ROOM_REQUEST);
 
-        assertEquals(ACCEPTED_RESPONSE.getStatus(), response.getStatus());
+        assertEquals(Response.Status.ACCEPTED.getStatusCode(), response.getStatus());
     }
 
     @Test
@@ -119,11 +119,11 @@ public class RoomRessourceTest {
     void whenShowRooms_thenReturnOKStatus() {
         Response response = resource.showRooms();
 
-        assertEquals(OK_RESPONSE.getStatus(), response.getStatus());
+        assertEquals(Response.Status.OK.getStatusCode(), response.getStatus());
     }
 
     @Test
-    void whenShowtRejectedRooms_thenDelegateToInnService() {
+    void whenShowRejectedRooms_thenDelegateToRoomService() {
         resource.showRejectedRooms();
 
         verify(service).getRejectedRooms();
@@ -133,6 +133,6 @@ public class RoomRessourceTest {
     void whenShowRejectedRooms_thenReturnOKStatus() {
         Response response = resource.showRejectedRooms();
 
-        assertEquals(OK_RESPONSE.getStatus(), response.getStatus());
+        assertEquals(Response.Status.OK.getStatusCode(), response.getStatus());
     }
 }

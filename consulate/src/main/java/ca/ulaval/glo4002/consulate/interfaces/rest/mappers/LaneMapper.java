@@ -10,7 +10,7 @@ public class LaneMapper {
 
     public Lane toDomain(LaneItemRequest laneItemRequest) {
         return new Lane(
-                LaneEntryType.fromString(laneItemRequest.lane),
+                LaneEntryType.fromString(laneItemRequest.lane()),
                 new EntryRules(
                         laneItemRequest.entryQuota(),
                         laneItemRequest.crossingFee()));

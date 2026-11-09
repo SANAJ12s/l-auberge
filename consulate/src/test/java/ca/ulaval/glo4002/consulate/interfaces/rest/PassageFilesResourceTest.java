@@ -50,7 +50,7 @@ class PassageFilesResourceTest {
     }
 
     @Test
-    void getWhenConsultPassageFile_thenReturnOKStatus() {
+    void whenConsultPassageFile_thenReturnOKStatus() {
         Response response = passageFilesResource.consultPassageFile(AN_EXISTENCE_NUMBER, A_VISIT);
 
         assertEquals(Response.Status.OK.getStatusCode(), response.getStatus());

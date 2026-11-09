@@ -119,16 +119,16 @@ public class Pantry {
     }
 
     public void addServings(Serving serving) {
-        servings.add(serving);
+        servings.addServing(serving);
     }
 
     public void clearServings() {
-        servings.clear();
+        servings.clearServings();
     }
 
     public void addServingSnapshot(Servings servingsSnapshot) {
         if (servings != null) {
-            servingsSnapshot.addAll(servings);
+            servingsSnapshot.addAllFrom(servings);
         }
     }
 

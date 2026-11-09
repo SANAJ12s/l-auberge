@@ -86,15 +86,6 @@ class ConsulateServiceTest {
     }
 
     @Test
-    void whenGettingLastHearingReport_thenDelegatesToConsulate() {
-        when(consulate.getLastHearingReport()).thenReturn(A_HEARING_REPORT);
-
-        consulateService.getLastHearingReport();
-
-        verify(consulate).getLastHearingReport();
-    }
-
-    @Test
     void whenGettingLastHearingReport_thenReturnsLastHearingReport() {
         when(consulate.getLastHearingReport()).thenReturn(A_HEARING_REPORT);
 
@@ -118,7 +109,7 @@ class ConsulateServiceTest {
     }
 
     @Test
-    void whenSubmittingRulesThenDelegatesToDimensionEntryRules() {
+    void whenSubmittingRules_thenDelegatesToDimensionEntryRules() {
         consulateService.submitRules(A_DIMENSION, SOME_RULES);
 
         verify(consulate).submitRules(A_DIMENSION, SOME_RULES);
@@ -132,14 +123,14 @@ class ConsulateServiceTest {
     }
 
     @Test
-    void givenEffectiveRulesWhenGettingThenReturnsThem() {
+    void givenEffectiveRules_whenGetting_thenReturnsThem() {
         when(consulate.getEffectiveRules()).thenReturn(Map.of(A_DIMENSION, SOME_RULES));
 
         assertSame(SOME_RULES, consulateService.getEffectiveRules().get(A_DIMENSION));
     }
 
     @Test
-    void whenApplyingPendingRulesThenDelegatesToDimensionEntryRules() {
+    void whenApplyingPendingRules_thenDelegatesToDimensionEntryRules() {
         consulateService.applyPendingRules();
 
         verify(consulate).applyPendingRules();

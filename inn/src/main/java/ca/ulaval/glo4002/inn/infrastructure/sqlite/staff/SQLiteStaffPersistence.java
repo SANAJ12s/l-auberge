@@ -31,13 +31,13 @@ public class SQLiteStaffPersistence {
 
     public Staff load() {
         Staff staff = new Staff();
-        staff.addAll(database.query(SELECT_EMPLOYEES_SQL, this::readEmployee));
+        staff.getAllEmployees().addAll(database.query(SELECT_EMPLOYEES_SQL, this::readEmployee));
         return staff;
     }
 
     public void save(Staff staff) {
         database.update(DELETE_EMPLOYEES_SQL);
-        for (Employee employee : staff) {
+        for (Employee employee : staff.getAllEmployees()) {
             database.update(INSERT_EMPLOYEE_SQL, employee.getName(), employee.getSpecies(),
                     employee.getConsecutiveNights(), employee.isExhausted(), employee.getCurrentPost(),
                     employee.getCurrentFoodType());
