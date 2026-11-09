@@ -73,12 +73,9 @@ public class FoodReserve {
             return;
         }
         for (Shipment shipment : shipments) {
-            if (shipment.isExpiredAt(night, foodType)) {
-                int remainingQuantity = shipment.getQuantity();
-                shipment.discard(night);
-                totalDiscarded += remainingQuantity;
-                stockedQuantity -= remainingQuantity;
-            }
+            int discardedQuantity = shipment.discardIfExpiredAt(night, foodType);
+            totalDiscarded += discardedQuantity;
+            stockedQuantity -= discardedQuantity;
         }
     }
 
@@ -156,8 +153,7 @@ public class FoodReserve {
 
     public int expiringQuantityAt(int night) {
         return shipments.stream()
-                .filter(shipment -> shipment.isExpiredAt(night, foodType))
-                .mapToInt(Shipment::getQuantity)
+                .mapToInt(shipment -> shipment.expiringQuantityAt(night, foodType))
                 .sum();
     }
 

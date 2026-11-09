@@ -22,12 +22,16 @@ public class Shipment {
         return discardedAtNight == null;
     }
 
-    public boolean isExpiredAt(int night, FoodType foodType) {
-        return isInStock() && night >= stockedAtNight + foodType.getShelfLifeInNights();
+    public int discardIfExpiredAt(int night, FoodType foodType) {
+        if (!isExpiredAt(night, foodType)) {
+            return 0;
+        }
+        discardedAtNight = night;
+        return quantity;
     }
 
-    public void discard(int night) {
-        this.discardedAtNight = night;
+    public int expiringQuantityAt(int night, FoodType foodType) {
+        return isExpiredAt(night, foodType) ? quantity : 0;
     }
 
     public int take(int requestedQuantity) {
@@ -37,6 +41,10 @@ public class Shipment {
         int takenQuantity = Math.min(quantity, requestedQuantity);
         quantity -= takenQuantity;
         return takenQuantity;
+    }
+
+    private boolean isExpiredAt(int night, FoodType foodType) {
+        return isInStock() && night >= stockedAtNight + foodType.getShelfLifeInNights();
     }
 
     public int getQuantity() {
