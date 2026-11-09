@@ -1,9 +1,9 @@
 
 package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 
-import org.junit.jupiter.api.Test;
-
 import java.util.List;
+
+import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodReserve;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
@@ -43,14 +43,12 @@ class PantryMapperTest {
                 0,
                 0,
                 List.of(),
-                null
-        );
+                null);
 
         Pantry pantry = new Pantry(
                 java.util.Map.of(A_FOOD_TYPE, reserve),
                 List.of(),
-                List.of()
-        );
+                List.of());
 
         PantryResponse response = mapper.toResponse(pantry);
 
@@ -69,8 +67,7 @@ class PantryMapperTest {
         Shipment shipment = new Shipment(
                 A_SHIPMENT_QUANTITY,
                 A_STOCKED_AT_NIGHT,
-                A_DISCARDED_AT_NIGHT
-        );
+                A_DISCARDED_AT_NIGHT);
 
         FoodReserve reserve = new FoodReserve(
                 A_FOOD_TYPE,
@@ -84,14 +81,12 @@ class PantryMapperTest {
                 0,
                 0,
                 List.of(),
-                null
-        );
+                null);
 
         Pantry pantry = new Pantry(
                 java.util.Map.of(A_FOOD_TYPE, reserve),
                 List.of(),
-                List.of()
-        );
+                List.of());
 
         PantryResponse response = mapper.toResponse(pantry);
 
@@ -108,8 +103,7 @@ class PantryMapperTest {
     void whenMappingPantryWithActiveShipment_thenDiscardedAtNightIsNull() {
         Shipment shipment = new Shipment(
                 A_SHIPMENT_QUANTITY,
-                A_STOCKED_AT_NIGHT
-        );
+                A_STOCKED_AT_NIGHT);
 
         FoodReserve reserve = new FoodReserve(
                 A_FOOD_TYPE,
@@ -123,19 +117,16 @@ class PantryMapperTest {
                 0,
                 0,
                 List.of(),
-                null
-        );
+                null);
 
         Pantry pantry = new Pantry(
                 java.util.Map.of(A_FOOD_TYPE, reserve),
                 List.of(),
-                List.of()
-        );
+                List.of());
 
         PantryResponse response = mapper.toResponse(pantry);
 
-        ShipmentItemResponse shipmentResponse =
-                response.reserves.get(0).shipments.get(0);
+        ShipmentItemResponse shipmentResponse = response.reserves.get(0).shipments.get(0);
 
         assertNull(shipmentResponse.discardedAtNight);
     }

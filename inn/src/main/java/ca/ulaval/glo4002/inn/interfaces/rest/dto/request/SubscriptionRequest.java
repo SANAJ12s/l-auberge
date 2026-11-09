@@ -6,5 +6,5 @@ public record SubscriptionRequest(
         @JsonProperty(value = "subscriptionName", required = true) String subscriptionName,
         @JsonProperty(value = "foodType", required = true) String foodType,
         @JsonProperty(value = "quantity", required = true) int quantity,
-        @JsonProperty(value = "period", required = true) int period
-) {}
+        @JsonProperty(value = "period", required = true) int period) {
+}

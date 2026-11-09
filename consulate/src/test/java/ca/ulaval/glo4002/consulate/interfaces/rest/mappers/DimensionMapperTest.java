@@ -1,32 +1,32 @@
 package ca.ulaval.glo4002.consulate.interfaces.rest.mappers;
 
-import static org.junit.jupiter.api.Assertions.*;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.*;
-
 import java.util.List;
 import java.util.Map;
 
-import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
-import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.DimensionResponse;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
+import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.DimensionResponse;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.*;
+
 @ExtendWith(MockitoExtension.class)
 class DimensionMapperTest {
-    private final Map<HomeDimension, Lanes> MAP_WITH_NO_DIMENSIONS = Map.of();
-    private final HomeDimension A_DIMENSION = HomeDimension.SALARIA;
-    private final HomeDimension ANOTHER_DIMENSION = HomeDimension.NIMBE;
-    private final Lanes ANY_LANES = new Lanes();
-    private final Map<HomeDimension, Lanes> A_MAP_WITH_DIMENSIONS = Map.of(
+
+    private static final Map<HomeDimension, Lanes> MAP_WITH_NO_DIMENSIONS = Map.of();
+    private static final HomeDimension A_DIMENSION = HomeDimension.SALARIA;
+    private static final HomeDimension ANOTHER_DIMENSION = HomeDimension.NIMBE;
+    private static final Lanes ANY_LANES = new Lanes();
+    private static final Map<HomeDimension, Lanes> A_MAP_WITH_DIMENSIONS = Map.of(
             A_DIMENSION, ANY_LANES,
-            ANOTHER_DIMENSION, ANY_LANES
-    );
+            ANOTHER_DIMENSION, ANY_LANES);
 
     @Mock
     private EntryRulesMapper entryRulesMapper;
@@ -46,10 +46,9 @@ class DimensionMapperTest {
         List<DimensionResponse> dimensionResponse = dimensionMapper.toResponse(A_MAP_WITH_DIMENSIONS);
 
         assertEquals(2, dimensionResponse.size());
-        assertTrue(dimensionResponse.stream().anyMatch(response ->
-                response.dimension.equals(A_DIMENSION.name())));
-        assertTrue(dimensionResponse.stream().anyMatch(response ->
-                response.dimension.equals(ANOTHER_DIMENSION.name())));
+        assertTrue(dimensionResponse.stream().anyMatch(response -> response.dimension.equals(A_DIMENSION.name())));
+        assertTrue(
+                dimensionResponse.stream().anyMatch(response -> response.dimension.equals(ANOTHER_DIMENSION.name())));
         verify(entryRulesMapper, times(2)).toResponse(any());
     }
 }

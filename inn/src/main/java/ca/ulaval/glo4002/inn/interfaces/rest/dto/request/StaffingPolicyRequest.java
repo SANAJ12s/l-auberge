@@ -3,5 +3,5 @@ package ca.ulaval.glo4002.inn.interfaces.rest.dto.request;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public record StaffingPolicyRequest(
-        @JsonProperty(value = "staffingPolicy", required = true) String staffingPolicy
-) {}
+        @JsonProperty(value = "staffingPolicy", required = true) String staffingPolicy) {
+}

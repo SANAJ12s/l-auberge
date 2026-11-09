@@ -4,5 +4,5 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 public record StaffRequest(
         @JsonProperty(value = "staffName", required = true) String staffName,
-        @JsonProperty(value = "species", required = true) String species
-) {}
+        @JsonProperty(value = "species", required = true) String species) {
+}

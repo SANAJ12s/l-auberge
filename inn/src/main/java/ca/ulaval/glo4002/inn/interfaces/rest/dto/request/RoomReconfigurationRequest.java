@@ -6,5 +6,5 @@ public record RoomReconfigurationRequest(
         @JsonProperty(value = "atmosphere", required = true) String atmosphere,
         @JsonProperty(value = "gravity", required = true) String gravity,
         @JsonProperty(value = "temperature", required = true) String temperature,
-        @JsonProperty(value = "capacity", required = true) int capacity
-) {}
+        @JsonProperty(value = "capacity", required = true) int capacity) {
+}

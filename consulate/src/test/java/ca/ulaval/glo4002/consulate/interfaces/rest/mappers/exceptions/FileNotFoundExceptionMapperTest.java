@@ -13,8 +13,7 @@ class FileNotFoundExceptionMapperTest {
 
     private static final String FILE_NOT_FOUND_ERROR = "FILE_NOT_FOUND";
     private static final String EXPECTED_DESCRIPTION = "file does not exist";
-    private static final FileNotFoundException AN_EXCEPTION =
-            new FileNotFoundException(EXPECTED_DESCRIPTION);
+    private static final FileNotFoundException AN_EXCEPTION = new FileNotFoundException(EXPECTED_DESCRIPTION);
 
     private final FileNotFoundExceptionMapper mapper = new FileNotFoundExceptionMapper();
 

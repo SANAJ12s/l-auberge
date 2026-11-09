@@ -18,7 +18,8 @@ public class EntryRulesMapper {
     }
 
     public Lanes toDomain(EntryRulesRequest request) {
-        List<Lane> lanes = request.lanes().stream()
+        List<Lane> lanes = request.lanes()
+                .stream()
                 .map(laneMapper::toDomain)
                 .toList();
 

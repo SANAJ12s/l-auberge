@@ -5,5 +5,5 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public record EntryRulesRequest(
-        @JsonProperty(value = "lanes", required = true) List<LaneItemRequest> lanes
-) {}
+        @JsonProperty(value = "lanes", required = true) List<LaneItemRequest> lanes) {
+}

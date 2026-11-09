@@ -7,5 +7,5 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public record LaneItemRequest(
         @JsonProperty(value = "lane", required = true) String lane,
         @JsonProperty(value = "entryQuota", required = true) int entryQuota,
-        @JsonProperty(value = "crossingFee", required = true) BigDecimal crossingFee
-) {}
+        @JsonProperty(value = "crossingFee", required = true) BigDecimal crossingFee) {
+}

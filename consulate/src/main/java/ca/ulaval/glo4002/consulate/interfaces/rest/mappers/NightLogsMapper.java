@@ -16,7 +16,8 @@ public class NightLogsMapper {
 
     public NightLog toDomain(NightLogsRequest request) {
         Facts domainFacts = new Facts();
-        request.facts().stream()
+        request.facts()
+                .stream()
                 .map(factMapper::toDomain)
                 .forEach(domainFacts::addFact);
 

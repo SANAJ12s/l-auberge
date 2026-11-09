@@ -94,7 +94,8 @@ public class Travellers {
     }
 
     public List<Traveller> presentOrderByRoomPackage() {
-        return travellers.values().stream()
+        return travellers.values()
+                .stream()
                 .filter(traveller -> traveller.getCurrentRoomPackage() != null)
                 .sorted(Comparator
                         .comparing(Traveller::getCurrentRoomPackage)

@@ -1,9 +1,9 @@
 
 package ca.ulaval.glo4002.inn.domain;
 
-import org.junit.jupiter.api.Test;
-
 import java.util.List;
+
+import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -28,8 +28,7 @@ class FrontDeskTest {
         FrontDesk frontDesk = new FrontDesk(
                 List.of(A_FOOD_ACTION),
                 List.of(A_ROOM_ACTION),
-                List.of(AN_EMPLOYMENT_ACTION)
-        );
+                List.of(AN_EMPLOYMENT_ACTION));
 
         List<Action> actions = frontDesk.actionsToExecute();
 
@@ -79,8 +78,7 @@ class FrontDeskTest {
         assertEquals(List.of(
                 A_FOOD_ACTION,
                 A_ROOM_ACTION,
-                AN_EMPLOYMENT_ACTION
-        ), actions);
+                AN_EMPLOYMENT_ACTION), actions);
     }
 
     @Test

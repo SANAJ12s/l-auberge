@@ -1,21 +1,21 @@
 package ca.ulaval.glo4002.consulate.domain.dimensions.lanes;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import java.math.BigDecimal;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 class EntryRulesTest {
 
-    private final Integer AN_EVEN_ENTRY_QUOTA = 21498760;
-    private final Integer AN_ODD_ENTRY_QUOTA = 21498761;
-    private final BigDecimal ANY_CROSSING_FEE = new BigDecimal("1208986.11");
+    private static final Integer AN_EVEN_ENTRY_QUOTA = 21498760;
+    private static final Integer AN_ODD_ENTRY_QUOTA = 21498761;
+    private static final BigDecimal ANY_CROSSING_FEE = new BigDecimal("1208986.11");
 
     @Test
     void givenEvenEntryQuota_whenCalculateThreshold_thenReturnsCorrectValue() {
         EntryRules entryRules = new EntryRules(AN_EVEN_ENTRY_QUOTA, ANY_CROSSING_FEE);
-        Integer expectedQuota = (AN_EVEN_ENTRY_QUOTA / 2);
+        Integer expectedQuota = AN_EVEN_ENTRY_QUOTA / 2;
 
         Integer result = entryRules.calculateThreshold();
 

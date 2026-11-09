@@ -1,9 +1,9 @@
 package ca.ulaval.glo4002.consulate.interfaces.rest.mappers;
 
-import ca.ulaval.glo4002.consulate.domain.DepartureFact;
 import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
+import ca.ulaval.glo4002.consulate.domain.DepartureFact;
 import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.request.FactItemRequest;

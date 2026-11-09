@@ -1,7 +1,6 @@
 package ca.ulaval.glo4002.inn.domain.travellers.stays;
 
 import java.util.ArrayList;
-import java.util.Optional;
 
 public class Stays {
 

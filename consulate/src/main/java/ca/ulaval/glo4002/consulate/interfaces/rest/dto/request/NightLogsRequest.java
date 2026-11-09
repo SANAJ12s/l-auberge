@@ -6,5 +6,5 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 public record NightLogsRequest(
         @JsonProperty(value = "night", required = true) int night,
-        @JsonProperty(value = "facts", required = true) List<FactItemRequest> facts
-) {}
+        @JsonProperty(value = "facts", required = true) List<FactItemRequest> facts) {
+}

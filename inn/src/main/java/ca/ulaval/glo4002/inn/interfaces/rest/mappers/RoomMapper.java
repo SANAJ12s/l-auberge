@@ -96,7 +96,6 @@ public class RoomMapper {
                 rejectedRoom.roomNumber().roomNumber(),
                 rejectedRoom.operation().toString(),
                 rejectedRoom.rejectedNight(),
-                rejectedRoom.reason().toString()
-        );
+                rejectedRoom.reason().toString());
     }
 }

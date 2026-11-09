@@ -9,5 +9,5 @@ public record StayRequest(
         @JsonProperty(value = "massKg", required = true) int massKg,
         @JsonProperty(value = "homeDimension", required = true) String homeDimension,
         @JsonProperty(value = "package", required = true) String roomPackage,
-        @JsonProperty(value = "nights", required = true) int nights
-) {}
+        @JsonProperty(value = "nights", required = true) int nights) {
+}
