@@ -2,7 +2,7 @@ package ca.ulaval.glo4002.consulate.domain;
 
 public abstract class Fact {
 
-    private FactType factType;
+    private final FactType factType;
 
     public Fact(FactType factType) {
         this.factType = factType;

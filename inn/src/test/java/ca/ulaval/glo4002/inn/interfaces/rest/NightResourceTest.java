@@ -70,5 +70,4 @@ class NightResourceTest {
 
         assertSame(lastNightResponse, response.getEntity());
     }
-
 }

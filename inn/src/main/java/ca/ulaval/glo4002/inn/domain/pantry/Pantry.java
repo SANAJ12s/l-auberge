@@ -180,5 +180,4 @@ public class Pantry {
                 .map(FoodReserve::summarize)
                 .toList();
     }
-
 }

@@ -57,7 +57,7 @@ class InnServiceTest {
     private static final String AN_EXISTANCE_STRING_NUMBER = "EX-4417-Q";
     private static final ExistenceNumber AN_EXISTANCE_NUMBER = new ExistenceNumber(AN_EXISTANCE_STRING_NUMBER);
     private static final String A_TRAVELLER_NAME = "Aliqua";
-    private static final Species A_SPECIES = Species.ONDIN;
+    private static final Species A_SPECIES = Species.MERFOLK;
     private static final int A_MASS = A_NUMBER;
     private static final HomeDimension A_HOME_DIMENSION = HomeDimension.BOUCANIA;
     private static final Traveller A_TRAVELLER = new Traveller(AN_EXISTANCE_NUMBER, A_TRAVELLER_NAME, A_SPECIES, A_MASS,
@@ -135,26 +135,12 @@ class InnServiceTest {
     }
 
     @Test
-    void whenGetOrders_thenDelegateToInn() {
-        service.getOrders();
-
-        verify(inn).getOrders();
-    }
-
-    @Test
     void whenGetOrders_thenReturnsProcessedOrderList() {
         when(inn.getOrders()).thenReturn(A_PROCESSED_ORDER_LIST);
 
         List<ProcessedOrder> orders = service.getOrders();
 
         assertEquals(A_PROCESSED_ORDER_LIST, orders);
-    }
-
-    @Test
-    void whenGetSubscriptions_thenDelegateToInn() {
-        service.getSubscriptions();
-
-        verify(inn).getSubscriptions();
     }
 
     @Test
@@ -167,14 +153,7 @@ class InnServiceTest {
     }
 
     @Test
-    void whengetPantry_thenDelegateToInn() {
-        service.getPantry();
-
-        verify(inn).getPantry();
-    }
-
-    @Test
-    void whengetPantry_thenReturnPantry() {
+    void whenGetPantry_thenReturnPantry() {
         when(inn.getPantry()).thenReturn(A_PANTRY);
 
         Pantry pantry = service.getPantry();
@@ -199,15 +178,6 @@ class InnServiceTest {
     }
 
     @Test
-    void whenGetTraveller_thenDelegateToInn() {
-        when(inn.getTraveller(AN_EXISTANCE_NUMBER)).thenReturn(A_TRAVELLER);
-
-        service.getTraveller(AN_EXISTANCE_STRING_NUMBER);
-
-        verify(inn).getTraveller(AN_EXISTANCE_NUMBER);
-    }
-
-    @Test
     void whenGetTraveller_thenReturnTraveller() {
         when(inn.getTraveller(AN_EXISTANCE_NUMBER)).thenReturn(A_TRAVELLER);
 
@@ -217,28 +187,12 @@ class InnServiceTest {
     }
 
     @Test
-    void whenGetPresentTravellers_thenDelegateToInn() {
-        service.getPresentTravellers();
-
-        verify(inn).getPresentTravellers();
-    }
-
-    @Test
     void whenGetPresentTravellers_thenReturnsPresentTravellers() {
         when(inn.getPresentTravellers()).thenReturn(A_TRAVELLER_LIST);
 
         List<Traveller> presentTravellers = service.getPresentTravellers();
 
         assertEquals(A_TRAVELLER_LIST, presentTravellers);
-    }
-
-    @Test
-    void givenCurrentNightNotZero_whenGetLastNight_thenDelegateToInn() {
-        when(inn.getCurrentNight()).thenReturn(A_NON_ZERO_NIGHT);
-
-        service.getLastNight();
-
-        verify(inn).getCurrentNight();
     }
 
     @Test
@@ -257,5 +211,4 @@ class InnServiceTest {
 
         assertThrows(NoNightExecutedException.class, () -> service.getLastNight());
     }
-
 }

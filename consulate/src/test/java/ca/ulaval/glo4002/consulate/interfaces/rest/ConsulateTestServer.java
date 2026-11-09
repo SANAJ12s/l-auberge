@@ -55,26 +55,6 @@ final class ConsulateTestServer implements AutoCloseable {
         }
     }
 
-    static ConsulateTestServer inMemory() throws Exception {
-        return new ConsulateTestServer("memory", null);
-    }
-
-    static ConsulateTestServer withSqlite(Path databasePath) throws Exception {
-        return new ConsulateTestServer("sqlite", databasePath);
-    }
-
-    HttpResponse<String> get(String path) throws IOException, InterruptedException {
-        return send("GET", path, null);
-    }
-
-    HttpResponse<String> post(String path, String jsonBody) throws IOException, InterruptedException {
-        return send("POST", path, jsonBody);
-    }
-
-    HttpResponse<String> put(String path, String jsonBody) throws IOException, InterruptedException {
-        return send("PUT", path, jsonBody);
-    }
-
     @Override
     public void close() throws Exception {
         server.stop();

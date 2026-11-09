@@ -119,7 +119,7 @@ class DormitoryTest {
 
         RejectedRoom expectedRejection = new RejectedRoom(AN_UNKNOWN_ROOM_NUMBER, Operation.RECONFIGURE,
                 Reason.ROOM_NOT_FOUND, A_NIGHT);
-        assertEquals(List.of(expectedRejection), dormitory.getRejectedRooms());
+        assertEquals(List.of(expectedRejection), dormitory.getRejectedRooms().getAllRejectedRooms());
     }
 
     @Test
@@ -132,7 +132,7 @@ class DormitoryTest {
 
         RejectedRoom expectedRejection = new RejectedRoom(A_ROOM_NUMBER, Operation.RECONFIGURE,
                 Reason.ROOM_NOT_EMPTY, A_NIGHT);
-        assertEquals(List.of(expectedRejection), dormitory.getRejectedRooms());
+        assertEquals(List.of(expectedRejection), dormitory.getRejectedRooms().getAllRejectedRooms());
     }
 
     @Test

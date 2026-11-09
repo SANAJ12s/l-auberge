@@ -212,5 +212,4 @@ public class Inn {
     public void hireEmployee(String staffName, Species species) {
         staff.addEmployee(staffName, species);
     }
-
 }

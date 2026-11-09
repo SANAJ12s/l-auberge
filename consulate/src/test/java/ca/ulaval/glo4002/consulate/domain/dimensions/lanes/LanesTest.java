@@ -80,5 +80,4 @@ class LanesTest {
 
         assertEquals(AN_AMOUNT, lanePortal.getWaitingTravellers());
     }
-
 }

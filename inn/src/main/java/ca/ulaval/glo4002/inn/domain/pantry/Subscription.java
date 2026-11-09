@@ -35,7 +35,6 @@ public class Subscription {
             SubscriptionStatus status,
             String refusalReason,
             Integer nextDeliveryNight) {
-
         this.name = name;
         this.foodType = foodType;
         this.quantity = quantity;

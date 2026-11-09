@@ -45,7 +45,6 @@ public class PassageFile implements Comparable<PassageFile> {
 
     public void updateTravellerInformation(
             HomeDimension dimension, int massKg, Species species) {
-
         if (notArchived()) {
             this.dimension = dimension;
             this.massKg = massKg;

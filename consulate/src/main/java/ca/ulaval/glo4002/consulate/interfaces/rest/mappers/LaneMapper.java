@@ -12,8 +12,8 @@ public class LaneMapper {
         return new Lane(
                 LaneEntryType.fromString(laneItemRequest.lane),
                 new EntryRules(
-                        laneItemRequest.entryQuota,
-                        laneItemRequest.crossingFee));
+                        laneItemRequest.entryQuota(),
+                        laneItemRequest.crossingFee()));
     }
 
     public LaneResponse toResponse(Lane lane) {

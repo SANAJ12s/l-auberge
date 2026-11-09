@@ -45,7 +45,6 @@ public class PassageFiles extends HashMap<String, List<PassageFile>> {
     }
 
     public void processTravellerArrival(ArrivalFact arrivalFact, int currentHearing) {
-
         String existenceNumber = arrivalFact.getExistenceNumber();
 
         if (!this.containsKey(existenceNumber)) {
@@ -98,7 +97,6 @@ public class PassageFiles extends HashMap<String, List<PassageFile>> {
     public List<PassageFile> getPassageFilesReadyToBoard(
             HomeDimension dimension,
             LaneEntryType lane) {
-
         List<PassageFile> readyToBoard = new ArrayList<>();
 
         for (List<PassageFile> files : this.values()) {

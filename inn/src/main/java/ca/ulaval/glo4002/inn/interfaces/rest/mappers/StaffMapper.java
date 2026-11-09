@@ -13,8 +13,8 @@ public class StaffMapper {
 
     public HireEmployeeAction toAction(StaffRequest request) {
         return new HireEmployeeAction(
-                request.staffName,
-                Species.fromString(request.species));
+                request.staffName(),
+                Species.fromString(request.species()));
     }
 
     public List<StaffResponse> toResponse(Staff staff) {
@@ -36,5 +36,4 @@ public class StaffMapper {
                         ? employee.getCurrentFoodType().toString()
                         : null);
     }
-
 }

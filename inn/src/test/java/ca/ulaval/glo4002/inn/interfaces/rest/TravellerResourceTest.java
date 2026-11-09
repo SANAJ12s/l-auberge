@@ -30,7 +30,6 @@ class TravellerResourceTest {
     private static final HomeDimension A_HOME_DIMENSION = HomeDimension.BOUCANIA;
     private static final Traveller A_TRAVELLER = new Traveller(AN_EXISTANCE_NUMBER, A_TRAVELLER_NAME, A_SPECIES, A_MASS,
             A_HOME_DIMENSION);
-    private static final Response OK_RESPONSE = Response.ok().build();
 
     @Mock
     private InnService innService;
@@ -53,7 +52,7 @@ class TravellerResourceTest {
 
         Response response = travellerResource.getTravellerInformations(AN_EXISTANCE_STRING_NUMBER);
 
-        assertEquals(OK_RESPONSE.getStatus(), response.getStatus());
+        assertEquals(Response.Status.OK.getStatusCode(), response.getStatus());
     }
 
     @Test

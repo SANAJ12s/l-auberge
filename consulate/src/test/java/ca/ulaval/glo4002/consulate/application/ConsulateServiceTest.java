@@ -50,26 +50,12 @@ class ConsulateServiceTest {
     }
 
     @Test
-    void whenGetCurrentPassageFile_thenDelegatesToConsulate() {
-        consulateService.getCurrentPassageFile(AN_EXISTENCE_NUMBER);
-
-        verify(consulate).getCurrentPassageFile(AN_EXISTENCE_NUMBER);
-    }
-
-    @Test
     void whenGetCurrentPassageFile_thenReturnsCurrentPassageFile() {
         when(consulate.getCurrentPassageFile(AN_EXISTENCE_NUMBER)).thenReturn(CORRESPONDING_PASSAGE_FILE);
 
         PassageFile returnedPassageFile = consulateService.getCurrentPassageFile(AN_EXISTENCE_NUMBER);
 
         assertEquals(CORRESPONDING_PASSAGE_FILE, returnedPassageFile);
-    }
-
-    @Test
-    void whenGetVisitPassageFile_thenDelegatesToConsulate() {
-        consulateService.getVisitPassageFile(AN_EXISTENCE_NUMBER, A_VISIT);
-
-        verify(consulate).getVisitPassageFile(AN_EXISTENCE_NUMBER, A_VISIT);
     }
 
     @Test

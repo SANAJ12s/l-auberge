@@ -24,9 +24,8 @@ public class OrderMapper {
 
     public PlaceOrderAction toAction(OrderRequest request) {
         return new PlaceOrderAction(
-                FoodType.fromString(request.foodType),
-                request.quantity,
-                request.deliveryDelay);
+                FoodType.fromString(request.foodType()),
+                request.quantity(),
+                request.deliveryDelay());
     }
-
 }

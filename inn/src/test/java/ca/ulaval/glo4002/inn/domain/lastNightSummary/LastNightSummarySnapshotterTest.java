@@ -57,5 +57,4 @@ public class LastNightSummarySnapshotterTest {
 
         assertEquals(A_SUMMARY, summary);
     }
-
 }

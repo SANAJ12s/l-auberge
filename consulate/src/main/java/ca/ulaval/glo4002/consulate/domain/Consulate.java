@@ -191,14 +191,6 @@ public class Consulate {
                 existenceNumber);
     }
 
-    public int getCurrentHearing() {
-        return currentHearing;
-    }
-
-    public int getLastReadNight() {
-        return lastReadNight;
-    }
-
     public void submitRules(
             HomeDimension dimension,
             Lanes lanes) {

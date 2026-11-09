@@ -13,6 +13,7 @@ public class FoodReserve {
     private final FoodType foodType;
     private final int maxCapacity;
     private final List<Shipment> shipments;
+    private final List<String> cooks;
     private int stockedQuantity;
     private int totalDiscarded;
     private int totalOverflowed;
@@ -20,7 +21,6 @@ public class FoodReserve {
     private int totalCookingCapacity;
     private int demand;
     private int stockAtServiceTime;
-    private List<String> cooks = new ArrayList<>();
     private String freshnessKeeper;
 
     public FoodReserve(
@@ -54,6 +54,7 @@ public class FoodReserve {
         this.foodType = foodType;
         this.maxCapacity = maxCapacity;
         this.shipments = new ArrayList<>();
+        this.cooks = new ArrayList<>();
         this.stockedQuantity = 0;
         this.totalDiscarded = 0;
         this.totalOverflowed = 0;
@@ -217,5 +218,4 @@ public class FoodReserve {
     public boolean isKeptFresh() {
         return freshnessKeeper != null;
     }
-
 }

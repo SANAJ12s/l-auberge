@@ -7,7 +7,7 @@ import jakarta.inject.Inject;
 
 public class NightLogsMapper {
 
-    private FactMapper factMapper;
+    private final FactMapper factMapper;
 
     @Inject
     public NightLogsMapper(FactMapper factMapper) {
@@ -16,12 +16,12 @@ public class NightLogsMapper {
 
     public NightLog toDomain(NightLogsRequest request) {
         Facts domainFacts = new Facts();
-        request.facts.stream()
+        request.facts().stream()
                 .map(factMapper::toDomain)
                 .forEach(domainFacts::addFact);
 
         return new NightLog(
-                request.night,
+                request.night(),
                 domainFacts);
     }
 }

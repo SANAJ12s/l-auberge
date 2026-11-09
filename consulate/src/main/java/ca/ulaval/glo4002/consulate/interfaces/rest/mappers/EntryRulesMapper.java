@@ -1,4 +1,3 @@
-
 package ca.ulaval.glo4002.consulate.interfaces.rest.mappers;
 
 import java.util.List;

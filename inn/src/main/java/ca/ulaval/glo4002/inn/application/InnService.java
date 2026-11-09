@@ -19,8 +19,8 @@ import jakarta.inject.Inject;
 
 public class InnService {
 
-    private InnRepository repository;
-    private ConsulateGateway consulateGateway;
+    private final InnRepository repository;
+    private final ConsulateGateway consulateGateway;
 
     @Inject
     public InnService(InnRepository repository, ConsulateGateway consulateGateway) {

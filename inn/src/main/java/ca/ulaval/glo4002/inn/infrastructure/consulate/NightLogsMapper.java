@@ -8,7 +8,7 @@ import ca.ulaval.glo4002.inn.infrastructure.consulate.dto.NightLogsRequest;
 
 public class NightLogsMapper {
 
-    private FactMapper factMapper;
+    private final FactMapper factMapper;
 
     public NightLogsMapper(FactMapper factMapper) {
         this.factMapper = factMapper;

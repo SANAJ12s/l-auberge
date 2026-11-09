@@ -12,8 +12,8 @@ import jakarta.ws.rs.core.Response;
 @Path("/files/{existenceNumber}")
 public class PassageFilesResource {
 
-    private ConsulateService consulateService;
-    private PassageFileMapper mapper;
+    private final ConsulateService consulateService;
+    private final PassageFileMapper mapper;
 
     @Inject
     public PassageFilesResource(PassageFileMapper mapper, ConsulateService consulateService) {

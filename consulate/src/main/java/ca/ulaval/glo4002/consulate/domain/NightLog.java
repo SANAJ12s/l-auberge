@@ -2,8 +2,8 @@ package ca.ulaval.glo4002.consulate.domain;
 
 public class NightLog {
 
-    private int night;
-    private Facts facts;
+    private final int night;
+    private final Facts facts;
 
     public NightLog(int night, Facts facts) {
         this.night = night;

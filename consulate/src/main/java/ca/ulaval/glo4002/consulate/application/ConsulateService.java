@@ -14,7 +14,7 @@ import jakarta.inject.Inject;
 
 public class ConsulateService {
 
-    private ConsulateRepository repository;
+    private final ConsulateRepository repository;
 
     @Inject
     public ConsulateService(ConsulateRepository repository) {
@@ -70,5 +70,4 @@ public class ConsulateService {
         consulate.applyPendingRules();
         repository.save(consulate);
     }
-
 }

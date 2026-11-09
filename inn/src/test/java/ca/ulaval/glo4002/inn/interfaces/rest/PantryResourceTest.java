@@ -21,7 +21,6 @@ import static org.mockito.Mockito.*;
 class PantryResourceTest {
 
     private static final PantryResponse A_PANTRY_RESPONSE = new PantryResponse(List.of());
-    private static final Response OK_RESPONSE = Response.ok(A_PANTRY_RESPONSE).build();
     private static final Pantry A_PANTRY = new Pantry();
 
     @Mock
@@ -47,5 +46,4 @@ class PantryResourceTest {
 
         assertEquals(OK_RESPONSE.getStatus(), response.getStatus());
     }
-
 }

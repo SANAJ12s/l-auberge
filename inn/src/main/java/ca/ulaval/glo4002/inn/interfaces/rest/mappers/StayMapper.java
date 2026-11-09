@@ -14,8 +14,8 @@ public class StayMapper {
 
     public RequestStayAction toAction(StayRequest stayRequest) {
         TravellerInfo travellerInfo = toTravellerInfo(stayRequest);
-        RoomPackage roomPackage = RoomPackage.fromString(stayRequest.roomPackage);
-        int stayDuration = stayRequest.nights;
+        RoomPackage roomPackage = RoomPackage.fromString(stayRequest.roomPackage());
+        int stayDuration = stayRequest.nights();
         return new RequestStayAction(travellerInfo, roomPackage, stayDuration);
     }
 
@@ -48,10 +48,10 @@ public class StayMapper {
 
     private TravellerInfo toTravellerInfo(StayRequest stayRequest) {
         return new TravellerInfo(
-                new ExistenceNumber(stayRequest.existenceNumber),
-                stayRequest.travellerName,
-                Species.fromString(stayRequest.species),
-                stayRequest.massKg,
-                HomeDimension.fromString(stayRequest.homeDimension));
+                new ExistenceNumber(stayRequest.existenceNumber()),
+                stayRequest.travellerName(),
+                Species.fromString(stayRequest.species()),
+                stayRequest.massKg(),
+                HomeDimension.fromString(stayRequest.homeDimension()));
     }
 }

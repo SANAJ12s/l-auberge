@@ -34,7 +34,6 @@ class TravellerTest {
     private static final int A_NIGHT = 6;
     private static final int THE_NEXT_NIGHT = A_NIGHT + 1;
     private static final FoodType A_FOOD_TYPE = A_SPECIES.getSuitableFoodTypes().get(0);
-    private static final int A_QUANTITY = 6;
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
     private static final int A_RESERVATION_NIGHT = A_NIGHT - 1;
     private static final int A_STAY_DURATION = 3;

@@ -27,7 +27,7 @@ public class NightResource {
 
     @POST
     public Response executeNight(StaffingPolicyRequest policy) {
-        int newCurrentNight = innService.executeNight(StaffingPolicy.fromString(policy.staffingPolicy));
+        int newCurrentNight = innService.executeNight(StaffingPolicy.fromString(policy.staffingPolicy()));
         return Response.ok(new NightResponse(newCurrentNight)).build();
     }
 

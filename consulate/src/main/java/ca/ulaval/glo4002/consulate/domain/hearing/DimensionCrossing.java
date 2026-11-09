@@ -80,7 +80,6 @@ public class DimensionCrossing {
     }
 
     private List<PassageFile> selectBoardedFiles(List<PassageFile> readyToBoard) {
-
         if (lane == LaneEntryType.PORTAL) {
             return readyToBoard.stream()
                     .limit(entryRules.getEntryQuota())

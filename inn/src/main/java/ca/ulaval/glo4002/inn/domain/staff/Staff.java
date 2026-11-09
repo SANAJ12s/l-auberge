@@ -9,7 +9,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
 public class Staff {
 
-    ArrayList<Employee> employees;
+    ArrayList<Employee> employees = new ArrayList<>();
 
     public void addEmployee(String staffName, Species species) {
         if (!this.employeeAlreadyExists(staffName)) {

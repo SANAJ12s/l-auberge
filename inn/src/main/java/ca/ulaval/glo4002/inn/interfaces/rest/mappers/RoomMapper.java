@@ -22,21 +22,21 @@ public class RoomMapper {
 
     public ConfigureRoomAction toAction(RoomRequest request) {
         Room room = createRoom(
-                request.roomNumber,
-                request.atmosphere,
-                request.gravity,
-                request.temperature,
-                request.capacity);
+                request.roomNumber(),
+                request.atmosphere(),
+                request.gravity(),
+                request.temperature(),
+                request.capacity());
         return new ConfigureRoomAction(room);
     }
 
     public ReconfigureRoomAction toAction(int roomNumber, RoomReconfigurationRequest request) {
         Room room = createRoom(
                 roomNumber,
-                request.atmosphere,
-                request.gravity,
-                request.temperature,
-                request.capacity);
+                request.atmosphere(),
+                request.gravity(),
+                request.temperature(),
+                request.capacity());
         return new ReconfigureRoomAction(room);
     }
 
@@ -96,7 +96,6 @@ public class RoomMapper {
                 rejectedRoom.operation().toString(),
                 rejectedRoom.rejectedNight(),
                 rejectedRoom.reason().toString()
-
         );
     }
 }

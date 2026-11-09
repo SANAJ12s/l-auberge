@@ -17,8 +17,8 @@ import jakarta.ws.rs.core.Response;
 @Produces(MediaType.APPLICATION_JSON)
 public class DimensionsResource {
 
-    private ConsulateService service;
-    private DimensionMapper mapper;
+    private final ConsulateService service;
+    private final DimensionMapper mapper;
 
     @Inject
     public DimensionsResource(ConsulateService service, DimensionMapper mapper) {

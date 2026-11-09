@@ -68,5 +68,4 @@ class PieceTest {
 
         assertThrows(IllegalArgumentException.class, () -> piece.subtract(biggerPiece));
     }
-
 }

@@ -31,8 +31,6 @@ class StayResourceTest {
     private static final String A_ROOM_PACKAGE = "COMFORT";
     private static final int A_NUMBER_OF_NIGHTS = 3;
 
-    private static final Response ACCEPTED_RESPONSE = Response.accepted().build();
-
     private static final StayRequest A_STAY_REQUEST = new StayRequest(
             AN_EXISTANCE_NUMBER,
             A_TRAVELLER_NAME,
@@ -80,6 +78,6 @@ class StayResourceTest {
     void whenBookStay_thenReturnsAcceptedResponse() {
         Response response = stayResource.bookStay(A_STAY_REQUEST);
 
-        assertEquals(ACCEPTED_RESPONSE.getStatus(), response.getStatus());
+        assertEquals(Response.Status.ACCEPTED.getStatusCode(), response.getStatus());
     }
 }

@@ -37,5 +37,4 @@ public class StayResponse {
         this.refusalReason = refusalReason;
         this.totalBilledAmount = totalBilledAmount;
     }
-
 }

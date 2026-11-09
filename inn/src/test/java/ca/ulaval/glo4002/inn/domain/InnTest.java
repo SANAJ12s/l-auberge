@@ -242,13 +242,6 @@ class InnTest {
     }
 
     @Test
-    void whenGetOrders_thenDelegateToPantry() {
-        inn.getOrders();
-
-        verify(pantry).getOrders();
-    }
-
-    @Test
     void whenGetOrders_thenProcessedOrdersAreReturned() {
         when(pantry.getOrders()).thenReturn(A_PROCESSED_ORDER_LIST);
 
@@ -258,26 +251,12 @@ class InnTest {
     }
 
     @Test
-    void whenGetSubscriptions_thenDelegateToPantry() {
-        inn.getSubscriptions();
-
-        verify(pantry).getSubscriptions();
-    }
-
-    @Test
     void whenGetSubscriptions_thenSubscriptionsAreReturned() {
         when(pantry.getSubscriptions()).thenReturn(A_SUBSCRIPTION_LIST);
 
         List<Subscription> subscriptions = inn.getSubscriptions();
 
         assertEquals(A_SUBSCRIPTION_LIST, subscriptions);
-    }
-
-    @Test
-    void whenSnapshotLastNightSummary_thenDeligateToLastNightSummarySnapshoter() {
-        inn.snapshotLastNightSummary();
-
-        verify(snapshotter).snapshotLastNightSummary(eq(A_NIGHT), any(ShiftSummary.class));
     }
 
     @Test
