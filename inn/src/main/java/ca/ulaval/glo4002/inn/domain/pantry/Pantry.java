@@ -37,8 +37,7 @@ public class Pantry {
     }
 
     public void addOrder(ProcessedOrder processedOrder) {
-        if (processedOrder.foodType() == FoodType.INVALID || processedOrder.quantity() <= 0
-                || processedOrder.deliveryNight() - processedOrder.orderedAtNight() < 0) {
+        if (!processedOrder.isValid()) {
             return;
         }
 
@@ -91,8 +90,7 @@ public class Pantry {
     }
 
     public void addSubscription(Subscription subscription) {
-        if (subscription.getFoodType() == FoodType.INVALID || subscription.getQuantity() <= 0
-                || subscription.getPeriod() <= 0) {
+        if (!subscription.isValid()) {
             return;
         }
 

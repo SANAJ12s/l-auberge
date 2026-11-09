@@ -6,6 +6,10 @@ public record ProcessedOrder(
         int orderedAtNight,
         int deliveryNight) {
 
+    public boolean isValid() {
+        return foodType != FoodType.INVALID && quantity > 0 && deliveryNight >= orderedAtNight;
+    }
+
     public boolean isDueAt(int night) {
         return deliveryNight == night;
     }

@@ -72,6 +72,10 @@ public class Subscription {
         return refusalReason;
     }
 
+    public boolean isValid() {
+        return foodType != FoodType.INVALID && quantity > 0 && period > 0;
+    }
+
     public boolean isActive() {
         return status == SubscriptionStatus.ACTIVE;
     }
