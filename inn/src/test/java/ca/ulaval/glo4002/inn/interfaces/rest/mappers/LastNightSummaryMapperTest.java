@@ -5,13 +5,13 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.FreshnessPolicy;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
+import ca.ulaval.glo4002.inn.domain.staff.FreshnessPolicy;
 import ca.ulaval.glo4002.inn.domain.staff.HouseKeeper;
 import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
@@ -43,10 +43,9 @@ class LastNightSummaryMapperTest {
     private static final ReserveSummary A_RESERVE = new ReserveSummary(A_FOOD_TYPE, A_DEMAND, List.of(A_COOK),
             A_CAPACITY, A_FRESHNESS_KEEPER, A_STOCK_AT_SERVICE_TIME);
     private static final ShiftSummary A_SHIFT_SUMMARY = new ShiftSummary(A_STAFFING_POLICY, A_FRESHNESS_POLICY,
-            List.of(A_HOUSEKEEPING_ENTRY), List.of(A_RESERVE), List.of(A_RESTING_EMPLOYEE),
-            List.of(AN_EXHAUSTED_EMPLOYEE));
+            List.of(A_HOUSEKEEPING_ENTRY), List.of(A_RESTING_EMPLOYEE), List.of(AN_EXHAUSTED_EMPLOYEE));
     private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, new Servings(),
-            new Departures(), A_SHIFT_SUMMARY);
+            new Departures(), A_SHIFT_SUMMARY, List.of(A_RESERVE));
 
     private final LastNightSummaryMapper mapper = new LastNightSummaryMapper();
 

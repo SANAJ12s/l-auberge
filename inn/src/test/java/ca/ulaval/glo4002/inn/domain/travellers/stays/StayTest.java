@@ -38,7 +38,8 @@ class StayTest {
 
     @Test
     void whenAddNightlyFeeToBilledAmount_thenAddsNightlyFeeToBilledAmount() {
-        stay.setTotalBilledAmount(AN_AMOUNT);
+        Stay stay = new Stay(Status.BOOKED, A_RESERVED_AT_NIGHT, A_ROOM_PACKAGE, A_STAY_DURATION, A_ROOM_NUMBER,
+                THE_FIRST_NIGHT, THE_LAST_NIGHT, NO_REFUSAL_REASON, AN_AMOUNT, null);
 
         stay.addNightlyFeeToBilledAmount();
 
@@ -66,35 +67,35 @@ class StayTest {
 
     @Test
     void givenActiveStayEndingTonight_whenCheckingIfItsLastNight_thenHasEnded() {
-        stay.setStatus(Status.ACTIVE);
+        stay.activate();
 
         assertTrue(stay.endsAt(THE_LAST_NIGHT));
     }
 
     @Test
     void givenActiveStayEndingTonight_whenCheckingIfItsAfterLastNight_thenHasEnded() {
-        stay.setStatus(Status.ACTIVE);
+        stay.activate();
 
         assertTrue(stay.endsAt(THE_NIGHT_AFTER_LAST));
     }
 
     @Test
     void givenActiveStay_whenCheckingTheNightBeforeItsLast_thenItDoesNotEnd() {
-        stay.setStatus(Status.ACTIVE);
+        stay.activate();
 
         assertFalse(stay.endsAt(THE_NIGHT_BEFORE_LAST));
     }
 
     @Test
     void givenActiveStay_whenCheckingItsFirstNight_thenTheNightIsSpent() {
-        stay.setStatus(Status.ACTIVE);
+        stay.activate();
 
         assertTrue(stay.hasSpentNight(THE_FIRST_NIGHT));
     }
 
     @Test
     void givenEndedStay_whenCheckingTheNightAfterItsLast_thenTheNightWasNotSpent() {
-        stay.setStatus(Status.ENDED);
+        stay.end();
 
         assertFalse(stay.hasSpentNight(THE_NIGHT_AFTER_LAST));
     }

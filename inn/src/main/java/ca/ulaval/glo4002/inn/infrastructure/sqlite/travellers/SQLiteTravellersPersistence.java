@@ -34,17 +34,13 @@ public class SQLiteTravellersPersistence {
     }
 
     public Travellers load() {
-        Travellers travellers = new Travellers();
-        for (Traveller traveller : database.query(SELECT_TRAVELLERS_SQL, this::readTraveller)) {
-            travellers.createTraveller(traveller);
-        }
-        return travellers;
+        return new Travellers(database.query(SELECT_TRAVELLERS_SQL, this::readTraveller));
     }
 
     public void save(Travellers travellers) {
         staysPersistence.deleteAll();
         database.update(DELETE_TRAVELLERS_SQL);
-        travellers.getAllTravellers().forEach(this::saveTraveller);
+        travellers.getAll().forEach(this::saveTraveller);
     }
 
     private Traveller readTraveller(ResultSet resultSet) throws SQLException {
@@ -61,7 +57,7 @@ public class SQLiteTravellersPersistence {
         String existenceNumber = traveller.getExistenceNumber().value();
         database.update(INSERT_TRAVELLER_SQL, existenceNumber, traveller.getTravellerName(), traveller.getSpecies(),
                 traveller.getTravellerMassKg(), traveller.getHomeDimension(), departureCauseOf(traveller));
-        staysPersistence.save(existenceNumber, traveller.getStays());
+        staysPersistence.save(existenceNumber, traveller.getStayHistory());
     }
 
     private Cause departureCauseOf(Traveller traveller) {

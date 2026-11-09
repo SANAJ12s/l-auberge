@@ -7,7 +7,6 @@ import java.util.List;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.FreshnessPolicy;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
@@ -15,6 +14,7 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
+import ca.ulaval.glo4002.inn.domain.staff.FreshnessPolicy;
 import ca.ulaval.glo4002.inn.domain.staff.HouseKeeper;
 import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
@@ -149,7 +149,7 @@ public class SQLiteLastNightSummaryPersistence {
         summary.servings().getAllServings().forEach(this::saveServing);
         summary.departures().getAllDepartures().forEach(this::saveDeparture);
         saveHouseKeepers(shiftSummary.houseKeeping());
-        saveReserves(shiftSummary.reserves());
+        saveReserves(summary.reserves());
         shiftSummary.resting().forEach(staffName -> database.update(INSERT_RESTING_EMPLOYEE_SQL, staffName));
         shiftSummary.exhausted().forEach(staffName -> database.update(INSERT_EXHAUSTED_EMPLOYEE_SQL, staffName));
     }
@@ -169,17 +169,17 @@ public class SQLiteLastNightSummaryPersistence {
 
     private LastNightSummary readSummary(ResultSet resultSet) throws SQLException {
         Servings servings = new Servings();
-        servings.getAllServings().addAll(database.query(SELECT_SERVINGS_SQL, this::readServing));
+        database.query(SELECT_SERVINGS_SQL, this::readServing).forEach(servings::addServing);
         Departures departures = new Departures();
-        departures.getAllDepartures().addAll(database.query(SELECT_DEPARTURES_SQL, this::readDeparture));
+        database.query(SELECT_DEPARTURES_SQL, this::readDeparture).forEach(departures::addDeparture);
         ShiftSummary shiftSummary = new ShiftSummary(
                 SQLiteDatabase.nullableEnum(resultSet, "staffing_policy", StaffingPolicy.class),
                 SQLiteDatabase.nullableEnum(resultSet, "freshness_policy", FreshnessPolicy.class),
                 database.query(SELECT_HOUSEKEEPERS_SQL, this::readHouseKeeper),
-                database.query(SELECT_RESERVES_SQL, this::readReserve),
                 database.query(SELECT_RESTING_EMPLOYEES_SQL, this::readStaffName),
                 database.query(SELECT_EXHAUSTED_EMPLOYEES_SQL, this::readStaffName));
-        return new LastNightSummary(resultSet.getInt("night"), servings, departures, shiftSummary);
+        return new LastNightSummary(resultSet.getInt("night"), servings, departures, shiftSummary,
+                database.query(SELECT_RESERVES_SQL, this::readReserve));
     }
 
     private Serving readServing(ResultSet resultSet) throws SQLException {

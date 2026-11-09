@@ -10,10 +10,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
-import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
@@ -50,10 +46,6 @@ public class PantryTest {
     private static final int A_SUBSCRIPTION_DELIVERY_NIGHT = AN_EXECUTION_NIGHT + A_PERIOD;
     private static final List<ProcessedOrder> EMPTY_ORDER_LIST = List.of();
     private static final List<Subscription> EMPTY_SUBSCRIPTION_LIST = List.of();
-
-    private static final ExistenceNumber AN_EXISTANCE_NUMBER = new ExistenceNumber("EX-4417-Q");
-    private static final Serving A_SERVING = new Serving(AN_EXISTANCE_NUMBER, A_FOOD_TYPE, A_QUANTITY,
-            A_RECEIVED_QUANTITY);
 
     private static final int TONIGHT = 4;
     private static final int AN_EXPIRING_STOCK = 10;
@@ -368,36 +360,6 @@ public class PantryTest {
         pantry.sendFoodToOccupant(A_FOOD_TYPE, A_QUANTITY);
 
         verify(anotherFoodReserve, never()).sendFoodToOccupant(anyInt());
-    }
-
-    @Test
-    void givenServingAdded_whenTakingServingSnapshot_thenSnapshotContainsServing() {
-        pantry.addServings(A_SERVING);
-        Servings snapshot = new Servings();
-
-        pantry.addServingSnapshot(snapshot);
-
-        assertTrue(snapshot.getAllServings().contains(A_SERVING));
-    }
-
-    @Test
-    void givenServingAdded_whenClearingServings_thenSnapshotIsEmpty() {
-        pantry.addServings(A_SERVING);
-        pantry.clearServings();
-        Servings snapshot = new Servings();
-
-        pantry.addServingSnapshot(snapshot);
-
-        assertTrue(snapshot.getAllServings().isEmpty());
-    }
-
-    @Test
-    void givenNoServing_whenTakingServingSnapshot_thenSnapshotIsEmpty() {
-        Servings snapshot = new Servings();
-
-        pantry.addServingSnapshot(snapshot);
-
-        assertTrue(snapshot.getAllServings().isEmpty());
     }
 
     private void givenReserve(FoodReserve reserve, int stockedQuantity, int expiringQuantity) {

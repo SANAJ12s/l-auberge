@@ -30,14 +30,12 @@ public class SQLiteStaffPersistence {
     }
 
     public Staff load() {
-        Staff staff = new Staff();
-        staff.getAllEmployees().addAll(database.query(SELECT_EMPLOYEES_SQL, this::readEmployee));
-        return staff;
+        return new Staff(database.query(SELECT_EMPLOYEES_SQL, this::readEmployee));
     }
 
     public void save(Staff staff) {
         database.update(DELETE_EMPLOYEES_SQL);
-        for (Employee employee : staff.getAllEmployees()) {
+        for (Employee employee : staff.getEmployees()) {
             database.update(INSERT_EMPLOYEE_SQL, employee.getName(), employee.getSpecies(),
                     employee.getConsecutiveNights(), employee.isExhausted(), employee.getCurrentPost(),
                     employee.getCurrentFoodType());

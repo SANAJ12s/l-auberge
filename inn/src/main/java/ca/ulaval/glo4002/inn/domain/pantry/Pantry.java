@@ -8,8 +8,6 @@ import java.util.List;
 import java.util.Map;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
 import ca.ulaval.glo4002.inn.domain.staff.Employee;
 
 public class Pantry {
@@ -21,7 +19,6 @@ public class Pantry {
     private final List<ProcessedOrder> orders;
     private final List<Subscription> subscriptions;
     private final Map<FoodType, FoodReserve> foodReserves;
-    private final Servings servings = new Servings();
 
     public Pantry(Map<FoodType, FoodReserve> foodReserves, List<ProcessedOrder> orders,
             List<Subscription> subscriptions) {
@@ -50,17 +47,20 @@ public class Pantry {
 
     public void stockDeliveries(int night) {
         for (ProcessedOrder order : orders) {
-            if (order.deliveryNight() == night) {
-                foodReserves.get(order.foodType()).stock(order.quantity(), night);
+            if (order.isDueAt(night)) {
+                order.deliverTo(this, night);
             }
         }
         for (Subscription subscription : subscriptions) {
             if (subscription.isDueAt(night)) {
-                foodReserves.get(subscription.getFoodType()).stock(subscription.getQuantity(), night);
-                subscription.processDelivery();
+                subscription.deliverTo(this, night);
             }
         }
-        orders.removeIf(order -> order.deliveryNight() == night);
+        orders.removeIf(order -> order.isDueAt(night));
+    }
+
+    public void stock(FoodType foodType, int quantity, int night) {
+        foodReserves.get(foodType).stock(quantity, night);
     }
 
     public void discardExpired(int night) {
@@ -80,11 +80,9 @@ public class Pantry {
     }
 
     public void cancelSubscription(String subscriptionName) {
-        for (Subscription subscription : subscriptions) {
-            if (subscription.isActive() && subscription.getName().equals(subscriptionName)) {
-                subscription.cancel();
-                return;
-            }
+        Subscription subscription = findActiveSubscription(subscriptionName);
+        if (subscription != null) {
+            subscription.cancel();
         }
     }
 
@@ -106,30 +104,18 @@ public class Pantry {
     }
 
     public boolean hasActiveSubscription(String subscriptionName) {
-        for (Subscription subscription : subscriptions) {
-            if (subscription.isActive() && subscription.getName().equals(subscriptionName)) {
-                return true;
-            }
-        }
-        return false;
+        return findActiveSubscription(subscriptionName) != null;
+    }
+
+    private Subscription findActiveSubscription(String subscriptionName) {
+        return subscriptions.stream()
+                .filter(subscription -> subscription.isActive() && subscription.getName().equals(subscriptionName))
+                .findFirst()
+                .orElse(null);
     }
 
     public int sendFoodToOccupant(FoodType foodType, int quantity) {
         return foodReserves.get(foodType).sendFoodToOccupant(quantity);
-    }
-
-    public void addServings(Serving serving) {
-        servings.addServing(serving);
-    }
-
-    public void clearServings() {
-        servings.clearServings();
-    }
-
-    public void addServingSnapshot(Servings servingsSnapshot) {
-        if (servings != null) {
-            servingsSnapshot.addAllFrom(servings);
-        }
     }
 
     public boolean halfOrMoreExpires(int night) {
@@ -180,4 +166,5 @@ public class Pantry {
                 .map(FoodReserve::summarize)
                 .toList();
     }
+
 }

@@ -3,7 +3,6 @@ package ca.ulaval.glo4002.inn.domain.pantry;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.stream.IntStream;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
 import ca.ulaval.glo4002.inn.domain.staff.Employee;
@@ -136,38 +135,23 @@ public class FoodReserve {
     }
 
     public int sendFoodToOccupant(int feedingQuantity) {
-        List<Integer> indexesOrderedByExpiry = IntStream.range(0, shipments.size())
-                .boxed()
-                .sorted(Comparator.comparingInt(index -> shipments.get(index).getStockedAtNight()))
-                .toList();
+        int remainingNeeded = Math.min(feedingQuantity, cookingCapacity);
+        int totalReceived = 0;
+        for (Shipment shipment : shipmentsByStockingNight()) {
+            int takenQuantity = shipment.take(remainingNeeded);
+            remainingNeeded -= takenQuantity;
+            totalReceived += takenQuantity;
+        }
 
-        int servableAmount = getAvailableFood(indexesOrderedByExpiry, Math.min(feedingQuantity, cookingCapacity));
-
-        stockedQuantity -= servableAmount;
-        cookingCapacity -= servableAmount;
-        return servableAmount;
+        stockedQuantity -= totalReceived;
+        cookingCapacity -= totalReceived;
+        return totalReceived;
     }
 
-    private int getAvailableFood(List<Integer> indexesOrderedByExpiry, int requestedQuantity) {
-        int remainingNeeded = requestedQuantity;
-        int totalReceived = 0;
-        for (int index : indexesOrderedByExpiry) {
-            if (remainingNeeded <= 0) {
-                break;
-            }
-            Shipment shipment = shipments.get(index);
-            if (!shipment.isInStock()) {
-                continue;
-            }
-            int consumedQuantity = Math.min(shipment.getQuantity(), remainingNeeded);
-            if (consumedQuantity <= 0) {
-                continue;
-            }
-            shipments.set(index, new Shipment(shipment.getQuantity() - consumedQuantity, shipment.getStockedAtNight()));
-            remainingNeeded -= consumedQuantity;
-            totalReceived += consumedQuantity;
-        }
-        return totalReceived;
+    private List<Shipment> shipmentsByStockingNight() {
+        return shipments.stream()
+                .sorted(Comparator.comparingInt(Shipment::getStockedAtNight))
+                .toList();
     }
 
     public int expiringQuantityAt(int night) {

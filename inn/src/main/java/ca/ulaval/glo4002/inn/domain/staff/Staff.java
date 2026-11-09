@@ -1,61 +1,74 @@
 package ca.ulaval.glo4002.inn.domain.staff;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
+import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
+import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 
 public class Staff {
 
-    ArrayList<Employee> employees = new ArrayList<>();
+    private final List<Employee> employees;
+    private ShiftSummary currentShift;
 
-    public void addEmployee(String staffName, Species species) {
-        if (!this.employeeAlreadyExists(staffName)) {
-            Employee newEmployee = new Employee(staffName, species);
-            employees.add(newEmployee);
+    public Staff() {
+        this.employees = new ArrayList<>();
+    }
+
+    public Staff(List<Employee> employees) {
+        this.employees = new ArrayList<>(employees);
+    }
+
+    public void hire(String staffName, Species species) {
+        if (!employeeAlreadyExists(staffName)) {
+            employees.add(new Employee(staffName, species));
         }
+    }
+
+    public void establishShift(StaffingPolicy policy, Rooms rooms, Pantry pantry, Travellers travellers, int night) {
+        employees.forEach(Employee::startNight);
+        List<String> exhausted = namesOf(employees.stream().filter(Employee::isExhausted).toList());
+        List<Employee> available = availableByName();
+
+        HousekeepingDispatch housekeeping = new HousekeepingDispatch(rooms);
+        KitchenDispatch kitchen = new KitchenDispatch(pantry, travellers, night);
+        for (Dispatch dispatch : policy.order(housekeeping, kitchen)) {
+            dispatch.assign(available);
+        }
+
+        List<String> resting = namesOf(available);
+        employees.forEach(Employee::endNight);
+
+        StaffingPolicy staffingPolicy = policy == StaffingPolicy.INVALID ? null : policy;
+        currentShift = new ShiftSummary(staffingPolicy, kitchen.getFreshnessPolicy(), housekeeping.getHouseKeepers(),
+                resting, exhausted);
+    }
+
+    public ShiftSummary getCurrentShift() {
+        return currentShift;
+    }
+
+    public List<Employee> getEmployees() {
+        return List.copyOf(employees);
     }
 
     private boolean employeeAlreadyExists(String staffName) {
-        for (Employee employee : employees) {
-            if (employee.getName().equals(staffName)) {
-                return true;
-            }
-        }
-        return false;
+        return employees.stream().anyMatch(employee -> employee.getName().equals(staffName));
     }
 
-    public ArrayList<Employee> getAllEmployees() {
-        return employees;
-    }
-
-    public List<Employee> getAvailableEmployees() {
+    private List<Employee> availableByName() {
         return employees.stream()
                 .filter(employee -> !employee.isExhausted())
+                .sorted(Comparator.comparing(Employee::getName))
                 .collect(Collectors.toCollection(ArrayList::new));
     }
 
-    public List<Employee> getExhaustedEmployees() {
-        return employees.stream()
-                .filter(Employee::isExhausted)
-                .toList();
-    }
-
-    public Employee getAvailableEmployeeSuitableFor(Ambiance ambiance) {
-        return getAvailableEmployees()
-                .stream()
-                .filter(e -> e.isSuitableAmbiance(ambiance))
-                .findFirst()
-                .orElse(null);
-    }
-
-    public void startNight() {
-        employees.forEach(Employee::startNight);
-    }
-
-    public void endNight() {
-        employees.forEach(Employee::endNight);
+    private List<String> namesOf(List<Employee> members) {
+        return members.stream().map(Employee::getName).sorted().toList();
     }
 }

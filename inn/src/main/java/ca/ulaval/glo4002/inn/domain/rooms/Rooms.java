@@ -1,18 +1,25 @@
 package ca.ulaval.glo4002.inn.domain.rooms;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
-import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
 public class Rooms {
 
-    private HashMap<RoomNumber, Room> rooms = new HashMap<>();
+    private final Map<RoomNumber, Room> rooms = new HashMap<>();
+
+    public Rooms() {
+    }
+
+    public Rooms(List<Room> rooms) {
+        rooms.forEach(this::configure);
+    }
 
     public void configure(Room room) {
         rooms.put(room.getRoomNumber(), room);
@@ -20,14 +27,6 @@ public class Rooms {
 
     public void reconfigure(Room room) {
         rooms.replace(room.getRoomNumber(), room);
-    }
-
-    public Room getRoomByRoomNumber(RoomNumber roomNumber) {
-        return rooms.get(roomNumber);
-    }
-
-    public List<Room> getAllRooms() {
-        return rooms.values().stream().toList();
     }
 
     public boolean exists(Room room) {
@@ -62,64 +61,50 @@ public class Rooms {
                 .orElse(null);
     }
 
+    public void checkIn(RoomNumber roomNumber, ExistenceNumber existenceNumber) {
+        rooms.get(roomNumber).checkIn(existenceNumber);
+    }
+
+    public void releasePlace(RoomNumber roomNumber, ExistenceNumber existenceNumber) {
+        rooms.get(roomNumber).releasePlace(existenceNumber);
+    }
+
+    public List<Room> getAll() {
+        return List.copyOf(rooms.values());
+    }
+
     private Room existingRoom(Room room) {
         return rooms.get(room.getRoomNumber());
     }
 
-    private List<Room> getOccupiedRoomsByRoomNumber() {
-        return rooms.values()
-                .stream()
-                .filter(Room::hasPresentOccupant)
-                .sorted(Comparator.comparingInt(room -> room.getRoomNumber().roomNumber()))
-                .toList();
-    }
-
-    private List<Ambiance> getDistinctAmbiances(List<Room> rooms) {
-        return rooms.stream()
-                .map(Room::getAmbiance)
-                .distinct()
-                .toList();
-    }
-
     public List<Ambiance> occupiedAmbiancesByLowestRoomNumber() {
-        return rooms.values()
+        return occupiedRoomsByNumber()
                 .stream()
-                .filter(Room::hasPresentOccupant)
-                .sorted(Comparator.comparingInt(room -> room.getRoomNumber().roomNumber()))
                 .map(Room::getAmbiance)
                 .distinct()
                 .toList();
     }
 
     public List<Room> occupiedRoomsWith(Ambiance ambiance) {
+        return occupiedRoomsByNumber()
+                .stream()
+                .filter(room -> room.getAmbiance().equals(ambiance))
+                .toList();
+    }
+
+    private List<Room> occupiedRoomsByNumber() {
         return rooms.values()
                 .stream()
                 .filter(Room::hasPresentOccupant)
-                .filter(room -> room.getAmbiance().equals(ambiance))
                 .sorted(Comparator.comparingInt(room -> room.getRoomNumber().roomNumber()))
                 .toList();
     }
 
-    private void resetCleaning() {
+    public void resetCleaning() {
         rooms.values().forEach(Room::markUncleaned);
     }
 
     public void clean(Ambiance ambiance) {
         occupiedRoomsWith(ambiance).forEach(Room::markCleaned);
-    }
-
-    public ArrayList<Occupant> getOccupantsOfDirtyRooms() {
-        ArrayList<Occupant> dirtyOccupants = new ArrayList<>();
-
-        for (Room room : rooms.values()) {
-            if (room.isDirty()) {
-                dirtyOccupants.addAll(room.getOccupants());
-            }
-        }
-        return dirtyOccupants;
-    }
-
-    public void putRoom(RoomNumber roomNumber, Room room) {
-        rooms.put(roomNumber, room);
     }
 }

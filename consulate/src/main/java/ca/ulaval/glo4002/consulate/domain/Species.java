@@ -4,20 +4,21 @@ import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 
 public enum Species {
 
-    QUIDAM,
-    PYROPHORE,
-    PLANTAGENET,
-    MERFOLK,
-    MENHIR,
-    INVALID;
+    QUIDAM(LaneEntryType.PORTAL),
+    PYROPHORE(LaneEntryType.PORTAL),
+    PLANTAGENET(LaneEntryType.CURRENT),
+    MERFOLK(LaneEntryType.CURRENT),
+    MENHIR(LaneEntryType.CONVOY),
+    INVALID(LaneEntryType.INVALID);
+
+    private final LaneEntryType laneEntryType;
+
+    Species(LaneEntryType laneEntryType) {
+        this.laneEntryType = laneEntryType;
+    }
 
     public LaneEntryType getLaneEntryType() {
-        return switch (this) {
-            case QUIDAM, PYROPHORE -> LaneEntryType.PORTAL;
-            case PLANTAGENET, MERFOLK -> LaneEntryType.CURRENT;
-            case MENHIR -> LaneEntryType.CONVOY;
-            case INVALID -> LaneEntryType.INVALID;
-        };
+        return laneEntryType;
     }
 
     public static Species fromString(String string) {

@@ -15,7 +15,7 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
 import ca.ulaval.glo4002.inn.domain.nightLog.ConsulateGateway;
-import ca.ulaval.glo4002.inn.domain.nightLog.Facts;
+import ca.ulaval.glo4002.inn.domain.nightLog.FactLog;
 import ca.ulaval.glo4002.inn.domain.nightLog.NightLog;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
@@ -66,9 +66,10 @@ class InnServiceTest {
 
     private static final Departures ANY_DEPARTURES = new Departures();
     private static final Servings ANY_SERVINGS = new Servings();
-    private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, ANY_SERVINGS, ANY_DEPARTURES, null);
+    private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, ANY_SERVINGS, ANY_DEPARTURES, null,
+            List.of());
     private static final StaffingPolicy A_POLICY = StaffingPolicy.KITCHEN_FIRST;
-    private static final NightLog A_NIGHT_LOG = new NightLog(A_NIGHT, new Facts());
+    private static final NightLog A_NIGHT_LOG = new NightLog(A_NIGHT, new FactLog());
 
     @Mock
     private InnRepository repository;

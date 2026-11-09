@@ -34,7 +34,7 @@ class RejectedRoomsTest {
 
     @Test
     void givenNoRejections_whenCheckingList_thenIsEmpty() {
-        assertTrue(rejectedRooms.getAllRejectedRooms().isEmpty());
+        assertTrue(rejectedRooms.getAll().isEmpty());
     }
 
     @Test
@@ -47,7 +47,7 @@ class RejectedRoomsTest {
                 Operation.RECONFIGURE,
                 Reason.ROOM_NOT_FOUND);
 
-        RejectedRoom rejection = rejectedRooms.getAllRejectedRooms().getFirst();
+        RejectedRoom rejection = rejectedRooms.getAll().getFirst();
 
         assertEquals(roomNumber, rejection.roomNumber());
         assertEquals(Operation.RECONFIGURE, rejection.operation());
@@ -67,8 +67,8 @@ class RejectedRoomsTest {
                 room, 4, Operation.RECONFIGURE,
                 Reason.ROOM_NOT_EMPTY);
 
-        assertEquals(2, rejectedRooms.getAllRejectedRooms().size());
-        assertEquals(Operation.SETUP, rejectedRooms.getAllRejectedRooms().getFirst().operation());
-        assertEquals(Operation.RECONFIGURE, rejectedRooms.getAllRejectedRooms().getLast().operation());
+        assertEquals(2, rejectedRooms.getAll().size());
+        assertEquals(Operation.SETUP, rejectedRooms.getAll().get(0).operation());
+        assertEquals(Operation.RECONFIGURE, rejectedRooms.getAll().get(1).operation());
     }
 }

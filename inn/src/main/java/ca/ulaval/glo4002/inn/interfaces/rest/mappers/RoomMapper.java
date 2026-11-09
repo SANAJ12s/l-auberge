@@ -55,7 +55,7 @@ public class RoomMapper {
     }
 
     public List<RoomsResponse> toResponse(Rooms rooms) {
-        List<Room> roomList = rooms.getAllRooms()
+        List<Room> roomList = rooms.getAll()
                 .stream()
                 .sorted(Comparator.comparing(Room -> Room.getRoomNumber().roomNumber()))
                 .toList();
@@ -85,7 +85,7 @@ public class RoomMapper {
     }
 
     public List<RejectedRoomsResponse> toResponse(RejectedRooms rejectedRooms) {
-        return rejectedRooms.getAllRejectedRooms()
+        return rejectedRooms.getAll()
                 .stream()
                 .map(this::toResponse)
                 .toList();

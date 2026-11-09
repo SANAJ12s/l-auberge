@@ -9,11 +9,12 @@ import org.junit.jupiter.api.function.Executable;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
 import ca.ulaval.glo4002.inn.domain.nightLog.ArrivalFact;
 import ca.ulaval.glo4002.inn.domain.nightLog.Fact;
+import ca.ulaval.glo4002.inn.domain.nightLog.FactLog;
 import ca.ulaval.glo4002.inn.domain.nightLog.FactType;
-import ca.ulaval.glo4002.inn.domain.nightLog.Facts;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
@@ -50,14 +51,14 @@ class TravellersTest {
     private static final TravellerInfo A_TRAVELLER_INFO = new TravellerInfo(AN_EXISTENCE_NUMBER, A_TRAVELLER_NAME,
             Species.QUIDAM, 100, HomeDimension.SALARIA);
     private static final RefusalReason NO_REFUSAL_REASON = null;
-    private static final Departures ANY_DEPARTURES = new Departures();
-    private static final Facts ANY_FACTS = new Facts();
+    private static final FactLog ANY_FACT_LOG = new FactLog();
     private static final HomeDimension A_HOME_DIMENSION = HomeDimension.SALARIA;
     private static final Species A_SPECIES = Species.QUIDAM;
     private static final int A_MASS_KG = 100;
     private static final int NO_DEMAND = 0;
     private static final List<FoodType> SUITABLE_FOOD_TYPES = List.of(FoodType.MEAT, FoodType.PLANT);
     private static final int A_SHARE = 2;
+    private static final Serving A_SERVING = new Serving(AN_EXISTENCE_NUMBER, FoodType.MEAT, A_SHARE, A_SHARE);
 
     @Mock
     Traveller traveller;
@@ -71,6 +72,9 @@ class TravellersTest {
     @Mock
     Pantry pantry;
 
+    @Mock
+    Rooms rooms;
+
     Travellers travellers;
 
     @BeforeEach
@@ -80,7 +84,7 @@ class TravellersTest {
     }
 
     @Test
-    void whenCreateTraveller_thenGetsAddedToMap() {
+    void whenCreateTraveller_thenCanBeFoundByExistenceNumber() {
         travellers.createTraveller(traveller);
 
         assertEquals(traveller, travellers.findTraveller(existenceNumber));
@@ -149,9 +153,8 @@ class TravellersTest {
         Stay stay = aStay(Status.BOOKED);
         when(traveller.findStayStartingAt(A_NIGHT)).thenReturn(stay);
         travellers.createTraveller(traveller);
-        Rooms rooms = roomsWithTheTravellerAsOccupant();
 
-        travellers.checkinWaitingTravellers(A_NIGHT, rooms, ANY_DEPARTURES, ANY_FACTS);
+        travellers.checkinWaitingTravellers(A_NIGHT, rooms, ANY_FACT_LOG);
 
         assertEquals(Status.ACTIVE, stay.getStatus());
     }
@@ -163,12 +166,11 @@ class TravellersTest {
         when(traveller.getSpecies()).thenReturn(A_SPECIES);
         when(traveller.getTravellerMassKg()).thenReturn(A_MASS_KG);
         travellers.createTraveller(traveller);
-        Rooms rooms = roomsWithTheTravellerAsOccupant();
-        Facts facts = new Facts();
+        FactLog factLog = new FactLog();
 
-        travellers.checkinWaitingTravellers(A_NIGHT, rooms, ANY_DEPARTURES, facts);
+        travellers.checkinWaitingTravellers(A_NIGHT, rooms, factLog);
 
-        ArrivalFact arrivalFact = (ArrivalFact) facts.getAllFacts().getFirst();
+        ArrivalFact arrivalFact = (ArrivalFact) factLog.getAll().getFirst();
         assertEquals(existenceNumber, arrivalFact.getExistenceNumber());
         assertEquals(A_HOME_DIMENSION, arrivalFact.getHomeDimension());
         assertEquals(A_SPECIES, arrivalFact.getSpecies());
@@ -178,22 +180,21 @@ class TravellersTest {
     @Test
     void givenNoStayStartingAtNight_whenCheckinWaitingTravellers_thenNoFactIsAdded() {
         travellers.createTraveller(traveller);
-        Facts facts = new Facts();
+        FactLog factLog = new FactLog();
 
-        travellers.checkinWaitingTravellers(A_NIGHT, new Rooms(), ANY_DEPARTURES, facts);
+        travellers.checkinWaitingTravellers(A_NIGHT, rooms, factLog);
 
-        assertTrue(facts.getAllFacts().isEmpty());
+        assertTrue(factLog.getAll().isEmpty());
     }
 
     @Test
-    void givenStayStartingAtNight_whenCheckinWaitingTravellers_thenOccupantIsPresent() {
+    void givenStayStartingAtNight_whenCheckinWaitingTravellers_thenTravellerIsCheckedInHisRoom() {
         when(traveller.findStayStartingAt(A_NIGHT)).thenReturn(aStay(Status.BOOKED));
         travellers.createTraveller(traveller);
-        Rooms rooms = roomsWithTheTravellerAsOccupant();
 
-        travellers.checkinWaitingTravellers(A_NIGHT, rooms, ANY_DEPARTURES, ANY_FACTS);
+        travellers.checkinWaitingTravellers(A_NIGHT, rooms, ANY_FACT_LOG);
 
-        assertTrue(rooms.getRoomByRoomNumber(A_ROOM_NUMBER).hasPresentOccupant());
+        verify(rooms).checkIn(A_ROOM_NUMBER, existenceNumber);
     }
 
     @Test
@@ -212,9 +213,8 @@ class TravellersTest {
         Stay stay = aStay(Status.ACTIVE);
         when(traveller.findStayEndingAt(A_NIGHT)).thenReturn(stay);
         travellers.createTraveller(traveller);
-        Rooms rooms = roomsWithTheTravellerAsOccupant();
 
-        travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES, ANY_FACTS);
+        travellers.checkoutOccupants(A_NIGHT, rooms, ANY_FACT_LOG);
 
         assertEquals(Status.ENDED, stay.getStatus());
     }
@@ -224,23 +224,21 @@ class TravellersTest {
         Stay stay = aStay(Status.ACTIVE);
         when(traveller.findStayEndingAt(A_NIGHT)).thenReturn(stay);
         travellers.createTraveller(traveller);
-        Rooms rooms = roomsWithTheTravellerAsOccupant();
 
-        travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES, ANY_FACTS);
+        travellers.checkoutOccupants(A_NIGHT, rooms, ANY_FACT_LOG);
 
-        assertTrue(rooms.getRoomByRoomNumber(A_ROOM_NUMBER).isEmpty());
+        verify(rooms).releasePlace(A_ROOM_NUMBER, existenceNumber);
     }
 
     @Test
     void givenStayEndingAtNight_whenCheckoutOccupants_thenDepartureFactIsAdded() {
         when(traveller.findStayEndingAt(A_NIGHT)).thenReturn(aStay(Status.ACTIVE));
         travellers.createTraveller(traveller);
-        Rooms rooms = roomsWithTheTravellerAsOccupant();
-        Facts facts = new Facts();
+        FactLog factLog = new FactLog();
 
-        travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES, facts);
+        travellers.checkoutOccupants(A_NIGHT, rooms, factLog);
 
-        Fact departureFact = facts.getAllFacts().getFirst();
+        Fact departureFact = factLog.getAll().getFirst();
         assertEquals(FactType.TRAVELLER_LEFT, departureFact.getFactType());
         assertEquals(existenceNumber, departureFact.getExistenceNumber());
     }
@@ -248,31 +246,30 @@ class TravellersTest {
     @Test
     void givenNoStayEndingAtNight_whenCheckoutOccupants_thenTravellerStaysInTheRoom() {
         travellers.createTraveller(traveller);
-        Rooms rooms = roomsWithTheTravellerAsOccupant();
 
-        travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES, ANY_FACTS);
+        travellers.checkoutOccupants(A_NIGHT, rooms, ANY_FACT_LOG);
 
-        assertFalse(rooms.getRoomByRoomNumber(A_ROOM_NUMBER).isEmpty());
+        verify(rooms, never()).releasePlace(any(), any());
     }
 
     @Test
     void givenNoStayEndingAtNight_whenCheckoutOccupants_thenNoFactIsAdded() {
         travellers.createTraveller(traveller);
-        Rooms rooms = roomsWithTheTravellerAsOccupant();
-        Facts facts = new Facts();
+        FactLog factLog = new FactLog();
 
-        travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES, facts);
+        travellers.checkoutOccupants(A_NIGHT, rooms, factLog);
 
-        assertTrue(facts.getAllFacts().isEmpty());
+        assertTrue(factLog.getAll().isEmpty());
     }
 
     @Test
     void givenADirtyRoom_whenCheckoutOccupants_thenOccupantLeavesDisgusted() {
         travellers.createTraveller(traveller);
-        Rooms rooms = roomsWithTheTravellerAsOccupant();
-        rooms.getRoomByRoomNumber(A_ROOM_NUMBER).markUncleaned();
+        Room room = aRoomOccupiedByTheTraveller();
+        room.markUncleaned();
+        when(rooms.getAll()).thenReturn(List.of(room));
 
-        travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES, ANY_FACTS);
+        travellers.checkoutOccupants(A_NIGHT, rooms, ANY_FACT_LOG);
 
         verify(traveller).leaveDisgusted(A_NIGHT);
     }
@@ -280,21 +277,32 @@ class TravellersTest {
     @Test
     void givenACleanedRoom_whenCheckoutOccupants_thenOccupantDoesNotLeaveDisgusted() {
         travellers.createTraveller(traveller);
-        Rooms rooms = roomsWithTheTravellerAsOccupant();
-        rooms.getRoomByRoomNumber(A_ROOM_NUMBER).markCleaned();
+        Room room = aRoomOccupiedByTheTraveller();
+        room.markCleaned();
+        when(rooms.getAll()).thenReturn(List.of(room));
 
-        travellers.checkoutOccupants(A_NIGHT, rooms, ANY_DEPARTURES, ANY_FACTS);
+        travellers.checkoutOccupants(A_NIGHT, rooms, ANY_FACT_LOG);
 
         verify(traveller, never()).leaveDisgusted(anyInt());
     }
 
     @Test
-    void whenServeOccupants_thenPreviousServingsAreCleared() {
-        travellers.createTraveller(traveller);
+    void givenAServedTraveller_whenGetServings_thenHoldsHisServing() {
+        givenAServedTraveller();
 
         travellers.serveOccupants(pantry, A_NIGHT);
 
-        verify(pantry).clearServings();
+        assertEquals(List.of(A_SERVING), travellers.getServings().getAllServings());
+    }
+
+    @Test
+    void whenServeOccupants_thenPreviousServingsAreCleared() {
+        givenAServedTraveller();
+
+        travellers.serveOccupants(pantry, A_NIGHT);
+        travellers.serveOccupants(pantry, A_NIGHT);
+
+        assertEquals(List.of(A_SERVING), travellers.getServings().getAllServings());
     }
 
     @Test
@@ -304,7 +312,7 @@ class TravellersTest {
 
         travellers.serveOccupants(pantry, A_NIGHT);
 
-        verify(traveller).serveTraveller(pantry, A_NIGHT);
+        verify(traveller).serveTraveller(eq(pantry), eq(A_NIGHT), any(Servings.class));
     }
 
     @Test
@@ -357,11 +365,18 @@ class TravellersTest {
         return new Stay(status, A_RESERVATION_NIGHT, A_ROOM_PACKAGE, A_STAY_DURATION, A_ROOM_NUMBER, NO_REFUSAL_REASON);
     }
 
-    private Rooms roomsWithTheTravellerAsOccupant() {
+    private void givenAServedTraveller() {
+        when(traveller.getCurrentRoomPackage()).thenReturn(A_ROOM_PACKAGE);
+        doAnswer(invocation -> {
+            invocation.getArgument(2, Servings.class).addServing(A_SERVING);
+            return null;
+        }).when(traveller).serveTraveller(eq(pantry), eq(A_NIGHT), any());
+        travellers.createTraveller(traveller);
+    }
+
+    private Room aRoomOccupiedByTheTraveller() {
         Room room = new Room(A_ROOM_NUMBER, AN_AMBIANCE, A_ROOM_CAPACITY);
         room.addOccupant(new Occupant(existenceNumber, A_TRAVELLER_NAME));
-        Rooms rooms = new Rooms();
-        rooms.configure(room);
-        return rooms;
+        return room;
     }
 }

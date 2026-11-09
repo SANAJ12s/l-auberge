@@ -51,7 +51,15 @@ public class Stay {
     public void addNightlyFeeToBilledAmount() {
         Piece nightlyFee = roomPackage.getPiecesPerNight();
 
-        setTotalBilledAmount(totalBilledAmount.add(nightlyFee));
+        totalBilledAmount = totalBilledAmount.add(nightlyFee);
+    }
+
+    public void activate() {
+        status = Status.ACTIVE;
+    }
+
+    public void end() {
+        status = Status.ENDED;
     }
 
     public RoomNumber getRoomNumber() {
@@ -68,10 +76,6 @@ public class Stay {
 
     public void setRoomNumber(RoomNumber roomNumber) {
         this.roomNumber = roomNumber;
-    }
-
-    public void setTotalBilledAmount(Piece totalBilledAmount) {
-        this.totalBilledAmount = totalBilledAmount;
     }
 
     public Status getStatus() {
@@ -140,10 +144,6 @@ public class Stay {
 
     private boolean isEnded() {
         return status == Status.ENDED;
-    }
-
-    public void setStatus(Status status) {
-        this.status = status;
     }
 
     public void endStayEarly(int night) {

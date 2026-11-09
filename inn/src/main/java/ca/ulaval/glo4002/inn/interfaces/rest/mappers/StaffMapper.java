@@ -18,7 +18,7 @@ public class StaffMapper {
     }
 
     public List<StaffResponse> toResponse(Staff staff) {
-        return staff.getAllEmployees()
+        return staff.getEmployees()
                 .stream()
                 .map(this::toResponse)
                 .toList();

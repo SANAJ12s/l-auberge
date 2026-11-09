@@ -1,5 +1,7 @@
 package ca.ulaval.glo4002.inn.domain.pantry;
 
+import java.util.List;
+
 public enum FoodType {
 
     PLANT(3),
@@ -24,5 +26,9 @@ public enum FoodType {
             }
         }
         return FoodType.INVALID;
+    }
+
+    public static List<FoodType> inKitchenOrder() {
+        return List.of(MEAT, PLANT, MINERAL);
     }
 }

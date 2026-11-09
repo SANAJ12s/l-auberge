@@ -1,49 +1,50 @@
 package ca.ulaval.glo4002.inn.domain.travellers.stays;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
-public class Stays {
+public class StayHistory {
 
-    private ArrayList<Stay> stays = new ArrayList<>();
+    private final List<Stay> stays = new ArrayList<>();
 
     public void addStay(Stay stay) {
-        stays.addLast(stay);
+        stays.add(stay);
     }
 
-    public ArrayList<Stay> getAllStays() {
-        return stays;
+    public List<Stay> getAll() {
+        return List.copyOf(stays);
     }
 
-    public boolean containsActiveOrBookedStay() {
+    public boolean hasActiveOrBooked() {
         return stays.stream().anyMatch(Stay::isActiveOrBooked);
     }
 
-    public boolean containsActiveStay() {
+    public boolean hasActive() {
         return stays.stream().anyMatch(Stay::isActive);
     }
 
-    public Stay findCurrentStay() {
+    public Optional<Stay> findCurrent() {
         return stays.stream()
                 .filter(Stay::isActiveOrBooked)
-                .findFirst()
-                .orElse(null);
+                .findFirst();
     }
 
-    public Stay findStayStartingAt(int night) {
+    public Stay findStartingAt(int night) {
         return stays.stream()
                 .filter(stay -> stay.startsAt(night))
                 .findFirst()
                 .orElse(null);
     }
 
-    public Stay findStayEndingAt(int night) {
+    public Stay findEndingAt(int night) {
         return stays.stream()
                 .filter(stay -> stay.endsAt(night))
                 .findFirst()
                 .orElse(null);
     }
 
-    public Stay findStaySpentAt(int night) {
+    public Stay findSpentAt(int night) {
         return stays.stream()
                 .filter(stay -> stay.hasSpentNight(night))
                 .findFirst()

@@ -6,6 +6,7 @@ import java.util.Optional;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
@@ -19,7 +20,7 @@ public class Traveller {
     private Species species;
     private int travellerMassKg;
     private HomeDimension homeDimension;
-    private Stays stays;
+    private StayHistory stayHistory;
     private Departure departure;
 
     public Traveller(
@@ -33,7 +34,7 @@ public class Traveller {
         this.species = species;
         this.travellerMassKg = travellerMassKg;
         this.homeDimension = homeDimension;
-        this.stays = new Stays();
+        this.stayHistory = new StayHistory();
         this.departure = new Departure(existenceNumber, Cause.STAY_COMPLETED);
     }
 
@@ -43,19 +44,19 @@ public class Traveller {
             Species species,
             int travellerMassKg,
             HomeDimension homeDimension,
-            Stays stays,
+            StayHistory stayHistory,
             Departure departure) {
         this.existenceNumber = existenceNumber;
         this.travellerName = travellerName;
         this.species = species;
         this.travellerMassKg = travellerMassKg;
         this.homeDimension = homeDimension;
-        this.stays = stays;
+        this.stayHistory = stayHistory;
         this.departure = departure;
     }
 
     public void addStay(Stay stay) {
-        stays.addStay(stay);
+        stayHistory.addStay(stay);
     }
 
     public ExistenceNumber getExistenceNumber() {
@@ -78,16 +79,16 @@ public class Traveller {
         return homeDimension;
     }
 
-    public Stays getStays() {
-        return stays;
+    public StayHistory getStayHistory() {
+        return stayHistory;
     }
 
     public boolean hasAlreadyBookedAStay() {
-        return stays.containsActiveOrBookedStay();
+        return stayHistory.hasActiveOrBooked();
     }
 
     public boolean occupiesARoom() {
-        return stays.containsActiveStay();
+        return stayHistory.hasActive();
     }
 
     public RoomPackage getCurrentRoomPackage() {
@@ -109,19 +110,19 @@ public class Traveller {
     }
 
     private Optional<Stay> findCurrentStay() {
-        return Optional.ofNullable(stays.findCurrentStay());
+        return stayHistory.findCurrent();
     }
 
     public Stay findStayStartingAt(int night) {
-        return stays.findStayStartingAt(night);
+        return stayHistory.findStartingAt(night);
     }
 
     public Stay findStayEndingAt(int night) {
-        return stays.findStayEndingAt(night);
+        return stayHistory.findEndingAt(night);
     }
 
     public Stay findStaySpentAt(int night) {
-        return stays.findStaySpentAt(night);
+        return stayHistory.findSpentAt(night);
     }
 
     public List<FoodType> findSuitableFoodTypes() {
@@ -132,26 +133,25 @@ public class Traveller {
         return (int) Math.ceil(Math.ceil((double) travellerMassKg / 40) / numberOfFoodTypes);
     }
 
-    public void serveTraveller(Pantry pantry, int night) {
+    public void serveTraveller(Pantry pantry, int night, Servings servings) {
         if (!occupiesARoom()) {
             return;
         }
 
-        boolean mealSatisfied = takeMealFrom(pantry);
+        boolean mealSatisfied = takeMealFrom(pantry, servings);
         findStaySpentAt(night).recordMeal(mealSatisfied);
         if (!mealSatisfied) {
             finishStayEarly(night);
         }
     }
 
-    private boolean takeMealFrom(Pantry pantry) {
+    private boolean takeMealFrom(Pantry pantry, Servings servings) {
         List<FoodType> suitableFoodTypes = findSuitableFoodTypes();
         int quantity = calculerPortion(suitableFoodTypes.size());
         boolean mealSatisfied = true;
         for (FoodType foodType : suitableFoodTypes) {
             int receivedQuantity = pantry.sendFoodToOccupant(foodType, quantity);
-            Serving serving = new Serving(existenceNumber, foodType, quantity, receivedQuantity);
-            pantry.addServings(serving);
+            servings.addServing(new Serving(existenceNumber, foodType, quantity, receivedQuantity));
             if (quantity > receivedQuantity) {
                 mealSatisfied = false;
             }

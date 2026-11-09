@@ -29,7 +29,7 @@ class StaffMapperTest {
     @BeforeEach
     void setUp() {
         staff = new Staff();
-        staff.addEmployee(A_STAFF_NAME, A_SPECIES);
+        staff.hire(A_STAFF_NAME, A_SPECIES);
     }
 
     @Test
@@ -43,8 +43,8 @@ class StaffMapperTest {
 
     @Test
     void whenToResponse_thenEmployeeIsMappedToResponse() {
-        staff.getAllEmployees().getFirst().assignPost(A_POST, A_FOOD_TYPE);
-        staff.getAllEmployees().getFirst().endNight();
+        staff.getEmployees().getFirst().assignPost(A_POST, A_FOOD_TYPE);
+        staff.getEmployees().getFirst().endNight();
 
         StaffResponse response = mapper.toResponse(staff).getFirst();
 
