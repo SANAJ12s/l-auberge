@@ -19,6 +19,7 @@ defineProps({
           <th>Gravity</th>
           <th>Temperature</th>
           <th>Places (free/total)</th>
+          <th>Cleaned last night</th>
           <th>Occupants</th>
         </tr>
       </thead>
@@ -29,6 +30,7 @@ defineProps({
           <td>{{ room.gravity }}</td>
           <td>{{ room.temperature }}</td>
           <td>{{ room.freePlaces }} / {{ room.capacity }}</td>
+          <td>{{ room.cleanedLastNight == null ? '-' : room.cleanedLastNight ? 'Yes' : 'No' }}</td>
           <td>
             <ul>
               <li v-for="occupant in room.occupants" :key="occupant.existenceNumber">

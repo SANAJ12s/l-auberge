@@ -97,6 +97,7 @@ export class HttpInnGateway extends InnGateway {
           room.temperature,
           room.capacity,
           room.freePlaces,
+          room.cleanedLastNight,
           room.occupants.map((o) => new Occupant(o.existenceNumber, o.travellerName, o.species, o.roomNumber, o.lastMealSatisfied)),
         ),
     )

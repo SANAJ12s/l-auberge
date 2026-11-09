@@ -1,5 +1,5 @@
 <script setup>
-import nightBg from '../../assets/night bg1.png'
+import nightBg from '../../assets/night_bg.gif'
 
 defineProps({
   night: { type: Number, default: null },
@@ -37,7 +37,6 @@ defineProps({
   image-rendering: pixelated;
   image-rendering: -moz-crisp-edges;
   image-rendering: crisp-edges;
-  filter: brightness(0.45);
 }
 .flash {
   position: absolute;

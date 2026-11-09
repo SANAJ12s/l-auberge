@@ -944,6 +944,8 @@ function addPageNote(text) {
   addBookText(BOOK_PAGES_X[0], PANTRY_PAGE_TOP[0] + 12, text, 17, PAGE_BODY, FONT.rpgTitle)
 }
 
+const cleanedLine = (cleaned) => (cleaned == null ? 'Cleaning unknown' : cleaned ? 'Cleaned' : 'Not cleaned')
+
 function showRoomPlan() {
   if (props.isRoomsLoading) return addPageNote('Loading...')
   if (props.roomsError) return addPageNote(props.roomsError)
@@ -962,13 +964,17 @@ function showRoomPlan() {
     (x, top, { room }) => {
       addBookText(x + 14, top + 14, `Room ${room.roomNumber}`, 17, TITLE_GOLD, FONT.rpgTitle)
       addTextBox(x, top + 36, [room.atmosphere, room.gravity, room.temperature])
-      addTextBox(x, top + 120, [`Free ${room.freePlaces}/${room.capacity}`])
+      addTextBox(x, top + 120, [`Free ${room.freePlaces}/${room.capacity}`, cleanedLine(room.cleanedLastNight)])
     },
     (x, top, { occupants, page, pages }) => {
       addBookText(x + 14, top + 14, pages > 1 ? `Occupants ${page + 1}/${pages}` : 'Occupants', 17, TITLE_GOLD, FONT.rpgTitle)
       if (!occupants.length) return addTextBox(x, top + 36, ['Nobody'])
       // Every attribute of the occupant, on a card with their species' headshot.
-      occupants.forEach((o, i) => addTextBox(x, top + 36 + i * STAYS_BOX_STEP, travellerCardLines(o), o.species))
+      // The room plan only names its occupants: the rest of their card comes from the inn's list of present travellers.
+      occupants.forEach((o, i) => {
+        const card = { ...o, ...props.presentTravellers.find((t) => t.existenceNumber === o.existenceNumber) }
+        addTextBox(x, top + 36 + i * STAYS_BOX_STEP, travellerCardLines(card), card.species)
+      })
     },
   )
 }
@@ -2323,7 +2329,7 @@ function refreshPageOf(sectionId) {
 
 watch(() => [props.pantryItems, props.isPantryLoading, props.pantryError], () => refreshPageOf('pantry'))
 watch(() => [props.orders, props.orderError], () => refreshPageOf('view-orders'))
-watch(() => [props.rooms, props.isRoomsLoading, props.roomsError], () => refreshPageOf('rooms'))
+watch(() => [props.rooms, props.isRoomsLoading, props.roomsError, props.presentTravellers], () => refreshPageOf('rooms'))
 watch(() => [props.rejectedRooms, props.isRejectedRoomsLoading, props.rejectedRoomsError], () => refreshPageOf('rejected-rooms'))
 watch(
   () => props.isOrdering,
