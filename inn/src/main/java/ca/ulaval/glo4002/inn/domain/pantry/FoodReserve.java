@@ -49,9 +49,9 @@ public class FoodReserve {
         this.freshnessKeeper = freshnessKeeper;
     }
 
-    public FoodReserve(FoodType foodType, int maxCapacity) {
+    public FoodReserve(FoodType foodType) {
         this.foodType = foodType;
-        this.maxCapacity = maxCapacity;
+        this.maxCapacity = foodType.getMaxStockingCapacity();
         this.shipments = new ArrayList<>();
         this.cooks = new ArrayList<>();
         this.stockedQuantity = 0;

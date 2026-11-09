@@ -12,10 +12,6 @@ import ca.ulaval.glo4002.inn.domain.staff.Employee;
 
 public class Pantry {
 
-    private static final int PLANT_MAX_CAPACITY = 40;
-    private static final int MEAT_MAX_CAPACITY = 30;
-    private static final int MINERAL_MAX_CAPACITY = 100;
-
     private final List<ProcessedOrder> orders;
     private final List<Subscription> subscriptions;
     private final Map<FoodType, FoodReserve> foodReserves;
@@ -31,9 +27,9 @@ public class Pantry {
         this.orders = new ArrayList<>();
         this.subscriptions = new ArrayList<>();
         this.foodReserves = new EnumMap<>(Map.of(
-                FoodType.PLANT, new FoodReserve(FoodType.PLANT, PLANT_MAX_CAPACITY),
-                FoodType.MEAT, new FoodReserve(FoodType.MEAT, MEAT_MAX_CAPACITY),
-                FoodType.MINERAL, new FoodReserve(FoodType.MINERAL, MINERAL_MAX_CAPACITY)));
+                FoodType.PLANT, new FoodReserve(FoodType.PLANT),
+                FoodType.MEAT, new FoodReserve(FoodType.MEAT),
+                FoodType.MINERAL, new FoodReserve(FoodType.MINERAL)));
     }
 
     public void addOrder(ProcessedOrder processedOrder) {

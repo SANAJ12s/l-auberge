@@ -14,7 +14,7 @@ import static org.mockito.Mockito.when;
 public class FoodReserveTest {
 
     private static final FoodType A_FOOD_TYPE = FoodType.PLANT;
-    private static final int A_MAX_CAPACITY = 40;
+    private static final int A_MAX_CAPACITY = A_FOOD_TYPE.getMaxStockingCapacity();
     private static final int A_QUANTITY = 12;
     private static final int A_STOCKED_NIGHT = 1;
     private static final int A_LATER_STOCKED_NIGHT = 2;
@@ -31,7 +31,7 @@ public class FoodReserveTest {
     private static final int NOTHING_SERVED = 0;
     private static final String A_KEEPER_NAME = "Ortie";
 
-    private final FoodReserve reserve = new FoodReserve(A_FOOD_TYPE, A_MAX_CAPACITY);
+    private final FoodReserve reserve = new FoodReserve(A_FOOD_TYPE);
 
     @Mock
     private Employee aCook;
