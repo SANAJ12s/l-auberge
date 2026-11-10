@@ -111,22 +111,22 @@ class SQLiteNightLogsPersistence {
         List<Fact> facts = nightLog.getFacts();
         for (int position = 0; position < facts.size(); position++) {
             Fact fact = facts.get(position);
-            if (fact == null) {
-                continue;
-            }
             statement.setInt(1, nightLog.getNight());
             statement.setInt(2, position);
             statement.setString(3, fact.getFactType().name());
-            if (fact instanceof ArrivalFact arrivalFact) {
-                statement.setString(4, arrivalFact.getExistenceNumber());
-                statement.setString(5, arrivalFact.getHomeDimension().name());
-                statement.setInt(6, arrivalFact.getMassKg());
-                statement.setString(7, arrivalFact.getSpecies().name());
-            } else if (fact instanceof DepartureFact departureFact) {
-                statement.setString(4, departureFact.getExistenceNumber());
-                statement.setString(5, null);
-                setNullableInteger(statement, 6, null);
-                statement.setString(7, null);
+            switch (fact) {
+                case ArrivalFact arrivalFact -> {
+                    statement.setString(4, arrivalFact.getExistenceNumber());
+                    statement.setString(5, arrivalFact.getHomeDimension().name());
+                    statement.setInt(6, arrivalFact.getMassKg());
+                    statement.setString(7, arrivalFact.getSpecies().name());
+                }
+                case DepartureFact departureFact -> {
+                    statement.setString(4, departureFact.getExistenceNumber());
+                    statement.setString(5, null);
+                    setNullableInteger(statement, 6, null);
+                    statement.setString(7, null);
+                }
             }
             statement.addBatch();
         }

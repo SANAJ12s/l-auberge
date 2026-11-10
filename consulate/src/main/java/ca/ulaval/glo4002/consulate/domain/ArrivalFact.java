@@ -1,24 +1,24 @@
 package ca.ulaval.glo4002.consulate.domain;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
 
-public class ArrivalFact extends Fact {
+public final class ArrivalFact extends Fact {
 
-    private String existenceNumber;
-    private HomeDimension homeDimension;
-    private int massKg;
-    private Species species;
+    private final HomeDimension homeDimension;
+    private final int massKg;
+    private final Species species;
 
     public ArrivalFact(String existenceNumber, HomeDimension homeDimension, int massKg, Species species) {
-        super(FactType.TRAVELLER_ADMITTED);
-        this.existenceNumber = existenceNumber;
+        super(FactType.TRAVELLER_ADMITTED, existenceNumber);
         this.homeDimension = homeDimension;
         this.massKg = massKg;
         this.species = species;
     }
 
-    public String getExistenceNumber() {
-        return existenceNumber;
+    @Override
+    public void applyTo(PassageFiles passageFiles, int currentHearing) {
+        passageFiles.processTravellerArrival(this, currentHearing);
     }
 
     public HomeDimension getHomeDimension() {

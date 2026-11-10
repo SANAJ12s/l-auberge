@@ -155,24 +155,10 @@ public class Consulate {
     private void processNightLog(NightLog nightLog) {
 
         for (Fact fact : nightLog.getFacts()) {
-            processFact(fact);
+            fact.applyTo(passageFiles, currentHearing);
         }
 
         lastReadNight = nightLog.getNight();
-    }
-
-    private void processFact(Fact fact) {
-
-        if (fact instanceof ArrivalFact arrivalFact) {
-            passageFiles.processTravellerArrival(
-                    arrivalFact,
-                    currentHearing);
-        }
-
-        if (fact instanceof DepartureFact departureFact) {
-            passageFiles.markTravellerAsReadyToBoard(
-                    departureFact);
-        }
     }
 
     public PassageFile getVisitPassageFile(

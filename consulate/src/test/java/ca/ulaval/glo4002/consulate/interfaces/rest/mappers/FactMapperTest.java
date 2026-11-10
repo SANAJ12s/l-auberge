@@ -10,11 +10,13 @@ import ca.ulaval.glo4002.consulate.interfaces.rest.dto.request.FactItemRequest;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class FactMapperTest {
 
     private static final String AN_EXISTENCE_NUMBER = "EX-4417-Q";
     private static final int A_MASS_KG = 100;
+    private static final String AN_UNKNOWN_FACT_TYPE = "TRAVELLER_TELEPORTED";
 
     private final FactMapper factMapper = new FactMapper();
 
@@ -40,5 +42,12 @@ class FactMapperTest {
         DepartureFact departureFact = (DepartureFact) factMapper.toDomain(request);
 
         assertEquals(AN_EXISTENCE_NUMBER, departureFact.getExistenceNumber());
+    }
+
+    @Test
+    void givenUnknownFactType_whenToDomain_thenThrows() {
+        FactItemRequest request = new FactItemRequest(AN_UNKNOWN_FACT_TYPE, AN_EXISTENCE_NUMBER);
+
+        assertThrows(IllegalArgumentException.class, () -> factMapper.toDomain(request));
     }
 }
