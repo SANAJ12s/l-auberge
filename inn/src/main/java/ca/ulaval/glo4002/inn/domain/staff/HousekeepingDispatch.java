@@ -22,15 +22,14 @@ public class HousekeepingDispatch implements Dispatch {
         rooms.resetCleaning();
         for (Ambiance ambiance : rooms.occupiedAmbiancesByLowestRoomNumber()) {
             List<Room> occupiedRooms = rooms.occupiedRoomsWith(ambiance);
-            Employee housekeeper = available.stream()
-                    .filter(e -> e.isSuitableAmbiance(ambiance))
-                    .findFirst()
-                    .orElse(null);
+            Employee housekeeper = findHouseKeeper(available, ambiance);
+
             if (housekeeper != null) {
                 housekeeper.assignPost(Post.HOUSEKEEPING, null);
                 rooms.clean(ambiance);
                 available.remove(housekeeper);
             }
+
             houseKeepers.add(new HouseKeeper(
                     Species.suitedTo(ambiance),
                     occupiedRooms.stream().map(Room::getRoomNumber).toList(),
@@ -41,5 +40,12 @@ public class HousekeepingDispatch implements Dispatch {
 
     public List<HouseKeeper> getHouseKeepers() {
         return List.copyOf(houseKeepers);
+    }
+
+    private Employee findHouseKeeper(List<Employee> available, Ambiance ambiance) {
+        return available.stream()
+                .filter(employee -> employee.isSuitableAmbiance(ambiance))
+                .findFirst()
+                .orElse(null);
     }
 }

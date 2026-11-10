@@ -8,7 +8,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
@@ -47,9 +47,9 @@ class RoomsTest {
 
     @Test
     void givenNonExistingRoom_whenGettingRejectionReason_thenReturnRoomNotFound() {
-        Reason reason = rooms.rejectionReason(room);
+        RoomRefusal reason = rooms.rejectionReason(room);
 
-        assertEquals(Reason.ROOM_NOT_FOUND, reason);
+        assertEquals(RoomRefusal.ROOM_NOT_FOUND, reason);
     }
 
     @Test
@@ -57,9 +57,9 @@ class RoomsTest {
         when(room.isEmpty()).thenReturn(false);
         rooms.configure(room);
 
-        Reason reason = rooms.rejectionReason(aRoomNumbered(roomNumber));
+        RoomRefusal reason = rooms.rejectionReason(aRoomNumbered(roomNumber));
 
-        assertEquals(Reason.ROOM_NOT_EMPTY, reason);
+        assertEquals(RoomRefusal.ROOM_NOT_EMPTY, reason);
     }
 
     @Test
@@ -67,7 +67,7 @@ class RoomsTest {
         when(room.isEmpty()).thenReturn(true);
         rooms.configure(room);
 
-        Reason reason = rooms.rejectionReason(aRoomNumbered(roomNumber));
+        RoomRefusal reason = rooms.rejectionReason(aRoomNumbered(roomNumber));
 
         assertNull(reason);
     }

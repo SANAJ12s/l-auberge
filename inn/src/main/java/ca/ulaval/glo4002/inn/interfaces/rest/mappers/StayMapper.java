@@ -1,5 +1,7 @@
 package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 
+import java.math.BigDecimal;
+
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
@@ -43,7 +45,7 @@ public class StayMapper {
                         : null,
                 stay.getTotalBilledAmount() != null
                         ? stay.getTotalBilledAmount().getAmount()
-                        : 0);
+                        : BigDecimal.ZERO);
     }
 
     private TravellerInfo toTravellerInfo(StayRequest stayRequest) {

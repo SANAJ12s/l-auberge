@@ -129,7 +129,7 @@ public class Traveller {
         return species.getSuitableFoodTypes();
     }
 
-    public int calculerPortion(int numberOfFoodTypes) {
+    public int calculatePortion(int numberOfFoodTypes) {
         return (int) Math.ceil(Math.ceil((double) travellerMassKg / 40) / numberOfFoodTypes);
     }
 
@@ -147,7 +147,7 @@ public class Traveller {
 
     private boolean takeMealFrom(Pantry pantry, Servings servings) {
         List<FoodType> suitableFoodTypes = findSuitableFoodTypes();
-        int quantity = calculerPortion(suitableFoodTypes.size());
+        int quantity = calculatePortion(suitableFoodTypes.size());
         boolean mealSatisfied = true;
         for (FoodType foodType : suitableFoodTypes) {
             int receivedQuantity = pantry.sendFoodToOccupant(foodType, quantity);

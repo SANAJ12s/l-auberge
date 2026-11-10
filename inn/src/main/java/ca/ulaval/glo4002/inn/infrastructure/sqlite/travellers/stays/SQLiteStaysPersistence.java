@@ -7,9 +7,9 @@ import ca.ulaval.glo4002.inn.domain.Piece;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.RefusalReason;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayHistory;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
 
 public class SQLiteStaysPersistence {
@@ -61,8 +61,8 @@ public class SQLiteStaysPersistence {
                 roomNumber == null ? null : new RoomNumber(roomNumber),
                 SQLiteDatabase.nullableInt(resultSet, "first_night"),
                 SQLiteDatabase.nullableInt(resultSet, "last_night"),
-                SQLiteDatabase.nullableEnum(resultSet, "refusal_reason", RefusalReason.class),
-                new Piece(resultSet.getFloat("total_billed_amount")),
+                SQLiteDatabase.nullableEnum(resultSet, "refusal_reason", StayRefusal.class),
+                new Piece(resultSet.getBigDecimal("total_billed_amount")),
                 SQLiteDatabase.nullableBoolean(resultSet, "last_meal_satisfied"));
     }
 

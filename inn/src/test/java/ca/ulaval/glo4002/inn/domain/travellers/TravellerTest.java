@@ -15,8 +15,8 @@ import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.RefusalReason;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -39,7 +39,7 @@ class TravellerTest {
     private static final int A_RESERVATION_NIGHT = A_NIGHT - 1;
     private static final int A_STAY_DURATION = 3;
     private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(1);
-    private static final RefusalReason NO_REFUSAL_REASON = null;
+    private static final StayRefusal NO_REFUSAL_REASON = null;
 
     @Mock
     private Stay stay;
@@ -111,14 +111,14 @@ class TravellerTest {
 
     @Test
     void givenOneFoodType_whenCalculatingPortion_thenPortionIsMassDividedBy40RoundedUp() {
-        int portion = traveller.calculerPortion(1);
+        int portion = traveller.calculatePortion(1);
 
         assertEquals(3, portion);
     }
 
     @Test
     void givenSeveralFoodTypes_whenCalculatingPortion_thenPortionIsSplitAndRoundedUp() {
-        int portion = traveller.calculerPortion(2);
+        int portion = traveller.calculatePortion(2);
 
         assertEquals(2, portion);
     }

@@ -1,17 +1,14 @@
-package ca.ulaval.glo4002.inn.domain;
+package ca.ulaval.glo4002.inn.domain.rooms;
 
-import ca.ulaval.glo4002.inn.domain.rooms.Room;
-import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
-import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
-import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.RefusalReason;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
 
 public class Dormitory {
 
@@ -46,7 +43,7 @@ public class Dormitory {
                     room,
                     currentNight,
                     Operation.SETUP,
-                    Reason.ROOM_NUMBER_ALREADY_USED);
+                    RoomRefusal.ROOM_NUMBER_ALREADY_USED);
         } else {
             rooms.configure(room);
         }
@@ -72,14 +69,14 @@ public class Dormitory {
         Room room = rooms.findSuitableRoom(traveller.getSpecies());
 
         RoomNumber roomNumber = null;
-        RefusalReason refusalReason = null;
+        StayRefusal refusalReason = null;
         Status status = Status.BOOKED;
 
         if (room == null) {
-            refusalReason = RefusalReason.NO_COMPATIBLE_ROOM;
+            refusalReason = StayRefusal.NO_COMPATIBLE_ROOM;
             status = Status.REFUSED;
         } else if (traveller.hasAlreadyBookedAStay()) {
-            refusalReason = RefusalReason.ALREADY_STAYING;
+            refusalReason = StayRefusal.ALREADY_STAYING;
             status = Status.REFUSED;
         } else {
             roomNumber = room.getRoomNumber();

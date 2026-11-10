@@ -7,9 +7,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
-import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRoom;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
@@ -45,13 +45,13 @@ class RejectedRoomsTest {
                 room,
                 A_NIGHT,
                 Operation.RECONFIGURE,
-                Reason.ROOM_NOT_FOUND);
+                RoomRefusal.ROOM_NOT_FOUND);
 
         RejectedRoom rejection = rejectedRooms.getAll().getFirst();
 
         assertEquals(roomNumber, rejection.roomNumber());
         assertEquals(Operation.RECONFIGURE, rejection.operation());
-        assertEquals(Reason.ROOM_NOT_FOUND, rejection.reason());
+        assertEquals(RoomRefusal.ROOM_NOT_FOUND, rejection.reason());
         assertEquals(A_NIGHT, rejection.rejectedNight());
     }
 
@@ -61,11 +61,11 @@ class RejectedRoomsTest {
 
         rejectedRooms.reject(
                 room, 3, Operation.SETUP,
-                Reason.ROOM_NUMBER_ALREADY_USED);
+                RoomRefusal.ROOM_NUMBER_ALREADY_USED);
 
         rejectedRooms.reject(
                 room, 4, Operation.RECONFIGURE,
-                Reason.ROOM_NOT_EMPTY);
+                RoomRefusal.ROOM_NOT_EMPTY);
 
         assertEquals(2, rejectedRooms.getAll().size());
         assertEquals(Operation.SETUP, rejectedRooms.getAll().get(0).operation());

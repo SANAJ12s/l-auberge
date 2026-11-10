@@ -1,5 +1,7 @@
 package ca.ulaval.glo4002.inn.domain.travellers.stays;
 
+import java.math.BigDecimal;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -17,12 +19,12 @@ class StayTest {
 
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.ROYAL;
     private static final int A_STAY_DURATION = 55;
-    private static final Piece AN_AMOUNT = new Piece(225);
+    private static final Piece AN_AMOUNT = new Piece(new BigDecimal(225.00));
     private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(1);
     private static final RoomNumber NO_ROOM = null;
     private static final int A_RESERVED_AT_NIGHT = 4;
-    private static final RefusalReason NO_REFUSAL_REASON = null;
-    private static final RefusalReason A_REFUSAL_REASON = RefusalReason.NO_COMPATIBLE_ROOM;
+    private static final StayRefusal NO_REFUSAL_REASON = null;
+    private static final StayRefusal A_REFUSAL_REASON = StayRefusal.NO_COMPATIBLE_ROOM;
     private static final int THE_FIRST_NIGHT = A_RESERVED_AT_NIGHT + 1;
     private static final int THE_LAST_NIGHT = THE_FIRST_NIGHT + A_STAY_DURATION - 1;
     private static final int THE_NIGHT_BEFORE_LAST = THE_LAST_NIGHT - 1;

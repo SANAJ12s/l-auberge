@@ -27,8 +27,8 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundException;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.RefusalReason;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -50,7 +50,7 @@ class TravellersTest {
     private static final String A_NAME_LATER_IN_ALPHABET = "Zeta";
     private static final TravellerInfo A_TRAVELLER_INFO = new TravellerInfo(AN_EXISTENCE_NUMBER, A_TRAVELLER_NAME,
             Species.QUIDAM, 100, HomeDimension.SALARIA);
-    private static final RefusalReason NO_REFUSAL_REASON = null;
+    private static final StayRefusal NO_REFUSAL_REASON = null;
     private static final FactLog ANY_FACT_LOG = new FactLog();
     private static final HomeDimension A_HOME_DIMENSION = HomeDimension.SALARIA;
     private static final Species A_SPECIES = Species.QUIDAM;
@@ -353,7 +353,7 @@ class TravellersTest {
     void givenPresentTraveller_whenDemandFor_thenHisShareIsCounted() {
         when(traveller.occupiesARoom()).thenReturn(true);
         when(traveller.findSuitableFoodTypes()).thenReturn(SUITABLE_FOOD_TYPES);
-        when(traveller.calculerPortion(SUITABLE_FOOD_TYPES.size())).thenReturn(A_SHARE);
+        when(traveller.calculatePortion(SUITABLE_FOOD_TYPES.size())).thenReturn(A_SHARE);
         travellers.createTraveller(traveller);
 
         int demand = travellers.demandFor(FoodType.MEAT);

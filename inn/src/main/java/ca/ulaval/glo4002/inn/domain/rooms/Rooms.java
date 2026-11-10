@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
@@ -33,12 +33,12 @@ public class Rooms {
         return rooms.containsKey(room.getRoomNumber());
     }
 
-    public Reason rejectionReason(Room room) {
+    public RoomRefusal rejectionReason(Room room) {
         if (!exists(room)) {
-            return Reason.ROOM_NOT_FOUND;
+            return RoomRefusal.ROOM_NOT_FOUND;
         }
         if (!existingRoom(room).isEmpty()) {
-            return Reason.ROOM_NOT_EMPTY;
+            return RoomRefusal.ROOM_NOT_EMPTY;
         }
         return null;
     }

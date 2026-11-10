@@ -43,9 +43,7 @@ public class Staff {
 
         List<String> resting = namesOf(available);
         employees.forEach(Employee::endNight);
-
-        StaffingPolicy staffingPolicy = policy == StaffingPolicy.INVALID ? null : policy;
-        currentShift = new ShiftSummary(staffingPolicy, kitchen.getFreshnessPolicy(), housekeeping.getHouseKeepers(),
+        currentShift = new ShiftSummary(policy, kitchen.getFreshnessPolicy(), housekeeping.getHouseKeepers(),
                 resting, exhausted);
     }
 

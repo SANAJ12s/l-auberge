@@ -5,11 +5,12 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
-import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRoom;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
@@ -20,8 +21,8 @@ import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.RefusalReason;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -75,7 +76,7 @@ class DormitoryTest {
         dormitory.configureARoom(A_NIGHT, roomWithSameNumber);
 
         RejectedRoom expectedRejection = new RejectedRoom(A_ROOM_NUMBER, Operation.SETUP,
-                Reason.ROOM_NUMBER_ALREADY_USED, A_NIGHT);
+                RoomRefusal.ROOM_NUMBER_ALREADY_USED, A_NIGHT);
         assertEquals(List.of(expectedRejection), dormitory.getRejectedRooms().getAll());
     }
 
@@ -117,7 +118,7 @@ class DormitoryTest {
         dormitory.reconfigureARoom(A_NIGHT, unknownRoom);
 
         RejectedRoom expectedRejection = new RejectedRoom(AN_UNKNOWN_ROOM_NUMBER, Operation.RECONFIGURE,
-                Reason.ROOM_NOT_FOUND, A_NIGHT);
+                RoomRefusal.ROOM_NOT_FOUND, A_NIGHT);
         assertEquals(List.of(expectedRejection), dormitory.getRejectedRooms().getAll());
     }
 
@@ -130,7 +131,7 @@ class DormitoryTest {
         dormitory.reconfigureARoom(A_NIGHT, newSettings);
 
         RejectedRoom expectedRejection = new RejectedRoom(A_ROOM_NUMBER, Operation.RECONFIGURE,
-                Reason.ROOM_NOT_EMPTY, A_NIGHT);
+                RoomRefusal.ROOM_NOT_EMPTY, A_NIGHT);
         assertEquals(List.of(expectedRejection), dormitory.getRejectedRooms().getAll());
     }
 
@@ -166,7 +167,7 @@ class DormitoryTest {
     void givenNoSuitableRoom_whenRequestingAStay_thenStayIsRefusedForNoCompatibleRoom() {
         dormitory.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
-        assertEquals(RefusalReason.NO_COMPATIBLE_ROOM, theStay().getRefusalReason());
+        assertEquals(StayRefusal.NO_COMPATIBLE_ROOM, theStay().getRefusalReason());
     }
 
     @Test
@@ -176,7 +177,7 @@ class DormitoryTest {
 
         dormitory.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
-        assertEquals(RefusalReason.ALREADY_STAYING,
+        assertEquals(StayRefusal.ALREADY_STAYING,
                 traveller.getStayHistory().getAll().getLast().getRefusalReason());
     }
 

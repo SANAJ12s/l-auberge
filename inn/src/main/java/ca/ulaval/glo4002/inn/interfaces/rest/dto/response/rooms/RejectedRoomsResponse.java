@@ -4,13 +4,13 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
-import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
 
 public class RejectedRoomsResponse {
 
     public int roomNumber;
     public Operation operation;
-    public Reason reason;
+    public RoomRefusal reason;
     public int rejectedNight;
 
     @JsonCreator
@@ -22,6 +22,6 @@ public class RejectedRoomsResponse {
         this.roomNumber = roomNumber;
         this.operation = Operation.valueOf(operation);
         this.rejectedNight = rejectedNight;
-        this.reason = Reason.valueOf(reason);
+        this.reason = RoomRefusal.valueOf(reason);
     }
 }

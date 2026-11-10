@@ -1,5 +1,7 @@
 package ca.ulaval.glo4002.inn.interfaces.rest.dto.response.travellers;
 
+import java.math.BigDecimal;
+
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -14,7 +16,7 @@ public class StayResponse {
     public Integer firstNight;
     public Integer lastNight;
     public String refusalReason;
-    public Float totalBilledAmount;
+    public BigDecimal totalBilledAmount;
 
     @JsonCreator
     public StayResponse(
@@ -26,7 +28,7 @@ public class StayResponse {
             @JsonProperty(value = "firstNight", required = true) Integer firstNight,
             @JsonProperty(value = "lastNight", required = true) Integer lastNight,
             @JsonProperty("refusalReason") String refusalReason,
-            @JsonProperty(value = "totalBilledAmount", required = true) Float totalBilledAmount) {
+            @JsonProperty(value = "totalBilledAmount", required = true) BigDecimal totalBilledAmount) {
         this.status = status;
         this.reservedAtNight = reservedAtNight;
         this.packageName = packageName;

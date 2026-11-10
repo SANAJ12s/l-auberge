@@ -17,7 +17,7 @@ public class RejectedRooms {
         this.rejectedRooms = new ArrayList<>(rejectedRooms);
     }
 
-    public void reject(Room room, int night, Operation operation, Reason reason) {
+    public void reject(Room room, int night, Operation operation, RoomRefusal reason) {
         rejectedRooms.add(new RejectedRoom(room.getRoomNumber(), operation, reason, night));
     }
 

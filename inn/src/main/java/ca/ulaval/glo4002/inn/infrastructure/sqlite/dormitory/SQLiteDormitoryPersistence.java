@@ -4,14 +4,14 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
-import ca.ulaval.glo4002.inn.domain.Dormitory;
+import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
-import ca.ulaval.glo4002.inn.domain.rooms.rejections.Reason;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRoom;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
@@ -91,7 +91,7 @@ public class SQLiteDormitoryPersistence {
 
     private RejectedRoom readRejectedRoom(ResultSet resultSet) throws SQLException {
         return new RejectedRoom(new RoomNumber(resultSet.getInt("room_number")),
-                Operation.valueOf(resultSet.getString("operation")), Reason.valueOf(resultSet.getString("reason")),
+                Operation.valueOf(resultSet.getString("operation")), RoomRefusal.valueOf(resultSet.getString("reason")),
                 resultSet.getInt("rejected_night"));
     }
 

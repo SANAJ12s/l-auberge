@@ -1,16 +1,18 @@
 package ca.ulaval.glo4002.inn.domain.rooms.settings;
 
+import java.math.BigDecimal;
+
 import ca.ulaval.glo4002.inn.domain.Piece;
 
 public enum RoomPackage {
 
-    ROYAL(300),
-    COMFORT(150),
-    MODEST(60);
+    ROYAL(new BigDecimal(300.00)),
+    COMFORT(new BigDecimal(150.00)),
+    MODEST(new BigDecimal(60.00));
 
     private final Piece piecesPerNight;
 
-    RoomPackage(float amount) {
+    RoomPackage(BigDecimal amount) {
         this.piecesPerNight = new Piece(amount);
     }
 

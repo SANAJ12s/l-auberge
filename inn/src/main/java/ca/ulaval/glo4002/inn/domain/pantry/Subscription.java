@@ -9,7 +9,7 @@ public class Subscription {
     private final int quantity;
     private final int period;
     private SubscriptionStatus status;
-    private String refusalReason;
+    private SubscriptionRefusal refusalReason;
     private Integer nextDeliveryNight;
 
     public Subscription(
@@ -33,7 +33,7 @@ public class Subscription {
             int quantity,
             int period,
             SubscriptionStatus status,
-            String refusalReason,
+            SubscriptionRefusal refusalReason,
             Integer nextDeliveryNight) {
         this.name = name;
         this.foodType = foodType;
@@ -68,7 +68,7 @@ public class Subscription {
         return period;
     }
 
-    public String getRefusalReason() {
+    public SubscriptionRefusal getRefusalReason() {
         return refusalReason;
     }
 
@@ -89,7 +89,7 @@ public class Subscription {
         nextDeliveryNight = null;
     }
 
-    public void refuse(String reason) {
+    public void refuse(SubscriptionRefusal reason) {
         status = SubscriptionStatus.REFUSED;
         refusalReason = reason;
         nextDeliveryNight = null;

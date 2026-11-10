@@ -1,5 +1,7 @@
 package ca.ulaval.glo4002.inn.domain.travellers.stays;
 
+import java.math.BigDecimal;
+
 import ca.ulaval.glo4002.inn.domain.Piece;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
@@ -14,12 +16,12 @@ public class Stay {
     private RoomNumber roomNumber;
     private Integer firstNight;
     private Integer lastNight;
-    private RefusalReason refusalReason;
+    private StayRefusal refusalReason;
     private Piece totalBilledAmount;
     private Boolean lastMealSatisfied;
 
     public Stay(Status status, int reservedAtNight, RoomPackage roomPackage,
-            int stayDuration, RoomNumber roomNumber, RefusalReason refusalReason) {
+            int stayDuration, RoomNumber roomNumber, StayRefusal refusalReason) {
         this.status = status;
         this.reservedAtNight = reservedAtNight;
         this.roomPackage = roomPackage;
@@ -30,11 +32,11 @@ public class Stay {
         this.lastNight = findLastNight();
 
         this.refusalReason = refusalReason;
-        this.totalBilledAmount = new Piece(0);
+        this.totalBilledAmount = new Piece(BigDecimal.ZERO);
     }
 
     public Stay(Status status, int reservedAtNight, RoomPackage roomPackage, int stayDuration, RoomNumber roomNumber,
-            Integer firstNight, Integer lastNight, RefusalReason refusalReason, Piece totalBilledAmount,
+            Integer firstNight, Integer lastNight, StayRefusal refusalReason, Piece totalBilledAmount,
             Boolean lastMealSatisfied) {
         this.status = status;
         this.reservedAtNight = reservedAtNight;
@@ -70,7 +72,7 @@ public class Stay {
         return totalBilledAmount;
     }
 
-    public RefusalReason getRefusalReason() {
+    public StayRefusal getRefusalReason() {
         return refusalReason;
     }
 

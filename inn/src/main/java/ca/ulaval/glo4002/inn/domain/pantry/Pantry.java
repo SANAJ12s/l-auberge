@@ -91,7 +91,7 @@ public class Pantry {
         }
 
         if (hasActiveSubscription(subscription.getName())) {
-            subscription.refuse(Subscription.NAME_ALREADY_USED);
+            subscription.refuse(SubscriptionRefusal.SUBSCRIPTION_NAME_ALREADY_USED);
         }
 
         subscriptions.add(subscription);

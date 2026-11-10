@@ -24,6 +24,7 @@ public class CookingDispatch implements Dispatch {
             int demand = travellers.demandFor(foodType);
             pantry.setDemand(foodType, demand);
             int capacity = 0;
+
             while (capacity < demand) {
                 Employee bestCook = bestCookFor(available, foodType);
                 if (bestCook == null) {
