@@ -1,5 +1,6 @@
 package ca.ulaval.glo4002.consulate.interfaces.rest.mappers;
 
+import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
@@ -13,7 +14,7 @@ public class LaneMapper {
                 LaneEntryType.fromString(laneItemRequest.lane()),
                 new EntryRules(
                         laneItemRequest.entryQuota(),
-                        laneItemRequest.crossingFee()));
+                        new Piece(laneItemRequest.crossingFee())));
     }
 
     public LaneResponse toResponse(Lane lane) {
@@ -21,9 +22,7 @@ public class LaneMapper {
                 lane.getLaneEntryType().toString(),
                 lane.getLaneStatus().toString(),
                 lane.getEntryRules().getEntryQuota(),
-                lane.getEntryRules().getCrossingFee() == null
-                        ? null
-                        : lane.getEntryRules().getCrossingFee().floatValue(),
+                PieceMapper.toAmount(lane.getEntryRules().getCrossingFee()),
                 lane.getWaitingTravellers(),
                 lane.getDepartureThreshold());
     }

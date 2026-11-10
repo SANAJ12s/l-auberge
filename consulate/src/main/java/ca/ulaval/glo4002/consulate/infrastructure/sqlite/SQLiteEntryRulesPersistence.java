@@ -1,6 +1,5 @@
 package ca.ulaval.glo4002.consulate.infrastructure.sqlite;
 
-import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -12,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
@@ -94,7 +94,7 @@ class SQLiteEntryRulesPersistence {
 
     private EntryRules loadEntryRules(ResultSet resultSet, LaneStatus laneStatus) throws SQLException {
         Integer entryQuota = getNullableInteger(resultSet, "entry_quota");
-        BigDecimal crossingFee = getMoney(resultSet, "crossing_fee");
+        Piece crossingFee = getMoney(resultSet, "crossing_fee");
         if (laneStatus == LaneStatus.SERVED) {
             return new EntryRules(entryQuota, crossingFee);
         }

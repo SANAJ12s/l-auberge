@@ -1,7 +1,6 @@
 package ca.ulaval.glo4002.consulate.domain.files;
 
-import java.math.BigDecimal;
-
+import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
@@ -17,7 +16,7 @@ public class PassageFile implements Comparable<PassageFile> {
 
     private FileStatus status;
     private Integer boardedAtHearing;
-    private BigDecimal feePaid;
+    private Piece feePaid;
 
     public PassageFile(String existenceNumber, int visit, HomeDimension dimension, int massKg, Species species,
             int openedAtHearing) {
@@ -25,7 +24,7 @@ public class PassageFile implements Comparable<PassageFile> {
     }
 
     public PassageFile(String existenceNumber, int visit, HomeDimension dimension, int massKg, Species species,
-            int openedAtHearing, FileStatus status, Integer boardedAtHearing, BigDecimal feePaid) {
+            int openedAtHearing, FileStatus status, Integer boardedAtHearing, Piece feePaid) {
         this.existenceNumber = existenceNumber;
         this.visit = visit;
         this.dimension = dimension;
@@ -52,7 +51,7 @@ public class PassageFile implements Comparable<PassageFile> {
         }
     }
 
-    public void markAsBoarded(int hearing, BigDecimal fee) {
+    public void markAsBoarded(int hearing, Piece fee) {
         if (notArchived()) {
             this.status = FileStatus.CLOSED;
             this.boardedAtHearing = hearing;
@@ -84,7 +83,7 @@ public class PassageFile implements Comparable<PassageFile> {
         return boardedAtHearing;
     }
 
-    public BigDecimal getFeePaid() {
+    public Piece getFeePaid() {
         return feePaid;
     }
 

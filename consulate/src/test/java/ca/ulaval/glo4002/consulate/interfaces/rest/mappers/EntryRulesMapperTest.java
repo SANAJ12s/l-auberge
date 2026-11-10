@@ -6,6 +6,7 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStatus;
@@ -33,7 +34,7 @@ class EntryRulesMapperTest {
                 () -> assertEquals(Set.of(LaneEntryType.CONVOY), lanes.keySet()),
                 () -> assertEquals(LaneStatus.SERVED, convoy.getLaneStatus()),
                 () -> assertEquals(5, convoy.getEntryRules().getEntryQuota()),
-                () -> assertEquals(new BigDecimal("80.00"), convoy.getEntryRules().getCrossingFee()),
+                () -> assertEquals(new Piece(new BigDecimal("80.00")), convoy.getEntryRules().getCrossingFee()),
                 () -> assertEquals(3, convoy.getDepartureThreshold()),
                 () -> assertEquals(0, convoy.getWaitingTravellers()));
     }

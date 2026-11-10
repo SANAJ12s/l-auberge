@@ -15,6 +15,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateRepository;
+import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
@@ -72,7 +73,8 @@ class ConsulateServiceConcurrencyTest {
     }
 
     private Lanes portalRules(int quota) {
-        return new Lanes(List.of(new Lane(LaneEntryType.PORTAL, new EntryRules(quota, new BigDecimal("10.00")))));
+        return new Lanes(
+                List.of(new Lane(LaneEntryType.PORTAL, new EntryRules(quota, new Piece(new BigDecimal("10.00"))))));
     }
 
     private static final class RecordingRepository implements ConsulateRepository {

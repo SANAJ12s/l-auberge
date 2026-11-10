@@ -15,7 +15,7 @@ public class HearingReportMapper {
                         .stream()
                         .map(this::toResponse)
                         .toList(),
-                report.totalCollected());
+                report.totalCollected().getAmount());
     }
 
     private CrossingResponse toResponse(CrossingReport crossing) {
@@ -26,9 +26,9 @@ public class HearingReportMapper {
                 crossing.quotaUsed(),
                 crossing.quotaLost(),
                 crossing.boardedTravellers(),
-                crossing.crossingFee(),
+                PieceMapper.toAmount(crossing.crossingFee()),
                 crossing.feeUnit().name(),
-                crossing.feePerUnit(),
-                crossing.collected());
+                PieceMapper.toAmount(crossing.feePerUnit()),
+                PieceMapper.toAmount(crossing.collected()));
     }
 }

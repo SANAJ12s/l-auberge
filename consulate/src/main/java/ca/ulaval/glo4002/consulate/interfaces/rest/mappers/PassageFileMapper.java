@@ -16,6 +16,6 @@ public class PassageFileMapper {
                 passageFile.getStatus(),
                 passageFile.getOpenedAtHearing(),
                 passageFile.getBoardedAtHearing(),
-                passageFile.getFeePaid());
+                PieceMapper.toAmount(passageFile.getFeePaid()));
     }
 }

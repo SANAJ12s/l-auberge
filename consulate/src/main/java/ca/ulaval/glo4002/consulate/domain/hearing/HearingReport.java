@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 
+import ca.ulaval.glo4002.consulate.domain.Piece;
+
 public record HearingReport(int number, List<Integer> nightsRead, List<CrossingReport> crossings) {
 
     public HearingReport {
@@ -11,10 +13,10 @@ public record HearingReport(int number, List<Integer> nightsRead, List<CrossingR
         crossings = List.copyOf(crossings);
     }
 
-    public BigDecimal totalCollected() {
+    public Piece totalCollected() {
         return crossings.stream()
                 .map(CrossingReport::collected)
                 .filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                .reduce(new Piece(BigDecimal.ZERO), Piece::add);
     }
 }

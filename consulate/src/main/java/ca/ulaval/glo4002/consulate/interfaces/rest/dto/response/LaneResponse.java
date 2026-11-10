@@ -1,11 +1,13 @@
 package ca.ulaval.glo4002.consulate.interfaces.rest.dto.response;
 
+import java.math.BigDecimal;
+
 public class LaneResponse {
 
     public String lane;
     public String status;
     public Integer entryQuota;
-    public Float crossingFee;
+    public BigDecimal crossingFee;
     public int waitingTravellers;
     public Integer departureThreshold;
 
@@ -13,7 +15,7 @@ public class LaneResponse {
             String lane,
             String status,
             Integer entryQuota,
-            Float crossingFee,
+            BigDecimal crossingFee,
             int waitingTravellers,
             Integer departureThreshold) {
         this.lane = lane;

@@ -1,14 +1,15 @@
 package ca.ulaval.glo4002.consulate.domain.dimensions.lanes;
 
-import java.math.BigDecimal;
 import java.util.Objects;
+
+import ca.ulaval.glo4002.consulate.domain.Piece;
 
 public class EntryRules {
 
     private Integer entryQuota;
-    private BigDecimal crossingFee;
+    private Piece crossingFee;
 
-    public EntryRules(Integer entryQuota, BigDecimal crossingFee) {
+    public EntryRules(Integer entryQuota, Piece crossingFee) {
         this.entryQuota = entryQuota;
         this.crossingFee = Objects.requireNonNull(crossingFee);
     }
@@ -16,7 +17,7 @@ public class EntryRules {
     private EntryRules() {
     }
 
-    public static EntryRules restore(Integer entryQuota, BigDecimal crossingFee) {
+    public static EntryRules restore(Integer entryQuota, Piece crossingFee) {
         EntryRules entryRules = new EntryRules();
         entryRules.entryQuota = entryQuota;
         entryRules.crossingFee = crossingFee;
@@ -31,7 +32,7 @@ public class EntryRules {
         return entryQuota;
     }
 
-    public BigDecimal getCrossingFee() {
+    public Piece getCrossingFee() {
         return crossingFee;
     }
 
@@ -39,7 +40,7 @@ public class EntryRules {
         this.entryQuota = entryQuota;
     }
 
-    public void setCrossingFee(BigDecimal crossingFee) {
+    public void setCrossingFee(Piece crossingFee) {
         this.crossingFee = crossingFee;
     }
 

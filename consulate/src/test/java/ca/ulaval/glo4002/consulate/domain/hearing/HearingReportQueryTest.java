@@ -10,6 +10,7 @@ import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.DepartureFact;
 import ca.ulaval.glo4002.consulate.domain.Facts;
 import ca.ulaval.glo4002.consulate.domain.NightLog;
+import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
@@ -31,7 +32,7 @@ class HearingReportQueryTest {
     private static final List<Integer> READ_NIGHTS = List.of(FIRST_NIGHT, SECOND_NIGHT);
     private static final String AN_EXISTENCE_NUMBER = "EX-01";
     private static final int AN_ENTRY_QUOTA = 2;
-    private static final BigDecimal A_CROSSING_FEE = new BigDecimal("100.00");
+    private static final Piece A_CROSSING_FEE = new Piece(new BigDecimal("100.00"));
     private static final Species A_SPECIES = Species.MENHIR;
 
     private static final String FIRST_PORTAL_TRAVELLER = "EX-P1";
@@ -45,13 +46,13 @@ class HearingReportQueryTest {
     private static final int CURRENT_QUOTA = 200;
     private static final int OTHER_DIMENSION_PORTAL_QUOTA = 5;
     private static final int EXPECTED_OTHER_DIMENSION_PORTAL_QUOTA_LOST = 4;
-    private static final BigDecimal PORTAL_FEE = new BigDecimal("100.00");
-    private static final BigDecimal CURRENT_FEE = new BigDecimal("1000.00");
-    private static final BigDecimal OTHER_DIMENSION_PORTAL_FEE = new BigDecimal("30.00");
-    private static final BigDecimal EXPECTED_PORTAL_FEE_PER_UNIT = new BigDecimal("50.00");
-    private static final BigDecimal EXPECTED_CURRENT_FEE_PER_UNIT = new BigDecimal("8.33");
-    private static final BigDecimal EXPECTED_CURRENT_COLLECTED = new BigDecimal("999.60");
-    private static final BigDecimal EXPECTED_TOTAL_COLLECTED = new BigDecimal("1129.60");
+    private static final Piece PORTAL_FEE = new Piece(new BigDecimal("100.00"));
+    private static final Piece CURRENT_FEE = new Piece(new BigDecimal("1000.00"));
+    private static final Piece OTHER_DIMENSION_PORTAL_FEE = new Piece(new BigDecimal("30.00"));
+    private static final Piece EXPECTED_PORTAL_FEE_PER_UNIT = new Piece(new BigDecimal("50.00"));
+    private static final Piece EXPECTED_CURRENT_FEE_PER_UNIT = new Piece(new BigDecimal("8.33"));
+    private static final Piece EXPECTED_CURRENT_COLLECTED = new Piece(new BigDecimal("999.60"));
+    private static final Piece EXPECTED_TOTAL_COLLECTED = new Piece(new BigDecimal("1129.60"));
 
     private final Consulate consulate = new Consulate();
 
@@ -69,7 +70,7 @@ class HearingReportQueryTest {
         assertEquals(FIRST_HEARING, report.number());
         assertEquals(List.of(), report.nightsRead());
         assertEquals(List.of(), report.crossings());
-        assertEquals(BigDecimal.ZERO, report.totalCollected());
+        assertEquals(new Piece(BigDecimal.ZERO), report.totalCollected());
     }
 
     @Test
@@ -127,8 +128,8 @@ class HearingReportQueryTest {
         assertAll(
                 () -> assertEquals(List.of(AN_EXISTENCE_NUMBER), crossing.boardedTravellers()),
                 () -> assertEquals(1, crossing.quotaUsed()),
-                () -> assertEquals(new BigDecimal("100.00"), crossing.feePerUnit()),
-                () -> assertEquals(new BigDecimal("100.00"), crossing.collected()));
+                () -> assertEquals(new Piece(new BigDecimal("100.00")), crossing.feePerUnit()),
+                () -> assertEquals(new Piece(new BigDecimal("100.00")), crossing.collected()));
     }
 
     private Lanes createLanes() {

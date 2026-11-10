@@ -6,6 +6,8 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ca.ulaval.glo4002.consulate.domain.Piece;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class LanesTest {
@@ -15,7 +17,7 @@ class LanesTest {
     private static final LaneEntryType CONVOY = LaneEntryType.CONVOY;
     private static final int AN_AMOUNT = 3;
 
-    private static final EntryRules SOME_RULES = new EntryRules(300, BigDecimal.valueOf(1000));
+    private static final EntryRules SOME_RULES = new EntryRules(300, new Piece(BigDecimal.valueOf(1000)));
 
     private Lane lanePortal;
     private Lane laneCurrent;

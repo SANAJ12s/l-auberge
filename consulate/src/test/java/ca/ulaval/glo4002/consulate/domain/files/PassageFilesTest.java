@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
 import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
+import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
@@ -118,7 +119,8 @@ class PassageFilesTest {
         ArrivalFact secondArrival = new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.BOUCANIA, A_MASS_KG,
                 Species.MENHIR);
         passageFiles.processTravellerArrival(firstArrival, FIRST_HEARING);
-        passageFiles.getCurrentPassageFile(AN_EXISTENCE_NUMBER).markAsBoarded(FIRST_HEARING, BigDecimal.ZERO);
+        passageFiles.getCurrentPassageFile(AN_EXISTENCE_NUMBER)
+                .markAsBoarded(FIRST_HEARING, new Piece(BigDecimal.ZERO));
 
         passageFiles.processTravellerArrival(secondArrival, SECOND_HEARING);
 

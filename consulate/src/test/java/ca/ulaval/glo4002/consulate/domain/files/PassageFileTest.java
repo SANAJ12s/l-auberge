@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 
 import org.junit.jupiter.api.Test;
 
+import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
@@ -37,7 +38,7 @@ class PassageFileTest {
                 A_MASS_KG,
                 A_SPECIES,
                 AN_OPENING_HEARING);
-        BigDecimal fee = new BigDecimal("33.33");
+        Piece fee = new Piece(new BigDecimal("33.33"));
 
         file.markAsBoarded(4, fee);
 

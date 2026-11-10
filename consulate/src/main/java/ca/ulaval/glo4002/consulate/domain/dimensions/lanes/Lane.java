@@ -1,6 +1,6 @@
 package ca.ulaval.glo4002.consulate.domain.dimensions.lanes;
 
-import java.math.BigDecimal;
+import ca.ulaval.glo4002.consulate.domain.Piece;
 
 public class Lane {
 
@@ -35,7 +35,7 @@ public class Lane {
         }
     }
 
-    public void updateRules(Integer entryQuota, BigDecimal crossingFee) {
+    public void updateRules(Integer entryQuota, Piece crossingFee) {
         setLaneStatus(LaneStatus.SERVED);
         setEntryRules(new EntryRules(entryQuota, crossingFee));
         setDepartureThreshold(calculateDepartureThreshold());

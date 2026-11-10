@@ -25,9 +25,9 @@ public abstract class ConsulateRepositoryTest {
     private static final int A_LATER_NIGHT = 2;
     private static final HomeDimension A_DIMENSION = HomeDimension.SALARIA;
     private static final int AN_ENTRY_QUOTA = 2;
-    private static final BigDecimal A_CROSSING_FEE = new BigDecimal("12.50");
+    private static final Piece A_CROSSING_FEE = new Piece(new BigDecimal("12.50"));
     private static final int ANOTHER_ENTRY_QUOTA = 5;
-    private static final BigDecimal ANOTHER_CROSSING_FEE = new BigDecimal("7.20");
+    private static final Piece ANOTHER_CROSSING_FEE = new Piece(new BigDecimal("7.20"));
     private static final int A_MASS_KG = 70;
     private static final String A_TRAVELLER = "EX-4417-Q";
     private static final String ANOTHER_TRAVELLER = "EX-1234-A";
@@ -69,7 +69,7 @@ public abstract class ConsulateRepositoryTest {
         return consulate;
     }
 
-    private Lanes lanesWith(int entryQuota, BigDecimal crossingFee) {
+    private Lanes lanesWith(int entryQuota, Piece crossingFee) {
         return new Lanes(List.of(new Lane(LaneEntryType.PORTAL, new EntryRules(entryQuota, crossingFee))));
     }
 

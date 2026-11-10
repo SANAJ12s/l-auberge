@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 import ca.ulaval.glo4002.consulate.domain.hearing.CrossingReport;
@@ -26,7 +27,7 @@ class HearingReportMapperTest {
     private static final int ALL_QUOTA_LOST = AN_ENTRY_QUOTA;
     private static final List<String> NO_BOARDED_TRAVELLERS = List.of();
     private static final BigDecimal A_CROSSING_FEE = new BigDecimal("500.00");
-    private static final BigDecimal NOTHING_COLLECTED = BigDecimal.ZERO;
+    private static final BigDecimal NOTHING_COLLECTED = new BigDecimal("0.00");
     private static final LaneEntryType A_LANE = LaneEntryType.PORTAL;
     private static final FeeUnit A_FEE_UNIT = FeeUnit.PER_TRAVELLER;
     private static final int CURRENT_ENTRY_QUOTA = 200;
@@ -48,7 +49,7 @@ class HearingReportMapperTest {
                 NO_QUOTA_USED,
                 ALL_QUOTA_LOST,
                 NO_BOARDED_TRAVELLERS,
-                A_CROSSING_FEE,
+                new Piece(A_CROSSING_FEE),
                 A_FEE_UNIT,
                 null,
                 null);
@@ -81,10 +82,10 @@ class HearingReportMapperTest {
                 CURRENT_QUOTA_USED,
                 CURRENT_QUOTA_LOST,
                 CURRENT_BOARDED_TRAVELLERS,
-                CURRENT_CROSSING_FEE,
+                new Piece(CURRENT_CROSSING_FEE),
                 FeeUnit.PER_KG,
-                CURRENT_FEE_PER_UNIT,
-                CURRENT_COLLECTED);
+                new Piece(CURRENT_FEE_PER_UNIT),
+                new Piece(CURRENT_COLLECTED));
         CrossingReport unpaidCrossing = new CrossingReport(
                 A_DIMENSION,
                 A_LANE,
@@ -92,7 +93,7 @@ class HearingReportMapperTest {
                 NO_QUOTA_USED,
                 ALL_QUOTA_LOST,
                 NO_BOARDED_TRAVELLERS,
-                A_CROSSING_FEE,
+                new Piece(A_CROSSING_FEE),
                 A_FEE_UNIT,
                 null,
                 null);

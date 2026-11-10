@@ -136,7 +136,7 @@ class ConsulateTest {
     }
 
     private void openLane(HomeDimension dimension, LaneEntryType laneType, int quota) {
-        Lane lane = new Lane(laneType, new EntryRules(quota, new BigDecimal("1000.00")));
+        Lane lane = new Lane(laneType, new EntryRules(quota, new Piece(new BigDecimal("1000.00"))));
         consulate.submitRules(dimension, new Lanes(List.of(lane)));
     }
 

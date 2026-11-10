@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 
+import ca.ulaval.glo4002.consulate.domain.Piece;
+
 public class Lanes extends HashMap<LaneEntryType, Lane> {
 
     public Lanes() {
@@ -21,7 +23,7 @@ public class Lanes extends HashMap<LaneEntryType, Lane> {
             if (laneType != LaneEntryType.INVALID) {
                 Lane lane = new Lane(
                         laneType,
-                        new EntryRules(0, BigDecimal.ZERO));
+                        new EntryRules(0, new Piece(BigDecimal.ZERO)));
                 lane.closeLane();
                 put(laneType, lane);
             }

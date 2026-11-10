@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
@@ -20,7 +21,7 @@ class DimensionCrossingTest {
     private static final LaneEntryType A_LANE = LaneEntryType.PORTAL;
     private static final int A_HEARING_NUMBER = 4;
     private static final int AN_ENTRY_QUOTA = 4;
-    private static final BigDecimal A_CROSSING_FEE = new BigDecimal("100.00");
+    private static final Piece A_CROSSING_FEE = new Piece(new BigDecimal("100.00"));
     private static final Species A_SPECIES = Species.QUIDAM;
     private static final LaneEntryType CURRENT_LANE = LaneEntryType.CURRENT;
     private static final Species CURRENT_SPECIES = Species.MERFOLK;
@@ -39,22 +40,22 @@ class DimensionCrossingTest {
 
     private static final int CURRENT_ENTRY_QUOTA = 200;
 
-    private static final BigDecimal CURRENT_CROSSING_FEE = new BigDecimal("1000.00");
-    private static final BigDecimal EXPECTED_CURRENT_FEE_PER_UNIT = new BigDecimal("5.56");
-    private static final BigDecimal EXPECTED_CURRENT_COLLECTED = new BigDecimal("1000.80");
+    private static final Piece CURRENT_CROSSING_FEE = new Piece(new BigDecimal("1000.00"));
+    private static final Piece EXPECTED_CURRENT_FEE_PER_UNIT = new Piece(new BigDecimal("5.56"));
+    private static final Piece EXPECTED_CURRENT_COLLECTED = new Piece(new BigDecimal("1000.80"));
 
-    private static final BigDecimal EXPECTED_CONVOY_FEE_PER_TRAVELLER = new BigDecimal("50.00");
+    private static final Piece EXPECTED_CONVOY_FEE_PER_TRAVELLER = new Piece(new BigDecimal("50.00"));
 
     private static final String WAITING_CURRENT_TRAVELLER = "EX-03";
     private static final int HEAVY_CURRENT_MASS_KG = 120;
     private static final int TOO_HEAVY_CURRENT_MASS_KG = 90;
     private static final int LIGHT_CURRENT_MASS_KG = 60;
-    private static final BigDecimal EXPECTED_HEAVY_CURRENT_PAYMENT = new BigDecimal("667.20");
-    private static final BigDecimal EXPECTED_LIGHT_CURRENT_PAYMENT = new BigDecimal("333.60");
+    private static final Piece EXPECTED_HEAVY_CURRENT_PAYMENT = new Piece(new BigDecimal("667.20"));
+    private static final Piece EXPECTED_LIGHT_CURRENT_PAYMENT = new Piece(new BigDecimal("333.60"));
 
     private static final int NO_QUOTA = 0;
-    private static final BigDecimal NO_CROSSING_FEE = new BigDecimal("0.00");
-    private static final BigDecimal EXPECTED_HALF_OF_CROSSING_FEE = new BigDecimal("50.00");
+    private static final Piece NO_CROSSING_FEE = new Piece(new BigDecimal("0.00"));
+    private static final Piece EXPECTED_HALF_OF_CROSSING_FEE = new Piece(new BigDecimal("50.00"));
 
     @Test
     void givenNoTravellerReady_whenExecutingCrossing_thenReportsUnusedQuotaAndNoCollectedFee() {
@@ -105,9 +106,9 @@ class DimensionCrossingTest {
         CrossingReport report = crossing.execute(readyFiles, A_HEARING_NUMBER);
 
         assertAll(
-                () -> assertEquals(new BigDecimal("33.33"), report.feePerUnit()),
-                () -> assertEquals(new BigDecimal("99.99"), report.collected()),
-                () -> readyFiles.forEach(file -> assertEquals(new BigDecimal("33.33"), file.getFeePaid())),
+                () -> assertEquals(new Piece(new BigDecimal("33.33")), report.feePerUnit()),
+                () -> assertEquals(new Piece(new BigDecimal("99.99")), report.collected()),
+                () -> readyFiles.forEach(file -> assertEquals(new Piece(new BigDecimal("33.33")), file.getFeePaid())),
                 () -> readyFiles.forEach(file -> assertEquals(A_HEARING_NUMBER, file.getBoardedAtHearing())));
     }
 
@@ -116,13 +117,13 @@ class DimensionCrossingTest {
         List<PassageFile> readyFiles = List.of(
                 createReadyFile("EX-01"),
                 createReadyFile("EX-02"));
-        DimensionCrossing crossing = createCrossing(AN_ENTRY_QUOTA, new BigDecimal("10.01"));
+        DimensionCrossing crossing = createCrossing(AN_ENTRY_QUOTA, new Piece(new BigDecimal("10.01")));
 
         CrossingReport report = crossing.execute(readyFiles, A_HEARING_NUMBER);
 
         assertAll(
-                () -> assertEquals(new BigDecimal("5.00"), report.feePerUnit()),
-                () -> assertEquals(new BigDecimal("10.00"), report.collected()));
+                () -> assertEquals(new Piece(new BigDecimal("5.00")), report.feePerUnit()),
+                () -> assertEquals(new Piece(new BigDecimal("10.00")), report.collected()));
     }
 
     @Test
@@ -272,9 +273,9 @@ class DimensionCrossingTest {
 
         assertAll(
                 () -> assertEquals(FeeUnit.PER_KG, report.feeUnit()),
-                () -> assertEquals(0, BigDecimal.ZERO.compareTo(report.feePerUnit())),
-                () -> assertEquals(0, BigDecimal.ZERO.compareTo(report.collected())),
-                () -> assertEquals(0, BigDecimal.ZERO.compareTo(file.getFeePaid())));
+                () -> assertEquals(NO_CROSSING_FEE, report.feePerUnit()),
+                () -> assertEquals(NO_CROSSING_FEE, report.collected()),
+                () -> assertEquals(NO_CROSSING_FEE, file.getFeePaid()));
     }
 
     private void assertNobodyBoardedWithoutQuota(CrossingReport report, PassageFile file) {
@@ -288,7 +289,7 @@ class DimensionCrossingTest {
                 () -> assertNull(file.getFeePaid()));
     }
 
-    private DimensionCrossing createCrossing(int quota, BigDecimal crossingFee) {
+    private DimensionCrossing createCrossing(int quota, Piece crossingFee) {
         return new DimensionCrossing(A_DIMENSION, A_LANE, new EntryRules(quota, crossingFee));
     }
 

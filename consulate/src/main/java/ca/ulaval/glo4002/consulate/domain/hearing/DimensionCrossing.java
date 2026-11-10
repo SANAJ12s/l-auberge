@@ -1,18 +1,16 @@
 package ca.ulaval.glo4002.consulate.domain.hearing;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
+import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 
 public class DimensionCrossing {
-
-    private static final int MONETARY_SCALE = 2;
 
     private final HomeDimension dimension;
     private final LaneEntryType lane;
@@ -29,8 +27,8 @@ public class DimensionCrossing {
 
         int quotaUsed = calculateQuotaUsed(boardedFiles);
 
-        BigDecimal feePerUnit = calculateFeePerUnit(quotaUsed);
-        BigDecimal collected = boardTravellers(boardedFiles, hearingNumber, feePerUnit);
+        Piece feePerUnit = calculateFeePerUnit(quotaUsed);
+        Piece collected = boardTravellers(boardedFiles, hearingNumber, feePerUnit);
         FeeUnit feeUnit = getFeeUnit();
 
         return new CrossingReport(dimension, lane, entryRules.getEntryQuota(), quotaUsed,
@@ -41,32 +39,31 @@ public class DimensionCrossing {
                 entryRules.getCrossingFee(), feeUnit, feePerUnit, collected);
     }
 
-    private BigDecimal calculateFeePerUnit(int quotaUsed) {
+    private Piece calculateFeePerUnit(int quotaUsed) {
         if (quotaUsed == 0) {
             return null;
         }
 
-        return entryRules.getCrossingFee()
-                .divide(BigDecimal.valueOf(quotaUsed), MONETARY_SCALE, RoundingMode.HALF_EVEN);
+        return entryRules.getCrossingFee().divideBy(quotaUsed);
     }
 
-    private BigDecimal boardTravellers(List<PassageFile> boardedFiles, int hearingNumber, BigDecimal feePerUnit) {
+    private Piece boardTravellers(List<PassageFile> boardedFiles, int hearingNumber, Piece feePerUnit) {
         if (boardedFiles.isEmpty()) {
             return null;
         }
 
-        BigDecimal collected = BigDecimal.ZERO;
+        Piece collected = new Piece(BigDecimal.ZERO);
         for (PassageFile file : boardedFiles) {
-            BigDecimal payment = calculatePayment(file, feePerUnit);
+            Piece payment = calculatePayment(file, feePerUnit);
             file.markAsBoarded(hearingNumber, payment);
             collected = collected.add(payment);
         }
         return collected;
     }
 
-    private BigDecimal calculatePayment(PassageFile file, BigDecimal feePerUnit) {
+    private Piece calculatePayment(PassageFile file, Piece feePerUnit) {
         if (lane == LaneEntryType.CURRENT) {
-            return feePerUnit.multiply(BigDecimal.valueOf(file.getMassKg()));
+            return feePerUnit.multiply(file.getMassKg());
         }
         return feePerUnit;
     }
