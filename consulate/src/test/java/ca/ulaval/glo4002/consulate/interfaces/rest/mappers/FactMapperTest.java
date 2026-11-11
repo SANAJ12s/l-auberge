@@ -37,7 +37,7 @@ class FactMapperTest {
     @Test
     void givenTravellerDeparture_whenToDomain_thenMapsTravellerInfo() {
         FactItemRequest request = new FactItemRequest(
-                "TRAVELLER_LEFT", AN_EXISTENCE_NUMBER);
+                "TRAVELLER_LEFT", AN_EXISTENCE_NUMBER, null, 0, null);
 
         DepartureFact departureFact = (DepartureFact) factMapper.toDomain(request);
 
@@ -46,7 +46,7 @@ class FactMapperTest {
 
     @Test
     void givenUnknownFactType_whenToDomain_thenThrows() {
-        FactItemRequest request = new FactItemRequest(AN_UNKNOWN_FACT_TYPE, AN_EXISTENCE_NUMBER);
+        FactItemRequest request = new FactItemRequest(AN_UNKNOWN_FACT_TYPE, AN_EXISTENCE_NUMBER, null, 0, null);
 
         assertThrows(IllegalArgumentException.class, () -> factMapper.toDomain(request));
     }

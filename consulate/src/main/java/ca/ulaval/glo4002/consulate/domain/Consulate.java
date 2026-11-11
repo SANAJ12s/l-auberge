@@ -151,10 +151,6 @@ public class Consulate {
         return dimensionEntryRules.getEffectiveRules();
     }
 
-    public void applyPendingRules() {
-        dimensionEntryRules.applyPendingRules();
-    }
-
     public ConsulateStatus getStatus() {
         return new ConsulateStatus(
                 currentHearing,
@@ -169,10 +165,6 @@ public class Consulate {
         }
 
         return lastHearingReport;
-    }
-
-    public int getLastReceivedNight() {
-        return nightLogs.getLastReceivedNight();
     }
 
     public Optional<HearingReport> findLastHearingReport() {

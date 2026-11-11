@@ -129,10 +129,4 @@ class ConsulateServiceTest {
         assertSame(SOME_RULES, consulateService.getEffectiveRules().get(A_DIMENSION));
     }
 
-    @Test
-    void whenApplyingPendingRules_thenDelegatesToDimensionEntryRules() {
-        consulateService.applyPendingRules();
-
-        verify(consulate).applyPendingRules();
-    }
 }

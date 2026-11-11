@@ -27,7 +27,6 @@ class DimensionCrossingTest {
     private static final LaneEntryType CURRENT_LANE = LaneEntryType.CURRENT;
     private static final Species CURRENT_SPECIES = Species.MERFOLK;
     private static final int CONVOY_CAPACITY = 4;
-    private static final int CONVOY_MINIMUM_TRAVELLERS = 2;
     private static final int A_TRAVELLER_MASS_KG = 75;
 
     private static final String FIRST_EXISTENCE_NUMBER = "EX-01";
@@ -43,8 +42,6 @@ class DimensionCrossingTest {
     private static final Piece CURRENT_CROSSING_FEE = new Piece(new BigDecimal("1000.00"));
     private static final Piece EXPECTED_CURRENT_FEE_PER_UNIT = new Piece(new BigDecimal("5.56"));
     private static final Piece EXPECTED_CURRENT_COLLECTED = new Piece(new BigDecimal("1000.80"));
-
-    private static final Piece EXPECTED_CONVOY_FEE_PER_TRAVELLER = new Piece(new BigDecimal("50.00"));
 
     private static final String WAITING_CURRENT_TRAVELLER = "EX-03";
     private static final int HEAVY_CURRENT_MASS_KG = 120;

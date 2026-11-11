@@ -8,8 +8,4 @@ public record FactItemRequest(
         @JsonProperty("dimension") String dimension,
         @JsonProperty("massKg") int massKg,
         @JsonProperty("species") String species) {
-
-    public FactItemRequest(String type, String existenceNumber) {
-        this(type, existenceNumber, null, 0, null);
-    }
 }

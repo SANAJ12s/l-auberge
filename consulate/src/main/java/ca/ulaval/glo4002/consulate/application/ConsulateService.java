@@ -64,10 +64,4 @@ public class ConsulateService {
         Consulate consulate = repository.getConsulate();
         return consulate.getEffectiveRules();
     }
-
-    public synchronized void applyPendingRules() {
-        Consulate consulate = repository.getConsulate();
-        consulate.applyPendingRules();
-        repository.save(consulate);
-    }
 }
