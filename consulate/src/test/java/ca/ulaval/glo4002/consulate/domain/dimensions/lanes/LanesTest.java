@@ -15,7 +15,6 @@ class LanesTest {
     private static final LaneEntryType PORTAL = LaneEntryType.PORTAL;
     private static final LaneEntryType CURRENT = LaneEntryType.CURRENT;
     private static final LaneEntryType CONVOY = LaneEntryType.CONVOY;
-    private static final int AN_AMOUNT = 3;
 
     private static final int A_QUOTA = 300;
     private static final Piece A_CROSSING_FEE = new Piece(BigDecimal.valueOf(1000));
@@ -88,15 +87,6 @@ class LanesTest {
         lanePortal.closeLane();
 
         assertEquals(List.of(PORTAL), laneEntryTypesOf(copy.getOpenLanes()));
-    }
-
-    @Test
-    void whenSettingTravellersToCorrespondingLane_thenSetsInRightLane() {
-        Lanes givenLanes = new Lanes(List.of(lanePortal));
-
-        givenLanes.setWaitingTravellerToLaneOfEntryType(PORTAL, AN_AMOUNT);
-
-        assertEquals(AN_AMOUNT, lanePortal.getWaitingTravellers());
     }
 
     private List<LaneEntryType> laneEntryTypesOf(Lanes lanesToRead) {

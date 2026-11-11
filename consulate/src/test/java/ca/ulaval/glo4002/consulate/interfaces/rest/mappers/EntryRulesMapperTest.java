@@ -33,8 +33,8 @@ class EntryRulesMapperTest {
                 () -> assertEquals(List.of(LaneEntryType.CONVOY),
                         lanes.getLanes().stream().map(Lane::getLaneEntryType).toList()),
                 () -> assertEquals(LaneStatus.SERVED, convoy.getLaneStatus()),
-                () -> assertEquals(5, convoy.getEntryRules().getEntryQuota()),
-                () -> assertEquals(new Piece(new BigDecimal("80.00")), convoy.getEntryRules().getCrossingFee()),
+                () -> assertEquals(5, convoy.getEntryRules().entryQuota()),
+                () -> assertEquals(new Piece(new BigDecimal("80.00")), convoy.getEntryRules().crossingFee()),
                 () -> assertEquals(3, convoy.getDepartureThreshold()),
                 () -> assertEquals(0, convoy.getWaitingTravellers()));
     }

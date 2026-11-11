@@ -1,95 +1,65 @@
 package ca.ulaval.glo4002.consulate.domain.dimensions.lanes;
 
-import ca.ulaval.glo4002.consulate.domain.Piece;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
 
 public class Lane {
 
-    private LaneEntryType laneEntryType;
+    private final LaneEntryType laneEntryType;
     private LaneStatus laneStatus;
     private EntryRules entryRules;
     private int waitingTravellers;
-    private Integer departureThreshold;
 
     public Lane(LaneEntryType laneEntryType, EntryRules entryRules) {
-        this.laneEntryType = laneEntryType;
-        this.entryRules = entryRules;
-        this.laneStatus = LaneStatus.SERVED;
-        this.waitingTravellers = 0;
-        this.departureThreshold = calculateDepartureThreshold();
+        this(laneEntryType, LaneStatus.SERVED, entryRules, 0);
     }
 
-    public Lane(LaneEntryType laneEntryType, LaneStatus laneStatus, EntryRules entryRules, int waitingTravellers,
-            Integer departureThreshold) {
+    public Lane(LaneEntryType laneEntryType, LaneStatus laneStatus, EntryRules entryRules, int waitingTravellers) {
         this.laneEntryType = laneEntryType;
         this.laneStatus = laneStatus;
         this.entryRules = entryRules;
         this.waitingTravellers = waitingTravellers;
-        this.departureThreshold = departureThreshold;
     }
 
-    private Integer calculateDepartureThreshold() {
-        if (laneEntryType.equals(LaneEntryType.CONVOY) && laneStatus == LaneStatus.SERVED) {
-            return entryRules.calculateThreshold();
-        } else {
-            return null;
-        }
+    public void updateRules(EntryRules entryRules) {
+        this.laneStatus = LaneStatus.SERVED;
+        this.entryRules = entryRules;
     }
 
-    public void updateRules(Integer entryQuota, Piece crossingFee) {
-        setLaneStatus(LaneStatus.SERVED);
-        setEntryRules(new EntryRules(entryQuota, crossingFee));
-        setDepartureThreshold(calculateDepartureThreshold());
+    public void closeLane() {
+        this.laneStatus = LaneStatus.CLOSED;
+        this.entryRules = EntryRules.closed();
+    }
+
+    public void updateWaitingTravellers(HomeDimension dimension, PassageFiles passageFiles) {
+        this.waitingTravellers = passageFiles.getPassageFilesReadyToBoard(dimension, laneEntryType).size();
     }
 
     public Lane copy() {
-        return new Lane(laneEntryType, laneStatus, entryRules.copy(), waitingTravellers, departureThreshold);
+        return new Lane(laneEntryType, laneStatus, entryRules, waitingTravellers);
     }
 
     public LaneEntryType getLaneEntryType() {
         return laneEntryType;
     }
 
-    public void setLaneEntryType(LaneEntryType laneEntryType) {
-        this.laneEntryType = laneEntryType;
-    }
-
     public LaneStatus getLaneStatus() {
         return laneStatus;
-    }
-
-    public void setLaneStatus(LaneStatus laneStatus) {
-        this.laneStatus = laneStatus;
     }
 
     public EntryRules getEntryRules() {
         return entryRules;
     }
 
-    public void setEntryRules(EntryRules entryRules) {
-        this.entryRules = entryRules;
-    }
-
     public int getWaitingTravellers() {
         return waitingTravellers;
     }
 
-    public void setWaitingTravellers(int waitingTravellers) {
-        this.waitingTravellers = waitingTravellers;
-    }
-
     public Integer getDepartureThreshold() {
-        return departureThreshold;
-    }
-
-    public void setDepartureThreshold(Integer departureThreshold) {
-        this.departureThreshold = departureThreshold;
-    }
-
-    public void closeLane() {
-        setLaneStatus(LaneStatus.CLOSED);
-        entryRules.setEntryQuota(null);
-        entryRules.setCrossingFee(null);
-        setDepartureThreshold(calculateDepartureThreshold());
+        if (!isOpen()) {
+            return null;
+        }
+        return laneEntryType.calculateDepartureThreshold(entryRules);
     }
 
     public boolean isOpen() {

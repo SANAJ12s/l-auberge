@@ -4,6 +4,7 @@ import java.util.List;
 
 import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.FeeUnit;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 
 public record CrossingReport(

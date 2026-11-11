@@ -49,6 +49,6 @@ class LaneMapperTest {
 
         Lane lane = mapper.toDomain(request);
 
-        assertEquals(new Piece(THE_FEE_ROUNDED_TO_EVEN_CENT), lane.getEntryRules().getCrossingFee());
+        assertEquals(new Piece(THE_FEE_ROUNDED_TO_EVEN_CENT), lane.getEntryRules().crossingFee());
     }
 }

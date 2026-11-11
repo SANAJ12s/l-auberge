@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 import ca.ulaval.glo4002.consulate.domain.Piece;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
 
 public class Lanes {
 
@@ -52,9 +54,7 @@ public class Lanes {
         for (Lane submittedLane : submittedLanes) {
             Lane existingLane = lanes.get(submittedLane.getLaneEntryType());
 
-            existingLane.updateRules(
-                    submittedLane.getEntryRules().getEntryQuota(),
-                    submittedLane.getEntryRules().getCrossingFee());
+            existingLane.updateRules(submittedLane.getEntryRules());
         }
 
         closeOmittedLanes(submittedLanes);
@@ -68,7 +68,7 @@ public class Lanes {
                 .forEach(entry -> entry.getValue().closeLane());
     }
 
-    public void setWaitingTravellerToLaneOfEntryType(LaneEntryType laneEntryType, int amount) {
-        lanes.get(laneEntryType).setWaitingTravellers(amount);
+    public void updateWaitingTravellers(HomeDimension dimension, PassageFiles passageFiles) {
+        lanes.values().forEach(lane -> lane.updateWaitingTravellers(dimension, passageFiles));
     }
 }

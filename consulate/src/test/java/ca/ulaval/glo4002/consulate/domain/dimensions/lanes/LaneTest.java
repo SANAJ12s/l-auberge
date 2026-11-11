@@ -1,25 +1,38 @@
 package ca.ulaval.glo4002.consulate.domain.dimensions.lanes;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.consulate.domain.Piece;
+import ca.ulaval.glo4002.consulate.domain.Species;
+import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.files.FileStatus;
+import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
+import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class LaneTest {
 
     private static final LaneEntryType A_LANE_ENTRY_TYPE = LaneEntryType.PORTAL;
-    private static final int AN_AMOUNT = 100;
-    private final EntryRules someRules = new EntryRules(300, new Piece(BigDecimal.valueOf(1000)));
+    private static final HomeDimension A_DIMENSION = HomeDimension.SALARIA;
+    private static final HomeDimension ANOTHER_DIMENSION = HomeDimension.HYLEE;
+    private static final int A_QUOTA = 300;
+    private static final int ITS_DEPARTURE_THRESHOLD = 150;
+    private static final int ANOTHER_QUOTA = 8;
+    private static final Piece A_CROSSING_FEE = new Piece(BigDecimal.valueOf(1000));
+    private static final EntryRules SOME_RULES = new EntryRules(A_QUOTA, A_CROSSING_FEE);
+    private static final EntryRules OTHER_RULES = new EntryRules(ANOTHER_QUOTA, A_CROSSING_FEE);
+    private static final int A_MASS_KG = 75;
 
     private Lane lane;
 
     @BeforeEach
     void setUp() {
-        lane = new Lane(A_LANE_ENTRY_TYPE, someRules);
+        lane = new Lane(A_LANE_ENTRY_TYPE, SOME_RULES);
     }
 
     @Test
@@ -33,19 +46,44 @@ class LaneTest {
     void whenCloseLane_thenSetsQuotaToNull() {
         lane.closeLane();
 
-        assertNull(lane.getEntryRules().getEntryQuota());
+        assertNull(lane.getEntryRules().entryQuota());
     }
 
     @Test
     void whenCloseLane_thenSetsCrossingFeeToNull() {
         lane.closeLane();
 
-        assertNull(lane.getEntryRules().getCrossingFee());
+        assertNull(lane.getEntryRules().crossingFee());
+    }
+
+    @Test
+    void whenCloseLane_thenGivenRulesAreUnchanged() {
+        lane.closeLane();
+
+        assertEquals(new EntryRules(A_QUOTA, A_CROSSING_FEE), SOME_RULES);
+    }
+
+    @Test
+    void givenClosedLane_whenUpdatingRules_thenLaneIsOpen() {
+        lane.closeLane();
+
+        lane.updateRules(OTHER_RULES);
+
+        assertTrue(lane.isOpen());
+    }
+
+    @Test
+    void givenClosedLane_whenUpdatingRules_thenLaneHasTheNewRules() {
+        lane.closeLane();
+
+        lane.updateRules(OTHER_RULES);
+
+        assertEquals(OTHER_RULES, lane.getEntryRules());
     }
 
     @Test
     void givenConvoyLane_whenCloseLane_thenDepartureThresholdIsNull() {
-        Lane convoyLane = new Lane(LaneEntryType.CONVOY, someRules);
+        Lane convoyLane = new Lane(LaneEntryType.CONVOY, SOME_RULES);
 
         convoyLane.closeLane();
 
@@ -53,9 +91,24 @@ class LaneTest {
     }
 
     @Test
-    void whenCopyingLane_thenCopyHasSameStateButIndependentRules() {
-        Lane convoyLane = new Lane(LaneEntryType.CONVOY, someRules);
-        convoyLane.setWaitingTravellers(AN_AMOUNT);
+    void givenOpenConvoyLane_whenGettingDepartureThreshold_thenIsCalculatedFromItsQuota() {
+        Lane convoyLane = new Lane(LaneEntryType.CONVOY, SOME_RULES);
+
+        assertEquals(ITS_DEPARTURE_THRESHOLD, convoyLane.getDepartureThreshold());
+    }
+
+    @Test
+    void givenNonConvoyLane_whenGettingDepartureThreshold_thenIsNull() {
+        Lane nonConvoyLane = new Lane(LaneEntryType.PORTAL, SOME_RULES);
+
+        assertNull(nonConvoyLane.getDepartureThreshold());
+    }
+
+    @Test
+    void whenCopyingLane_thenCopyHasSameStateButIsIndependent() {
+        Lane convoyLane = new Lane(LaneEntryType.CONVOY, SOME_RULES);
+        convoyLane.updateWaitingTravellers(A_DIMENSION,
+                passageFilesOf(readyFile("EX-01", A_DIMENSION, Species.MENHIR)));
 
         Lane copy = convoyLane.copy();
         convoyLane.closeLane();
@@ -63,26 +116,9 @@ class LaneTest {
         assertAll(
                 () -> assertEquals(LaneEntryType.CONVOY, copy.getLaneEntryType()),
                 () -> assertEquals(LaneStatus.SERVED, copy.getLaneStatus()),
-                () -> assertEquals(300, copy.getEntryRules().getEntryQuota()),
-                () -> assertEquals(new Piece(BigDecimal.valueOf(1000)), copy.getEntryRules().getCrossingFee()),
-                () -> assertEquals(AN_AMOUNT, copy.getWaitingTravellers()),
-                () -> assertEquals(150, copy.getDepartureThreshold()));
-    }
-
-    @Test
-    void givenNonConvoyLane_whenCalculateDepartureThreshold_thenSetsItNull() {
-        Lane nonConvoyLane = new Lane(LaneEntryType.PORTAL, someRules);
-
-        assertNull(nonConvoyLane.getDepartureThreshold());
-    }
-
-    @Test
-    void givenConvoyLane_whenCalculateArrivalThreshold_thenSetsToHalfQuotaRoundedUp() {
-        Lane convoyLane = new Lane(LaneEntryType.CONVOY, someRules);
-
-        int expectedThreshold = someRules.getEntryQuota() / 2;
-
-        assertEquals(expectedThreshold, convoyLane.getDepartureThreshold());
+                () -> assertEquals(SOME_RULES, copy.getEntryRules()),
+                () -> assertEquals(1, copy.getWaitingTravellers()),
+                () -> assertEquals(ITS_DEPARTURE_THRESHOLD, copy.getDepartureThreshold()));
     }
 
     @Test
@@ -96,10 +132,41 @@ class LaneTest {
 
     @Test
     void givenOpenLane_whenCheckingIfOpen_thenTrue() {
-        lane.setLaneStatus(LaneStatus.SERVED);
-
         boolean result = lane.isOpen();
 
         assertTrue(result);
+    }
+
+    @Test
+    void givenFilesOfSeveralDimensionsAndLanes_whenUpdatingWaitingTravellers_thenCountsOnlyItsOwnReadyFiles() {
+        PassageFiles passageFiles = passageFilesOf(
+                readyFile("EX-01", A_DIMENSION, Species.QUIDAM),
+                readyFile("EX-02", ANOTHER_DIMENSION, Species.QUIDAM),
+                readyFile("EX-03", A_DIMENSION, Species.MERFOLK));
+
+        lane.updateWaitingTravellers(A_DIMENSION, passageFiles);
+
+        assertEquals(1, lane.getWaitingTravellers());
+    }
+
+    @Test
+    void givenClosedLaneWithAFileToBoardOfItsType_whenUpdatingWaitingTravellers_thenItIsWaiting() {
+        Lane closedConvoyLane = new Lane(LaneEntryType.CONVOY, SOME_RULES);
+        closedConvoyLane.closeLane();
+
+        closedConvoyLane.updateWaitingTravellers(A_DIMENSION,
+                passageFilesOf(readyFile("EX-01", A_DIMENSION, Species.MENHIR)));
+
+        assertEquals(1, closedConvoyLane.getWaitingTravellers());
+    }
+
+    private PassageFiles passageFilesOf(PassageFile... files) {
+        return new PassageFiles(List.of(files));
+    }
+
+    private PassageFile readyFile(String existenceNumber, HomeDimension dimension, Species species) {
+        PassageFile file = new PassageFile(existenceNumber, 1, dimension, A_MASS_KG, species, 1);
+        file.changeStatus(FileStatus.TO_BOARD);
+        return file;
     }
 }

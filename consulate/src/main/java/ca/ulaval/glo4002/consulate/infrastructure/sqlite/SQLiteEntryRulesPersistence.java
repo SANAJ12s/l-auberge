@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
@@ -81,9 +80,8 @@ class SQLiteEntryRulesPersistence {
                     Lane lane = new Lane(
                             laneEntryType,
                             laneStatus,
-                            loadEntryRules(resultSet, laneStatus),
-                            resultSet.getInt("waiting_travellers"),
-                            getNullableInteger(resultSet, "departure_threshold"));
+                            loadEntryRules(resultSet),
+                            resultSet.getInt("waiting_travellers"));
                     lanesByDimension.computeIfAbsent(HomeDimension.valueOf(resultSet.getString(DIMENSION)),
                             dimension -> new ArrayList<>())
                             .add(lane);
@@ -95,13 +93,8 @@ class SQLiteEntryRulesPersistence {
         return rules;
     }
 
-    private EntryRules loadEntryRules(ResultSet resultSet, LaneStatus laneStatus) throws SQLException {
-        Integer entryQuota = getNullableInteger(resultSet, "entry_quota");
-        Piece crossingFee = getMoney(resultSet, "crossing_fee");
-        if (laneStatus == LaneStatus.SERVED) {
-            return new EntryRules(entryQuota, crossingFee);
-        }
-        return EntryRules.restore(entryQuota, crossingFee);
+    private EntryRules loadEntryRules(ResultSet resultSet) throws SQLException {
+        return new EntryRules(getNullableInteger(resultSet, "entry_quota"), getMoney(resultSet, "crossing_fee"));
     }
 
     private Map<HomeDimension, Lanes> loadPendingRules() throws SQLException {
@@ -133,8 +126,8 @@ class SQLiteEntryRulesPersistence {
                     statement.setString(2, dimensionRules.getKey().name());
                     statement.setString(3, lane.getLaneEntryType().name());
                     statement.setString(4, lane.getLaneStatus().name());
-                    setNullableInteger(statement, 5, lane.getEntryRules().getEntryQuota());
-                    setMoney(statement, 6, lane.getEntryRules().getCrossingFee());
+                    setNullableInteger(statement, 5, lane.getEntryRules().entryQuota());
+                    setMoney(statement, 6, lane.getEntryRules().crossingFee());
                     statement.setInt(7, lane.getWaitingTravellers());
                     setNullableInteger(statement, 8, lane.getDepartureThreshold());
                     statement.addBatch();

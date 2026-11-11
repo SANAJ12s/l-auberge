@@ -3,8 +3,8 @@ package ca.ulaval.glo4002.consulate.domain.dimensions;
 import java.util.EnumMap;
 import java.util.Map;
 
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
+import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
 
 public class DimensionEntryRules {
 
@@ -56,10 +56,8 @@ public class DimensionEntryRules {
         pendingRules.clear();
     }
 
-    public void setTravellerAmountToCorrespondingLane(
-            HomeDimension dimension, LaneEntryType laneEntryType, int amount) {
-        findEffectiveRulesByDimension(dimension)
-                .setWaitingTravellerToLaneOfEntryType(laneEntryType, amount);
+    public void updateWaitingTravellers(PassageFiles passageFiles) {
+        effectiveRules.forEach((dimension, lanes) -> lanes.updateWaitingTravellers(dimension, passageFiles));
     }
 
     private Map<HomeDimension, Lanes> copyOf(Map<HomeDimension, Lanes> rules) {

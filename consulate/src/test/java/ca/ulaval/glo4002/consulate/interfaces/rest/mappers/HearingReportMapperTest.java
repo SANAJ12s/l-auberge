@@ -7,9 +7,9 @@ import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.FeeUnit;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 import ca.ulaval.glo4002.consulate.domain.hearing.CrossingReport;
-import ca.ulaval.glo4002.consulate.domain.hearing.FeeUnit;
 import ca.ulaval.glo4002.consulate.domain.hearing.HearingReport;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.hearing.CrossingResponse;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.hearing.LastHearingResponse;

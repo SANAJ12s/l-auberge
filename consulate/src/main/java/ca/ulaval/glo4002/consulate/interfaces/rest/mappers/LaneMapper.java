@@ -21,8 +21,8 @@ public class LaneMapper {
         return new LaneResponse(
                 lane.getLaneEntryType().toString(),
                 lane.getLaneStatus().toString(),
-                lane.getEntryRules().getEntryQuota(),
-                PieceMapper.toAmount(lane.getEntryRules().getCrossingFee()),
+                lane.getEntryRules().entryQuota(),
+                PieceMapper.toAmount(lane.getEntryRules().crossingFee()),
                 lane.getWaitingTravellers(),
                 lane.getDepartureThreshold());
     }
