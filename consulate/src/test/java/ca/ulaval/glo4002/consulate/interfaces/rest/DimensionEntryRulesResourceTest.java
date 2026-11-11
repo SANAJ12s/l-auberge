@@ -39,17 +39,7 @@ class DimensionEntryRulesResourceTest {
     private DimensionEntryRulesResource resource;
 
     @Test
-    void whenSubmitRules_thenDelegatesToMapper() {
-        when(mapper.toDomain(AN_ENTRY_RULES_REQUEST))
-                .thenReturn(SUBMITTED_LANES);
-
-        resource.submitRules(ANY_DIMENSION, AN_ENTRY_RULES_REQUEST);
-
-        verify(mapper).toDomain(AN_ENTRY_RULES_REQUEST);
-    }
-
-    @Test
-    void whenSubmitRules_thenDelegatesToService() {
+    void whenSubmittingRules_thenSubmitsMappedLanesToService() {
         when(mapper.toDomain(AN_ENTRY_RULES_REQUEST))
                 .thenReturn(SUBMITTED_LANES);
 

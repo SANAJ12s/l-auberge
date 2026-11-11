@@ -35,13 +35,6 @@ class NightLogsResourceTest {
     private NightLogsResource resource;
 
     @Test
-    void whenPostLogs_thenDelegatesToMapper() {
-        resource.postLogs(A_NIGHT_LOG_REQUEST);
-
-        verify(mapper).toDomain(A_NIGHT_LOG_REQUEST);
-    }
-
-    @Test
     void whenPostLogs_thenAddsNightLog() {
         when(mapper.toDomain(A_NIGHT_LOG_REQUEST)).thenReturn(CORRESPONDING_NIGHT_LOG);
 

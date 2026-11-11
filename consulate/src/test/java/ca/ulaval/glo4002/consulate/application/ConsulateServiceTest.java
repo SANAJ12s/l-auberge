@@ -50,7 +50,7 @@ class ConsulateServiceTest {
     }
 
     @Test
-    void whenGetCurrentPassageFile_thenReturnsCurrentPassageFile() {
+    void whenGettingCurrentPassageFile_thenReturnsCurrentPassageFile() {
         when(consulate.getCurrentPassageFile(AN_EXISTENCE_NUMBER)).thenReturn(CORRESPONDING_PASSAGE_FILE);
 
         PassageFile returnedPassageFile = consulateService.getCurrentPassageFile(AN_EXISTENCE_NUMBER);
@@ -59,7 +59,7 @@ class ConsulateServiceTest {
     }
 
     @Test
-    void whenGetVisitPassageFile_thenReturnPassageFile() {
+    void whenGettingVisitPassageFile_thenReturnsThatVisit() {
         when(consulate.getVisitPassageFile(AN_EXISTENCE_NUMBER, A_VISIT)).thenReturn(CORRESPONDING_PASSAGE_FILE);
 
         PassageFile passageFile = consulateService.getVisitPassageFile(AN_EXISTENCE_NUMBER, A_VISIT);
@@ -68,12 +68,12 @@ class ConsulateServiceTest {
     }
 
     @Test
-    void whenExecuteHearing_thenDelegatesToConsulate() {
+    void whenExecutingHearing_thenReturnsHearingNumber() {
         when(consulate.executeHearing()).thenReturn(A_HEARING_NUMBER);
 
-        consulateService.executeHearing();
+        int hearingNumber = consulateService.executeHearing();
 
-        verify(consulate).executeHearing();
+        assertEquals(A_HEARING_NUMBER, hearingNumber);
     }
 
     @Test
@@ -95,7 +95,7 @@ class ConsulateServiceTest {
     }
 
     @Test
-    void whenAddNightLog_thenDelegatesToConsulate() {
+    void whenAddingNightLog_thenConsulateReceivesIt() {
         consulateService.addNightLog(A_NIGHT_LOG);
 
         verify(consulate).addNightLog(A_NIGHT_LOG);
@@ -109,7 +109,7 @@ class ConsulateServiceTest {
     }
 
     @Test
-    void whenSubmittingRules_thenDelegatesToDimensionEntryRules() {
+    void whenSubmittingRules_thenConsulateReceivesThem() {
         consulateService.submitRules(A_DIMENSION, SOME_RULES);
 
         verify(consulate).submitRules(A_DIMENSION, SOME_RULES);
@@ -123,7 +123,7 @@ class ConsulateServiceTest {
     }
 
     @Test
-    void givenEffectiveRules_whenGetting_thenReturnsThem() {
+    void givenEffectiveRules_whenGettingEffectiveRules_thenReturnsThem() {
         when(consulate.getEffectiveRules()).thenReturn(Map.of(A_DIMENSION, SOME_RULES));
 
         assertSame(SOME_RULES, consulateService.getEffectiveRules().get(A_DIMENSION));

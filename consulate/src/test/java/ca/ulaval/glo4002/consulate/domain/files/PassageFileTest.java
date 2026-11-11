@@ -27,7 +27,7 @@ class PassageFileTest {
     private static final Piece A_FEE = new Piece(new BigDecimal("33.33"));
 
     @Test
-    void whenComparingTwoFiles_thenFileWithSmallerVisitInInferiorToTheOther() {
+    void whenComparingTwoFiles_thenFileWithSmallerVisitIsInferiorToTheOther() {
         assertEquals(LESSER_THAN, SMALLER_VISIT_FILE.compareTo(BIGGER_VISIT_FILE));
     }
 

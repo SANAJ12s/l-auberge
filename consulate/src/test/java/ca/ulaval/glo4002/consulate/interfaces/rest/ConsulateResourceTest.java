@@ -12,7 +12,6 @@ import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.ConsulateStatusR
 import jakarta.ws.rs.core.Response;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -31,16 +30,21 @@ class ConsulateResourceTest {
     private ConsulateResource consulateResource;
 
     @Test
-    void whenGettingStatus_thenReturnsOkWithConsulateStatus() {
+    void whenGettingStatus_thenReturnsOkStatus() {
         when(consulateService.getStatus()).thenReturn(A_STATUS);
 
         Response response = consulateResource.getStatus();
-        ConsulateStatusResponse statusResponse = (ConsulateStatusResponse) response.getEntity();
 
         assertEquals(Response.Status.OK.getStatusCode(), response.getStatus());
-        assertEquals(A_CURRENT_HEARING, statusResponse.currentHearing());
-        assertEquals(A_LAST_RECEIVED_NIGHT, statusResponse.lastReceivedNight());
-        assertEquals(A_LAST_READ_NIGHT, statusResponse.lastReadNight());
-        verify(consulateService).getStatus();
+    }
+
+    @Test
+    void whenGettingStatus_thenReturnsMappedConsulateStatus() {
+        when(consulateService.getStatus()).thenReturn(A_STATUS);
+
+        Response response = consulateResource.getStatus();
+
+        assertEquals(new ConsulateStatusResponse(A_CURRENT_HEARING, A_LAST_RECEIVED_NIGHT, A_LAST_READ_NIGHT),
+                response.getEntity());
     }
 }
