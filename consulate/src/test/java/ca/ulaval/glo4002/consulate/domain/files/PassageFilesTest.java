@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
 import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
+import ca.ulaval.glo4002.consulate.domain.DepartureFact;
 import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
@@ -213,6 +214,16 @@ class PassageFilesTest {
         passageFiles.processTravellerArrival(anArrival(ANOTHER_MASS_KG), SECOND_HEARING);
 
         assertEquals(ANOTHER_MASS_KG, passageFiles.getCurrentPassageFile(AN_EXISTENCE_NUMBER).getMassKg());
+    }
+
+    @Test
+    void givenACopy_whenTheTravellerLeavesInTheCopy_thenTheOriginalFileIsStillInStay() {
+        passageFiles.processTravellerArrival(anArrival(A_MASS_KG), FIRST_HEARING);
+        PassageFiles copy = passageFiles.copy();
+
+        copy.markTravellerAsReadyToBoard(new DepartureFact(AN_EXISTENCE_NUMBER));
+
+        assertEquals(FileStatus.IN_STAY, passageFiles.getCurrentPassageFile(AN_EXISTENCE_NUMBER).getStatus());
     }
 
     private ArrivalFact anArrival(int massKg) {

@@ -89,6 +89,10 @@ public class PassageFiles {
         return files.getLast().getVisit() + 1;
     }
 
+    public PassageFiles copy() {
+        return new PassageFiles(getAllPassageFiles().stream().map(PassageFile::copy).toList());
+    }
+
     public List<PassageFile> getAllPassageFiles() {
         return filesByExistenceNumber.values()
                 .stream()

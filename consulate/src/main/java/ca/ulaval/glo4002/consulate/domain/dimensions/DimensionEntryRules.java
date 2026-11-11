@@ -37,6 +37,10 @@ public class DimensionEntryRules {
         pendingRules.put(dimension, lanes.copy());
     }
 
+    public DimensionEntryRules copy() {
+        return new DimensionEntryRules(copyOf(effectiveRules), copyOf(pendingRules));
+    }
+
     public Map<HomeDimension, Lanes> getEffectiveRules() {
         return copyOf(effectiveRules);
     }

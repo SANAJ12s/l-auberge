@@ -41,6 +41,10 @@ public class NightLogs {
                 .toList();
     }
 
+    public NightLogs copy() {
+        return new NightLogs(nightLogs);
+    }
+
     public List<NightLog> toList() {
         return List.copyOf(nightLogs);
     }

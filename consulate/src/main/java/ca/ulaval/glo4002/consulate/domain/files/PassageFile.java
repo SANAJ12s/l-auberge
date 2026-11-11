@@ -59,6 +59,11 @@ public class PassageFile implements Comparable<PassageFile> {
         }
     }
 
+    public PassageFile copy() {
+        return new PassageFile(existenceNumber, visit, dimension, massKg, species, openedAtHearing, status,
+                boardedAtHearing, feePaid);
+    }
+
     public String getExistenceNumber() {
         return existenceNumber;
     }

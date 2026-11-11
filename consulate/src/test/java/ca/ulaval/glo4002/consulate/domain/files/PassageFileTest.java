@@ -125,6 +125,16 @@ class PassageFileTest {
         assertEquals(FileStatus.CLOSED, file.getStatus());
     }
 
+    @Test
+    void givenACopy_whenBoardingTheCopy_thenTheOriginalStaysOpen() {
+        PassageFile file = createPassageFile(A_SPECIES);
+        PassageFile copy = file.copy();
+
+        copy.markAsBoarded(A_BOARDING_HEARING, A_FEE);
+
+        assertFalse(file.isClosed());
+    }
+
     private PassageFile createPassageFile(Species species) {
         return new PassageFile(
                 AN_EXISTENCE_NUMBER,

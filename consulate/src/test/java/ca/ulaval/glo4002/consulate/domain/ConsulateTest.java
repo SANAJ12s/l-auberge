@@ -11,7 +11,9 @@ import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
+import ca.ulaval.glo4002.consulate.domain.files.FileStatus;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -105,6 +107,30 @@ class ConsulateTest {
         consulate.executeHearing();
 
         assertEquals(2, waitingTravellers(HomeDimension.NIMBE, LaneEntryType.PORTAL));
+    }
+
+    @Test
+    void givenAConsulateWithState_whenCopying_thenCopyHasTheSameState() {
+        openLane(HomeDimension.SALARIA, LaneEntryType.PORTAL, 1);
+        receivePassages(A_FIRST_SALARIA_PASSAGE, A_SECOND_SALARIA_PASSAGE);
+        consulate.executeHearing();
+
+        Consulate copy = consulate.copy();
+
+        assertThat(copy).usingRecursiveComparison().isEqualTo(consulate);
+    }
+
+    @Test
+    void givenACopy_whenTheCopyBoardsAWaitingTraveller_thenTheOriginalFileIsStillToBoard() {
+        openLane(HomeDimension.SALARIA, LaneEntryType.PORTAL, 1);
+        receivePassages(A_FIRST_SALARIA_PASSAGE, A_SECOND_SALARIA_PASSAGE);
+        consulate.executeHearing();
+        Consulate copy = consulate.copy();
+
+        copy.executeHearing();
+
+        assertEquals(FileStatus.TO_BOARD,
+                consulate.getCurrentPassageFile(A_SECOND_SALARIA_PASSAGE.existenceNumber()).getStatus());
     }
 
     private void openLane(HomeDimension dimension, LaneEntryType laneType, int quota) {

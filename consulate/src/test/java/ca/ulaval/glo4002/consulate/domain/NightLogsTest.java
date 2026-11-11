@@ -79,4 +79,14 @@ class NightLogsTest {
 
         assertThrows(UnsupportedOperationException.class, () -> returnedNightLogs.add(A_RECEIVED_NIGHT_LOG));
     }
+
+    @Test
+    void givenACopy_whenTheCopyReceivesANightLog_thenTheOriginalDoesNotHaveIt() {
+        nightLogs.receive(A_RECEIVED_NIGHT_LOG);
+        NightLogs copy = nightLogs.copy();
+
+        copy.receive(A_LATER_NIGHT_LOG);
+
+        assertEquals(List.of(A_RECEIVED_NIGHT_LOG), nightLogs.toList());
+    }
 }

@@ -46,6 +46,11 @@ public class Consulate {
         this.lastHearingReport = lastHearingReport;
     }
 
+    public Consulate copy() {
+        return new Consulate(nightLogs.copy(), passageFiles.copy(), dimensionEntryRules.copy(), getStatus(),
+                lastHearingReport);
+    }
+
     public void addNightLog(NightLog nightLog) {
         nightLogs.receive(nightLog);
     }

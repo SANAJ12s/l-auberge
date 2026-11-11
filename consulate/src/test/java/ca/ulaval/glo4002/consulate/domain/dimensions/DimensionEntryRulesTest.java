@@ -203,6 +203,17 @@ class DimensionEntryRulesTest {
         assertTrue(dimensionEntryRules.getPendingRules().isEmpty());
     }
 
+    @Test
+    void givenACopy_whenApplyingRulesSubmittedToTheCopy_thenTheOriginalRulesAreUnchanged() {
+        DimensionEntryRules copy = dimensionEntryRules.copy();
+
+        copy.submitRules(A_DIMENSION, createRules(A_QUOTA, A_FEE));
+        copy.applyPendingRules();
+
+        assertEquals(LaneStatus.CLOSED, laneOf(dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION),
+                LaneEntryType.PORTAL).getLaneStatus());
+    }
+
     private EntryRules getPortalRules(HomeDimension dimension) {
         return laneOf(dimensionEntryRules.findEffectiveRulesByDimension(dimension), LaneEntryType.PORTAL)
                 .getEntryRules();
