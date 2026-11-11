@@ -5,11 +5,11 @@ import java.util.List;
 public class NightLog {
 
     private final int night;
-    private final Facts facts;
+    private final List<Fact> facts;
 
     public NightLog(int night, Facts facts) {
         this.night = night;
-        this.facts = facts;
+        this.facts = facts.toList();
     }
 
     public int getNight() {
@@ -17,6 +17,6 @@ public class NightLog {
     }
 
     public List<Fact> getFacts() {
-        return facts.toList();
+        return facts;
     }
 }

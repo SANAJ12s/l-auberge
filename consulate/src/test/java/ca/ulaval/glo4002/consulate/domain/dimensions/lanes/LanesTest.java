@@ -52,7 +52,7 @@ class LanesTest {
     void givenUnorderedLanes_whenCreatingLanes_thenContainsThemInDeclarationOrder() {
         Lanes givenLanes = new Lanes(List.of(laneConvoy, lanePortal, laneCurrent));
 
-        assertEquals(List.of(lanePortal, laneCurrent, laneConvoy), givenLanes.getLanes());
+        assertEquals(List.of(PORTAL, CURRENT, CONVOY), laneEntryTypesOf(givenLanes));
     }
 
     @Test
@@ -60,7 +60,7 @@ class LanesTest {
         laneCurrent.closeLane();
         Lanes givenLanes = new Lanes(List.of(lanePortal, laneCurrent, laneConvoy));
 
-        assertEquals(List.of(lanePortal, laneConvoy), givenLanes.getOpenLanes());
+        assertEquals(List.of(PORTAL, CONVOY), laneEntryTypesOf(givenLanes.getOpenLanes()));
     }
 
     @Test
@@ -87,6 +87,24 @@ class LanesTest {
         lanePortal.closeLane();
 
         assertEquals(List.of(PORTAL), laneEntryTypesOf(copy.getOpenLanes()));
+    }
+
+    @Test
+    void whenClosingALaneReturnedByGetLanes_thenTheLaneOfLanesStaysOpen() {
+        Lanes givenLanes = new Lanes(List.of(lanePortal));
+
+        givenLanes.getLanes().getFirst().closeLane();
+
+        assertEquals(List.of(PORTAL), laneEntryTypesOf(givenLanes.getOpenLanes()));
+    }
+
+    @Test
+    void whenClosingALaneReturnedByGetOpenLanes_thenTheLaneOfLanesStaysOpen() {
+        Lanes givenLanes = new Lanes(List.of(lanePortal));
+
+        givenLanes.getOpenLanes().getFirst().closeLane();
+
+        assertEquals(List.of(PORTAL), laneEntryTypesOf(givenLanes.getOpenLanes()));
     }
 
     private List<LaneEntryType> laneEntryTypesOf(Lanes lanesToRead) {

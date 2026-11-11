@@ -40,13 +40,17 @@ public class Lanes {
     }
 
     public List<Lane> getLanes() {
-        return List.copyOf(lanes.values());
+        return lanes.values()
+                .stream()
+                .map(Lane::copy)
+                .toList();
     }
 
     public List<Lane> getOpenLanes() {
         return lanes.values()
                 .stream()
                 .filter(Lane::isOpen)
+                .map(Lane::copy)
                 .toList();
     }
 

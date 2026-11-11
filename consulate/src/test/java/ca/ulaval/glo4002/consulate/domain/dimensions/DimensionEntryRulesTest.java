@@ -184,10 +184,11 @@ class DimensionEntryRulesTest {
 
     @Test
     void givenSubmittedRules_whenModifyingOriginalObject_thenPendingRulesAreUnchanged() {
-        Lanes submittedRules = createRules(A_QUOTA, A_FEE);
-        dimensionEntryRules.submitRules(A_DIMENSION, submittedRules);
+        Lane submittedPortal = new Lane(LaneEntryType.PORTAL,
+                new EntryRules(A_QUOTA, new Piece(new BigDecimal(A_FEE))));
+        dimensionEntryRules.submitRules(A_DIMENSION, new Lanes(List.of(submittedPortal)));
 
-        laneOf(submittedRules, LaneEntryType.PORTAL).closeLane();
+        submittedPortal.closeLane();
 
         Lane pendingPortal = laneOf(dimensionEntryRules.getPendingRules().get(A_DIMENSION), LaneEntryType.PORTAL);
         assertAll(
@@ -228,6 +229,17 @@ class DimensionEntryRulesTest {
         Map<HomeDimension, Lanes> effectiveRules = dimensionEntryRules.getEffectiveRules();
 
         assertThrows(UnsupportedOperationException.class, () -> effectiveRules.remove(A_DIMENSION));
+    }
+
+    @Test
+    void givenEffectiveRules_whenClosingALaneFoundByDimension_thenTheEffectiveLaneStaysOpen() {
+        dimensionEntryRules.submitRules(A_DIMENSION, createRules(A_QUOTA, A_FEE));
+        dimensionEntryRules.applyPendingRules();
+
+        laneOf(dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION), LaneEntryType.PORTAL).closeLane();
+
+        assertEquals(LaneStatus.SERVED,
+                laneOf(dimensionEntryRules.getEffectiveRules().get(A_DIMENSION), LaneEntryType.PORTAL).getLaneStatus());
     }
 
     private EntryRules getPortalRules(HomeDimension dimension) {

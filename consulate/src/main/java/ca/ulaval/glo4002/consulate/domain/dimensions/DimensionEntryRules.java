@@ -51,7 +51,8 @@ public class DimensionEntryRules {
     }
 
     public Lanes findEffectiveRulesByDimension(HomeDimension dimension) {
-        return effectiveRules.get(dimension);
+        Lanes lanes = effectiveRules.get(dimension);
+        return lanes == null ? null : lanes.copy();
     }
 
     public void applyPendingRules() {
