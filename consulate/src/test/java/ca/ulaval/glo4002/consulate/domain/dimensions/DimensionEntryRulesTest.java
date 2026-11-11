@@ -1,4 +1,3 @@
-
 package ca.ulaval.glo4002.consulate.domain.dimensions;
 
 import java.math.BigDecimal;

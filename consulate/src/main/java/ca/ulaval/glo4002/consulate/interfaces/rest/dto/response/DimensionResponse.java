@@ -4,8 +4,8 @@ import java.util.List;
 
 public class DimensionResponse {
 
-    public String dimension;
-    public List<LaneResponse> lanes;
+    public final String dimension;
+    public final List<LaneResponse> lanes;
 
     public DimensionResponse(String dimension, List<LaneResponse> lanes) {
         this.dimension = dimension;

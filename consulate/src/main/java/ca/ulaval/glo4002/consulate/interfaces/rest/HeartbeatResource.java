@@ -16,7 +16,7 @@ import jakarta.ws.rs.core.MediaType;
 @Consumes(MediaType.APPLICATION_JSON)
 public class HeartbeatResource {
 
-    private Logger logger = LoggerFactory.getLogger(HeartbeatResource.class);
+    private final Logger logger = LoggerFactory.getLogger(HeartbeatResource.class);
 
     @GET
     public HeartbeatResponse heartbeat(@QueryParam("token") @NotNull String token) {

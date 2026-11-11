@@ -128,5 +128,4 @@ class ConsulateServiceTest {
 
         assertSame(SOME_RULES, consulateService.getEffectiveRules().get(A_DIMENSION));
     }
-
 }

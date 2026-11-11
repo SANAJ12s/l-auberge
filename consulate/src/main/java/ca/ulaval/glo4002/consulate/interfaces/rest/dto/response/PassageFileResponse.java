@@ -12,16 +12,16 @@ import ca.ulaval.glo4002.consulate.domain.files.FileStatus;
 
 public class PassageFileResponse {
 
-    public String existenceNumber;
-    public int visit;
-    public HomeDimension dimension;
-    public Species species;
-    public LaneEntryType lane;
-    public int massKg;
-    public FileStatus status;
-    public int openedAtHearing;
-    public Integer boardedAtHearing;
-    public BigDecimal feePaid;
+    public final String existenceNumber;
+    public final int visit;
+    public final HomeDimension dimension;
+    public final Species species;
+    public final LaneEntryType lane;
+    public final int massKg;
+    public final FileStatus status;
+    public final int openedAtHearing;
+    public final Integer boardedAtHearing;
+    public final BigDecimal feePaid;
 
     @JsonCreator
     public PassageFileResponse(

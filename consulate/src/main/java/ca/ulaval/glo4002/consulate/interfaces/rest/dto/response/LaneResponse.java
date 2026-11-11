@@ -4,12 +4,12 @@ import java.math.BigDecimal;
 
 public class LaneResponse {
 
-    public String lane;
-    public String status;
-    public Integer entryQuota;
-    public BigDecimal crossingFee;
-    public int waitingTravellers;
-    public Integer departureThreshold;
+    public final String lane;
+    public final String status;
+    public final Integer entryQuota;
+    public final BigDecimal crossingFee;
+    public final int waitingTravellers;
+    public final Integer departureThreshold;
 
     public LaneResponse(
             String lane,
