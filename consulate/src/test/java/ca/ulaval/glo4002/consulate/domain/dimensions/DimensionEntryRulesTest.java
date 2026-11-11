@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.consulate.domain.dimensions;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -212,6 +213,21 @@ class DimensionEntryRulesTest {
 
         assertEquals(LaneStatus.CLOSED, laneOf(dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION),
                 LaneEntryType.PORTAL).getLaneStatus());
+    }
+
+    @Test
+    void whenGettingEffectiveRules_thenDimensionsAreInDeclarationOrder() {
+        List<HomeDimension> dimensions = List.copyOf(dimensionEntryRules.getEffectiveRules().keySet());
+
+        assertEquals(List.of(HomeDimension.SALARIA, HomeDimension.BOUCANIA, HomeDimension.HYLEE, HomeDimension.NIMBE,
+                HomeDimension.NOCTAMBULIE, HomeDimension.TESSELLE), dimensions);
+    }
+
+    @Test
+    void whenGettingEffectiveRules_thenReturnedMapCannotBeModified() {
+        Map<HomeDimension, Lanes> effectiveRules = dimensionEntryRules.getEffectiveRules();
+
+        assertThrows(UnsupportedOperationException.class, () -> effectiveRules.remove(A_DIMENSION));
     }
 
     private EntryRules getPortalRules(HomeDimension dimension) {

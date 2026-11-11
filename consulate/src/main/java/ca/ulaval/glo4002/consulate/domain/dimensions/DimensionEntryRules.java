@@ -1,5 +1,6 @@
 package ca.ulaval.glo4002.consulate.domain.dimensions;
 
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -67,6 +68,6 @@ public class DimensionEntryRules {
     private Map<HomeDimension, Lanes> copyOf(Map<HomeDimension, Lanes> rules) {
         Map<HomeDimension, Lanes> copy = new EnumMap<>(HomeDimension.class);
         rules.forEach((dimension, lanes) -> copy.put(dimension, lanes.copy()));
-        return Map.copyOf(copy);
+        return Collections.unmodifiableMap(copy);
     }
 }
