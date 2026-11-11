@@ -41,7 +41,7 @@ class DimensionEntryRulesTest {
         Lanes effectiveRules = dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION);
 
         assertNotNull(effectiveRules);
-        assertTrue(effectiveRules.values()
+        assertTrue(effectiveRules.getLanes()
                 .stream()
                 .allMatch(lane -> lane.getLaneStatus() == LaneStatus.CLOSED));
     }
@@ -52,7 +52,7 @@ class DimensionEntryRulesTest {
 
         Lanes effectiveRules = dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION);
 
-        assertTrue(effectiveRules.values()
+        assertTrue(effectiveRules.getLanes()
                 .stream()
                 .allMatch(lane -> lane.getLaneStatus() == LaneStatus.CLOSED));
     }
@@ -147,10 +147,8 @@ class DimensionEntryRulesTest {
         dimensionEntryRules.submitRules(A_DIMENSION, createRules(A_QUOTA, A_FEE));
         dimensionEntryRules.applyPendingRules();
 
-        EntryRules returnedRules = dimensionEntryRules.getEffectiveRules()
-                .get(A_DIMENSION)
-                .get(LaneEntryType.PORTAL)
-                .getEntryRules();
+        EntryRules returnedRules = laneOf(dimensionEntryRules.getEffectiveRules().get(A_DIMENSION),
+                LaneEntryType.PORTAL).getEntryRules();
 
         assertEquals(A_QUOTA, returnedRules.getEntryQuota());
         assertEquals(new Piece(new BigDecimal(A_FEE)), returnedRules.getCrossingFee());
@@ -167,8 +165,8 @@ class DimensionEntryRulesTest {
                         new Lane(LaneEntryType.CONVOY,
                                 new EntryRules(ANOTHER_QUOTA, new Piece(new BigDecimal(ANOTHER_FEE))))));
 
-        Lane effectivePortal = dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION)
-                .get(LaneEntryType.PORTAL);
+        Lane effectivePortal = laneOf(dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION),
+                LaneEntryType.PORTAL);
         assertEquals(LaneStatus.SERVED, effectivePortal.getLaneStatus());
         assertEquals(new Piece(new BigDecimal(A_FEE)), effectivePortal.getEntryRules().getCrossingFee());
     }
@@ -177,12 +175,11 @@ class DimensionEntryRulesTest {
     void givenPendingRules_whenModifyingReturnedPendingRules_thenPendingRulesAreUnchanged() {
         dimensionEntryRules.submitRules(A_DIMENSION, createRules(A_QUOTA, A_FEE));
 
-        dimensionEntryRules.getPendingRules().get(A_DIMENSION).get(LaneEntryType.PORTAL).closeLane();
+        laneOf(dimensionEntryRules.getPendingRules().get(A_DIMENSION), LaneEntryType.PORTAL).closeLane();
         dimensionEntryRules.applyPendingRules();
 
         assertEquals(LaneStatus.SERVED,
-                dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION)
-                        .get(LaneEntryType.PORTAL)
+                laneOf(dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION), LaneEntryType.PORTAL)
                         .getLaneStatus());
     }
 
@@ -191,18 +188,13 @@ class DimensionEntryRulesTest {
         Lanes submittedRules = createRules(A_QUOTA, A_FEE);
         dimensionEntryRules.submitRules(A_DIMENSION, submittedRules);
 
-        submittedRules.get(LaneEntryType.PORTAL).closeLane();
-        submittedRules.putLanes(
-                List.of(new Lane(LaneEntryType.CONVOY,
-                        new EntryRules(ANOTHER_QUOTA, new Piece(new BigDecimal(ANOTHER_FEE))))));
+        laneOf(submittedRules, LaneEntryType.PORTAL).closeLane();
 
-        Lanes pendingRules = dimensionEntryRules.getPendingRules().get(A_DIMENSION);
+        Lane pendingPortal = laneOf(dimensionEntryRules.getPendingRules().get(A_DIMENSION), LaneEntryType.PORTAL);
         assertAll(
-                () -> assertEquals(LaneStatus.SERVED, pendingRules.get(LaneEntryType.PORTAL).getLaneStatus()),
-                () -> assertEquals(A_QUOTA, pendingRules.get(LaneEntryType.PORTAL).getEntryRules().getEntryQuota()),
-                () -> assertEquals(new Piece(new BigDecimal(A_FEE)),
-                        pendingRules.get(LaneEntryType.PORTAL).getEntryRules().getCrossingFee()),
-                () -> assertFalse(pendingRules.containsKey(LaneEntryType.CONVOY)));
+                () -> assertEquals(LaneStatus.SERVED, pendingPortal.getLaneStatus()),
+                () -> assertEquals(A_QUOTA, pendingPortal.getEntryRules().getEntryQuota()),
+                () -> assertEquals(new Piece(new BigDecimal(A_FEE)), pendingPortal.getEntryRules().getCrossingFee()));
     }
 
     @Test
@@ -221,16 +213,12 @@ class DimensionEntryRulesTest {
         dimensionEntryRules.setTravellerAmountToCorrespondingLane(
                 A_DIMENSION, LaneEntryType.PORTAL, AN_AMOUNT);
 
-        assertEquals(AN_AMOUNT, dimensionEntryRules
-                .findEffectiveRulesByDimension(A_DIMENSION)
-                .getByLaneEntryType(LaneEntryType.PORTAL)
-                .getWaitingTravellers());
+        assertEquals(AN_AMOUNT, laneOf(dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION),
+                LaneEntryType.PORTAL).getWaitingTravellers());
     }
 
     private EntryRules getPortalRules(HomeDimension dimension) {
-        return dimensionEntryRules
-                .findEffectiveRulesByDimension(dimension)
-                .get(LaneEntryType.PORTAL)
+        return laneOf(dimensionEntryRules.findEffectiveRulesByDimension(dimension), LaneEntryType.PORTAL)
                 .getEntryRules();
     }
 
@@ -239,5 +227,13 @@ class DimensionEntryRulesTest {
         Lane lane = new Lane(LaneEntryType.PORTAL, entryRules);
 
         return new Lanes(List.of(lane));
+    }
+
+    private static Lane laneOf(Lanes lanes, LaneEntryType laneEntryType) {
+        return lanes.getLanes()
+                .stream()
+                .filter(lane -> lane.getLaneEntryType() == laneEntryType)
+                .findFirst()
+                .orElseThrow();
     }
 }

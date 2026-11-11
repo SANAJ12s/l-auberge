@@ -1,5 +1,7 @@
 package ca.ulaval.glo4002.consulate.domain;
 
+import java.util.List;
+
 public class NightLog {
 
     private final int night;
@@ -14,7 +16,7 @@ public class NightLog {
         return night;
     }
 
-    public Facts getFacts() {
-        return facts;
+    public List<Fact> getFacts() {
+        return facts.toList();
     }
 }

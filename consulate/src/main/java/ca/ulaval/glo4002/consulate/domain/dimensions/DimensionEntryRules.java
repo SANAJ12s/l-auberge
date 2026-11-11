@@ -1,6 +1,5 @@
 package ca.ulaval.glo4002.consulate.domain.dimensions;
 
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -52,7 +51,7 @@ public class DimensionEntryRules {
 
     public void applyPendingRules() {
         pendingRules.forEach(
-                (dimension, lanes) -> effectiveRules.get(dimension).updateLaneRules(new ArrayList<>(lanes.values())));
+                (dimension, lanes) -> effectiveRules.get(dimension).updateLaneRules(lanes.getLanes()));
 
         pendingRules.clear();
     }

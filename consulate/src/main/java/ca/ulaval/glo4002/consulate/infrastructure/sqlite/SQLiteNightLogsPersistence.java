@@ -5,6 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,7 +51,7 @@ class SQLiteNightLogsPersistence {
 
     NightLogs load() throws SQLException {
         Map<Integer, Facts> factsByNight = loadFactsByNight();
-        NightLogs nightLogs = new NightLogs();
+        List<NightLog> nightLogs = new ArrayList<>();
         try (PreparedStatement statement = connection.prepareStatement(SELECT_NIGHT_LOGS_SQL);
                 ResultSet resultSet = statement.executeQuery()) {
             while (resultSet.next()) {
@@ -58,7 +59,7 @@ class SQLiteNightLogsPersistence {
                 nightLogs.add(new NightLog(night, factsByNight.getOrDefault(night, new Facts())));
             }
         }
-        return nightLogs;
+        return new NightLogs(nightLogs);
     }
 
     void save(List<NightLog> nightLogs) throws SQLException {

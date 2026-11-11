@@ -154,6 +154,13 @@ class ConsulateTest {
     }
 
     private int waitingTravellers(HomeDimension dimension, LaneEntryType laneType) {
-        return consulate.getEffectiveRules().get(dimension).getByLaneEntryType(laneType).getWaitingTravellers();
+        return consulate.getEffectiveRules()
+                .get(dimension)
+                .getLanes()
+                .stream()
+                .filter(lane -> lane.getLaneEntryType() == laneType)
+                .findFirst()
+                .orElseThrow()
+                .getWaitingTravellers();
     }
 }

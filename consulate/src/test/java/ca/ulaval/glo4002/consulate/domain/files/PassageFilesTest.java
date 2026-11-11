@@ -25,6 +25,7 @@ class PassageFilesTest {
     private static final int FIRST_VISIT = 1;
     private static final int FIRST_HEARING = 1;
     private static final int SECOND_HEARING = 2;
+    private static final int SECOND_VISIT = 2;
     private static final int A_MASS_KG = 75;
     private static final Species A_SPECIES = Species.QUIDAM;
     private static final LaneEntryType A_LANE = LaneEntryType.PORTAL;
@@ -42,7 +43,7 @@ class PassageFilesTest {
 
     @Test
     void whenGetCurrentPassageFile_thenReturnsCurrentPassageFile() {
-        passageFiles.put(AN_EXISTENCE_NUMBER, List.of(CORRESPONDING_CURRENT_PASSAGE_FILE));
+        passageFiles = new PassageFiles(List.of(CORRESPONDING_CURRENT_PASSAGE_FILE));
 
         PassageFile returnedPassageFile = passageFiles.getCurrentPassageFile(AN_EXISTENCE_NUMBER);
 
@@ -65,7 +66,7 @@ class PassageFilesTest {
 
     @Test
     void whenGetVisitPassageFile_thenReturnsPassageFile() {
-        passageFiles.put(AN_EXISTENCE_NUMBER, List.of(CORRESPONDING_VISIT_PASSAGE_FILE));
+        passageFiles = new PassageFiles(List.of(CORRESPONDING_VISIT_PASSAGE_FILE));
 
         PassageFile returnedPassageFile = passageFiles.getVisitPassageFile(AN_EXISTENCE_NUMBER, A_VISIT);
 
@@ -74,7 +75,7 @@ class PassageFilesTest {
 
     @Test
     void givenInvalidVisitNumber_whenGetVisitPassageFile_thenThrowsException() {
-        passageFiles.put(AN_EXISTENCE_NUMBER, List.of(CORRESPONDING_VISIT_PASSAGE_FILE));
+        passageFiles = new PassageFiles(List.of(CORRESPONDING_VISIT_PASSAGE_FILE));
 
         Executable getPassageFile = () -> passageFiles.getVisitPassageFile(AN_EXISTENCE_NUMBER, A_WRONG_VISIT_NUMBER);
 
@@ -86,9 +87,7 @@ class PassageFilesTest {
         PassageFile newestFile = createReadyFile("EX-02", 6);
         PassageFile alphabeticallyLastFile = createReadyFile("EX-99", 5);
         PassageFile alphabeticallyFirstFile = createReadyFile("EX-100", 5);
-        passageFiles.put(newestFile.getExistenceNumber(), List.of(newestFile));
-        passageFiles.put(alphabeticallyLastFile.getExistenceNumber(), List.of(alphabeticallyLastFile));
-        passageFiles.put(alphabeticallyFirstFile.getExistenceNumber(), List.of(alphabeticallyFirstFile));
+        passageFiles = new PassageFiles(List.of(newestFile, alphabeticallyLastFile, alphabeticallyFirstFile));
 
         List<PassageFile> readyFiles = passageFiles.getPassageFilesReadyToBoard(HomeDimension.BOUCANIA, A_LANE);
 
@@ -103,9 +102,7 @@ class PassageFilesTest {
         PassageFile readyForSalaria = new PassageFile("EX-02", 1, HomeDimension.SALARIA, 75, A_SPECIES, 1);
         readyForSalaria.changeStatus(FileStatus.TO_BOARD);
         PassageFile stayingInBoucania = new PassageFile("EX-03", 1, HomeDimension.BOUCANIA, 75, A_SPECIES, 1);
-        passageFiles.put(readyForBoucania.getExistenceNumber(), List.of(readyForBoucania));
-        passageFiles.put(readyForSalaria.getExistenceNumber(), List.of(readyForSalaria));
-        passageFiles.put(stayingInBoucania.getExistenceNumber(), List.of(stayingInBoucania));
+        passageFiles = new PassageFiles(List.of(readyForBoucania, readyForSalaria, stayingInBoucania));
 
         List<PassageFile> readyFiles = passageFiles.getPassageFilesReadyToBoard(HomeDimension.BOUCANIA, A_LANE);
 
@@ -137,5 +134,24 @@ class PassageFilesTest {
         PassageFile file = new PassageFile(existenceNumber, 1, HomeDimension.BOUCANIA, 75, A_SPECIES, openedAtHearing);
         file.changeStatus(FileStatus.TO_BOARD);
         return file;
+    }
+
+    @Test
+    void givenSeveralVisitsOfATraveller_whenRestoringFiles_thenCurrentFileIsTheLastVisit() {
+        PassageFile firstVisit = new PassageFile(AN_EXISTENCE_NUMBER, FIRST_VISIT, HomeDimension.BOUCANIA, A_MASS_KG,
+                A_SPECIES, FIRST_HEARING);
+        PassageFile secondVisit = new PassageFile(AN_EXISTENCE_NUMBER, SECOND_VISIT, HomeDimension.BOUCANIA,
+                A_MASS_KG, A_SPECIES, SECOND_HEARING);
+
+        passageFiles = new PassageFiles(List.of(firstVisit, secondVisit));
+
+        assertEquals(secondVisit, passageFiles.getCurrentPassageFile(AN_EXISTENCE_NUMBER));
+    }
+
+    @Test
+    void whenGettingReadyFiles_thenReturnedListCannotBeModified() {
+        List<PassageFile> readyFiles = passageFiles.getPassageFilesReadyToBoard(HomeDimension.BOUCANIA, A_LANE);
+
+        assertThrows(UnsupportedOperationException.class, () -> readyFiles.add(CORRESPONDING_VISIT_PASSAGE_FILE));
     }
 }

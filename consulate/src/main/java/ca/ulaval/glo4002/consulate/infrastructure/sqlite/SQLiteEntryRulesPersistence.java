@@ -5,6 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
@@ -70,7 +71,7 @@ class SQLiteEntryRulesPersistence {
     }
 
     private Map<HomeDimension, Lanes> loadLaneRules(String kind) throws SQLException {
-        Map<HomeDimension, Lanes> rules = new EnumMap<>(HomeDimension.class);
+        Map<HomeDimension, List<Lane>> lanesByDimension = new EnumMap<>(HomeDimension.class);
         try (PreparedStatement statement = connection.prepareStatement(SELECT_LANE_RULES_SQL)) {
             statement.setString(1, kind);
             try (ResultSet resultSet = statement.executeQuery()) {
@@ -83,12 +84,14 @@ class SQLiteEntryRulesPersistence {
                             loadEntryRules(resultSet, laneStatus),
                             resultSet.getInt("waiting_travellers"),
                             getNullableInteger(resultSet, "departure_threshold"));
-                    rules.computeIfAbsent(HomeDimension.valueOf(resultSet.getString(DIMENSION)),
-                            dimension -> new Lanes(List.of()))
-                            .put(laneEntryType, lane);
+                    lanesByDimension.computeIfAbsent(HomeDimension.valueOf(resultSet.getString(DIMENSION)),
+                            dimension -> new ArrayList<>())
+                            .add(lane);
                 }
             }
         }
+        Map<HomeDimension, Lanes> rules = new EnumMap<>(HomeDimension.class);
+        lanesByDimension.forEach((dimension, lanes) -> rules.put(dimension, new Lanes(lanes)));
         return rules;
     }
 
@@ -104,11 +107,9 @@ class SQLiteEntryRulesPersistence {
     private Map<HomeDimension, Lanes> loadPendingRules() throws SQLException {
         Map<HomeDimension, Lanes> rules = loadLaneRules(PENDING_RULES);
         Set<HomeDimension> submittedDimensions = loadPendingSubmissions();
-        rules.forEach((dimension, lanes) -> {
-            if (!submittedDimensions.contains(dimension)) {
-                lanes.values().removeIf(lane -> !lane.isOpen());
-            }
-        });
+        rules.replaceAll((dimension, lanes) -> submittedDimensions.contains(dimension)
+                ? lanes
+                : new Lanes(lanes.getOpenLanes()));
         submittedDimensions.forEach(dimension -> rules.putIfAbsent(dimension, new Lanes(List.of())));
         return rules;
     }
@@ -127,7 +128,7 @@ class SQLiteEntryRulesPersistence {
     private void saveLaneRules(String kind, Map<HomeDimension, Lanes> rules) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(INSERT_LANE_RULE_SQL)) {
             for (Map.Entry<HomeDimension, Lanes> dimensionRules : rules.entrySet()) {
-                for (Lane lane : dimensionRules.getValue().values()) {
+                for (Lane lane : dimensionRules.getValue().getLanes()) {
                     statement.setString(1, kind);
                     statement.setString(2, dimensionRules.getKey().name());
                     statement.setString(3, lane.getLaneEntryType().name());

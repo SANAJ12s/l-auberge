@@ -1,7 +1,6 @@
 package ca.ulaval.glo4002.consulate.domain;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -22,7 +21,6 @@ public class Consulate {
     private final PassageFiles passageFiles;
     private final DimensionEntryRules dimensionEntryRules;
     private int currentHearing;
-    private int lastReceivedNight;
     private int lastReadNight;
     private HearingReport lastHearingReport;
 
@@ -32,7 +30,6 @@ public class Consulate {
         this.dimensionEntryRules = new DimensionEntryRules();
 
         this.currentHearing = 0;
-        this.lastReceivedNight = 0;
         this.lastReadNight = 0;
         this.lastHearingReport = null;
     }
@@ -43,20 +40,12 @@ public class Consulate {
         this.passageFiles = passageFiles;
         this.dimensionEntryRules = dimensionEntryRules;
         this.currentHearing = status.currentHearing();
-        this.lastReceivedNight = status.lastReceivedNight();
         this.lastReadNight = status.lastReadNight();
         this.lastHearingReport = lastHearingReport;
     }
 
     public void addNightLog(NightLog nightLog) {
-        if (nightLog.getNight() <= lastReceivedNight) {
-            throw new NightOutOfOrderException(
-                    nightLog.getNight(),
-                    lastReceivedNight);
-        }
-
-        this.nightLogs.add(nightLog);
-        this.lastReceivedNight = nightLog.getNight();
+        nightLogs.receive(nightLog);
     }
 
     public int executeHearing() {
@@ -86,12 +75,7 @@ public class Consulate {
                 continue;
             }
 
-            for (Lane lane : lanes.values()) {
-
-                if (lane.getLaneStatus() == LaneStatus.CLOSED) {
-                    continue;
-                }
-
+            for (Lane lane : lanes.getOpenLanes()) {
                 crossings.add(
                         executeDimensionCrossing(
                                 dimension,
@@ -126,11 +110,11 @@ public class Consulate {
                 continue;
             }
 
-            for (LaneEntryType laneType : lanes.keySet()) {
+            for (Lane lane : lanes.getLanes()) {
                 dimensionEntryRules.setTravellerAmountToCorrespondingLane(
                         dimension,
-                        laneType,
-                        passageFiles.getPassageFilesReadyToBoard(dimension, laneType).size());
+                        lane.getLaneEntryType(),
+                        passageFiles.getPassageFilesReadyToBoard(dimension, lane.getLaneEntryType()).size());
             }
         }
     }
@@ -138,15 +122,9 @@ public class Consulate {
     private List<Integer> processUnreadNightLogs() {
         List<Integer> nightsRead = new ArrayList<>();
 
-        nightLogs.sort(
-                Comparator.comparingInt(NightLog::getNight));
-
-        for (NightLog nightLog : nightLogs) {
-
-            if (nightLog.getNight() > lastReadNight) {
-                processNightLog(nightLog);
-                nightsRead.add(nightLog.getNight());
-            }
+        for (NightLog nightLog : nightLogs.getUnreadAfter(lastReadNight)) {
+            processNightLog(nightLog);
+            nightsRead.add(nightLog.getNight());
         }
 
         return nightsRead;
@@ -197,7 +175,7 @@ public class Consulate {
     public ConsulateStatus getStatus() {
         return new ConsulateStatus(
                 currentHearing,
-                lastReceivedNight,
+                nightLogs.getLastReceivedNight(),
                 lastReadNight);
     }
 
@@ -211,7 +189,7 @@ public class Consulate {
     }
 
     public int getLastReceivedNight() {
-        return lastReceivedNight;
+        return nightLogs.getLastReceivedNight();
     }
 
     public Optional<HearingReport> findLastHearingReport() {
@@ -219,7 +197,7 @@ public class Consulate {
     }
 
     public List<NightLog> getNightLogs() {
-        return List.copyOf(nightLogs);
+        return nightLogs.toList();
     }
 
     public List<PassageFile> getPassageFiles() {

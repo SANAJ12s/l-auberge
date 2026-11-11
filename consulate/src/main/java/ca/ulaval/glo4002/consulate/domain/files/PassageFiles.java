@@ -4,24 +4,38 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
 import ca.ulaval.glo4002.consulate.domain.DepartureFact;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 
-public class PassageFiles extends HashMap<String, List<PassageFile>> {
+public class PassageFiles {
+
+    private final Map<String, List<PassageFile>> filesByExistenceNumber = new HashMap<>();
+
+    public PassageFiles() {
+    }
+
+    public PassageFiles(List<PassageFile> passageFiles) {
+        for (PassageFile passageFile : passageFiles) {
+            filesByExistenceNumber
+                    .computeIfAbsent(passageFile.getExistenceNumber(), existenceNumber -> new ArrayList<>())
+                    .add(passageFile);
+        }
+    }
 
     public PassageFile getCurrentPassageFile(String existenceNumber) {
         validateFilesExistForExistenceNumber(existenceNumber);
 
-        return this.get(existenceNumber).stream().max(PassageFile::compareTo).orElse(null);
+        return filesByExistenceNumber.get(existenceNumber).stream().max(PassageFile::compareTo).orElse(null);
     }
 
     public PassageFile getVisitPassageFile(String existenceNumber, int visit) {
         validateFilesExistForExistenceNumber(existenceNumber);
 
-        PassageFile passageFile = this.get(existenceNumber)
+        PassageFile passageFile = filesByExistenceNumber.get(existenceNumber)
                 .stream()
                 .filter(file -> file.getVisit() == visit)
                 .findFirst()
@@ -32,7 +46,7 @@ public class PassageFiles extends HashMap<String, List<PassageFile>> {
     }
 
     private void validateFilesExistForExistenceNumber(String existenceNumber) {
-        if (!this.containsKey(existenceNumber)) {
+        if (!filesByExistenceNumber.containsKey(existenceNumber)) {
             throw new FileNotFoundException("no file for existence number " + existenceNumber);
         }
     }
@@ -47,10 +61,10 @@ public class PassageFiles extends HashMap<String, List<PassageFile>> {
     public void processTravellerArrival(ArrivalFact arrivalFact, int currentHearing) {
         String existenceNumber = arrivalFact.getExistenceNumber();
 
-        if (!this.containsKey(existenceNumber)) {
-            this.put(existenceNumber, new ArrayList<>());
+        if (!filesByExistenceNumber.containsKey(existenceNumber)) {
+            filesByExistenceNumber.put(existenceNumber, new ArrayList<>());
         }
-        List<PassageFile> files = this.get(existenceNumber);
+        List<PassageFile> files = filesByExistenceNumber.get(existenceNumber);
 
         if (files.isEmpty()) {
             PassageFile newFile = new PassageFile(
@@ -83,7 +97,8 @@ public class PassageFiles extends HashMap<String, List<PassageFile>> {
     }
 
     public List<PassageFile> getAllPassageFiles() {
-        return values().stream()
+        return filesByExistenceNumber.values()
+                .stream()
                 .flatMap(List::stream)
                 .toList();
     }
@@ -99,7 +114,7 @@ public class PassageFiles extends HashMap<String, List<PassageFile>> {
             LaneEntryType lane) {
         List<PassageFile> readyToBoard = new ArrayList<>();
 
-        for (List<PassageFile> files : this.values()) {
+        for (List<PassageFile> files : filesByExistenceNumber.values()) {
             for (PassageFile file : files) {
                 if (file.getStatus() == FileStatus.TO_BOARD && file.getDimension() == dimension
                         && file.getLaneEntryType() == lane) {
@@ -112,6 +127,6 @@ public class PassageFiles extends HashMap<String, List<PassageFile>> {
                 Comparator.comparingInt(PassageFile::getOpenedAtHearing)
                         .thenComparing(PassageFile::getExistenceNumber));
 
-        return readyToBoard;
+        return List.copyOf(readyToBoard);
     }
 }

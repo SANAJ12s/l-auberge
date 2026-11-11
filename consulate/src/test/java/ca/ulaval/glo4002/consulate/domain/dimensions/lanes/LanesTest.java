@@ -17,7 +17,8 @@ class LanesTest {
     private static final LaneEntryType CONVOY = LaneEntryType.CONVOY;
     private static final int AN_AMOUNT = 3;
 
-    private static final EntryRules SOME_RULES = new EntryRules(300, new Piece(BigDecimal.valueOf(1000)));
+    private static final int A_QUOTA = 300;
+    private static final Piece A_CROSSING_FEE = new Piece(BigDecimal.valueOf(1000));
 
     private Lane lanePortal;
     private Lane laneCurrent;
@@ -27,31 +28,47 @@ class LanesTest {
 
     @BeforeEach
     void setUp() {
-        lanePortal = new Lane(PORTAL, SOME_RULES);
-        laneCurrent = new Lane(CURRENT, SOME_RULES);
-        laneConvoy = new Lane(CONVOY, SOME_RULES);
+        lanePortal = new Lane(PORTAL, new EntryRules(A_QUOTA, A_CROSSING_FEE));
+        laneCurrent = new Lane(CURRENT, new EntryRules(A_QUOTA, A_CROSSING_FEE));
+        laneConvoy = new Lane(CONVOY, new EntryRules(A_QUOTA, A_CROSSING_FEE));
 
         lanes = new Lanes();
     }
 
     @Test
-    void givenNoLanes_whenInitializing_thenAllLaneEntryTypesPresent() {
+    void givenNoLanes_whenInitializing_thenAllLaneEntryTypesPresentInDeclarationOrder() {
         Lanes newLanes = new Lanes();
 
-        assertNotNull(newLanes.get(PORTAL));
-        assertNotNull(newLanes.get(CURRENT));
-        assertNotNull(newLanes.get(CONVOY));
+        assertEquals(List.of(PORTAL, CURRENT, CONVOY), laneEntryTypesOf(newLanes));
     }
 
     @Test
-    void whenPuttingLanes_thenLanesGetsSetToNewlyGivenLanes() {
-        List<Lane> newLanes = List.of(lanePortal, laneCurrent, laneConvoy);
+    void givenNoLanes_whenInitializing_thenNoLaneIsOpen() {
+        Lanes newLanes = new Lanes();
 
-        lanes.putLanes(newLanes);
+        assertEquals(List.of(), newLanes.getOpenLanes());
+    }
 
-        assertEquals(lanePortal, lanes.get(PORTAL));
-        assertEquals(laneCurrent, lanes.get(CURRENT));
-        assertEquals(laneConvoy, lanes.get(CONVOY));
+    @Test
+    void givenUnorderedLanes_whenCreatingLanes_thenContainsThemInDeclarationOrder() {
+        Lanes givenLanes = new Lanes(List.of(laneConvoy, lanePortal, laneCurrent));
+
+        assertEquals(List.of(lanePortal, laneCurrent, laneConvoy), givenLanes.getLanes());
+    }
+
+    @Test
+    void givenOpenAndClosedLanes_whenGettingOpenLanes_thenReturnsOnlyOpenLanes() {
+        laneCurrent.closeLane();
+        Lanes givenLanes = new Lanes(List.of(lanePortal, laneCurrent, laneConvoy));
+
+        assertEquals(List.of(lanePortal, laneConvoy), givenLanes.getOpenLanes());
+    }
+
+    @Test
+    void whenGettingLanes_thenReturnedListCannotBeModified() {
+        List<Lane> returnedLanes = lanes.getLanes();
+
+        assertThrows(UnsupportedOperationException.class, () -> returnedLanes.add(lanePortal));
     }
 
     @Test
@@ -60,26 +77,33 @@ class LanesTest {
 
         lanes.updateLaneRules(newLanes);
 
-        assertEquals(LaneStatus.CLOSED, lanes.get(CONVOY).getLaneStatus());
+        assertEquals(List.of(PORTAL), laneEntryTypesOf(lanes.getOpenLanes()));
     }
 
     @Test
-    void whenGetLaneByEntryType_thenGetsLane() {
-        List<Lane> newLanes = List.of(lanePortal);
-        lanes.putLanes(newLanes);
+    void whenCopyingLanes_thenCopyHasIndependentLanes() {
+        Lanes givenLanes = new Lanes(List.of(lanePortal));
 
-        Lane result = lanes.getByLaneEntryType(PORTAL);
+        Lanes copy = givenLanes.copy();
+        lanePortal.closeLane();
 
-        assertEquals(lanePortal, result);
+        assertEquals(List.of(PORTAL), laneEntryTypesOf(copy.getOpenLanes()));
     }
 
     @Test
     void whenSettingTravellersToCorrespondingLane_thenSetsInRightLane() {
-        List<Lane> newLanes = List.of(lanePortal);
-        lanes.putLanes(newLanes);
+        Lanes givenLanes = new Lanes(List.of(lanePortal));
 
-        lanes.setWaitingTravellerToLaneOfEntryType(PORTAL, AN_AMOUNT);
+        givenLanes.setWaitingTravellerToLaneOfEntryType(PORTAL, AN_AMOUNT);
 
         assertEquals(AN_AMOUNT, lanePortal.getWaitingTravellers());
+    }
+
+    private List<LaneEntryType> laneEntryTypesOf(Lanes lanesToRead) {
+        return laneEntryTypesOf(lanesToRead.getLanes());
+    }
+
+    private List<LaneEntryType> laneEntryTypesOf(List<Lane> lanesToRead) {
+        return lanesToRead.stream().map(Lane::getLaneEntryType).toList();
     }
 }

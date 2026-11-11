@@ -45,7 +45,7 @@ class SQLitePassageFilesPersistence {
     }
 
     PassageFiles load() throws SQLException {
-        PassageFiles passageFiles = new PassageFiles();
+        List<PassageFile> passageFiles = new ArrayList<>();
         try (PreparedStatement statement = connection.prepareStatement(SELECT_PASSAGE_FILES_SQL);
                 ResultSet resultSet = statement.executeQuery()) {
             while (resultSet.next()) {
@@ -59,11 +59,10 @@ class SQLitePassageFilesPersistence {
                         FileStatus.valueOf(resultSet.getString("status")),
                         getNullableInteger(resultSet, "boarded_at_hearing"),
                         getMoney(resultSet, "fee_paid"));
-                passageFiles.computeIfAbsent(file.getExistenceNumber(), existenceNumber -> new ArrayList<>())
-                        .add(file);
+                passageFiles.add(file);
             }
         }
-        return passageFiles;
+        return new PassageFiles(passageFiles);
     }
 
     void save(List<PassageFile> passageFiles) throws SQLException {

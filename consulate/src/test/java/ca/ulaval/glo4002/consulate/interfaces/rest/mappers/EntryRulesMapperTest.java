@@ -2,7 +2,6 @@ package ca.ulaval.glo4002.consulate.interfaces.rest.mappers;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -29,9 +28,10 @@ class EntryRulesMapperTest {
     void whenMappingRequest_thenDomainHasCorrectLanes() {
         Lanes lanes = mapper.toDomain(CONVOY_ONLY_REQUEST);
 
-        Lane convoy = lanes.get(LaneEntryType.CONVOY);
+        Lane convoy = lanes.getLanes().getFirst();
         assertAll(
-                () -> assertEquals(Set.of(LaneEntryType.CONVOY), lanes.keySet()),
+                () -> assertEquals(List.of(LaneEntryType.CONVOY),
+                        lanes.getLanes().stream().map(Lane::getLaneEntryType).toList()),
                 () -> assertEquals(LaneStatus.SERVED, convoy.getLaneStatus()),
                 () -> assertEquals(5, convoy.getEntryRules().getEntryQuota()),
                 () -> assertEquals(new Piece(new BigDecimal("80.00")), convoy.getEntryRules().getCrossingFee()),

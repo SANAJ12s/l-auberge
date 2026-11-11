@@ -1,12 +1,15 @@
 package ca.ulaval.glo4002.consulate.domain.dimensions.lanes;
 
 import java.math.BigDecimal;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 import ca.ulaval.glo4002.consulate.domain.Piece;
 
-public class Lanes extends HashMap<LaneEntryType, Lane> {
+public class Lanes {
+
+    private final Map<LaneEntryType, Lane> lanes = new EnumMap<>(LaneEntryType.class);
 
     public Lanes() {
         setupDefaultLanes();
@@ -14,7 +17,7 @@ public class Lanes extends HashMap<LaneEntryType, Lane> {
 
     public Lanes(List<Lane> lanes) {
         for (Lane lane : lanes) {
-            put(lane.getLaneEntryType(), lane);
+            this.lanes.put(lane.getLaneEntryType(), lane);
         }
     }
 
@@ -25,28 +28,29 @@ public class Lanes extends HashMap<LaneEntryType, Lane> {
                         laneType,
                         new EntryRules(0, new Piece(BigDecimal.ZERO)));
                 lane.closeLane();
-                put(laneType, lane);
+                lanes.put(laneType, lane);
             }
         }
     }
 
     public Lanes copy() {
-        return new Lanes(values().stream().map(Lane::copy).toList());
+        return new Lanes(lanes.values().stream().map(Lane::copy).toList());
     }
 
-    public void putLanes(List<Lane> lanes) {
-        for (Lane lane : lanes) {
-            put(lane.getLaneEntryType(), lane);
-        }
+    public List<Lane> getLanes() {
+        return List.copyOf(lanes.values());
     }
 
-    public Lane getByLaneEntryType(LaneEntryType laneEntryType) {
-        return get(laneEntryType);
+    public List<Lane> getOpenLanes() {
+        return lanes.values()
+                .stream()
+                .filter(Lane::isOpen)
+                .toList();
     }
 
     public void updateLaneRules(List<Lane> submittedLanes) {
         for (Lane submittedLane : submittedLanes) {
-            Lane existingLane = get(submittedLane.getLaneEntryType());
+            Lane existingLane = lanes.get(submittedLane.getLaneEntryType());
 
             existingLane.updateRules(
                     submittedLane.getEntryRules().getEntryQuota(),
@@ -56,14 +60,15 @@ public class Lanes extends HashMap<LaneEntryType, Lane> {
         closeOmittedLanes(submittedLanes);
     }
 
-    private void closeOmittedLanes(List<Lane> lanes) {
-        entrySet().stream()
-                .filter(entry -> lanes.stream()
+    private void closeOmittedLanes(List<Lane> submittedLanes) {
+        lanes.entrySet()
+                .stream()
+                .filter(entry -> submittedLanes.stream()
                         .noneMatch(lane -> lane.getLaneEntryType() == entry.getKey()))
                 .forEach(entry -> entry.getValue().closeLane());
     }
 
     public void setWaitingTravellerToLaneOfEntryType(LaneEntryType laneEntryType, int amount) {
-        getByLaneEntryType(laneEntryType).setWaitingTravellers(amount);
+        lanes.get(laneEntryType).setWaitingTravellers(amount);
     }
 }

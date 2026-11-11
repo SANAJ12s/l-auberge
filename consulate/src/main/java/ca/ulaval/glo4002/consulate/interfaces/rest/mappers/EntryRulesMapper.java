@@ -27,7 +27,7 @@ public class EntryRulesMapper {
     }
 
     public List<LaneResponse> toResponse(Lanes lanes) {
-        return lanes.values()
+        return lanes.getLanes()
                 .stream()
                 .map(laneMapper::toResponse)
                 .toList();
