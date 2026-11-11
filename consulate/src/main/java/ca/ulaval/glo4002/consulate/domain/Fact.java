@@ -2,7 +2,7 @@ package ca.ulaval.glo4002.consulate.domain;
 
 import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
 
-public abstract sealed class Fact permits ArrivalFact, DepartureFact {
+public abstract class Fact {
 
     private final FactType factType;
     private final String existenceNumber;

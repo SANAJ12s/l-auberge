@@ -219,7 +219,7 @@ public class PantryTest {
 
         pantry.addSubscription(sameNameSubscription);
 
-        assertEquals(Subscription.NAME_ALREADY_USED, sameNameSubscription.getRefusalReason());
+        assertEquals(SubscriptionRefusal.SUBSCRIPTION_NAME_ALREADY_USED, sameNameSubscription.getRefusalReason());
     }
 
     @Test
@@ -301,7 +301,7 @@ public class PantryTest {
     @Test
     void givenRefusedSubscription_whenCancellingSubscription_thenSubscriptionStaysRefused() {
         pantry.addSubscription(aSubscription);
-        aSubscription.refuse(Subscription.NAME_ALREADY_USED);
+        aSubscription.refuse(SubscriptionRefusal.SUBSCRIPTION_NAME_ALREADY_USED);
 
         pantry.cancelSubscription(A_SUBSCRIPTION_NAME);
 

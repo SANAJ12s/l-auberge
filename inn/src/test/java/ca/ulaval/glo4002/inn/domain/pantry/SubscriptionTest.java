@@ -81,7 +81,7 @@ class SubscriptionTest {
 
     @Test
     void givenRefusedSubscription_whenCheckingIfDue_thenSubscriptionIsNotDue() {
-        subscription.refuse(Subscription.NAME_ALREADY_USED);
+        subscription.refuse(SubscriptionRefusal.SUBSCRIPTION_NAME_ALREADY_USED);
 
         assertFalse(subscription.isDueAt(EXPECTED_NEXT_DELIVERY_NIGHT));
     }

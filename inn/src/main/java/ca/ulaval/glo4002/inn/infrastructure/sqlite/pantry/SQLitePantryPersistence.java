@@ -12,6 +12,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Shipment;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
+import ca.ulaval.glo4002.inn.domain.pantry.SubscriptionRefusal;
 import ca.ulaval.glo4002.inn.domain.pantry.SubscriptionStatus;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
 
@@ -127,7 +128,8 @@ public class SQLitePantryPersistence {
     private Subscription readSubscription(ResultSet resultSet) throws SQLException {
         return new Subscription(resultSet.getString("name"), FoodType.valueOf(resultSet.getString("food_type")),
                 resultSet.getInt("quantity"), resultSet.getInt("period"),
-                SubscriptionStatus.valueOf(resultSet.getString("status")), resultSet.getString("refusal_reason"),
+                SubscriptionStatus.valueOf(resultSet.getString("status")),
+                SQLiteDatabase.nullableEnum(resultSet, "refusal_reason", SubscriptionRefusal.class),
                 SQLiteDatabase.nullableInt(resultSet, "next_delivery_night"));
     }
 

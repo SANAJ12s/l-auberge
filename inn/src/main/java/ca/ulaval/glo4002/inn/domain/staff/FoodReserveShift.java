@@ -13,5 +13,10 @@ public class FoodReserveShift {
     private final int stockAtServiceTime;
 
     public FoodReserveShift(FoodType foodType) {
+        this.foodType = foodType;
+        this.demand = 0;
+        this.cooks = new ArrayList<>();
+        this.freshnessKeeper = null;
+        this.stockAtServiceTime = 0;
     }
 }

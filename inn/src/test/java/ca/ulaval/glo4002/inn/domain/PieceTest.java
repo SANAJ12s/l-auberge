@@ -43,7 +43,7 @@ class PieceTest {
 
         Piece result = piece.add(anotherPiece);
 
-        assertEquals(AN_AMOUNT.add(ANOTHER_AMOUNT), result.getAmount());
+        assertEquals(AN_AMOUNT.add(ANOTHER_AMOUNT).setScale(2), result.getAmount());
     }
 
     @Test
