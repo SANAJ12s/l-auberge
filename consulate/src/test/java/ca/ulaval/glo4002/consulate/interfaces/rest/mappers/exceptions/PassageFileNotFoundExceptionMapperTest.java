@@ -2,20 +2,21 @@ package ca.ulaval.glo4002.consulate.interfaces.rest.mappers.exceptions;
 
 import org.junit.jupiter.api.Test;
 
-import ca.ulaval.glo4002.consulate.domain.files.FileNotFoundException;
+import ca.ulaval.glo4002.consulate.domain.files.PassageFileNotFoundException;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.ExceptionResponse;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class FileNotFoundExceptionMapperTest {
+class PassageFileNotFoundExceptionMapperTest {
 
     private static final String FILE_NOT_FOUND_ERROR = "FILE_NOT_FOUND";
     private static final String EXPECTED_DESCRIPTION = "file does not exist";
-    private static final FileNotFoundException AN_EXCEPTION = new FileNotFoundException(EXPECTED_DESCRIPTION);
+    private static final PassageFileNotFoundException AN_EXCEPTION = new PassageFileNotFoundException(
+            EXPECTED_DESCRIPTION);
 
-    private final FileNotFoundExceptionMapper mapper = new FileNotFoundExceptionMapper();
+    private final PassageFileNotFoundExceptionMapper mapper = new PassageFileNotFoundExceptionMapper();
 
     @Test
     void whenMappingException_thenResponseIsNotFound() {

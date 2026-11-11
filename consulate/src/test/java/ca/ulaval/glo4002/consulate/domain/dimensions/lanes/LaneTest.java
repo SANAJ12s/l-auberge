@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test;
 import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
-import ca.ulaval.glo4002.consulate.domain.files.FileStatus;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
 
@@ -166,7 +165,7 @@ class LaneTest {
 
     private PassageFile readyFile(String existenceNumber, HomeDimension dimension, Species species) {
         PassageFile file = new PassageFile(existenceNumber, 1, dimension, A_MASS_KG, species, 1);
-        file.changeStatus(FileStatus.TO_BOARD);
+        file.markReadyToBoard();
         return file;
     }
 }

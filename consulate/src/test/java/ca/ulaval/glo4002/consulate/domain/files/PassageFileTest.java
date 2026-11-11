@@ -23,6 +23,8 @@ class PassageFileTest {
     private static final PassageFile BIGGER_VISIT_FILE = new PassageFile("test", 5, HomeDimension.BOUCANIA, 100,
             A_SPECIES, 45);
     private static final int LESSER_THAN = -1;
+    private static final int A_BOARDING_HEARING = 4;
+    private static final Piece A_FEE = new Piece(new BigDecimal("33.33"));
 
     @Test
     void whenComparingTwoFiles_thenFileWithSmallerVisitInInferiorToTheOther() {
@@ -56,6 +58,71 @@ class PassageFileTest {
                 () -> assertEquals(LaneEntryType.CURRENT, createPassageFile(Species.PLANTAGENET).getLaneEntryType()),
                 () -> assertEquals(LaneEntryType.CURRENT, createPassageFile(Species.MERFOLK).getLaneEntryType()),
                 () -> assertEquals(LaneEntryType.CONVOY, createPassageFile(Species.MENHIR).getLaneEntryType()));
+    }
+
+    @Test
+    void givenFileToBoardOfSameDimensionAndLane_whenCheckingIfReadyToBoard_thenTrue() {
+        PassageFile file = createPassageFile(A_SPECIES);
+        file.markReadyToBoard();
+
+        assertTrue(file.isReadyToBoard(HomeDimension.SALARIA, LaneEntryType.PORTAL));
+    }
+
+    @Test
+    void givenFileInStay_whenCheckingIfReadyToBoard_thenFalse() {
+        PassageFile file = createPassageFile(A_SPECIES);
+
+        assertFalse(file.isReadyToBoard(HomeDimension.SALARIA, LaneEntryType.PORTAL));
+    }
+
+    @Test
+    void givenFileToBoardOfAnotherDimension_whenCheckingIfReadyToBoard_thenFalse() {
+        PassageFile file = createPassageFile(A_SPECIES);
+        file.markReadyToBoard();
+
+        assertFalse(file.isReadyToBoard(HomeDimension.BOUCANIA, LaneEntryType.PORTAL));
+    }
+
+    @Test
+    void givenFileToBoardOfAnotherLane_whenCheckingIfReadyToBoard_thenFalse() {
+        PassageFile file = createPassageFile(A_SPECIES);
+        file.markReadyToBoard();
+
+        assertFalse(file.isReadyToBoard(HomeDimension.SALARIA, LaneEntryType.CONVOY));
+    }
+
+    @Test
+    void givenNewFile_whenCheckingIfClosed_thenFalse() {
+        PassageFile file = createPassageFile(A_SPECIES);
+
+        assertFalse(file.isClosed());
+    }
+
+    @Test
+    void givenBoardedFile_whenCheckingIfClosed_thenTrue() {
+        PassageFile file = createPassageFile(A_SPECIES);
+        file.markAsBoarded(A_BOARDING_HEARING, A_FEE);
+
+        assertTrue(file.isClosed());
+    }
+
+    @Test
+    void givenFileInStay_whenMarkingReadyToBoard_thenStatusIsToBoard() {
+        PassageFile file = createPassageFile(A_SPECIES);
+
+        file.markReadyToBoard();
+
+        assertEquals(FileStatus.TO_BOARD, file.getStatus());
+    }
+
+    @Test
+    void givenClosedFile_whenMarkingReadyToBoard_thenStaysClosed() {
+        PassageFile file = createPassageFile(A_SPECIES);
+        file.markAsBoarded(A_BOARDING_HEARING, A_FEE);
+
+        file.markReadyToBoard();
+
+        assertEquals(FileStatus.CLOSED, file.getStatus());
     }
 
     private PassageFile createPassageFile(Species species) {

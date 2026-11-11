@@ -36,15 +36,15 @@ public class PassageFile implements Comparable<PassageFile> {
         this.feePaid = feePaid;
     }
 
-    public void changeStatus(FileStatus status) {
-        if (notArchived()) {
-            this.status = status;
+    public void markReadyToBoard() {
+        if (!isClosed()) {
+            this.status = FileStatus.TO_BOARD;
         }
     }
 
     public void updateTravellerInformation(
             HomeDimension dimension, int massKg, Species species) {
-        if (notArchived()) {
+        if (!isClosed()) {
             this.dimension = dimension;
             this.massKg = massKg;
             this.species = species;
@@ -52,7 +52,7 @@ public class PassageFile implements Comparable<PassageFile> {
     }
 
     public void markAsBoarded(int hearing, Piece fee) {
-        if (notArchived()) {
+        if (!isClosed()) {
             this.status = FileStatus.CLOSED;
             this.boardedAtHearing = hearing;
             this.feePaid = fee;
@@ -91,8 +91,12 @@ public class PassageFile implements Comparable<PassageFile> {
         return status;
     }
 
-    private boolean notArchived() {
-        return status != FileStatus.CLOSED;
+    public boolean isClosed() {
+        return status == FileStatus.CLOSED;
+    }
+
+    public boolean isReadyToBoard(HomeDimension dimension, LaneEntryType laneEntryType) {
+        return status == FileStatus.TO_BOARD && this.dimension == dimension && getLaneEntryType() == laneEntryType;
     }
 
     public Species getSpecies() {

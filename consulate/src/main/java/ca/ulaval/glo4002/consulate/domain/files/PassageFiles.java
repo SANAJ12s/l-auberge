@@ -13,6 +13,8 @@ import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 
 public class PassageFiles {
 
+    private static final int FIRST_VISIT = 1;
+
     private final Map<String, List<PassageFile>> filesByExistenceNumber = new HashMap<>();
 
     public PassageFiles() {
@@ -47,13 +49,13 @@ public class PassageFiles {
 
     private void validateFilesExistForExistenceNumber(String existenceNumber) {
         if (!filesByExistenceNumber.containsKey(existenceNumber)) {
-            throw new FileNotFoundException("no file for existence number " + existenceNumber);
+            throw new PassageFileNotFoundException("no file for existence number " + existenceNumber);
         }
     }
 
     private void validatePassageFileFound(PassageFile passageFile, String existenceNumber, int visit) {
         if (passageFile == null) {
-            throw new FileNotFoundException(
+            throw new PassageFileNotFoundException(
                     "visit " + visit + " for existence number " + existenceNumber + " not found");
         }
     }
@@ -61,39 +63,30 @@ public class PassageFiles {
     public void processTravellerArrival(ArrivalFact arrivalFact, int currentHearing) {
         String existenceNumber = arrivalFact.getExistenceNumber();
 
-        if (!filesByExistenceNumber.containsKey(existenceNumber)) {
-            filesByExistenceNumber.put(existenceNumber, new ArrayList<>());
-        }
-        List<PassageFile> files = filesByExistenceNumber.get(existenceNumber);
+        List<PassageFile> files = filesByExistenceNumber.computeIfAbsent(existenceNumber,
+                newExistenceNumber -> new ArrayList<>());
 
+        if (!files.isEmpty() && !files.getLast().isClosed()) {
+            files.getLast()
+                    .updateTravellerInformation(arrivalFact.getHomeDimension(), arrivalFact.getMassKg(),
+                            arrivalFact.getSpecies());
+            return;
+        }
+
+        files.add(new PassageFile(
+                existenceNumber,
+                nextVisit(files),
+                arrivalFact.getHomeDimension(),
+                arrivalFact.getMassKg(),
+                arrivalFact.getSpecies(),
+                currentHearing));
+    }
+
+    private int nextVisit(List<PassageFile> files) {
         if (files.isEmpty()) {
-            PassageFile newFile = new PassageFile(
-                    existenceNumber,
-                    1,
-                    arrivalFact.getHomeDimension(),
-                    arrivalFact.getMassKg(),
-                    arrivalFact.getSpecies(),
-                    currentHearing);
-            files.add(newFile);
-            return;
+            return FIRST_VISIT;
         }
-
-        PassageFile currentFile = files.getLast();
-
-        if (currentFile.getStatus() == FileStatus.CLOSED) {
-            int nextVisit = currentFile.getVisit() + 1;
-            PassageFile newFile = new PassageFile(
-                    existenceNumber,
-                    nextVisit,
-                    arrivalFact.getHomeDimension(),
-                    arrivalFact.getMassKg(),
-                    arrivalFact.getSpecies(),
-                    currentHearing);
-            files.add(newFile);
-            return;
-        }
-        currentFile.updateTravellerInformation(arrivalFact.getHomeDimension(), arrivalFact.getMassKg(),
-                arrivalFact.getSpecies());
+        return files.getLast().getVisit() + 1;
     }
 
     public List<PassageFile> getAllPassageFiles() {
@@ -106,7 +99,7 @@ public class PassageFiles {
     public void markTravellerAsReadyToBoard(DepartureFact departureFact) {
         PassageFile currentFile = getCurrentPassageFile(departureFact.getExistenceNumber());
 
-        currentFile.changeStatus(FileStatus.TO_BOARD);
+        currentFile.markReadyToBoard();
     }
 
     public List<PassageFile> getPassageFilesReadyToBoard(
@@ -116,8 +109,7 @@ public class PassageFiles {
 
         for (List<PassageFile> files : filesByExistenceNumber.values()) {
             for (PassageFile file : files) {
-                if (file.getStatus() == FileStatus.TO_BOARD && file.getDimension() == dimension
-                        && file.getLaneEntryType() == lane) {
+                if (file.isReadyToBoard(dimension, lane)) {
                     readyToBoard.add(file);
                 }
             }

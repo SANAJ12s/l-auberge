@@ -27,6 +27,8 @@ class PassageFilesTest {
     private static final int SECOND_HEARING = 2;
     private static final int SECOND_VISIT = 2;
     private static final int A_MASS_KG = 75;
+    private static final int ANOTHER_MASS_KG = 90;
+    private static final Piece A_FEE = new Piece(BigDecimal.ZERO);
     private static final Species A_SPECIES = Species.QUIDAM;
     private static final LaneEntryType A_LANE = LaneEntryType.PORTAL;
     private static final PassageFile CORRESPONDING_VISIT_PASSAGE_FILE = new PassageFile(AN_EXISTENCE_NUMBER, A_VISIT,
@@ -54,14 +56,14 @@ class PassageFilesTest {
     void givenNoFilesForExistenceNumber_whenGetCurrentPassageFile_thenThrowsException() {
         Executable getCurrentPassageFile = () -> passageFiles.getCurrentPassageFile(EXISTENCE_NUMBER_WITH_NO_FILE);
 
-        assertThrows(FileNotFoundException.class, getCurrentPassageFile);
+        assertThrows(PassageFileNotFoundException.class, getCurrentPassageFile);
     }
 
     @Test
-    void givenNoFilesForExistenceNumber_whenGetVisitPassageFile_thenThrowsFileNotFoundException() {
+    void givenNoFilesForExistenceNumber_whenGetVisitPassageFile_thenThrowsPassageFileNotFoundException() {
         Executable getPassageFile = () -> passageFiles.getVisitPassageFile(EXISTENCE_NUMBER_WITH_NO_FILE, A_VISIT);
 
-        assertThrows(FileNotFoundException.class, getPassageFile);
+        assertThrows(PassageFileNotFoundException.class, getPassageFile);
     }
 
     @Test
@@ -79,7 +81,7 @@ class PassageFilesTest {
 
         Executable getPassageFile = () -> passageFiles.getVisitPassageFile(AN_EXISTENCE_NUMBER, A_WRONG_VISIT_NUMBER);
 
-        assertThrows(FileNotFoundException.class, getPassageFile);
+        assertThrows(PassageFileNotFoundException.class, getPassageFile);
     }
 
     @Test
@@ -100,7 +102,7 @@ class PassageFilesTest {
     void whenGettingReadyFiles_thenExcludesOtherDimensionsAndStatuses() {
         PassageFile readyForBoucania = createReadyFile("EX-01", 1);
         PassageFile readyForSalaria = new PassageFile("EX-02", 1, HomeDimension.SALARIA, 75, A_SPECIES, 1);
-        readyForSalaria.changeStatus(FileStatus.TO_BOARD);
+        readyForSalaria.markReadyToBoard();
         PassageFile stayingInBoucania = new PassageFile("EX-03", 1, HomeDimension.BOUCANIA, 75, A_SPECIES, 1);
         passageFiles = new PassageFiles(List.of(readyForBoucania, readyForSalaria, stayingInBoucania));
 
@@ -130,12 +132,6 @@ class PassageFilesTest {
                 () -> assertEquals(LaneEntryType.CONVOY, currentVisit.getLaneEntryType()));
     }
 
-    private PassageFile createReadyFile(String existenceNumber, int openedAtHearing) {
-        PassageFile file = new PassageFile(existenceNumber, 1, HomeDimension.BOUCANIA, 75, A_SPECIES, openedAtHearing);
-        file.changeStatus(FileStatus.TO_BOARD);
-        return file;
-    }
-
     @Test
     void givenSeveralVisitsOfATraveller_whenRestoringFiles_thenCurrentFileIsTheLastVisit() {
         PassageFile firstVisit = new PassageFile(AN_EXISTENCE_NUMBER, FIRST_VISIT, HomeDimension.BOUCANIA, A_MASS_KG,
@@ -153,5 +149,79 @@ class PassageFilesTest {
         List<PassageFile> readyFiles = passageFiles.getPassageFilesReadyToBoard(HomeDimension.BOUCANIA, A_LANE);
 
         assertThrows(UnsupportedOperationException.class, () -> readyFiles.add(CORRESPONDING_VISIT_PASSAGE_FILE));
+    }
+
+    @Test
+    void givenNoFileForTraveller_whenProcessingArrival_thenOpensFirstVisit() {
+        passageFiles.processTravellerArrival(anArrival(A_MASS_KG), FIRST_HEARING);
+
+        assertEquals(FIRST_VISIT, passageFiles.getCurrentPassageFile(AN_EXISTENCE_NUMBER).getVisit());
+    }
+
+    @Test
+    void givenClosedFile_whenProcessingArrival_thenOpensNextVisit() {
+        passageFiles.processTravellerArrival(anArrival(A_MASS_KG), FIRST_HEARING);
+        passageFiles.getCurrentPassageFile(AN_EXISTENCE_NUMBER).markAsBoarded(FIRST_HEARING, A_FEE);
+
+        passageFiles.processTravellerArrival(anArrival(A_MASS_KG), SECOND_HEARING);
+
+        assertEquals(SECOND_VISIT, passageFiles.getCurrentPassageFile(AN_EXISTENCE_NUMBER).getVisit());
+    }
+
+    @Test
+    void givenClosedFile_whenProcessingArrival_thenNextVisitIsOpenedAtCurrentHearing() {
+        passageFiles.processTravellerArrival(anArrival(A_MASS_KG), FIRST_HEARING);
+        passageFiles.getCurrentPassageFile(AN_EXISTENCE_NUMBER).markAsBoarded(FIRST_HEARING, A_FEE);
+
+        passageFiles.processTravellerArrival(anArrival(A_MASS_KG), SECOND_HEARING);
+
+        assertEquals(SECOND_HEARING, passageFiles.getCurrentPassageFile(AN_EXISTENCE_NUMBER).getOpenedAtHearing());
+    }
+
+    @Test
+    void givenOpenFile_whenProcessingArrival_thenNoNewVisitIsOpened() {
+        passageFiles.processTravellerArrival(anArrival(A_MASS_KG), FIRST_HEARING);
+
+        passageFiles.processTravellerArrival(anArrival(ANOTHER_MASS_KG), SECOND_HEARING);
+
+        assertEquals(FIRST_VISIT, passageFiles.getCurrentPassageFile(AN_EXISTENCE_NUMBER).getVisit());
+    }
+
+    @Test
+    void givenFileToBoard_whenProcessingArrival_thenKeepsItsStatus() {
+        passageFiles.processTravellerArrival(anArrival(A_MASS_KG), FIRST_HEARING);
+        passageFiles.getCurrentPassageFile(AN_EXISTENCE_NUMBER).markReadyToBoard();
+
+        passageFiles.processTravellerArrival(anArrival(ANOTHER_MASS_KG), SECOND_HEARING);
+
+        assertEquals(FileStatus.TO_BOARD, passageFiles.getCurrentPassageFile(AN_EXISTENCE_NUMBER).getStatus());
+    }
+
+    @Test
+    void givenOpenFile_whenProcessingArrival_thenKeepsItsOpeningHearing() {
+        passageFiles.processTravellerArrival(anArrival(A_MASS_KG), FIRST_HEARING);
+
+        passageFiles.processTravellerArrival(anArrival(ANOTHER_MASS_KG), SECOND_HEARING);
+
+        assertEquals(FIRST_HEARING, passageFiles.getCurrentPassageFile(AN_EXISTENCE_NUMBER).getOpenedAtHearing());
+    }
+
+    @Test
+    void givenOpenFile_whenProcessingArrival_thenUpdatesTravellerMass() {
+        passageFiles.processTravellerArrival(anArrival(A_MASS_KG), FIRST_HEARING);
+
+        passageFiles.processTravellerArrival(anArrival(ANOTHER_MASS_KG), SECOND_HEARING);
+
+        assertEquals(ANOTHER_MASS_KG, passageFiles.getCurrentPassageFile(AN_EXISTENCE_NUMBER).getMassKg());
+    }
+
+    private ArrivalFact anArrival(int massKg) {
+        return new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.BOUCANIA, massKg, A_SPECIES);
+    }
+
+    private PassageFile createReadyFile(String existenceNumber, int openedAtHearing) {
+        PassageFile file = new PassageFile(existenceNumber, 1, HomeDimension.BOUCANIA, 75, A_SPECIES, openedAtHearing);
+        file.markReadyToBoard();
+        return file;
     }
 }

@@ -234,19 +234,19 @@ class DimensionCrossingTest {
 
     private PassageFile createReadyFile(String existenceNumber) {
         PassageFile file = new PassageFile(existenceNumber, 1, HomeDimension.SALARIA, 75, A_SPECIES, 1);
-        file.changeStatus(FileStatus.TO_BOARD);
+        file.markReadyToBoard();
         return file;
     }
 
     private PassageFile createCurrentReadyFile(String existenceNumber, int massKg) {
         PassageFile file = new PassageFile(existenceNumber, 1, A_DIMENSION, massKg, CURRENT_SPECIES, 1);
-        file.changeStatus(FileStatus.TO_BOARD);
+        file.markReadyToBoard();
         return file;
     }
 
     private PassageFile createConvoyReadyFile(String existenceNumber) {
         PassageFile file = new PassageFile(existenceNumber, 1, A_DIMENSION, A_TRAVELLER_MASS_KG, Species.MENHIR, 1);
-        file.changeStatus(FileStatus.TO_BOARD);
+        file.markReadyToBoard();
 
         return file;
     }
