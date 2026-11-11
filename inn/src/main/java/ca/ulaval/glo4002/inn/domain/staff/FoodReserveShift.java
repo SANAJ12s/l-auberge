@@ -13,7 +13,5 @@ public class FoodReserveShift {
     private final int stockAtServiceTime;
 
     public FoodReserveShift(FoodType foodType) {
-
     }
-
 }
