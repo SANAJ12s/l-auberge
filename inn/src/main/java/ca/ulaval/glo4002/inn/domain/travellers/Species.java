@@ -19,9 +19,7 @@ public enum Species {
     PYROPHORE(new Ambiance(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.HOT), Diet.CARNIVORE, yields(2, 10, 0)),
     PLANTAGENET(new Ambiance(Atmosphere.HUMID, Gravity.NORMAL, Temperature.HOT), Diet.HERBIVORE, yields(10, 0, 2)),
     MERFOLK(new Ambiance(Atmosphere.HUMID, Gravity.LIGHT, Temperature.COLD), Diet.HERBIVORE, yields(8, 4, 0)),
-    MENHIR(new Ambiance(Atmosphere.STANDARD, Gravity.HEAVY, Temperature.COLD), Diet.LITHOVORE, yields(0, 2, 12)),
-    INVALID(new Ambiance(Atmosphere.INVALID, Gravity.INVALID, Temperature.INVALID), Diet.INVALID, yields(0, 0, 0));
-
+    MENHIR(new Ambiance(Atmosphere.STANDARD, Gravity.HEAVY, Temperature.COLD), Diet.LITHOVORE, yields(0, 2, 12));
     private final Ambiance suitableAmbiance;
     private final Diet diet;
     private final Map<FoodType, Integer> cookingYields;
@@ -38,7 +36,7 @@ public enum Species {
                 return species;
             }
         }
-        return Species.INVALID;
+        return null;
     }
 
     public Ambiance getSuitableAmbiance() {
@@ -47,7 +45,6 @@ public enum Species {
 
     public static List<Species> suitedTo(Ambiance ambiance) {
         return Arrays.stream(values())
-                .filter(species -> species != INVALID)
                 .filter(species -> species.getSuitableAmbiance().equals(ambiance))
                 .sorted(Comparator.comparing(Species::name))
                 .toList();

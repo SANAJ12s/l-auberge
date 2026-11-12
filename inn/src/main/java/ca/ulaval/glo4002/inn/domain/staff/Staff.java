@@ -8,6 +8,9 @@ import java.util.stream.Collectors;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingDispatch;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenDispatch;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 
@@ -30,20 +33,20 @@ public class Staff {
         }
     }
 
-    public void establishShift(StaffingPolicy policy, Rooms rooms, Pantry pantry, Travellers travellers, int night) {
+    public void establishShift(StaffingStrategy staffingStrategy, Rooms rooms, Pantry pantry, Travellers travellers,
+            int night) {
         employees.forEach(Employee::startNight);
         List<String> exhausted = namesOf(employees.stream().filter(Employee::isExhausted).toList());
         List<Employee> available = availableByName();
 
         HousekeepingDispatch housekeeping = new HousekeepingDispatch(rooms);
         KitchenDispatch kitchen = new KitchenDispatch(pantry, travellers, night);
-        for (Dispatch dispatch : policy.order(housekeeping, kitchen)) {
-            dispatch.assign(available);
-        }
+        staffingStrategy.assignStaff(housekeeping, kitchen, available);
 
         List<String> resting = namesOf(available);
         employees.forEach(Employee::endNight);
-        currentShift = new ShiftSummary(policy, kitchen.getFreshnessPolicy(), housekeeping.getHouseKeepers(),
+        currentShift = new ShiftSummary(staffingStrategy.getStaffingPolicy(), kitchen.getKitchenPolicy(),
+                housekeeping.getHouseKeepers(),
                 resting, exhausted);
     }
 

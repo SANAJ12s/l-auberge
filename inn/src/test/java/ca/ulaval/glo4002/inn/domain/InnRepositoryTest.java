@@ -17,8 +17,8 @@ import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.ConfigureRoomAction;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
-import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
 import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
@@ -86,7 +86,7 @@ public abstract class InnRepositoryTest {
         inn.hireEmployee(A_MEAT_COOK_NAME, Species.PYROPHORE);
         inn.hireEmployee(A_PLANT_COOK_NAME, Species.PLANTAGENET);
         inn.hireEmployee(A_HOUSEKEEPER_NAME, A_SPECIES);
-        inn.executeNight(StaffingPolicy.KITCHEN_FIRST);
+        inn.executeNight(StaffingPolicyTypes.KITCHEN_FIRST);
         inn.addFoodAction(new PlaceOrderAction(FoodType.MINERAL, A_QUANTITY, A_DELIVERY_DELAY));
         inn.addFoodAction(new CancelSubscriptionAction(A_SUBSCRIPTION_NAME));
         inn.addRoomAction(new ConfigureRoomAction(new Room(new RoomNumber(ANOTHER_ROOM_NUMBER),

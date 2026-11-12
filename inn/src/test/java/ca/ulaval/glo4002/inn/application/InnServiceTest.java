@@ -22,7 +22,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
-import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -68,7 +68,7 @@ class InnServiceTest {
     private static final Servings ANY_SERVINGS = new Servings();
     private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, ANY_SERVINGS, ANY_DEPARTURES, null,
             List.of());
-    private static final StaffingPolicy A_POLICY = StaffingPolicy.KITCHEN_FIRST;
+    private static final StaffingPolicyTypes A_POLICY = StaffingPolicyTypes.KITCHEN_FIRST;
     private static final NightLog A_NIGHT_LOG = new NightLog(A_NIGHT, new FactLog());
 
     @Mock

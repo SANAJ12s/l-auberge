@@ -11,6 +11,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingDispatch;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

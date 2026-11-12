@@ -1,18 +1,20 @@
-package ca.ulaval.glo4002.inn.domain.staff;
+package ca.ulaval.glo4002.inn.domain.staff.dispatch;
 
 import java.util.Comparator;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.staff.Employee;
+import ca.ulaval.glo4002.inn.domain.staff.Post;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 
-public class CookingDispatch implements Dispatch {
+public class ServiceDispatch implements Dispatch {
 
     private final Pantry pantry;
     private final Travellers travellers;
 
-    public CookingDispatch(Pantry pantry, Travellers travellers) {
+    public ServiceDispatch(Pantry pantry, Travellers travellers) {
         this.pantry = pantry;
         this.travellers = travellers;
     }

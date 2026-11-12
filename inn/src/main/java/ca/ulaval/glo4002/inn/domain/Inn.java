@@ -15,7 +15,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.staff.Staff;
-import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
 
 public class Inn {
@@ -53,11 +53,11 @@ public class Inn {
         return lastNightLog;
     }
 
-    public int executeNight(StaffingPolicy policy) {
+    public int executeNight(StaffingStrategy staffingStrategy) {
         currentNight++;
 
         executePendingActions();
-        lastNightSummary = processConsequences(policy);
+        lastNightSummary = processConsequences(staffingStrategy);
 
         return currentNight;
     }
@@ -68,10 +68,10 @@ public class Inn {
         }
     }
 
-    private LastNightSummary processConsequences(StaffingPolicy policy) {
+    private LastNightSummary processConsequences(StaffingStrategy staffingStrategy) {
         FactLog factLog = new FactLog();
         travellers.checkinWaitingTravellers(currentNight, dormitory.getRooms(), factLog);
-        staff.establishShift(policy, dormitory.getRooms(), pantry, travellers, currentNight);
+        staff.establishShift(staffingStrategy, dormitory.getRooms(), pantry, travellers, currentNight);
         pantry.stockDeliveries(currentNight);
         pantry.discardExpired(currentNight);
         travellers.serveOccupants(pantry, currentNight);

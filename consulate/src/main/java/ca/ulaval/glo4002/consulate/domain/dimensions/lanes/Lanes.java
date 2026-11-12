@@ -25,7 +25,7 @@ public class Lanes {
 
     private void setupDefaultLanes() {
         for (LaneEntryType laneType : LaneEntryType.values()) {
-            if (laneType != LaneEntryType.INVALID) {
+            if (laneType != null) {
                 Lane lane = new Lane(
                         laneType,
                         new EntryRules(0, new Piece(BigDecimal.ZERO)));

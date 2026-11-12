@@ -8,8 +8,7 @@ public enum Species {
     PYROPHORE(LaneEntryType.PORTAL),
     PLANTAGENET(LaneEntryType.CURRENT),
     MERFOLK(LaneEntryType.CURRENT),
-    MENHIR(LaneEntryType.CONVOY),
-    INVALID(LaneEntryType.INVALID);
+    MENHIR(LaneEntryType.CONVOY);
 
     private final LaneEntryType laneEntryType;
 
@@ -27,7 +26,6 @@ public enum Species {
                 return species;
             }
         }
-
-        return INVALID;
+        return null;
     }
 }

@@ -3,8 +3,7 @@ package ca.ulaval.glo4002.inn.domain.rooms.settings;
 public enum Atmosphere {
 
     STANDARD,
-    HUMID,
-    INVALID;
+    HUMID;
 
     public static Atmosphere fromString(String value) {
         for (Atmosphere atmosphere : Atmosphere.values()) {
@@ -12,6 +11,6 @@ public enum Atmosphere {
                 return atmosphere;
             }
         }
-        return Atmosphere.INVALID;
+        return null;
     }
 }

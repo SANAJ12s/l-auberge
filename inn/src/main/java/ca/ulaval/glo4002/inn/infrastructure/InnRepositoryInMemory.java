@@ -12,7 +12,7 @@ public class InnRepositoryInMemory implements InnRepository {
 
     @Override
     public Inn getInn() {
-        return inn;
+        return inn; // TODO: changer ref
     }
 
     @Override

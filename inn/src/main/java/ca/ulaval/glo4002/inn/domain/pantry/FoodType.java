@@ -6,8 +6,7 @@ public enum FoodType {
 
     PLANT(3, 40),
     MEAT(4, 30),
-    MINERAL(20, 100),
-    INVALID(0, 0);
+    MINERAL(20, 100);
 
     private final int shelfLifeInNights;
     private final int maxStockingCapacity;
@@ -31,7 +30,7 @@ public enum FoodType {
                 return foodType;
             }
         }
-        return FoodType.INVALID;
+        return null;
     }
 
     public static List<FoodType> inKitchenOrder() {

@@ -9,8 +9,7 @@ public enum Diet {
     OMNIVORE(FoodType.MEAT, FoodType.PLANT),
     CARNIVORE(FoodType.MEAT),
     HERBIVORE(FoodType.PLANT),
-    LITHOVORE(FoodType.MINERAL),
-    INVALID(FoodType.INVALID);
+    LITHOVORE(FoodType.MINERAL);
 
     private final List<FoodType> foodTypes;
 

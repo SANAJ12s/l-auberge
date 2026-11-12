@@ -11,9 +11,9 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
-import ca.ulaval.glo4002.inn.domain.staff.FreshnessPolicy;
 import ca.ulaval.glo4002.inn.domain.staff.HouseKeeper;
-import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
+import ca.ulaval.glo4002.inn.domain.staff.policy.kitchen.KitchenPolicyTypes;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.HousekeepingResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.ReserveResponse;
@@ -24,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class LastNightSummaryMapperTest {
 
     private static final int A_NIGHT = 7;
-    private static final StaffingPolicy A_STAFFING_POLICY = StaffingPolicy.HOUSEKEEPING_FIRST;
-    private static final FreshnessPolicy A_FRESHNESS_POLICY = FreshnessPolicy.SERVICE_FIRST;
+    private static final StaffingPolicyTypes A_STAFFING_POLICY = StaffingPolicyTypes.HOUSEKEEPING_FIRST;
+    private static final KitchenPolicyTypes A_FRESHNESS_POLICY = KitchenPolicyTypes.SERVICE_FIRST;
     private static final Species A_REQUIRED_SPECIES = Species.MENHIR;
     private static final int A_ROOM_NUMBER = 4;
     private static final int SOME_OCCUPANTS = 3;

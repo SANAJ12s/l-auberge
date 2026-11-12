@@ -25,16 +25,11 @@ public class DimensionEntryRules {
 
     private void setupDefaultEffectiveRules() {
         for (HomeDimension dimension : HomeDimension.values()) {
-            if (dimension != HomeDimension.INVALID) {
-                effectiveRules.put(dimension, new Lanes());
-            }
+            effectiveRules.put(dimension, new Lanes());
         }
     }
 
     public void submitRules(HomeDimension dimension, Lanes lanes) {
-        if (dimension == HomeDimension.INVALID) {
-            throw new IllegalArgumentException("cannot submit entry rules for an invalid dimension");
-        }
         pendingRules.put(dimension, lanes.copy());
     }
 

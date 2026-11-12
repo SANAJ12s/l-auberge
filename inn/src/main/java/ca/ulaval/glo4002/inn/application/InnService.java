@@ -12,7 +12,9 @@ import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
-import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyFactory;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import jakarta.inject.Inject;
@@ -21,16 +23,19 @@ public class InnService {
 
     private final InnRepository repository;
     private final ConsulateGateway consulateGateway;
+    private final StaffingPolicyFactory factory;
 
     @Inject
-    public InnService(InnRepository repository, ConsulateGateway consulateGateway) {
+    public InnService(InnRepository repository, ConsulateGateway consulateGateway, StaffingPolicyFactory factory) {
         this.repository = repository;
         this.consulateGateway = consulateGateway;
+        this.factory = factory;
     }
 
-    public int executeNight(StaffingPolicy policy) {
+    public int executeNight(StaffingPolicyTypes policy) {
         Inn inn = repository.getInn();
-        int newCurrentNight = inn.executeNight(policy);
+        StaffingStrategy staffingStrategy = factory.createStaffingStrategy(policy);
+        int newCurrentNight = inn.executeNight(staffingStrategy);
         repository.save(inn);
         consulateGateway.transmitNightLog(inn.getLastNightLog());
 

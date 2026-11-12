@@ -13,6 +13,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.ServiceDispatch;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 
@@ -22,7 +23,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class CookingDispatchTest {
+class ServiceDispatchTest {
 
     private static final String AN_EMPLOYEE_NAME = "A";
     private static final String ANOTHER_EMPLOYEE_NAME = "B";
@@ -42,11 +43,11 @@ class CookingDispatchTest {
     private final Map<FoodType, Integer> demands = new EnumMap<>(FoodType.class);
     private final List<Employee> available = new ArrayList<>();
 
-    private CookingDispatch cookingDispatch;
+    private ServiceDispatch serviceDispatch;
 
     @BeforeEach
     void setUp() {
-        cookingDispatch = new CookingDispatch(pantry, travellers);
+        serviceDispatch = new ServiceDispatch(pantry, travellers);
         when(travellers.demandFor(any()))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
     }
@@ -57,7 +58,7 @@ class CookingDispatchTest {
         Employee pyrophore = addAvailable(Species.PYROPHORE);
         givenDemand(FoodType.MEAT, A_MEAT_DEMAND);
 
-        cookingDispatch.assign(available);
+        serviceDispatch.assign(available);
 
         assertEquals(Post.KITCHEN, pyrophore.getCurrentPost());
     }
@@ -68,7 +69,7 @@ class CookingDispatchTest {
         Employee firstByName = addAvailable(AN_EMPLOYEE_NAME, Species.PLANTAGENET);
         givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
 
-        cookingDispatch.assign(available);
+        serviceDispatch.assign(available);
 
         assertEquals(Post.KITCHEN, firstByName.getCurrentPost());
     }
@@ -79,7 +80,7 @@ class CookingDispatchTest {
         Employee plantagenet = addAvailable(ANOTHER_EMPLOYEE_NAME, Species.PLANTAGENET);
         givenDemand(FoodType.PLANT, PLANT_DEMAND_ABOVE_ONE_PLANTAGENET);
 
-        cookingDispatch.assign(available);
+        serviceDispatch.assign(available);
 
         assertEquals(Post.KITCHEN, plantagenet.getCurrentPost());
     }
@@ -90,7 +91,7 @@ class CookingDispatchTest {
         addAvailable(Species.MERFOLK);
         givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
 
-        cookingDispatch.assign(available);
+        serviceDispatch.assign(available);
 
         assertEquals(ONE_EMPLOYEE, available.size());
     }
@@ -100,7 +101,7 @@ class CookingDispatchTest {
         Employee plantagenet = addAvailable(Species.PLANTAGENET);
         givenDemand(FoodType.MEAT, A_MEAT_DEMAND);
 
-        cookingDispatch.assign(available);
+        serviceDispatch.assign(available);
 
         assertNull(plantagenet.getCurrentPost());
     }
@@ -113,7 +114,7 @@ class CookingDispatchTest {
         givenDemand(FoodType.PLANT, A_PLANT_DEMAND);
         givenDemand(FoodType.MINERAL, MINERAL_DEMAND_COVERED_BY_ONE_MENHIR);
 
-        cookingDispatch.assign(available);
+        serviceDispatch.assign(available);
 
         assertEquals(FoodType.MEAT, menhir.getCurrentFoodType());
     }

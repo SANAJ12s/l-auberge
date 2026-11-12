@@ -77,13 +77,6 @@ public class PantryTest {
     }
 
     @Test
-    void givenInvalidFoodType_whenOrderIsPlaced_thenOrderIsIgnored() {
-        pantry.addOrder(new ProcessedOrder(FoodType.INVALID, A_QUANTITY, A_NIGHT_ORDERED, A_DELIVERY_NIGHT));
-
-        assertTrue(pantry.getOrders().isEmpty());
-    }
-
-    @Test
     void givenZeroQuantity_whenOrderIsPlaced_thenOrderIsIgnored() {
         pantry.addOrder(new ProcessedOrder(A_FOOD_TYPE, A_ZERO_QUANTITY, A_NIGHT_ORDERED, A_DELIVERY_NIGHT));
 
@@ -174,14 +167,6 @@ public class PantryTest {
         pantry.addSubscription(aSubscription);
 
         assertEquals(List.of(aSubscription), pantry.getSubscriptions());
-    }
-
-    @Test
-    void givenInvalidFoodType_whenSubscriptionIsAdded_thenSubscriptionIsIgnored() {
-        pantry.addSubscription(new Subscription(A_SUBSCRIPTION_NAME, FoodType.INVALID, A_QUANTITY, A_PERIOD,
-                AN_EXECUTION_NIGHT));
-
-        assertTrue(pantry.getSubscriptions().isEmpty());
     }
 
     @Test

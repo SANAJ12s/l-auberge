@@ -45,7 +45,7 @@ public class Room {
     }
 
     public boolean isValidRoom() {
-        return roomNumber.isValid() && ambiance.isValid() && roomCapacity > 0;
+        return roomNumber.isValid() && roomCapacity > 0;
     }
 
     public int getRoomFreeSpaces() {

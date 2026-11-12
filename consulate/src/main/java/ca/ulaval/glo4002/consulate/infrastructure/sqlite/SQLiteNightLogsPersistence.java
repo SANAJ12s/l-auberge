@@ -128,6 +128,12 @@ class SQLiteNightLogsPersistence {
                     setNullableInteger(statement, 6, null);
                     statement.setString(7, null);
                 }
+                default -> {
+                    statement.setString(4, null);
+                    statement.setString(5, null);
+                    setNullableInteger(statement, 6, null);
+                    statement.setString(7, null);
+                }
             }
             statement.addBatch();
         }

@@ -15,6 +15,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenDispatch;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 
@@ -56,7 +57,7 @@ class KitchenDispatchTest {
 
         kitchenDispatch.assign(available);
 
-        assertEquals(FreshnessPolicy.FRESHNESS_FIRST, kitchenDispatch.getFreshnessPolicy());
+        assertEquals(FreshnessPolicy.FRESHNESS_FIRST, kitchenDispatch.getKitchenPolicy());
     }
 
     @Test
@@ -65,7 +66,7 @@ class KitchenDispatchTest {
 
         kitchenDispatch.assign(available);
 
-        assertEquals(FreshnessPolicy.SERVICE_FIRST, kitchenDispatch.getFreshnessPolicy());
+        assertEquals(FreshnessPolicy.SERVICE_FIRST, kitchenDispatch.getKitchenPolicy());
     }
 
     @Test

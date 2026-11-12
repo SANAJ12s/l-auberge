@@ -5,8 +5,7 @@ public enum Status {
     BOOKED,
     ACTIVE,
     ENDED,
-    REFUSED,
-    INVALID;
+    REFUSED;
 
     public static Status fromString(String value) {
         for (Status status : Status.values()) {
@@ -14,6 +13,6 @@ public enum Status {
                 return status;
             }
         }
-        return Status.INVALID;
+        return null;
     }
 }

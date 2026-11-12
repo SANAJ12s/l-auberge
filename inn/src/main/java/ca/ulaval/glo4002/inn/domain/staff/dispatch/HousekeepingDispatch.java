@@ -1,4 +1,4 @@
-package ca.ulaval.glo4002.inn.domain.staff;
+package ca.ulaval.glo4002.inn.domain.staff.dispatch;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -6,6 +6,9 @@ import java.util.List;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
+import ca.ulaval.glo4002.inn.domain.staff.Employee;
+import ca.ulaval.glo4002.inn.domain.staff.HouseKeeper;
+import ca.ulaval.glo4002.inn.domain.staff.Post;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
 public class HousekeepingDispatch implements Dispatch {

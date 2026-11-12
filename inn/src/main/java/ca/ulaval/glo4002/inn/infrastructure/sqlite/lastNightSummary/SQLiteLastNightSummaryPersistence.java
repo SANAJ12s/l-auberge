@@ -14,9 +14,9 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
-import ca.ulaval.glo4002.inn.domain.staff.FreshnessPolicy;
 import ca.ulaval.glo4002.inn.domain.staff.HouseKeeper;
-import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
+import ca.ulaval.glo4002.inn.domain.staff.policy.kitchen.KitchenPolicyTypes;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
@@ -173,8 +173,8 @@ public class SQLiteLastNightSummaryPersistence {
         Departures departures = new Departures();
         database.query(SELECT_DEPARTURES_SQL, this::readDeparture).forEach(departures::addDeparture);
         ShiftSummary shiftSummary = new ShiftSummary(
-                SQLiteDatabase.nullableEnum(resultSet, "staffing_policy", StaffingPolicy.class),
-                SQLiteDatabase.nullableEnum(resultSet, "freshness_policy", FreshnessPolicy.class),
+                SQLiteDatabase.nullableEnum(resultSet, "staffing_policy", StaffingPolicyTypes.class),
+                SQLiteDatabase.nullableEnum(resultSet, "freshness_policy", KitchenPolicyTypes.class),
                 database.query(SELECT_HOUSEKEEPERS_SQL, this::readHouseKeeper),
                 database.query(SELECT_RESTING_EMPLOYEES_SQL, this::readStaffName),
                 database.query(SELECT_EXHAUSTED_EMPLOYEES_SQL, this::readStaffName));

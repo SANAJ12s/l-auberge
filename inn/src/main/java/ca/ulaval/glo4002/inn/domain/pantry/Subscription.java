@@ -2,8 +2,6 @@ package ca.ulaval.glo4002.inn.domain.pantry;
 
 public class Subscription {
 
-    public static final String NAME_ALREADY_USED = "SUBSCRIPTION_NAME_ALREADY_USED";
-
     private final String name;
     private final FoodType foodType;
     private final int quantity;
@@ -73,7 +71,7 @@ public class Subscription {
     }
 
     public boolean isValid() {
-        return foodType != FoodType.INVALID && quantity > 0 && period > 0;
+        return quantity > 0 && period > 0;
     }
 
     public boolean isActive() {

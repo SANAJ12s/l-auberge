@@ -2,7 +2,7 @@ package ca.ulaval.glo4002.inn.interfaces.rest;
 
 import ca.ulaval.glo4002.inn.application.InnService;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
-import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StaffingPolicyRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.NightResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.LastNightSummaryMapper;
@@ -27,7 +27,7 @@ public class NightResource {
 
     @POST
     public Response executeNight(StaffingPolicyRequest policy) {
-        int newCurrentNight = innService.executeNight(StaffingPolicy.fromString(policy.staffingPolicy()));
+        int newCurrentNight = innService.executeNight(StaffingPolicyTypes.fromString(policy.staffingPolicy()));
         return Response.ok(new NightResponse(newCurrentNight)).build();
     }
 
