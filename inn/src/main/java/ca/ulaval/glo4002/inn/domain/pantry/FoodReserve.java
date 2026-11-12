@@ -9,6 +9,8 @@ import ca.ulaval.glo4002.inn.domain.staff.Employee;
 
 public class FoodReserve {
 
+    // duplication de connaissance !! attention out of sync
+    // pas trop de funkiness
     private final FoodType foodType;
     private final int maxCapacity;
     private final List<Shipment> shipments;
@@ -20,7 +22,8 @@ public class FoodReserve {
     private int totalCookingCapacity;
     private int demand;
     private int stockAtServiceTime;
-    private String freshnessKeeper;
+    // tres gros smell !!
+    private String freshnessKeeper; // pas besoin de connaitre qui -> demander à staff pour summary
 
     public FoodReserve(
             FoodType foodType,

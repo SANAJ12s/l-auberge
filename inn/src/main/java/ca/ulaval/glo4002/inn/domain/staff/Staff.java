@@ -33,8 +33,9 @@ public class Staff {
         }
     }
 
+    // pas passer pantry complet -> pantry  summary
     public void establishShift(StaffingStrategy staffingStrategy, Rooms rooms, Pantry pantry, Travellers travellers,
-            int night) {
+                               int night) {
         employees.forEach(Employee::startNight);
         List<String> exhausted = namesOf(employees.stream().filter(Employee::isExhausted).toList());
         List<Employee> available = availableByName();
