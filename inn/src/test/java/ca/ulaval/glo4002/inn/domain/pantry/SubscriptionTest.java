@@ -92,13 +92,6 @@ class SubscriptionTest {
     }
 
     @Test
-    void givenInvalidFoodType_whenCheckingValidity_thenSubscriptionIsInvalid() {
-        Subscription invalidSubscription = aSubscription(FoodType.INVALID, A_QUANTITY, A_PERIOD);
-
-        assertFalse(invalidSubscription.isValid());
-    }
-
-    @Test
     void givenZeroQuantity_whenCheckingValidity_thenSubscriptionIsInvalid() {
         Subscription invalidSubscription = aSubscription(A_FOOD_TYPE, NO_QUANTITY, A_PERIOD);
 

@@ -22,7 +22,9 @@ import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.staff.Staff;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.KitchenFirstStrategy;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
@@ -65,8 +67,9 @@ class InnTest {
     private static final LastNightSummary NO_LAST_NIGHT_SUMMARY = null;
     private static final int A_NUMBER_OF_NIGHTS = 3;
     private static final int ZERO_NIGHTS = 0;
-    private static final StaffingPolicyTypes A_STAFFING_POLICY = StaffingPolicyTypes.KITCHEN_FIRST;
-    private static final ShiftSummary A_SHIFT_SUMMARY = new ShiftSummary(A_STAFFING_POLICY, null, List.of(),
+    private static final StaffingStrategy A_STAFFING_STRATEGY = new KitchenFirstStrategy();
+    private static final ShiftSummary A_SHIFT_SUMMARY = new ShiftSummary(StaffingPolicyTypes.KITCHEN_FIRST, null,
+            List.of(),
             List.of(), List.of());
     private static final int A_DEMAND = 12;
     private static final String A_COOK = "Brann";
@@ -118,8 +121,8 @@ class InnTest {
                 NO_LAST_NIGHT_SUMMARY);
         givenAnEstablishedShift();
 
-        int night1 = innFirstNight.executeNight(A_STAFFING_POLICY);
-        int night2 = innFirstNight.executeNight(A_STAFFING_POLICY);
+        int night1 = innFirstNight.executeNight(A_STAFFING_STRATEGY);
+        int night2 = innFirstNight.executeNight(A_STAFFING_STRATEGY);
 
         assertEquals(1, night1);
         assertEquals(2, night2);
@@ -137,7 +140,7 @@ class InnTest {
         inn.addFoodAction(anAction);
         givenAnEstablishedShift();
 
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         verify(anAction).execute(inn);
     }
@@ -148,7 +151,7 @@ class InnTest {
         inn.addFoodAction(anotherAction);
         givenAnEstablishedShift();
 
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         InOrder inOrder = inOrder(anAction, anotherAction);
         inOrder.verify(anAction).execute(any());
@@ -160,8 +163,8 @@ class InnTest {
         inn.addFoodAction(anAction);
         givenAnEstablishedShift();
 
-        inn.executeNight(A_STAFFING_POLICY);
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         verify(anAction, times(1)).execute(any());
     }
@@ -171,7 +174,7 @@ class InnTest {
         inn.addFoodAction(anAction);
         givenAnEstablishedShift();
 
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         InOrder inOrder = inOrder(anAction, travellers);
         inOrder.verify(anAction).execute(inn);
@@ -184,12 +187,12 @@ class InnTest {
         when(dormitory.getRooms()).thenReturn(rooms);
         givenAnEstablishedShift();
 
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         InOrder inOrder = inOrder(travellers, staff, pantry);
         inOrder.verify(travellers)
                 .checkinWaitingTravellers(eq(THE_NEXT_NIGHT), eq(rooms), any(FactLog.class));
-        inOrder.verify(staff).establishShift(A_STAFFING_POLICY, rooms, pantry, travellers, THE_NEXT_NIGHT);
+        inOrder.verify(staff).establishShift(A_STAFFING_STRATEGY, rooms, pantry, travellers, THE_NEXT_NIGHT);
         inOrder.verify(pantry).stockDeliveries(THE_NEXT_NIGHT);
         inOrder.verify(pantry).discardExpired(THE_NEXT_NIGHT);
         inOrder.verify(travellers).serveOccupants(pantry, THE_NEXT_NIGHT);
@@ -201,7 +204,7 @@ class InnTest {
     void whenExecuteNight_thenReservesAreSummarizedAfterTheConsequences() {
         givenAnEstablishedShift();
 
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         InOrder inOrder = inOrder(travellers, pantry);
         inOrder.verify(travellers).billOccupants(THE_NEXT_NIGHT);
@@ -212,7 +215,7 @@ class InnTest {
     void whenExecuteNight_thenLastNightSummaryIsTheOneOfTheExecutedNight() {
         givenAnEstablishedShift();
 
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         assertEquals(THE_NEXT_NIGHT, inn.getLastNightSummary().night());
     }
@@ -221,7 +224,7 @@ class InnTest {
     void whenExecuteNight_thenLastNightSummaryHoldsTheEstablishedShift() {
         givenAnEstablishedShift();
 
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         assertEquals(A_SHIFT_SUMMARY, inn.getLastNightSummary().shiftSummary());
     }
@@ -231,7 +234,7 @@ class InnTest {
         givenAnEstablishedShift();
         when(travellers.getServings()).thenReturn(THE_TRAVELLERS_SERVINGS);
 
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         assertSame(THE_TRAVELLERS_SERVINGS, inn.getLastNightSummary().servings());
     }
@@ -241,7 +244,7 @@ class InnTest {
         givenAnEstablishedShift();
         when(pantry.summarizeReserves()).thenReturn(SOME_RESERVES);
 
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         assertEquals(SOME_RESERVES, inn.getLastNightSummary().reserves());
     }
@@ -250,7 +253,7 @@ class InnTest {
     void whenExecuteNight_thenLastNightLogIsForTheExecutedNight() {
         givenAnEstablishedShift();
 
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         assertEquals(THE_NEXT_NIGHT, inn.getLastNightLog().night());
     }
@@ -260,7 +263,7 @@ class InnTest {
         when(dormitory.getRooms()).thenReturn(rooms);
         givenAnEstablishedShift();
 
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         ArgumentCaptor<FactLog> recordedFactLog = ArgumentCaptor.forClass(FactLog.class);
         verify(travellers).checkoutOccupants(eq(THE_NEXT_NIGHT), eq(rooms), recordedFactLog.capture());

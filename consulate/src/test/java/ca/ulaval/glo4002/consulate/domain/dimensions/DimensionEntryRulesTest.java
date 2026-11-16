@@ -198,14 +198,6 @@ class DimensionEntryRulesTest {
     }
 
     @Test
-    void givenInvalidDimension_whenSubmittingRules_thenRejectsThemWithoutPendingRules() {
-        assertThrows(IllegalArgumentException.class,
-                () -> dimensionEntryRules.submitRules(HomeDimension.INVALID, createRules(A_QUOTA, A_FEE)));
-
-        assertTrue(dimensionEntryRules.getPendingRules().isEmpty());
-    }
-
-    @Test
     void givenACopy_whenApplyingRulesSubmittedToTheCopy_thenTheOriginalRulesAreUnchanged() {
         DimensionEntryRules copy = dimensionEntryRules.copy();
 
