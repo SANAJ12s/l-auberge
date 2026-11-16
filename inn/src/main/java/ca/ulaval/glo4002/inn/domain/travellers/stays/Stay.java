@@ -40,7 +40,7 @@ public class Stay {
 
     public Stay(Status status, int reservedAtNight, RoomPackage roomPackage, int stayDuration, RoomNumber roomNumber,
             Integer firstNight, Integer lastNight, StayRefusal refusalReason, Piece totalBilledAmount,
-            Boolean lastMealSatisfied, StayFoodInfo stayFoodInfo) {
+            Boolean lastMealSatisfied /* , StayFoodInfo stayFoodInfo */) {
         this.status = status;
         this.reservedAtNight = reservedAtNight;
         this.roomPackage = roomPackage;
@@ -51,7 +51,7 @@ public class Stay {
         this.refusalReason = refusalReason;
         this.totalBilledAmount = totalBilledAmount;
         this.lastMealSatisfied = lastMealSatisfied;
-        this.stayFoodInfo = stayFoodInfo;
+        // this.stayFoodInfo = stayFoodInfo;
     }
 
     public void addNightlyFeeToBilledAmount() {
