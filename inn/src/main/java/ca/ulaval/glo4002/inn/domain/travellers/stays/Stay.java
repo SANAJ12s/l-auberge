@@ -6,6 +6,7 @@ import ca.ulaval.glo4002.inn.domain.Piece;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenities;
 
 public class Stay {
 
@@ -19,6 +20,8 @@ public class Stay {
     private StayRefusal refusalReason;
     private Piece totalBilledAmount;
     private Boolean lastMealSatisfied;
+    private StayFoodInfo stayFoodInfo;
+    private Amenities amenities;
 
     public Stay(Status status, int reservedAtNight, RoomPackage roomPackage,
             int stayDuration, RoomNumber roomNumber, StayRefusal refusalReason) {
@@ -37,7 +40,7 @@ public class Stay {
 
     public Stay(Status status, int reservedAtNight, RoomPackage roomPackage, int stayDuration, RoomNumber roomNumber,
             Integer firstNight, Integer lastNight, StayRefusal refusalReason, Piece totalBilledAmount,
-            Boolean lastMealSatisfied) {
+            Boolean lastMealSatisfied, StayFoodInfo stayFoodInfo) {
         this.status = status;
         this.reservedAtNight = reservedAtNight;
         this.roomPackage = roomPackage;
@@ -48,6 +51,7 @@ public class Stay {
         this.refusalReason = refusalReason;
         this.totalBilledAmount = totalBilledAmount;
         this.lastMealSatisfied = lastMealSatisfied;
+        this.stayFoodInfo = stayFoodInfo;
     }
 
     public void addNightlyFeeToBilledAmount() {

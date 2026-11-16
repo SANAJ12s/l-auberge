@@ -29,4 +29,8 @@ public class Piece {
     public Piece subtract(Piece otherPiece) {
         return new Piece(this.amount.subtract(otherPiece.amount));
     }
+
+    public Piece multiply(BigDecimal multiplier) {
+        return new Piece(this.amount.multiply(multiplier));
+    }
 }

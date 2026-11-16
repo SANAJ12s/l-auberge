@@ -149,9 +149,11 @@ public class Traveller {
         List<FoodType> suitableFoodTypes = findSuitableFoodTypes();
         int quantity = calculatePortion(suitableFoodTypes.size());
         boolean mealSatisfied = true;
+
         for (FoodType foodType : suitableFoodTypes) {
             int receivedQuantity = pantry.sendFoodToOccupant(foodType, quantity);
             servings.addServing(new Serving(existenceNumber, foodType, quantity, receivedQuantity));
+
             if (quantity > receivedQuantity) {
                 mealSatisfied = false;
             }
