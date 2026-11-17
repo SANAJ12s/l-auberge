@@ -7,9 +7,8 @@ import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 
 public enum LaneEntryType {
-
+    // un fichier par type ! classe dédié ! enum -> response api etc.
     PORTAL {
-
         @Override
         public List<PassageFile> selectBoardedFiles(List<PassageFile> readyToBoard, EntryRules entryRules) {
             return readyToBoard.stream()
@@ -38,7 +37,6 @@ public enum LaneEntryType {
         }
     },
     CURRENT {
-
         @Override
         public List<PassageFile> selectBoardedFiles(List<PassageFile> readyToBoard, EntryRules entryRules) {
             List<PassageFile> boardedFiles = new ArrayList<>();
@@ -76,7 +74,6 @@ public enum LaneEntryType {
         }
     },
     CONVOY {
-
         @Override
         public List<PassageFile> selectBoardedFiles(List<PassageFile> readyToBoard, EntryRules entryRules) {
             List<PassageFile> selectedFiles = readyToBoard.stream()
@@ -116,7 +113,6 @@ public enum LaneEntryType {
         }
     },
     INVALID {
-
         @Override
         public List<PassageFile> selectBoardedFiles(List<PassageFile> readyToBoard, EntryRules entryRules) {
             throw new IllegalStateException(INVALID_LANE_MESSAGE);

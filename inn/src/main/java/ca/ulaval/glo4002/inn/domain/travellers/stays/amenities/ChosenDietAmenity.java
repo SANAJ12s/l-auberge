@@ -1,6 +1,7 @@
 package ca.ulaval.glo4002.inn.domain.travellers.stays.amenities;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.Piece;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
@@ -16,7 +17,7 @@ public class ChosenDietAmenity implements AmenitySubscribable {
 
     @Override
     public StayFoodInfo applyAmenityFoodInfo(StayFoodInfo stayFoodInfo) {
-        return new StayFoodInfo(stayFoodInfo.appetite(), chosenDiet);
+        return new StayFoodInfo(stayFoodInfo.appetite(), List.of(chosenDiet));
     }
 
     @Override

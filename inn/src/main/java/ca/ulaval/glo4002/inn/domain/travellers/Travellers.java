@@ -137,7 +137,7 @@ public class Travellers {
         for (Traveller traveller : travellers.values()) {
             List<FoodType> suitableFoodTypes = traveller.findSuitableFoodTypes();
             if (traveller.occupiesARoom() && suitableFoodTypes.contains(foodType)) {
-                demand += traveller.calculatePortion(suitableFoodTypes.size());
+                demand += traveller.calculateInitialPortion(suitableFoodTypes.size());
             }
         }
         return demand;

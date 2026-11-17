@@ -353,7 +353,7 @@ class TravellersTest {
     void givenPresentTraveller_whenDemandFor_thenHisShareIsCounted() {
         when(traveller.occupiesARoom()).thenReturn(true);
         when(traveller.findSuitableFoodTypes()).thenReturn(SUITABLE_FOOD_TYPES);
-        when(traveller.calculatePortion(SUITABLE_FOOD_TYPES.size())).thenReturn(A_SHARE);
+        when(traveller.calculateInitialPortion(SUITABLE_FOOD_TYPES.size())).thenReturn(A_SHARE);
         travellers.createTraveller(traveller);
 
         int demand = travellers.demandFor(FoodType.MEAT);

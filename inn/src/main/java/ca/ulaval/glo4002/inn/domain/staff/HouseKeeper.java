@@ -10,5 +10,4 @@ public record HouseKeeper(
         List<RoomNumber> roomNumbers,
         int occupants,
         String staffName) {
-
 }

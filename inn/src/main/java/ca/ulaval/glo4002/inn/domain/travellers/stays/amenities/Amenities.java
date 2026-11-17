@@ -13,16 +13,24 @@ public class Amenities {
         this.amenities = amenities;
     }
 
-    public AmenitySummary applyAmenities(Piece initialPrice, StayFoodInfo initialStayFoodInfo) {
+    public StayFoodInfo applyAmenities(StayFoodInfo initialStayFoodInfo) {
         StayFoodInfo newStayFoodInfo = initialStayFoodInfo;
-        Piece newPrice = initialPrice;
 
         for (AmenitySubscribable amenity : amenities) {
             newStayFoodInfo = amenity.applyAmenityFoodInfo(newStayFoodInfo);
+        }
+
+        return newStayFoodInfo;
+    }
+
+    public Piece applyPricing(Piece initialPrice) {
+        Piece newPrice = initialPrice;
+
+        for (AmenitySubscribable amenity : amenities) {
             newPrice = amenity.calculateAmenityPricing(newPrice);
         }
 
-        return new AmenitySummary(newPrice, newStayFoodInfo);
+        return newPrice;
     }
 
     public void addAmenity(AmenitySubscribable amenity) {

@@ -34,7 +34,8 @@ public class HousekeepingDispatch implements Dispatch {
             }
 
             houseKeepers.add(new HouseKeeper(
-                    Species.suitedTo(ambiance),
+                    //housekeeper. qqchose delegue a species
+                    housekeeper.getSpecies().suitedTo(ambiance),
                     occupiedRooms.stream().map(Room::getRoomNumber).toList(),
                     occupiedRooms.stream().mapToInt(Room::countPresentOccupants).sum(),
                     housekeeper == null ? null : housekeeper.getName()));

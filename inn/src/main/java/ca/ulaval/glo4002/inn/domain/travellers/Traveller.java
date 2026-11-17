@@ -126,35 +126,45 @@ public class Traveller {
     }
 
     public List<FoodType> findSuitableFoodTypes() {
-        return species.getSuitableFoodTypes();
+        return species.getSuitableFoodTypes(); // déléguer à species !! a tout pour calculer portion
     }
 
-    public int calculatePortion(int numberOfFoodTypes) {
+    protected int calculateInitialPortion(int numberOfFoodTypes) {
         return (int) Math.ceil(Math.ceil((double) travellerMassKg / 40) / numberOfFoodTypes);
     }
 
+    // potentiellement move régime ? objet portion par foodtype avec qte ?
+    private StayFoodInfo getFoodPortion() {
+        List<FoodType> suitableFoodTypes = findSuitableFoodTypes();
+        int quantity = calculateInitialPortion(suitableFoodTypes.size());
+        
+    }
+
     public void serveTraveller(Pantry pantry, int night, Servings servings) {
-        if (!occupiesARoom()) {
+        Optional<Stay> stay = findCurrentStay();
+        if (stay.isEmpty()) {
             return;
         }
 
-        boolean mealSatisfied = takeMealFrom(pantry, servings);
+        StayFoodInfo initial = getFoodPortion();
+        StayFoodInfo current = stay.get().applyAmenities(initial);
+
+        boolean mealSatisfied = takeMealFrom(pantry, servings, current);
         findStaySpentAt(night).recordMeal(mealSatisfied);
+
         if (!mealSatisfied) {
             finishStayEarly(night);
         }
     }
 
-    private boolean takeMealFrom(Pantry pantry, Servings servings) {
-        List<FoodType> suitableFoodTypes = findSuitableFoodTypes();
-        int quantity = calculatePortion(suitableFoodTypes.size());
+    private boolean takeMealFrom(Pantry pantry, Servings servings, StayFoodInfo currentFoodInfo) {
         boolean mealSatisfied = true;
 
-        for (FoodType foodType : suitableFoodTypes) {
-            int receivedQuantity = pantry.sendFoodToOccupant(foodType, quantity);
-            servings.addServing(new Serving(existenceNumber, foodType, quantity, receivedQuantity));
+        for (FoodType foodType : currentFoodInfo.chosenDiet()) {
+            int receivedQuantity = pantry.sendFoodToOccupant(foodType, currentFoodInfo.appetite());
+            servings.addServing(new Serving(existenceNumber, foodType, currentFoodInfo.appetite(), receivedQuantity));
 
-            if (quantity > receivedQuantity) {
+            if (currentFoodInfo.appetite() > receivedQuantity) {
                 mealSatisfied = false;
             }
         }

@@ -14,12 +14,14 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 
 public enum Species {
-
+    // devenir vrai class -> avoir enfant
+    // from string -> ui !!
     QUIDAM(new Ambiance(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.TEMPERATE), Diet.OMNIVORE, yields(6, 6, 2)),
     PYROPHORE(new Ambiance(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.HOT), Diet.CARNIVORE, yields(2, 10, 0)),
     PLANTAGENET(new Ambiance(Atmosphere.HUMID, Gravity.NORMAL, Temperature.HOT), Diet.HERBIVORE, yields(10, 0, 2)),
     MERFOLK(new Ambiance(Atmosphere.HUMID, Gravity.LIGHT, Temperature.COLD), Diet.HERBIVORE, yields(8, 4, 0)),
     MENHIR(new Ambiance(Atmosphere.STANDARD, Gravity.HEAVY, Temperature.COLD), Diet.LITHOVORE, yields(0, 2, 12));
+
     private final Ambiance suitableAmbiance;
     private final Diet diet;
     private final Map<FoodType, Integer> cookingYields;
@@ -28,6 +30,14 @@ public enum Species {
         this.suitableAmbiance = suitableAmbiance;
         this.diet = diet;
         this.cookingYields = cookingYields;
+    }
+
+    private static Map<FoodType, Integer> yields(int plant, int meat, int mineral) {
+        Map<FoodType, Integer> yields = new EnumMap<>(FoodType.class);
+        yields.put(FoodType.PLANT, plant);
+        yields.put(FoodType.MEAT, meat);
+        yields.put(FoodType.MINERAL, mineral);
+        return Collections.unmodifiableMap(yields);
     }
 
     public static Species fromString(String value) {
@@ -42,8 +52,9 @@ public enum Species {
     public Ambiance getSuitableAmbiance() {
         return suitableAmbiance;
     }
+    // pas bon static !
 
-    public static List<Species> suitedTo(Ambiance ambiance) {
+    public List<Species> suitedTo(Ambiance ambiance) {
         return Arrays.stream(values())
                 .filter(species -> species.getSuitableAmbiance().equals(ambiance))
                 .sorted(Comparator.comparing(Species::name))
@@ -62,11 +73,4 @@ public enum Species {
         return cookingYields.get(foodType) > 0;
     }
 
-    private static Map<FoodType, Integer> yields(int plant, int meat, int mineral) {
-        Map<FoodType, Integer> yields = new EnumMap<>(FoodType.class);
-        yields.put(FoodType.PLANT, plant);
-        yields.put(FoodType.MEAT, meat);
-        yields.put(FoodType.MINERAL, mineral);
-        return Collections.unmodifiableMap(yields);
-    }
 }

@@ -7,24 +7,10 @@ import ca.ulaval.glo4002.inn.domain.staff.dispatch.Dispatch;
 
 public enum KitchenPolicyTypes {
 
-    FRESHNESS_FIRST {
-
-        @Override
-        public List<Dispatch> order(Dispatch freshness, Dispatch cooking) {
-            return List.of(freshness, cooking);
-        }
-    },
-    SERVICE_FIRST {
-
-        @Override
-        public List<Dispatch> order(Dispatch freshness, Dispatch cooking) {
-            return List.of(cooking, freshness);
-        }
-    };
+    FRESHNESS_FIRST,
+    SERVICE_FIRST;
 
     public static KitchenPolicyTypes forNight(Pantry pantry, int night) {
         return pantry.halfOrMoreExpires(night) ? FRESHNESS_FIRST : SERVICE_FIRST;
     }
-
-    public abstract List<Dispatch> order(Dispatch freshness, Dispatch cooking);
 }

@@ -24,7 +24,7 @@ public class Stay {
     private Amenities amenities;
 
     public Stay(Status status, int reservedAtNight, RoomPackage roomPackage,
-            int stayDuration, RoomNumber roomNumber, StayRefusal refusalReason) {
+                int stayDuration, RoomNumber roomNumber, StayRefusal refusalReason) {
         this.status = status;
         this.reservedAtNight = reservedAtNight;
         this.roomPackage = roomPackage;
@@ -39,8 +39,8 @@ public class Stay {
     }
 
     public Stay(Status status, int reservedAtNight, RoomPackage roomPackage, int stayDuration, RoomNumber roomNumber,
-            Integer firstNight, Integer lastNight, StayRefusal refusalReason, Piece totalBilledAmount,
-            Boolean lastMealSatisfied /* , StayFoodInfo stayFoodInfo */) {
+                Integer firstNight, Integer lastNight, StayRefusal refusalReason, Piece totalBilledAmount,
+                Boolean lastMealSatisfied /* , StayFoodInfo stayFoodInfo */) {
         this.status = status;
         this.reservedAtNight = reservedAtNight;
         this.roomPackage = roomPackage;
@@ -56,8 +56,8 @@ public class Stay {
 
     public void addNightlyFeeToBilledAmount() {
         Piece nightlyFee = roomPackage.getPiecesPerNight();
-
-        totalBilledAmount = totalBilledAmount.add(nightlyFee);
+        Piece totalAmount = amenities.applyPricing(nightlyFee);
+        totalBilledAmount = totalBilledAmount.add(totalAmount);
     }
 
     public void activate() {
@@ -162,5 +162,9 @@ public class Stay {
 
     public Boolean getLastMealSatisfied() {
         return lastMealSatisfied;
+    }
+
+    public StayFoodInfo applyAmenities(StayFoodInfo initialStayFoodInfo) {
+        return amenities.applyAmenities(initialStayFoodInfo);
     }
 }

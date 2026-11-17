@@ -111,14 +111,14 @@ class TravellerTest {
 
     @Test
     void givenOneFoodType_whenCalculatingPortion_thenPortionIsMassDividedBy40RoundedUp() {
-        int portion = traveller.calculatePortion(1);
+        int portion = traveller.calculateInitialPortion(1);
 
         assertEquals(3, portion);
     }
 
     @Test
     void givenSeveralFoodTypes_whenCalculatingPortion_thenPortionIsSplitAndRoundedUp() {
-        int portion = traveller.calculatePortion(2);
+        int portion = traveller.calculateInitialPortion(2);
 
         assertEquals(2, portion);
     }

@@ -35,7 +35,7 @@ public class Inn {
     }
 
     public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers, Staff staff,
-            FrontDesk frontDesk, LastNightSummary lastNightSummary) {
+               FrontDesk frontDesk, LastNightSummary lastNightSummary) {
         this.frontDesk = frontDesk;
         this.currentNight = currentNight;
         this.pantry = pantry;
@@ -68,6 +68,7 @@ public class Inn {
         }
     }
 
+    // retourner compte rendu pour remonter et non creuser, inn assemble à la fin
     private LastNightSummary processConsequences(StaffingStrategy staffingStrategy) {
         FactLog factLog = new FactLog();
         travellers.checkinWaitingTravellers(currentNight, dormitory.getRooms(), factLog);
