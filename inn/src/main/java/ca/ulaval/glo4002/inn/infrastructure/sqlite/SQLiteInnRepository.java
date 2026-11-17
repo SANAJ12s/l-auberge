@@ -7,6 +7,7 @@ import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.InnRepository;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.amenities.SQLiteRejectedAmenitiesPersistence;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.dormitory.SQLiteDormitoryPersistence;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.frontDesk.SQLiteFrontDeskPersistence;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.lastNightSummary.SQLiteLastNightSummaryPersistence;
@@ -27,6 +28,7 @@ public class SQLiteInnRepository implements InnRepository {
     private final SQLiteStaffPersistence staffPersistence;
     private final SQLiteFrontDeskPersistence frontDeskPersistence;
     private final SQLiteLastNightSummaryPersistence lastNightSummaryPersistence;
+    private final SQLiteRejectedAmenitiesPersistence rejectedAmenitiesPersistence;
     private Inn inn;
 
     public SQLiteInnRepository(Path databasePath) {
@@ -39,6 +41,7 @@ public class SQLiteInnRepository implements InnRepository {
         staffPersistence = new SQLiteStaffPersistence(database);
         frontDeskPersistence = new SQLiteFrontDeskPersistence(database);
         lastNightSummaryPersistence = new SQLiteLastNightSummaryPersistence(database);
+        rejectedAmenitiesPersistence = new SQLiteRejectedAmenitiesPersistence(database);
         database.inTransaction(() -> inn = loadInn());
     }
 
@@ -56,6 +59,7 @@ public class SQLiteInnRepository implements InnRepository {
             staffPersistence.save(inn.getStaff());
             frontDeskPersistence.save(inn.getFrontDesk());
             lastNightSummaryPersistence.save(inn.getLastNightSummary());
+            rejectedAmenitiesPersistence.save(inn.getRejectedAmenities());
             database.update(DELETE_INN_SQL);
             database.update(INSERT_INN_SQL, inn.getCurrentNight());
         });
@@ -71,7 +75,7 @@ public class SQLiteInnRepository implements InnRepository {
         }
         return new Inn(currentNights.getFirst(), pantryPersistence.load(), dormitoryPersistence.load(),
                 travellersPersistence.load(), staffPersistence.load(), frontDeskPersistence.load(),
-                lastNightSummaryPersistence.load());
+                lastNightSummaryPersistence.load(), rejectedAmenitiesPersistence.load());
     }
 
     private Integer readCurrentNight(ResultSet resultSet) throws SQLException {
