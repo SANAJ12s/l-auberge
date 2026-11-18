@@ -25,6 +25,10 @@ public class FoodReserve {
     // tres gros smell !!
     private String freshnessKeeper; // pas besoin de connaitre qui -> demander à staff pour summary
 
+
+    private int portions;
+
+
     public FoodReserve(
             FoodType foodType,
             int maxCapacity,
@@ -72,7 +76,7 @@ public class FoodReserve {
         totalOverflowed += quantity - quantityThatFits;
     }
 
-    public void discardExpired(int night) {
+    public void discardExpired(int night /*, boolean isKeptFresh */) {
         if (isKeptFresh()) {
             return;
         }
@@ -201,5 +205,10 @@ public class FoodReserve {
 
     public boolean isKeptFresh() {
         return freshnessKeeper != null;
+    }
+
+
+    public void withdraw(int portions) {
+        this.portions -= portions;
     }
 }

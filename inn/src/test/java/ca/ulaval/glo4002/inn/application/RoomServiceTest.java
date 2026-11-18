@@ -13,7 +13,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.ConfigureRoomAction;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.ReconfigureRoomAction;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
@@ -31,7 +31,7 @@ import static org.mockito.Mockito.when;
 class RoomServiceTest {
 
     private static final Room A_ROOM = new Room(new RoomNumber(1),
-            new Ambiance(Atmosphere.HUMID, Gravity.HEAVY, Temperature.COLD), 2);
+            new Requirements(Atmosphere.HUMID, Gravity.HEAVY, Temperature.COLD), 2);
     private static final ConfigureRoomAction A_ROOM_CONFIGURATION = new ConfigureRoomAction(A_ROOM);
     private static final ReconfigureRoomAction A_ROOM_RECONFIGURATION = new ReconfigureRoomAction(A_ROOM);
     private static final RequestStayAction A_STAY_REQUEST_ACTION = new RequestStayAction(

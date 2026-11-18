@@ -8,7 +8,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
 
@@ -34,13 +34,13 @@ class RoomTest {
     @Mock
     private RoomNumber roomNumber;
     @Mock
-    private Ambiance ambiance;
+    private Requirements requirements;
 
     private Room room;
 
     @BeforeEach
     public void setUp() {
-        room = new Room(roomNumber, ambiance, A_ROOM_CAPACITY);
+        room = new Room(roomNumber, requirements, A_ROOM_CAPACITY);
     }
 
     @Test
@@ -56,13 +56,13 @@ class RoomTest {
 
         room.isValidRoom();
 
-        verify(ambiance).isValid();
+        verify(requirements).isValid();
     }
 
     @Test
     public void givenAllAttributesValid_whenIsValidRoom_thenReturnTrue() {
         when(roomNumber.isValid()).thenReturn(true);
-        when(ambiance.isValid()).thenReturn(true);
+        when(requirements.isValid()).thenReturn(true);
 
         boolean isValid = room.isValidRoom();
 
@@ -81,7 +81,7 @@ class RoomTest {
     @Test
     public void givenInvalidAmbiance_whenIsValidRoom_thenReturnFalse() {
         when(roomNumber.isValid()).thenReturn(true);
-        when(ambiance.isValid()).thenReturn(false);
+        when(requirements.isValid()).thenReturn(false);
 
         boolean isValid = room.isValidRoom();
 
@@ -90,9 +90,9 @@ class RoomTest {
 
     @Test
     public void givenInvalidRoomCapacity_whenIsValidRoom_thenReturnFalse() {
-        Room room = new Room(roomNumber, ambiance, A_NEGATIVE_ROOM_CAPACITY);
+        Room room = new Room(roomNumber, requirements, A_NEGATIVE_ROOM_CAPACITY);
         when(roomNumber.isValid()).thenReturn(true);
-        when(ambiance.isValid()).thenReturn(true);
+        when(requirements.isValid()).thenReturn(true);
 
         boolean isValid = room.isValidRoom();
 
@@ -101,14 +101,14 @@ class RoomTest {
 
     @Test
     void givenEmptyRoom_whenCheckingFreePlace_thenHasFreeSpace() {
-        Room room = new Room(roomNumber, ambiance, A_ROOM_CAPACITY);
+        Room room = new Room(roomNumber, requirements, A_ROOM_CAPACITY);
 
         assertTrue(room.hasFreePlace());
     }
 
     @Test
     void givenFullRoom_whenCheckingFreePlace_thenNoFreeSpace() {
-        Room room = new Room(roomNumber, ambiance, TWO_PLACES);
+        Room room = new Room(roomNumber, requirements, TWO_PLACES);
         room.addOccupant(AN_OCCUPANT);
         room.addOccupant(ANOTHER_OCCUPANT);
 
@@ -117,7 +117,7 @@ class RoomTest {
 
     @Test
     void whenOccupantIsAdded_thenOneLessPlaceIsFree() {
-        Room room = new Room(roomNumber, ambiance, TWO_PLACES);
+        Room room = new Room(roomNumber, requirements, TWO_PLACES);
         room.addOccupant(AN_OCCUPANT);
 
         assertEquals(TWO_PLACES - 1, room.getRoomFreeSpaces());

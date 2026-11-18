@@ -9,6 +9,7 @@ import java.util.Map;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
 import ca.ulaval.glo4002.inn.domain.staff.Employee;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.PortionWidthdrawal;
 
 public class Pantry {
 
@@ -16,8 +17,12 @@ public class Pantry {
     private final List<Subscription> subscriptions;
     private final Map<FoodType, FoodReserve> foodReserves;
 
+    private final FoodReserve plantFoodReserve = new FoodReserve(FoodType.PLANT);
+    private final FoodReserve meatFoodReserve = new FoodReserve(FoodType.MEAT);
+    private final FoodReserve mineralFoodReserve = new FoodReserve(FoodType.MINERAL);
+
     public Pantry(Map<FoodType, FoodReserve> foodReserves, List<ProcessedOrder> orders,
-            List<Subscription> subscriptions) {
+                  List<Subscription> subscriptions) {
         this.orders = new ArrayList<>(orders);
         this.subscriptions = new ArrayList<>(subscriptions);
         this.foodReserves = new EnumMap<>(foodReserves);
@@ -161,4 +166,19 @@ public class Pantry {
                 .toList();
     }
 
+
+    public PortionWidthdrawal withdrawPlantPortions(int portions) {
+        plantFoodReserve.withdraw(portions);
+        return new PortionWidthdrawal(portions, FoodType.PLANT);
+    }
+
+    public PortionWidthdrawal withdrawMeatPortions(int portions) {
+        meatFoodReserve.withdraw(portions);
+        return new PortionWidthdrawal(portions, FoodType.MEAT);
+    }
+
+    public PortionWidthdrawal withdrawMineralPortions(int portions) {
+        mineralFoodReserve.withdraw(portions);
+        return new PortionWidthdrawal(portions, FoodType.MINERAL);
+    }
 }

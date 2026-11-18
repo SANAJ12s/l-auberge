@@ -10,7 +10,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingDispatch;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
@@ -25,14 +25,14 @@ class HousekeepingDispatchTest {
 
     private static final String AN_EMPLOYEE_NAME = "A";
     private static final String ANOTHER_EMPLOYEE_NAME = "B";
-    private static final Ambiance PLANTAGENET_AMBIANCE = Species.PLANTAGENET.getSuitableAmbiance();
-    private static final Ambiance MENHIR_AMBIANCE = Species.MENHIR.getSuitableAmbiance();
+    private static final Requirements PLANTAGENET_REQUIREMENTS = Species.PLANTAGENET.getSuitableAmbiance();
+    private static final Requirements MENHIR_REQUIREMENTS = Species.MENHIR.getSuitableAmbiance();
     private static final int ONE_EMPLOYEE = 1;
 
     @Mock
     private Rooms rooms;
 
-    private final List<Ambiance> occupiedAmbiances = new ArrayList<>();
+    private final List<Requirements> occupiedRequirements = new ArrayList<>();
     private final List<Employee> available = new ArrayList<>();
 
     private HousekeepingDispatch housekeepingDispatch;
@@ -40,13 +40,13 @@ class HousekeepingDispatchTest {
     @BeforeEach
     void setUp() {
         housekeepingDispatch = new HousekeepingDispatch(rooms);
-        when(rooms.occupiedAmbiancesByLowestRoomNumber()).thenReturn(occupiedAmbiances);
+        when(rooms.occupiedAmbiancesByLowestRoomNumber()).thenReturn(occupiedRequirements);
     }
 
     @Test
     void givenUnstaffableAmbiance_whenAssign_thenNextAmbianceIsStaffed() {
         Employee plantagenet = addAvailable(Species.PLANTAGENET);
-        givenOccupiedAmbiances(MENHIR_AMBIANCE, PLANTAGENET_AMBIANCE);
+        givenOccupiedAmbiances(MENHIR_REQUIREMENTS, PLANTAGENET_REQUIREMENTS);
 
         housekeepingDispatch.assign(available);
 
@@ -57,7 +57,7 @@ class HousekeepingDispatchTest {
     void givenTwoCompatibleEmployees_whenAssign_thenOnlyOneIsPosted() {
         addAvailable(AN_EMPLOYEE_NAME, Species.PLANTAGENET);
         addAvailable(ANOTHER_EMPLOYEE_NAME, Species.PLANTAGENET);
-        givenOccupiedAmbiances(PLANTAGENET_AMBIANCE);
+        givenOccupiedAmbiances(PLANTAGENET_REQUIREMENTS);
 
         housekeepingDispatch.assign(available);
 
@@ -67,17 +67,17 @@ class HousekeepingDispatchTest {
     @Test
     void givenACompatibleEmployee_whenAssign_thenAmbianceIsCleaned() {
         addAvailable(Species.PLANTAGENET);
-        givenOccupiedAmbiances(PLANTAGENET_AMBIANCE);
+        givenOccupiedAmbiances(PLANTAGENET_REQUIREMENTS);
 
         housekeepingDispatch.assign(available);
 
-        verify(rooms).clean(PLANTAGENET_AMBIANCE);
+        verify(rooms).clean(PLANTAGENET_REQUIREMENTS);
     }
 
     @Test
     void givenNoCompatibleEmployee_whenAssign_thenNothingIsCleaned() {
         addAvailable(Species.MENHIR);
-        givenOccupiedAmbiances(PLANTAGENET_AMBIANCE);
+        givenOccupiedAmbiances(PLANTAGENET_REQUIREMENTS);
 
         housekeepingDispatch.assign(available);
 
@@ -94,7 +94,7 @@ class HousekeepingDispatchTest {
         return employee;
     }
 
-    private void givenOccupiedAmbiances(Ambiance... ambiances) {
-        occupiedAmbiances.addAll(List.of(ambiances));
+    private void givenOccupiedAmbiances(Requirements... requirements) {
+        occupiedRequirements.addAll(List.of(requirements));
     }
 }

@@ -11,7 +11,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRoom;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
@@ -33,8 +33,8 @@ class DormitoryTest {
     private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(1);
     private static final RoomNumber AN_UNKNOWN_ROOM_NUMBER = new RoomNumber(9);
     private static final Species A_SPECIES = Species.QUIDAM;
-    private static final Ambiance AN_AMBIANCE_FOR_THE_SPECIES = A_SPECIES.getSuitableAmbiance();
-    private static final Ambiance ANOTHER_AMBIANCE = new Ambiance(Atmosphere.HUMID, Gravity.LIGHT, Temperature.COLD);
+    private static final Requirements AN_REQUIREMENTS_FOR_THE_SPECIES = A_SPECIES.getSuitableAmbiance();
+    private static final Requirements ANOTHER_REQUIREMENTS = new Requirements(Atmosphere.HUMID, Gravity.LIGHT, Temperature.COLD);
     private static final int A_CAPACITY = 2;
     private static final int AN_INVALID_CAPACITY = 0;
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
@@ -47,13 +47,13 @@ class DormitoryTest {
     @BeforeEach
     void setUp() {
         dormitory = new Dormitory();
-        room = new Room(A_ROOM_NUMBER, AN_AMBIANCE_FOR_THE_SPECIES, A_CAPACITY);
+        room = new Room(A_ROOM_NUMBER, AN_REQUIREMENTS_FOR_THE_SPECIES, A_CAPACITY);
         traveller = new Traveller(new ExistenceNumber("EX-4417-Q"), "Aliqua", A_SPECIES, 100, HomeDimension.SALARIA);
     }
 
     @Test
     void givenInvalidRoom_whenConfiguringARoom_thenRoomIsNeitherKeptNorRejected() {
-        Room invalidRoom = new Room(A_ROOM_NUMBER, AN_AMBIANCE_FOR_THE_SPECIES, AN_INVALID_CAPACITY);
+        Room invalidRoom = new Room(A_ROOM_NUMBER, AN_REQUIREMENTS_FOR_THE_SPECIES, AN_INVALID_CAPACITY);
 
         dormitory.configureARoom(A_NIGHT, invalidRoom);
 
@@ -71,7 +71,7 @@ class DormitoryTest {
     @Test
     void givenRoomNumberAlreadyUsed_whenConfiguringARoom_thenSetupIsRejected() {
         dormitory.configureARoom(A_NIGHT, room);
-        Room roomWithSameNumber = new Room(A_ROOM_NUMBER, ANOTHER_AMBIANCE, A_CAPACITY);
+        Room roomWithSameNumber = new Room(A_ROOM_NUMBER, ANOTHER_REQUIREMENTS, A_CAPACITY);
 
         dormitory.configureARoom(A_NIGHT, roomWithSameNumber);
 
@@ -83,7 +83,7 @@ class DormitoryTest {
     @Test
     void givenRoomNumberAlreadyUsed_whenConfiguringARoom_thenExistingRoomIsKept() {
         dormitory.configureARoom(A_NIGHT, room);
-        Room roomWithSameNumber = new Room(A_ROOM_NUMBER, ANOTHER_AMBIANCE, A_CAPACITY);
+        Room roomWithSameNumber = new Room(A_ROOM_NUMBER, ANOTHER_REQUIREMENTS, A_CAPACITY);
 
         dormitory.configureARoom(A_NIGHT, roomWithSameNumber);
 
@@ -93,7 +93,7 @@ class DormitoryTest {
     @Test
     void givenInvalidSettings_whenReconfiguringARoom_thenRoomIsNeitherChangedNorRejected() {
         dormitory.configureARoom(A_NIGHT, room);
-        Room invalidSettings = new Room(A_ROOM_NUMBER, ANOTHER_AMBIANCE, AN_INVALID_CAPACITY);
+        Room invalidSettings = new Room(A_ROOM_NUMBER, ANOTHER_REQUIREMENTS, AN_INVALID_CAPACITY);
 
         dormitory.reconfigureARoom(A_NIGHT, invalidSettings);
 
@@ -104,7 +104,7 @@ class DormitoryTest {
     @Test
     void givenEmptyRoom_whenReconfiguringARoom_thenRoomTakesTheNewSettings() {
         dormitory.configureARoom(A_NIGHT, room);
-        Room newSettings = new Room(A_ROOM_NUMBER, ANOTHER_AMBIANCE, A_CAPACITY);
+        Room newSettings = new Room(A_ROOM_NUMBER, ANOTHER_REQUIREMENTS, A_CAPACITY);
 
         dormitory.reconfigureARoom(A_NIGHT, newSettings);
 
@@ -113,7 +113,7 @@ class DormitoryTest {
 
     @Test
     void givenUnknownRoom_whenReconfiguringARoom_thenRejectedForRoomNotFound() {
-        Room unknownRoom = new Room(AN_UNKNOWN_ROOM_NUMBER, ANOTHER_AMBIANCE, A_CAPACITY);
+        Room unknownRoom = new Room(AN_UNKNOWN_ROOM_NUMBER, ANOTHER_REQUIREMENTS, A_CAPACITY);
 
         dormitory.reconfigureARoom(A_NIGHT, unknownRoom);
 
@@ -126,7 +126,7 @@ class DormitoryTest {
     void givenOccupiedRoom_whenReconfiguringARoom_thenRejectedForRoomNotEmpty() {
         dormitory.configureARoom(A_NIGHT, room);
         dormitory.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
-        Room newSettings = new Room(A_ROOM_NUMBER, ANOTHER_AMBIANCE, A_CAPACITY);
+        Room newSettings = new Room(A_ROOM_NUMBER, ANOTHER_REQUIREMENTS, A_CAPACITY);
 
         dormitory.reconfigureARoom(A_NIGHT, newSettings);
 

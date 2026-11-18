@@ -5,11 +5,10 @@ import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.staff.Employee;
 import ca.ulaval.glo4002.inn.domain.staff.HouseKeeper;
 import ca.ulaval.glo4002.inn.domain.staff.Post;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
 public class HousekeepingDispatch implements Dispatch {
 
@@ -23,19 +22,19 @@ public class HousekeepingDispatch implements Dispatch {
     @Override
     public void assign(List<Employee> available) {
         rooms.resetCleaning();
-        for (Ambiance ambiance : rooms.occupiedAmbiancesByLowestRoomNumber()) {
-            List<Room> occupiedRooms = rooms.occupiedRoomsWith(ambiance);
-            Employee housekeeper = findHouseKeeper(available, ambiance);
+        for (Requirements requirements : rooms.occupiedAmbiancesByLowestRoomNumber()) {
+            List<Room> occupiedRooms = rooms.occupiedRoomsWith(requirements);
+            Employee housekeeper = findHouseKeeper(available, requirements);
 
             if (housekeeper != null) {
                 housekeeper.assignPost(Post.HOUSEKEEPING, null);
-                rooms.clean(ambiance);
+                rooms.clean(requirements);
                 available.remove(housekeeper);
             }
 
             houseKeepers.add(new HouseKeeper(
                     //housekeeper. qqchose delegue a species
-                    housekeeper.getSpecies().suitedTo(ambiance),
+                    housekeeper.getSpecies().suitedTo(requirements),
                     occupiedRooms.stream().map(Room::getRoomNumber).toList(),
                     occupiedRooms.stream().mapToInt(Room::countPresentOccupants).sum(),
                     housekeeper == null ? null : housekeeper.getName()));
@@ -46,9 +45,9 @@ public class HousekeepingDispatch implements Dispatch {
         return List.copyOf(houseKeepers);
     }
 
-    private Employee findHouseKeeper(List<Employee> available, Ambiance ambiance) {
+    private Employee findHouseKeeper(List<Employee> available, Requirements requirements) {
         return available.stream()
-                .filter(employee -> employee.isSuitableAmbiance(ambiance))
+                .filter(employee -> employee.isSuitableAmbiance(requirements))
                 .findFirst()
                 .orElse(null);
     }

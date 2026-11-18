@@ -8,7 +8,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.actions.ConfigureRoomAction;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.ReconfigureRoomAction;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRoom;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
@@ -46,12 +46,12 @@ public class RoomMapper {
             String gravity,
             String temperature,
             int capacity) {
-        Ambiance ambiance = new Ambiance(
+        Requirements requirements = new Requirements(
                 Atmosphere.fromString(atmosphere),
                 Gravity.fromString(gravity),
                 Temperature.fromString(temperature));
 
-        return new Room(new RoomNumber(roomNumber), ambiance, capacity);
+        return new Room(new RoomNumber(roomNumber), requirements, capacity);
     }
 
     public List<RoomsResponse> toResponse(Rooms rooms) {

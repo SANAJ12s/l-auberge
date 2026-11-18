@@ -3,7 +3,7 @@ package ca.ulaval.glo4002.inn.domain.rooms;
 import java.util.ArrayList;
 import java.util.List;
 
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
@@ -11,22 +11,22 @@ import ca.ulaval.glo4002.inn.domain.travellers.Species;
 public class Room {
 
     private RoomNumber roomNumber;
-    private Ambiance ambiance;
+    private Requirements requirements;
     private int roomCapacity;
     private final List<Occupant> occupants;
     private Boolean cleanedLastNight;
 
-    public Room(RoomNumber roomNumber, Ambiance ambiance, int roomCapacity) {
+    public Room(RoomNumber roomNumber, Requirements requirements, int roomCapacity) {
         this.roomNumber = roomNumber;
-        this.ambiance = ambiance;
+        this.requirements = requirements;
         this.roomCapacity = roomCapacity;
         this.occupants = new ArrayList<>();
     }
 
-    public Room(RoomNumber roomNumber, Ambiance ambiance, int roomCapacity, List<Occupant> occupants,
-            Boolean cleanedLastNight) {
+    public Room(RoomNumber roomNumber, Requirements requirements, int roomCapacity, List<Occupant> occupants,
+                Boolean cleanedLastNight) {
         this.roomNumber = roomNumber;
-        this.ambiance = ambiance;
+        this.requirements = requirements;
         this.roomCapacity = roomCapacity;
         this.occupants = new ArrayList<>(occupants);
         this.cleanedLastNight = cleanedLastNight;
@@ -36,8 +36,8 @@ public class Room {
         return roomNumber;
     }
 
-    public Ambiance getAmbiance() {
-        return ambiance;
+    public Requirements getAmbiance() {
+        return requirements;
     }
 
     public int getRoomCapacity() {
@@ -73,7 +73,7 @@ public class Room {
     }
 
     public boolean isSuitableFor(Species species) {
-        return ambiance.equals(species.getSuitableAmbiance());
+        return requirements.equals(species.getSuitableAmbiance());
     }
 
     public void checkIn(ExistenceNumber existenceNumber) {

@@ -5,7 +5,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
@@ -19,9 +19,9 @@ class SpeciesTest {
     private static final Species A_SPECIES = Species.PYROPHORE;
     private static final FoodType A_FOOD_TYPE_IT_COOKS = FoodType.MEAT;
     private static final FoodType A_FOOD_TYPE_IT_CANNOT_COOK = FoodType.MINERAL;
-    private static final Ambiance AN_AMBIANCE_NO_SPECIES_NEEDS = new Ambiance(Atmosphere.STANDARD, Gravity.NORMAL,
+    private static final Requirements AN_REQUIREMENTS_NO_SPECIES_NEEDS = new Requirements(Atmosphere.STANDARD, Gravity.NORMAL,
             Temperature.COLD);
-    private static final Ambiance THE_INVALID_AMBIANCE = new Ambiance(Atmosphere.INVALID, Gravity.INVALID,
+    private static final Requirements THE_INVALID_REQUIREMENTS = new Requirements(Atmosphere.INVALID, Gravity.INVALID,
             Temperature.INVALID);
     private static final String A_LOWER_CASE_NAME = "menhir";
     private static final String AN_UNKNOWN_NAME = "DRAGON";
@@ -49,14 +49,14 @@ class SpeciesTest {
 
     @Test
     void givenAnAmbianceNoSpeciesNeeds_whenSuitedTo_thenReturnsNoSpecies() {
-        List<Species> suited = Species.suitedTo(AN_AMBIANCE_NO_SPECIES_NEEDS);
+        List<Species> suited = Species.suitedTo(AN_REQUIREMENTS_NO_SPECIES_NEEDS);
 
         assertTrue(suited.isEmpty());
     }
 
     @Test
     void givenTheInvalidAmbiance_whenSuitedTo_thenInvalidIsExcluded() {
-        List<Species> suited = Species.suitedTo(THE_INVALID_AMBIANCE);
+        List<Species> suited = Species.suitedTo(THE_INVALID_REQUIREMENTS);
 
         assertTrue(suited.isEmpty());
     }

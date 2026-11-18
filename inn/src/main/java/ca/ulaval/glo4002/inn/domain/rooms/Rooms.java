@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
@@ -77,7 +77,7 @@ public class Rooms {
         return rooms.get(room.getRoomNumber());
     }
 
-    public List<Ambiance> occupiedAmbiancesByLowestRoomNumber() {
+    public List<Requirements> occupiedAmbiancesByLowestRoomNumber() {
         return occupiedRoomsByNumber()
                 .stream()
                 .map(Room::getAmbiance)
@@ -85,10 +85,10 @@ public class Rooms {
                 .toList();
     }
 
-    public List<Room> occupiedRoomsWith(Ambiance ambiance) {
+    public List<Room> occupiedRoomsWith(Requirements requirements) {
         return occupiedRoomsByNumber()
                 .stream()
-                .filter(room -> room.getAmbiance().equals(ambiance))
+                .filter(room -> room.getAmbiance().equals(requirements))
                 .toList();
     }
 
@@ -104,7 +104,7 @@ public class Rooms {
         rooms.values().forEach(Room::markUncleaned);
     }
 
-    public void clean(Ambiance ambiance) {
-        occupiedRoomsWith(ambiance).forEach(Room::markCleaned);
+    public void clean(Requirements requirements) {
+        occupiedRoomsWith(requirements).forEach(Room::markCleaned);
     }
 }

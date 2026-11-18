@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
@@ -16,18 +16,18 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 public enum Species {
     // devenir vrai class -> avoir enfant
     // from string -> ui !!
-    QUIDAM(new Ambiance(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.TEMPERATE), Diet.OMNIVORE, yields(6, 6, 2)),
-    PYROPHORE(new Ambiance(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.HOT), Diet.CARNIVORE, yields(2, 10, 0)),
-    PLANTAGENET(new Ambiance(Atmosphere.HUMID, Gravity.NORMAL, Temperature.HOT), Diet.HERBIVORE, yields(10, 0, 2)),
-    MERFOLK(new Ambiance(Atmosphere.HUMID, Gravity.LIGHT, Temperature.COLD), Diet.HERBIVORE, yields(8, 4, 0)),
-    MENHIR(new Ambiance(Atmosphere.STANDARD, Gravity.HEAVY, Temperature.COLD), Diet.LITHOVORE, yields(0, 2, 12));
+    QUIDAM(new Requirements(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.TEMPERATE), Diet.OMNIVORE, yields(6, 6, 2)),
+    PYROPHORE(new Requirements(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.HOT), Diet.CARNIVORE, yields(2, 10, 0)),
+    PLANTAGENET(new Requirements(Atmosphere.HUMID, Gravity.NORMAL, Temperature.HOT), Diet.HERBIVORE, yields(10, 0, 2)),
+    MERFOLK(new Requirements(Atmosphere.HUMID, Gravity.LIGHT, Temperature.COLD), Diet.HERBIVORE, yields(8, 4, 0)),
+    MENHIR(new Requirements(Atmosphere.STANDARD, Gravity.HEAVY, Temperature.COLD), Diet.LITHOVORE, yields(0, 2, 12));
 
-    private final Ambiance suitableAmbiance;
+    private final Requirements suitableRequirements;
     private final Diet diet;
     private final Map<FoodType, Integer> cookingYields;
 
-    Species(Ambiance suitableAmbiance, Diet diet, Map<FoodType, Integer> cookingYields) {
-        this.suitableAmbiance = suitableAmbiance;
+    Species(Requirements suitableRequirements, Diet diet, Map<FoodType, Integer> cookingYields) {
+        this.suitableRequirements = suitableRequirements;
         this.diet = diet;
         this.cookingYields = cookingYields;
     }
@@ -49,14 +49,14 @@ public enum Species {
         return null;
     }
 
-    public Ambiance getSuitableAmbiance() {
-        return suitableAmbiance;
+    public Requirements getSuitableAmbiance() {
+        return suitableRequirements;
     }
     // pas bon static !
 
-    public List<Species> suitedTo(Ambiance ambiance) {
+    public List<Species> suitedTo(Requirements requirements) {
         return Arrays.stream(values())
-                .filter(species -> species.getSuitableAmbiance().equals(ambiance))
+                .filter(species -> species.getSuitableAmbiance().equals(requirements))
                 .sorted(Comparator.comparing(Species::name))
                 .toList();
     }
