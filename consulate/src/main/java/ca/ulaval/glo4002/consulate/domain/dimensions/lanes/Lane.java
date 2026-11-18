@@ -56,10 +56,10 @@ public class Lane {
     }
 
     public Integer getDepartureThreshold() {
-        if (!isOpen()) {
+        if (!isOpen() || !laneEntryType.hasDepartureThreshold()) {
             return null;
         }
-        return laneEntryType.calculateDepartureThreshold(entryRules);
+        return entryRules.departureThreshold();
     }
 
     public boolean isOpen() {

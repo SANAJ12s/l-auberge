@@ -7,34 +7,38 @@ import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.strategy.LaneStrategy;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.strategy.LaneStrategyFactory;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 
 public class DimensionCrossing {
 
     private final HomeDimension dimension;
-    private final LaneEntryType lane;
+    private final LaneStrategy laneStrategy;
+    private final LaneEntryType laneEntryType;
     private final EntryRules entryRules;
 
-    public DimensionCrossing(HomeDimension dimension, LaneEntryType lane, EntryRules entryRules) {
+    public DimensionCrossing(HomeDimension dimension, LaneEntryType laneEntryType, EntryRules entryRules) {
         this.dimension = dimension;
-        this.lane = lane;
+        this.laneEntryType = laneEntryType;
         this.entryRules = entryRules;
+        this.laneStrategy = new LaneStrategyFactory().createLaneStrategy(laneEntryType);
     }
 
     public CrossingReport execute(List<PassageFile> readyToBoard, int hearingNumber) {
-        List<PassageFile> boardedFiles = lane.selectBoardedFiles(readyToBoard, entryRules);
+        List<PassageFile> boardedFiles = laneStrategy.selectBoardedFiles(readyToBoard, entryRules);
 
-        int quotaUsed = lane.calculateQuotaUsed(boardedFiles);
+        int quotaUsed = laneStrategy.calculateQuotaUsed(boardedFiles);
 
         Piece feePerUnit = calculateFeePerUnit(quotaUsed);
         Piece collected = boardTravellers(boardedFiles, hearingNumber, feePerUnit);
 
-        return new CrossingReport(dimension, lane, entryRules.entryQuota(), quotaUsed,
+        return new CrossingReport(dimension, laneEntryType, entryRules.entryQuota(), quotaUsed,
                 entryRules.entryQuota() - quotaUsed,
                 boardedFiles.stream()
                         .map(PassageFile::getExistenceNumber)
                         .toList(),
-                entryRules.crossingFee(), lane.getFeeUnit(), feePerUnit, collected);
+                entryRules.crossingFee(), laneStrategy.getFeeUnit(), feePerUnit, collected);
     }
 
     private Piece calculateFeePerUnit(int quotaUsed) {
@@ -52,7 +56,7 @@ public class DimensionCrossing {
 
         Piece collected = new Piece(BigDecimal.ZERO);
         for (PassageFile file : boardedFiles) {
-            Piece payment = lane.calculatePayment(file, feePerUnit);
+            Piece payment = laneStrategy.calculatePayment(file, feePerUnit);
             file.markAsBoarded(hearingNumber, payment);
             collected = collected.add(payment);
         }
