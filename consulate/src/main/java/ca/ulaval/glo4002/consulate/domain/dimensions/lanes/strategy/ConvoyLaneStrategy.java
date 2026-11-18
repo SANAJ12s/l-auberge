@@ -1,13 +1,14 @@
 package ca.ulaval.glo4002.consulate.domain.dimensions.lanes.strategy;
 
+import java.util.List;
+
 import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.FeeUnit;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 
-import java.util.List;
-
 public class ConvoyLaneStrategy implements LaneStrategy {
+
     @Override
     public List<PassageFile> selectBoardedFiles(List<PassageFile> readyToBoard, EntryRules entryRules) {
         return readyToBoard.stream()
@@ -29,6 +30,5 @@ public class ConvoyLaneStrategy implements LaneStrategy {
     public FeeUnit getFeeUnit() {
         return FeeUnit.PER_TRAVELLER;
     }
-
 
 }

@@ -1,7 +1,6 @@
 package ca.ulaval.glo4002.consulate.domain.dimensions.lanes.departure;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 
 public class NoDepartureRule implements DepartureRule {
 

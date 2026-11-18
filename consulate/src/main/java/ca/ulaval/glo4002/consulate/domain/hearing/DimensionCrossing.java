@@ -7,7 +7,6 @@ import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.strategy.LaneStrategy;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.strategy.LaneStrategyFactory;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
