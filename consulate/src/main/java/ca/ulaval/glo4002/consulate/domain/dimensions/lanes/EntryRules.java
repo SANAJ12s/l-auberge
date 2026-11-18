@@ -9,12 +9,4 @@ public record EntryRules(Integer entryQuota, Piece crossingFee) {
 
     }
 
-    public int departureThreshold() {
-        int halfQuota = entryQuota / 2;
-        if (entryQuota % 2 != 0) {
-            halfQuota++;
-        }
-
-        return halfQuota;
-    }
 }

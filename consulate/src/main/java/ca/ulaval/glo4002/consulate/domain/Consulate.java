@@ -87,9 +87,7 @@ public class Consulate {
     }
 
     private CrossingReport executeDimensionCrossing(HomeDimension dimension, Lane lane) {
-        EntryRules entryRules = lane.getEntryRules();
-
-        return new DimensionCrossing(dimension, lane.getLaneEntryType(), entryRules).execute(
+        return new DimensionCrossing(dimension, lane).execute(
                 passageFiles.getPassageFilesReadyToBoard(dimension, lane.getLaneEntryType()),
                 currentHearing);
     }

@@ -10,14 +10,9 @@ import java.util.List;
 public class ConvoyLaneStrategy implements LaneStrategy {
     @Override
     public List<PassageFile> selectBoardedFiles(List<PassageFile> readyToBoard, EntryRules entryRules) {
-        List<PassageFile> selectedFiles = readyToBoard.stream()
+        return readyToBoard.stream()
                 .limit(entryRules.entryQuota())
                 .toList();
-
-        if (selectedFiles.size() < entryRules.departureThreshold()) {
-            return List.of();
-        }
-        return selectedFiles;
     }
 
     @Override

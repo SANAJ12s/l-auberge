@@ -20,9 +20,8 @@ class ConvoyLaneStrategyTest {
     private static final Piece A_FEE_PER_UNIT = new Piece(new BigDecimal("5.56"));
     private static final int A_MASS_KG = 120;
     private static final int NO_QUOTA = 0;
-    private static final int AN_EVEN_CONVOY_QUOTA = 4;
-    private static final int ITS_DEPARTURE_THRESHOLD = 2;
-    private static final int AN_ODD_CONVOY_QUOTA = 5;
+    private static final int A_CONVOY_QUOTA = 4;
+    private static final int A_SMALL_CONVOY_QUOTA = 2;
 
     private final ConvoyLaneStrategy strategy = new ConvoyLaneStrategy();
     private final PassageFile firstFile = createFile("EX-01");
@@ -30,33 +29,17 @@ class ConvoyLaneStrategyTest {
     private final PassageFile thirdFile = createFile("EX-03");
 
     @Test
-    void givenConvoyBelowItsDepartureThreshold_whenSelectingBoardedFiles_thenNobodyBoards() {
+    void givenFewerFilesThanConvoyQuota_whenSelectingBoardedFiles_thenSelectsAllFiles() {
         List<PassageFile> boardedFiles = strategy.selectBoardedFiles(
-                List.of(firstFile), rulesWithQuota(AN_EVEN_CONVOY_QUOTA));
-
-        assertEquals(List.of(), boardedFiles);
-    }
-
-    @Test
-    void givenConvoyReachingItsDepartureThreshold_whenSelectingBoardedFiles_thenConvoyDeparts() {
-        List<PassageFile> boardedFiles = strategy.selectBoardedFiles(
-                List.of(firstFile, secondFile), rulesWithQuota(AN_EVEN_CONVOY_QUOTA));
+                List.of(firstFile, secondFile), rulesWithQuota(A_CONVOY_QUOTA));
 
         assertEquals(List.of(firstFile, secondFile), boardedFiles);
     }
 
     @Test
-    void givenOddConvoyQuotaAndCandidatesJustBelowHalf_whenSelectingBoardedFiles_thenNobodyBoards() {
-        List<PassageFile> boardedFiles = strategy.selectBoardedFiles(
-                List.of(firstFile, secondFile), rulesWithQuota(AN_ODD_CONVOY_QUOTA));
-
-        assertEquals(List.of(), boardedFiles);
-    }
-
-    @Test
     void givenMoreFilesThanConvoyQuota_whenSelectingBoardedFiles_thenSelectsFirstFilesUpToQuota() {
         List<PassageFile> boardedFiles = strategy.selectBoardedFiles(
-                List.of(firstFile, secondFile, thirdFile), rulesWithQuota(ITS_DEPARTURE_THRESHOLD));
+                List.of(firstFile, secondFile, thirdFile), rulesWithQuota(A_SMALL_CONVOY_QUOTA));
 
         assertEquals(List.of(firstFile, secondFile), boardedFiles);
     }

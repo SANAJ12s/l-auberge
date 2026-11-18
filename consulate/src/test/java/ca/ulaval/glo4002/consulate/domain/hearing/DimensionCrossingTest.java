@@ -10,6 +10,7 @@ import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.FeeUnit;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 import ca.ulaval.glo4002.consulate.domain.files.FileStatus;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
@@ -27,6 +28,7 @@ class DimensionCrossingTest {
     private static final LaneEntryType CURRENT_LANE = LaneEntryType.CURRENT;
     private static final Species CURRENT_SPECIES = Species.MERFOLK;
     private static final int CONVOY_CAPACITY = 4;
+    private static final int AN_ODD_CONVOY_CAPACITY = 5;
     private static final int A_TRAVELLER_MASS_KG = 75;
 
     private static final String FIRST_EXISTENCE_NUMBER = "EX-01";
@@ -127,8 +129,7 @@ class DimensionCrossingTest {
     void givenEnoughTravellersForConvoy_whenExecutingCrossing_thenConvoyDeparts() {
         PassageFile firstFile = createConvoyReadyFile(FIRST_EXISTENCE_NUMBER);
         PassageFile secondFile = createConvoyReadyFile(SECOND_EXISTENCE_NUMBER);
-        DimensionCrossing crossing = new DimensionCrossing(A_DIMENSION, LaneEntryType.CONVOY,
-                new EntryRules(CONVOY_CAPACITY, A_CROSSING_FEE));
+        DimensionCrossing crossing = createConvoyCrossing(CONVOY_CAPACITY);
 
         CrossingReport report = crossing.execute(
                 List.of(firstFile, secondFile), A_HEARING_NUMBER);
@@ -137,6 +138,30 @@ class DimensionCrossingTest {
                 () -> assertEquals(List.of(FIRST_EXISTENCE_NUMBER, SECOND_EXISTENCE_NUMBER),
                         report.boardedTravellers()),
                 () -> assertEquals(A_CROSSING_FEE, report.collected()));
+    }
+
+    @Test
+    void givenConvoyBelowItsDepartureThreshold_whenExecutingCrossing_thenNobodyBoards() {
+        PassageFile file = createConvoyReadyFile(FIRST_EXISTENCE_NUMBER);
+        DimensionCrossing crossing = createConvoyCrossing(CONVOY_CAPACITY);
+
+        CrossingReport report = crossing.execute(List.of(file), A_HEARING_NUMBER);
+
+        assertAll(
+                () -> assertEquals(List.of(), report.boardedTravellers()),
+                () -> assertEquals(0, report.quotaUsed()),
+                () -> assertEquals(FileStatus.TO_BOARD, file.getStatus()));
+    }
+
+    @Test
+    void givenOddConvoyQuotaAndTravellersJustBelowHalf_whenExecutingCrossing_thenNobodyBoards() {
+        PassageFile firstFile = createConvoyReadyFile(FIRST_EXISTENCE_NUMBER);
+        PassageFile secondFile = createConvoyReadyFile(SECOND_EXISTENCE_NUMBER);
+        DimensionCrossing crossing = createConvoyCrossing(AN_ODD_CONVOY_CAPACITY);
+
+        CrossingReport report = crossing.execute(List.of(firstFile, secondFile), A_HEARING_NUMBER);
+
+        assertEquals(List.of(), report.boardedTravellers());
     }
 
     @Test
@@ -196,8 +221,8 @@ class DimensionCrossingTest {
     @Test
     void givenFreeCurrentWithBoardedTravellers_whenExecutingCrossing_thenFeeAndCollectedAreZero() {
         PassageFile file = createCurrentReadyFile(FIRST_CURRENT_TRAVELLER, FIRST_CURRENT_MASS_KG);
-        DimensionCrossing crossing = new DimensionCrossing(A_DIMENSION, CURRENT_LANE,
-                new EntryRules(CURRENT_ENTRY_QUOTA, NO_CROSSING_FEE));
+        DimensionCrossing crossing = new DimensionCrossing(A_DIMENSION,
+                new Lane(CURRENT_LANE, new EntryRules(CURRENT_ENTRY_QUOTA, NO_CROSSING_FEE)));
 
         CrossingReport report = crossing.execute(List.of(file), A_HEARING_NUMBER);
 
@@ -220,12 +245,17 @@ class DimensionCrossingTest {
     }
 
     private DimensionCrossing createCrossing(int quota, Piece crossingFee) {
-        return new DimensionCrossing(A_DIMENSION, A_LANE, new EntryRules(quota, crossingFee));
+        return new DimensionCrossing(A_DIMENSION, new Lane(A_LANE, new EntryRules(quota, crossingFee)));
+    }
+
+    private DimensionCrossing createConvoyCrossing(int quota) {
+        return new DimensionCrossing(A_DIMENSION,
+                new Lane(LaneEntryType.CONVOY, new EntryRules(quota, A_CROSSING_FEE)));
     }
 
     private CrossingReport executeCurrentCrossing(List<PassageFile> candidates) {
-        DimensionCrossing crossing = new DimensionCrossing(A_DIMENSION, CURRENT_LANE,
-                new EntryRules(CURRENT_ENTRY_QUOTA, CURRENT_CROSSING_FEE));
+        DimensionCrossing crossing = new DimensionCrossing(A_DIMENSION,
+                new Lane(CURRENT_LANE, new EntryRules(CURRENT_ENTRY_QUOTA, CURRENT_CROSSING_FEE)));
         return crossing.execute(candidates, A_HEARING_NUMBER);
     }
 

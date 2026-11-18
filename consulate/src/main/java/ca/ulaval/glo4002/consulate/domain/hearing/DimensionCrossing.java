@@ -6,6 +6,7 @@ import java.util.List;
 import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.strategy.LaneStrategy;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.strategy.LaneStrategyFactory;
@@ -14,31 +15,40 @@ import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 public class DimensionCrossing {
 
     private final HomeDimension dimension;
+    private final Lane lane;
     private final LaneStrategy laneStrategy;
-    private final LaneEntryType laneEntryType;
     private final EntryRules entryRules;
 
-    public DimensionCrossing(HomeDimension dimension, LaneEntryType laneEntryType, EntryRules entryRules) {
+    public DimensionCrossing(HomeDimension dimension, Lane lane) {
         this.dimension = dimension;
-        this.laneEntryType = laneEntryType;
-        this.entryRules = entryRules;
-        this.laneStrategy = new LaneStrategyFactory().createLaneStrategy(laneEntryType);
+        this.lane = lane;
+        this.laneStrategy = new LaneStrategyFactory().createLaneStrategy(lane.getLaneEntryType());
+        this.entryRules = lane.getEntryRules();
     }
 
     public CrossingReport execute(List<PassageFile> readyToBoard, int hearingNumber) {
-        List<PassageFile> boardedFiles = laneStrategy.selectBoardedFiles(readyToBoard, entryRules);
+        List<PassageFile> boardedFiles = selectDepartingFiles(readyToBoard);
 
         int quotaUsed = laneStrategy.calculateQuotaUsed(boardedFiles);
 
         Piece feePerUnit = calculateFeePerUnit(quotaUsed);
         Piece collected = boardTravellers(boardedFiles, hearingNumber, feePerUnit);
 
-        return new CrossingReport(dimension, laneEntryType, entryRules.entryQuota(), quotaUsed,
+        return new CrossingReport(dimension, lane.getLaneEntryType(), entryRules.entryQuota(), quotaUsed,
                 entryRules.entryQuota() - quotaUsed,
                 boardedFiles.stream()
                         .map(PassageFile::getExistenceNumber)
                         .toList(),
                 entryRules.crossingFee(), laneStrategy.getFeeUnit(), feePerUnit, collected);
+    }
+
+    private List<PassageFile> selectDepartingFiles(List<PassageFile> readyToBoard) {
+        List<PassageFile> selectedFiles = laneStrategy.selectBoardedFiles(readyToBoard, entryRules);
+
+        if (!lane.allowsDeparture(laneStrategy.calculateQuotaUsed(selectedFiles))) {
+            return List.of();
+        }
+        return selectedFiles;
     }
 
     private Piece calculateFeePerUnit(int quotaUsed) {
