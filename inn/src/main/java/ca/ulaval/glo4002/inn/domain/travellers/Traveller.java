@@ -138,6 +138,7 @@ public class Traveller {
         List<FoodType> suitableFoodTypes = findSuitableFoodTypes();
         int quantity = calculateInitialPortion(suitableFoodTypes.size());
 
+        return null;
     }
 
     public void serveTraveller(Pantry pantry, int night, Servings servings) {
