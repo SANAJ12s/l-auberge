@@ -8,7 +8,9 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
 import ca.ulaval.glo4002.inn.domain.staff.Employee;
 
 public class FoodReserve {
-    // record pour summary, construit à chaque soir, devrait pas être prop., devrait etre extrant
+
+    // record pour summary, construit à chaque soir, devrait pas être prop., devrait
+    // etre extrant
     // duplication de connaissance !! attention out of sync
     // pas trop de funkiness
     private final FoodType foodType;
@@ -24,6 +26,8 @@ public class FoodReserve {
     private int stockAtServiceTime;
     // tres gros smell !!
     private String freshnessKeeper; // pas besoin de connaitre qui -> demander à staff pour summary
+
+    private int portions;
 
     public FoodReserve(
             FoodType foodType,
@@ -72,7 +76,7 @@ public class FoodReserve {
         totalOverflowed += quantity - quantityThatFits;
     }
 
-    public void discardExpired(int night) {
+    public void discardExpired(int night /* , boolean isKeptFresh */) {
         if (isKeptFresh()) {
             return;
         }
@@ -201,5 +205,9 @@ public class FoodReserve {
 
     public boolean isKeptFresh() {
         return freshnessKeeper != null;
+    }
+
+    public void withdraw(int portions) {
+        this.portions -= portions;
     }
 }

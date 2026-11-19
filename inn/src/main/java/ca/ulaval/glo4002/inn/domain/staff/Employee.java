@@ -1,7 +1,7 @@
 package ca.ulaval.glo4002.inn.domain.staff;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
 public class Employee {
@@ -77,8 +77,8 @@ public class Employee {
         currentFoodType = null;
     }
 
-    public boolean isSuitableAmbiance(Ambiance ambiance) {
-        return species.getSuitableAmbiance().equals(ambiance);
+    public boolean isSuitableAmbiance(Requirements requirements) {
+        return species.getSuitableAmbiance().equals(requirements);
     }
 
     public boolean produces(FoodType foodType) {

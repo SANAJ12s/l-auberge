@@ -15,7 +15,7 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
@@ -36,8 +36,8 @@ class StaffTest {
     private static final String AN_EXHAUSTED_EMPLOYEE = "Exhausted";
     private static final Species A_SPECIES = Species.PLANTAGENET;
     private static final Species ANOTHER_SPECIES = Species.MENHIR;
-    private static final Ambiance PLANTAGENET_AMBIANCE = Species.PLANTAGENET.getSuitableAmbiance();
-    private static final Ambiance MENHIR_AMBIANCE = Species.MENHIR.getSuitableAmbiance();
+    private static final Requirements PLANTAGENET_REQUIREMENTS = Species.PLANTAGENET.getSuitableAmbiance();
+    private static final Requirements MENHIR_REQUIREMENTS = Species.MENHIR.getSuitableAmbiance();
     private static final int ONE_EMPLOYEE = 1;
     private static final int NO_DEMAND = 0;
     private static final int PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET = 10;
@@ -52,7 +52,7 @@ class StaffTest {
     @Mock
     private Employee exhaustedEmployee;
 
-    private final List<Ambiance> occupiedAmbiances = new ArrayList<>();
+    private final List<Requirements> occupiedRequirements = new ArrayList<>();
     private final Map<FoodType, Integer> demands = new EnumMap<>(FoodType.class);
 
     private Staff staff;
@@ -74,7 +74,7 @@ class StaffTest {
     @Test
     void givenHousekeepingFirst_whenEstablishShift_thenEmployeeDoesHousekeeping() {
         Employee plantagenet = hire(Species.PLANTAGENET);
-        givenOccupiedAmbiances(PLANTAGENET_AMBIANCE);
+        givenOccupiedAmbiances(PLANTAGENET_REQUIREMENTS);
         givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
 
         establishShift(StaffingPolicyTypes.HOUSEKEEPING_FIRST);
@@ -85,7 +85,7 @@ class StaffTest {
     @Test
     void givenKitchenFirst_whenEstablishShift_thenEmployeeCooks() {
         Employee plantagenet = hire(Species.PLANTAGENET);
-        givenOccupiedAmbiances(PLANTAGENET_AMBIANCE);
+        givenOccupiedAmbiances(PLANTAGENET_REQUIREMENTS);
         givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
 
         establishShift(StaffingPolicyTypes.KITCHEN_FIRST);
@@ -98,7 +98,7 @@ class StaffTest {
         hire(AN_EMPLOYEE_NAME, Species.PLANTAGENET);
         Employee plantagenet = hire(ANOTHER_EMPLOYEE_NAME, Species.PLANTAGENET);
         hire(Species.MENHIR);
-        givenOccupiedAmbiances(PLANTAGENET_AMBIANCE, MENHIR_AMBIANCE);
+        givenOccupiedAmbiances(PLANTAGENET_REQUIREMENTS, MENHIR_REQUIREMENTS);
         givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
         givenDemand(FoodType.MINERAL, MINERAL_DEMAND_COVERED_BY_ONE_MENHIR);
 
@@ -112,7 +112,7 @@ class StaffTest {
         hire(AN_EMPLOYEE_NAME, Species.PLANTAGENET);
         Employee plantagenet = hire(ANOTHER_EMPLOYEE_NAME, Species.PLANTAGENET);
         hire(Species.MENHIR);
-        givenOccupiedAmbiances(PLANTAGENET_AMBIANCE, MENHIR_AMBIANCE);
+        givenOccupiedAmbiances(PLANTAGENET_REQUIREMENTS, MENHIR_REQUIREMENTS);
         givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
         givenDemand(FoodType.MINERAL, MINERAL_DEMAND_COVERED_BY_ONE_MENHIR);
 
@@ -125,7 +125,7 @@ class StaffTest {
     void givenTwoCompatibleEmployees_whenEstablishShift_thenFirstByNameDoesHousekeeping() {
         hire(ANOTHER_EMPLOYEE_NAME, Species.PLANTAGENET);
         Employee firstByName = hire(AN_EMPLOYEE_NAME, Species.PLANTAGENET);
-        givenOccupiedAmbiances(PLANTAGENET_AMBIANCE);
+        givenOccupiedAmbiances(PLANTAGENET_REQUIREMENTS);
 
         establishShift(StaffingPolicyTypes.HOUSEKEEPING_FIRST);
 
@@ -164,7 +164,7 @@ class StaffTest {
     }
 
     private void establishShift(StaffingPolicyTypes policy) {
-        when(rooms.occupiedAmbiancesByLowestRoomNumber()).thenReturn(occupiedAmbiances);
+        when(rooms.occupiedAmbiancesByLowestRoomNumber()).thenReturn(occupiedRequirements);
         when(travellers.demandFor(any()))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
         staff.establishShift(policy, rooms, pantry, travellers, A_NIGHT);
@@ -185,8 +185,8 @@ class StaffTest {
         staff = new Staff(List.of(exhaustedEmployee));
     }
 
-    private void givenOccupiedAmbiances(Ambiance... ambiances) {
-        occupiedAmbiances.addAll(List.of(ambiances));
+    private void givenOccupiedAmbiances(Requirements... requirements) {
+        occupiedRequirements.addAll(List.of(requirements));
     }
 
     private void givenDemand(FoodType foodType, int demand) {
