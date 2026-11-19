@@ -7,7 +7,6 @@ import java.util.Optional;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
@@ -87,9 +86,7 @@ public class Consulate {
     }
 
     private CrossingReport executeDimensionCrossing(HomeDimension dimension, Lane lane) {
-        EntryRules entryRules = lane.getEntryRules();
-
-        return new DimensionCrossing(dimension, lane.getLaneEntryType(), entryRules).execute(
+        return new DimensionCrossing(dimension, lane).execute(
                 passageFiles.getPassageFilesReadyToBoard(dimension, lane.getLaneEntryType()),
                 currentHearing);
     }
