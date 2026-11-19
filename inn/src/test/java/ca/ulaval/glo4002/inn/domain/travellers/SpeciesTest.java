@@ -5,9 +5,9 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -19,7 +19,8 @@ class SpeciesTest {
     private static final Species A_SPECIES = Species.PYROPHORE;
     private static final FoodType A_FOOD_TYPE_IT_COOKS = FoodType.MEAT;
     private static final FoodType A_FOOD_TYPE_IT_CANNOT_COOK = FoodType.MINERAL;
-    private static final Requirements AN_REQUIREMENTS_NO_SPECIES_NEEDS = new Requirements(Atmosphere.STANDARD, Gravity.NORMAL,
+    private static final Requirements AN_REQUIREMENTS_NO_SPECIES_NEEDS = new Requirements(Atmosphere.STANDARD,
+            Gravity.NORMAL,
             Temperature.COLD);
     private static final Requirements THE_INVALID_REQUIREMENTS = new Requirements(Atmosphere.INVALID, Gravity.INVALID,
             Temperature.INVALID);

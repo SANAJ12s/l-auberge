@@ -4,6 +4,5 @@ import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 
 public record PortionWidthdrawal(
         int portions,
-        FoodType foodType
-) {
+        FoodType foodType) {
 }

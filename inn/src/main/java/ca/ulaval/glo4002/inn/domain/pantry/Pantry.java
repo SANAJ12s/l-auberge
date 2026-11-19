@@ -10,8 +10,9 @@ import java.util.Map;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
 import ca.ulaval.glo4002.inn.domain.staff.Employee;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.PortionWidthdrawal;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.Servable;
 
-public class Pantry {
+public class Pantry implements Servable {
 
     private final List<ProcessedOrder> orders;
     private final List<Subscription> subscriptions;
@@ -22,7 +23,7 @@ public class Pantry {
     private final FoodReserve mineralFoodReserve = new FoodReserve(FoodType.MINERAL);
 
     public Pantry(Map<FoodType, FoodReserve> foodReserves, List<ProcessedOrder> orders,
-                  List<Subscription> subscriptions) {
+            List<Subscription> subscriptions) {
         this.orders = new ArrayList<>(orders);
         this.subscriptions = new ArrayList<>(subscriptions);
         this.foodReserves = new EnumMap<>(foodReserves);
@@ -165,7 +166,6 @@ public class Pantry {
                 .map(FoodReserve::summarize)
                 .toList();
     }
-
 
     public PortionWidthdrawal withdrawPlantPortions(int portions) {
         plantFoodReserve.withdraw(portions);

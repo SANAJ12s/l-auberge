@@ -1,9 +1,6 @@
 package ca.ulaval.glo4002.inn.domain.staff.policy.kitchen;
 
-import java.util.List;
-
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
-import ca.ulaval.glo4002.inn.domain.staff.dispatch.Dispatch;
 
 public enum KitchenPolicyTypes {
 

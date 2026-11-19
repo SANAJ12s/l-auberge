@@ -12,9 +12,9 @@ import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRoom;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
@@ -98,7 +98,8 @@ public class SQLiteDormitoryPersistence {
     private void saveRoom(Room room) {
         int roomNumber = room.getRoomNumber().roomNumber();
         Requirements requirements = room.getAmbiance();
-        database.update(INSERT_ROOM_SQL, roomNumber, requirements.atmosphere(), requirements.gravity(), requirements.temperature(),
+        database.update(INSERT_ROOM_SQL, roomNumber, requirements.atmosphere(), requirements.gravity(),
+                requirements.temperature(),
                 room.getRoomCapacity(), room.getCleanedLastNight());
         for (Occupant occupant : room.getOccupants()) {
             database.update(INSERT_OCCUPANT_SQL, roomNumber, occupant.existenceNumber().value(),

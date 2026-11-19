@@ -1,18 +1,19 @@
 package ca.ulaval.glo4002.inn.domain.species;
 
+import java.util.List;
+
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.PortionWidthdrawal;
 
-import java.util.List;
-
 public class Traveller {
 
     private final ExistenceNumber existenceNumber;
     private final String name;
     private final Species species;
+    private final Species currentForm = null;
     private final int massKg;
 
     public Traveller(ExistenceNumber existenceNumber, String name, Species species, int massKg) {
@@ -30,7 +31,7 @@ public class Traveller {
     }
 
     private int calculateNightlyFoodNeedInPortions() {
-        return (int) Math.ceil(massKg / 40.0);
+        return (int) Math.ceil((double) massKg / 40.0);
     }
 
     private Servings compileNightlyServings(int requiredPortions, List<PortionWidthdrawal> portionWithdrawals) {

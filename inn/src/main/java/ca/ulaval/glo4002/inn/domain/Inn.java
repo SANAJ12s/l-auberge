@@ -35,7 +35,7 @@ public class Inn {
     }
 
     public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers, Staff staff,
-               FrontDesk frontDesk, LastNightSummary lastNightSummary) {
+            FrontDesk frontDesk, LastNightSummary lastNightSummary) {
         this.frontDesk = frontDesk;
         this.currentNight = currentNight;
         this.pantry = pantry;

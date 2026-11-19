@@ -1,11 +1,11 @@
 package ca.ulaval.glo4002.inn.domain.species;
 
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
-import ca.ulaval.glo4002.inn.domain.travellers.diet.LithovoreDiet;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.Diet;
 
-public class Menhir extends Species {
+public class Menhir extends NonMetamorphableSpecies {
 
-    public Menhir(Requirements requirements, LithovoreDiet diet) {
+    public Menhir(Requirements requirements, Diet diet) {
         super(requirements, diet);
     }
 

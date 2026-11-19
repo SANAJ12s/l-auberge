@@ -20,9 +20,9 @@ import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
@@ -45,7 +45,8 @@ class TravellersTest {
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
     private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(1);
     private static final int A_ROOM_CAPACITY = 2;
-    private static final Requirements AN_REQUIREMENTS = new Requirements(Atmosphere.HUMID, Gravity.HEAVY, Temperature.COLD);
+    private static final Requirements AN_REQUIREMENTS = new Requirements(Atmosphere.HUMID, Gravity.HEAVY,
+            Temperature.COLD);
     private static final String A_TRAVELLER_NAME = "Aliqua";
     private static final String A_NAME_LATER_IN_ALPHABET = "Zeta";
     private static final TravellerInfo A_TRAVELLER_INFO = new TravellerInfo(AN_EXISTENCE_NUMBER, A_TRAVELLER_NAME,

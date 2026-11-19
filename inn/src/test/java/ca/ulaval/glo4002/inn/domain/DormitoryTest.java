@@ -11,9 +11,9 @@ import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRoom;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
@@ -34,7 +34,8 @@ class DormitoryTest {
     private static final RoomNumber AN_UNKNOWN_ROOM_NUMBER = new RoomNumber(9);
     private static final Species A_SPECIES = Species.QUIDAM;
     private static final Requirements AN_REQUIREMENTS_FOR_THE_SPECIES = A_SPECIES.getSuitableAmbiance();
-    private static final Requirements ANOTHER_REQUIREMENTS = new Requirements(Atmosphere.HUMID, Gravity.LIGHT, Temperature.COLD);
+    private static final Requirements ANOTHER_REQUIREMENTS = new Requirements(Atmosphere.HUMID, Gravity.LIGHT,
+            Temperature.COLD);
     private static final int A_CAPACITY = 2;
     private static final int AN_INVALID_CAPACITY = 0;
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;

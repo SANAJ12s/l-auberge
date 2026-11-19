@@ -1,27 +1,25 @@
 package ca.ulaval.glo4002.inn.domain.travellers.diet;
 
-import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
-
 import java.util.List;
 
 public class OmnivoreDiet implements Diet {
 
-    private final Pantry pantry;
+    private final Servable servable;
 
-    public OmnivoreDiet(Pantry pantry) {
-        this.pantry = pantry;
+    public OmnivoreDiet(Servable servable) {
+        this.servable = servable;
     }
 
     public List<PortionWidthdrawal> consume(int portions) {
         int portionsOfEach = calculatePortionsForEachFoodType(portions);
 
-        PortionWidthdrawal plantWithdrawal = pantry.withdrawPlantPortions(portionsOfEach);
-        PortionWidthdrawal meatWithdrawal = pantry.withdrawMeatPortions(portionsOfEach);
+        PortionWidthdrawal plantWithdrawal = servable.withdrawPlantPortions(portionsOfEach);
+        PortionWidthdrawal meatWithdrawal = servable.withdrawMeatPortions(portionsOfEach);
 
         return List.of(plantWithdrawal, meatWithdrawal);
     }
 
     private int calculatePortionsForEachFoodType(int portions) {
-        return -1;
+        return (int) Math.ceil((double) portions / 2);
     }
 }

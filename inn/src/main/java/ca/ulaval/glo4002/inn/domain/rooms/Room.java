@@ -24,7 +24,7 @@ public class Room {
     }
 
     public Room(RoomNumber roomNumber, Requirements requirements, int roomCapacity, List<Occupant> occupants,
-                Boolean cleanedLastNight) {
+            Boolean cleanedLastNight) {
         this.roomNumber = roomNumber;
         this.requirements = requirements;
         this.roomCapacity = roomCapacity;

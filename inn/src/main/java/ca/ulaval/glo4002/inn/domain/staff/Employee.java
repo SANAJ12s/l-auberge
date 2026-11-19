@@ -23,7 +23,7 @@ public class Employee {
     }
 
     public Employee(String name, Species species, int consecutiveNights, boolean exhausted, Post currentPost,
-                    FoodType currentFoodType) {
+            FoodType currentFoodType) {
         this.staffName = name;
         this.species = species;
         this.consecutiveNights = consecutiveNights;

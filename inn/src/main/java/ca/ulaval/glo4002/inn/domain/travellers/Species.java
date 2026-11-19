@@ -8,15 +8,17 @@ import java.util.List;
 import java.util.Map;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 
 public enum Species {
+
     // devenir vrai class -> avoir enfant
     // from string -> ui !!
-    QUIDAM(new Requirements(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.TEMPERATE), Diet.OMNIVORE, yields(6, 6, 2)),
+    QUIDAM(new Requirements(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.TEMPERATE), Diet.OMNIVORE,
+            yields(6, 6, 2)),
     PYROPHORE(new Requirements(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.HOT), Diet.CARNIVORE, yields(2, 10, 0)),
     PLANTAGENET(new Requirements(Atmosphere.HUMID, Gravity.NORMAL, Temperature.HOT), Diet.HERBIVORE, yields(10, 0, 2)),
     MERFOLK(new Requirements(Atmosphere.HUMID, Gravity.LIGHT, Temperature.COLD), Diet.HERBIVORE, yields(8, 4, 0)),

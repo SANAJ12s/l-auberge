@@ -15,9 +15,9 @@ import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.ConfigureRoomAction;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.ReconfigureRoomAction;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
@@ -190,7 +190,8 @@ public class SQLiteFrontDeskPersistence {
         Requirements requirements = new Requirements(Atmosphere.valueOf(resultSet.getString("atmosphere")),
                 Gravity.valueOf(resultSet.getString("gravity")),
                 Temperature.valueOf(resultSet.getString("temperature")));
-        return new Room(new RoomNumber(resultSet.getInt("room_number")), requirements, resultSet.getInt("room_capacity"));
+        return new Room(new RoomNumber(resultSet.getInt("room_number")), requirements,
+                resultSet.getInt("room_capacity"));
     }
 
     private Action readHireEmployee(ResultSet resultSet) throws SQLException {
@@ -242,7 +243,8 @@ public class SQLiteFrontDeskPersistence {
 
     private void saveRoom(String sql, int position, Room room) {
         Requirements requirements = room.getAmbiance();
-        database.update(sql, position, room.getRoomNumber().roomNumber(), requirements.atmosphere(), requirements.gravity(),
+        database.update(sql, position, room.getRoomNumber().roomNumber(), requirements.atmosphere(),
+                requirements.gravity(),
                 requirements.temperature(), room.getRoomCapacity());
     }
 }
