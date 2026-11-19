@@ -12,6 +12,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SpeciesTest {
@@ -21,8 +22,6 @@ class SpeciesTest {
     private static final FoodType A_FOOD_TYPE_IT_CANNOT_COOK = FoodType.MINERAL;
     private static final Ambiance AN_AMBIANCE_NO_SPECIES_NEEDS = new Ambiance(Atmosphere.STANDARD, Gravity.NORMAL,
             Temperature.COLD);
-    private static final Ambiance THE_INVALID_AMBIANCE = new Ambiance(Atmosphere.INVALID, Gravity.INVALID,
-            Temperature.INVALID);
     private static final String A_LOWER_CASE_NAME = "menhir";
     private static final String AN_UNKNOWN_NAME = "DRAGON";
 
@@ -34,10 +33,10 @@ class SpeciesTest {
     }
 
     @Test
-    void givenUnknownName_whenFromString_thenReturnsInvalid() {
+    void givenUnknownName_whenFromString_thenReturnsNull() {
         Species species = Species.fromString(AN_UNKNOWN_NAME);
 
-        assertEquals(Species.INVALID, species);
+        assertNull(species);
     }
 
     @Test
@@ -50,13 +49,6 @@ class SpeciesTest {
     @Test
     void givenAnAmbianceNoSpeciesNeeds_whenSuitedTo_thenReturnsNoSpecies() {
         List<Species> suited = Species.suitedTo(AN_AMBIANCE_NO_SPECIES_NEEDS);
-
-        assertTrue(suited.isEmpty());
-    }
-
-    @Test
-    void givenTheInvalidAmbiance_whenSuitedTo_thenInvalidIsExcluded() {
-        List<Species> suited = Species.suitedTo(THE_INVALID_AMBIANCE);
 
         assertTrue(suited.isEmpty());
     }

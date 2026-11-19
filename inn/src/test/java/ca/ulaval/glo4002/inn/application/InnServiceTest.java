@@ -22,7 +22,9 @@ import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyFactory;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -77,6 +79,10 @@ class InnServiceTest {
     private ConsulateGateway consulateGateway;
     @Mock
     private Inn inn;
+    @Mock
+    private StaffingPolicyFactory staffingPolicyFactory;
+    @Mock
+    private StaffingStrategy staffingStrategy;
     @InjectMocks
     private InnService service;
 
@@ -87,7 +93,8 @@ class InnServiceTest {
 
     @Test
     void whenExecuteNight_thenReturnsCurrentNight() {
-        when(inn.executeNight(A_POLICY)).thenReturn(A_NIGHT);
+        givenAStaffingStrategy();
+        when(inn.executeNight(staffingStrategy)).thenReturn(A_NIGHT);
 
         int currentNight = service.executeNight(A_POLICY);
 
@@ -96,6 +103,8 @@ class InnServiceTest {
 
     @Test
     void whenExecuteNight_thenSavesInn() {
+        givenAStaffingStrategy();
+
         service.executeNight(A_POLICY);
 
         verify(repository).save(inn);
@@ -103,6 +112,7 @@ class InnServiceTest {
 
     @Test
     void whenExecuteNight_thenTransmitsLastNightLogThroughGateway() {
+        givenAStaffingStrategy();
         when(inn.getLastNightLog()).thenReturn(A_NIGHT_LOG);
 
         service.executeNight(A_POLICY);
@@ -112,10 +122,12 @@ class InnServiceTest {
 
     @Test
     void whenExecuteNight_thenTransmitsNightLogAfterNightIsExecuted() {
+        givenAStaffingStrategy();
+
         service.executeNight(A_POLICY);
 
         InOrder inOrder = inOrder(inn, consulateGateway);
-        inOrder.verify(inn).executeNight(A_POLICY);
+        inOrder.verify(inn).executeNight(staffingStrategy);
         inOrder.verify(consulateGateway).transmitNightLog(any());
     }
 
@@ -197,5 +209,9 @@ class InnServiceTest {
         when(inn.getCurrentNight()).thenReturn(A_ZERO_NIGHT);
 
         assertThrows(NoNightExecutedException.class, () -> service.getLastNight());
+    }
+
+    private void givenAStaffingStrategy() {
+        when(staffingPolicyFactory.createStaffingStrategy(A_POLICY)).thenReturn(staffingStrategy);
     }
 }
