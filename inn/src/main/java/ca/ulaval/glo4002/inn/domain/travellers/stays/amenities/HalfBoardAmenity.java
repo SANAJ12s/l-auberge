@@ -9,7 +9,7 @@ public class HalfBoardAmenity implements AmenitySubscribable {
 
     @Override
     public StayFoodInfo applyAmenityFoodInfo(StayFoodInfo stayFoodInfo) {
-        int newAppetite = stayFoodInfo.appetite() / 2;
+        int newAppetite = (int) Math.ceil((double) stayFoodInfo.appetite() / 2);
         return new StayFoodInfo(newAppetite, stayFoodInfo.chosenDiet());
     }
 

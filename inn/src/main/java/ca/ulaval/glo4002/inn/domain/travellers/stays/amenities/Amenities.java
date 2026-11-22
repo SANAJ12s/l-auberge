@@ -1,5 +1,6 @@
 package ca.ulaval.glo4002.inn.domain.travellers.stays.amenities;
 
+import java.util.LinkedList;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.Piece;
@@ -7,10 +8,10 @@ import ca.ulaval.glo4002.inn.domain.travellers.stays.StayFoodInfo;
 
 public class Amenities {
 
-    private List<AmenitySubscribable> amenities;
+    private LinkedList<AmenitySubscribable> amenities;
 
     public Amenities(List<AmenitySubscribable> amenities) {
-        this.amenities = amenities;
+        this.amenities = new LinkedList<>(amenities);
     }
 
     public StayFoodInfo applyAmenities(StayFoodInfo initialStayFoodInfo) {
