@@ -18,14 +18,15 @@ import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenAssignment;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenDispatch;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenSupply;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.PantryStatus;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.ShiftReport;
 import ca.ulaval.glo4002.inn.domain.staff.policy.kitchen.KitchenPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class KitchenDispatchTest {
@@ -35,7 +36,7 @@ class KitchenDispatchTest {
     private static final int PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET = 10;
 
     @Mock
-    private KitchenSupply kitchenSupply;
+    private KitchenSupply pantry;
     @Mock
     private Travellers travellers;
 
@@ -48,11 +49,16 @@ class KitchenDispatchTest {
 
     @BeforeEach
     void setUp() {
-        kitchenDispatch = new KitchenDispatch(kitchenSupply, travellers, A_NIGHT);
-        when(travellers.demandFor(any()))
+        kitchenDispatch = new KitchenDispatch(pantry, travellers, A_NIGHT);
+        lenient().when(travellers.demandFor(any()))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
-        when(kitchenSupply.statusAt(A_NIGHT))
+        lenient().when(pantry.statusAt(A_NIGHT))
                 .thenAnswer(invocation -> new PantryStatus(halfOrMoreExpires, expiringFoodTypes));
+    }
+
+    @Test
+    void whenPost_thenIsKitchen() {
+        assertEquals(Post.KITCHEN, kitchenDispatch.post());
     }
 
     @Test
@@ -98,10 +104,21 @@ class KitchenDispatchTest {
     }
 
     @Test
-    void whenAssign_thenAssignmentIsAppliedToKitchenSupply() {
+    void whenAssign_thenAssignmentIsPreparedInPantry() {
         kitchenDispatch.assign(available);
 
-        verify(kitchenSupply).prepareService(any(KitchenAssignment.class));
+        verify(pantry).prepare(any(KitchenAssignment.class));
+    }
+
+    @Test
+    void givenHalfOrMoreExpires_whenReportTo_thenKitchenPolicyIsReported() {
+        givenHalfOrMoreExpiring();
+        kitchenDispatch.assign(available);
+        ShiftReport report = new ShiftReport();
+
+        kitchenDispatch.reportTo(report);
+
+        assertEquals(KitchenPolicyTypes.FRESHNESS_FIRST, report.kitchenPolicy());
     }
 
     private Employee addAvailable(Species species) {

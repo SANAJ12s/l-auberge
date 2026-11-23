@@ -150,7 +150,7 @@ public class Pantry implements Servable, KitchenSupply {
     }
 
     @Override
-    public void prepareService(KitchenAssignment kitchenAssignment) {
+    public void prepare(KitchenAssignment kitchenAssignment) {
         for (FoodReserve reserve : foodReserves.values()) {
             FoodType foodType = reserve.getFoodType();
             reserve.resetCooks();

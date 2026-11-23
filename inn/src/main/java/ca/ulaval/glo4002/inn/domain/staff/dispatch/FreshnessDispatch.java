@@ -7,7 +7,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.staff.Employee;
 import ca.ulaval.glo4002.inn.domain.staff.Post;
 
-public class FreshnessDispatch implements Dispatch {
+public class FreshnessDispatch implements Assignable {
 
     private final PantryStatus pantryStatus;
     private final KitchenAssignment kitchenAssignment;
@@ -15,6 +15,11 @@ public class FreshnessDispatch implements Dispatch {
     public FreshnessDispatch(PantryStatus pantryStatus, KitchenAssignment kitchenAssignment) {
         this.pantryStatus = pantryStatus;
         this.kitchenAssignment = kitchenAssignment;
+    }
+
+    @Override
+    public Post post() {
+        return Post.FRESHNESS;
     }
 
     @Override

@@ -6,41 +6,54 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingAssignment;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingDispatch;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingSite;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingStatus;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.OccupiedAmbiance;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.ShiftReport;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class HousekeepingDispatchTest {
 
+    private static final int A_NIGHT = 6;
     private static final String AN_EMPLOYEE_NAME = "A";
     private static final String ANOTHER_EMPLOYEE_NAME = "B";
     private static final Requirements PLANTAGENET_REQUIREMENTS = Species.PLANTAGENET.getSuitableAmbiance();
     private static final Requirements MENHIR_REQUIREMENTS = Species.MENHIR.getSuitableAmbiance();
     private static final int ONE_EMPLOYEE = 1;
+    private static final int NO_PRESENT_OCCUPANT = 0;
 
     @Mock
-    private Rooms rooms;
+    private HousekeepingSite rooms;
+    @Captor
+    private ArgumentCaptor<HousekeepingAssignment> assignmentCaptor;
 
-    private final List<Requirements> occupiedRequirements = new ArrayList<>();
+    private final List<OccupiedAmbiance> occupiedAmbiances = new ArrayList<>();
     private final List<Employee> available = new ArrayList<>();
 
     private HousekeepingDispatch housekeepingDispatch;
 
     @BeforeEach
     void setUp() {
-        housekeepingDispatch = new HousekeepingDispatch(rooms);
-        when(rooms.occupiedAmbiancesByLowestRoomNumber()).thenReturn(occupiedRequirements);
+        housekeepingDispatch = new HousekeepingDispatch(rooms, A_NIGHT);
+        lenient().when(rooms.statusAt(A_NIGHT)).thenAnswer(invocation -> new HousekeepingStatus(occupiedAmbiances));
+    }
+
+    @Test
+    void whenPost_thenIsHousekeeping() {
+        assertEquals(Post.HOUSEKEEPING, housekeepingDispatch.post());
     }
 
     @Test
@@ -71,7 +84,7 @@ class HousekeepingDispatchTest {
 
         housekeepingDispatch.assign(available);
 
-        verify(rooms).clean(PLANTAGENET_REQUIREMENTS);
+        assertEquals(List.of(PLANTAGENET_REQUIREMENTS), preparedAssignment().cleanedAmbiances());
     }
 
     @Test
@@ -81,7 +94,24 @@ class HousekeepingDispatchTest {
 
         housekeepingDispatch.assign(available);
 
-        verify(rooms, never()).clean(any());
+        assertEquals(List.of(), preparedAssignment().cleanedAmbiances());
+    }
+
+    @Test
+    void givenAnOccupiedAmbiance_whenReportTo_thenHouseKeeperIsReported() {
+        addAvailable(Species.PLANTAGENET);
+        givenOccupiedAmbiances(PLANTAGENET_REQUIREMENTS);
+        housekeepingDispatch.assign(available);
+        ShiftReport report = new ShiftReport();
+
+        housekeepingDispatch.reportTo(report);
+
+        assertEquals(ONE_EMPLOYEE, report.houseKeepers().size());
+    }
+
+    private HousekeepingAssignment preparedAssignment() {
+        verify(rooms).prepare(assignmentCaptor.capture());
+        return assignmentCaptor.getValue();
     }
 
     private Employee addAvailable(Species species) {
@@ -95,6 +125,8 @@ class HousekeepingDispatchTest {
     }
 
     private void givenOccupiedAmbiances(Requirements... requirements) {
-        occupiedRequirements.addAll(List.of(requirements));
+        for (Requirements requirement : requirements) {
+            occupiedAmbiances.add(new OccupiedAmbiance(requirement, List.of(), NO_PRESENT_OCCUPANT));
+        }
     }
 }

@@ -8,7 +8,7 @@ import ca.ulaval.glo4002.inn.domain.staff.Employee;
 import ca.ulaval.glo4002.inn.domain.staff.Post;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 
-public class ServiceDispatch implements Dispatch {
+public class ServiceDispatch implements Assignable {
 
     private final Travellers travellers;
     private final KitchenAssignment kitchenAssignment;
@@ -16,6 +16,11 @@ public class ServiceDispatch implements Dispatch {
     public ServiceDispatch(Travellers travellers, KitchenAssignment kitchenAssignment) {
         this.travellers = travellers;
         this.kitchenAssignment = kitchenAssignment;
+    }
+
+    @Override
+    public Post post() {
+        return Post.KITCHEN;
     }
 
     @Override
