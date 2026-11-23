@@ -1,11 +1,13 @@
 package ca.ulaval.glo4002.inn.domain.travellers.stays;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.Piece;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenities;
 
 public class Stay {
@@ -20,7 +22,6 @@ public class Stay {
     private StayRefusal refusalReason;
     private Piece totalBilledAmount;
     private Boolean lastMealSatisfied;
-    private StayFoodInfo stayFoodInfo;
     private Amenities amenities;
 
     public Stay(Status status, int reservedAtNight, RoomPackage roomPackage,
@@ -36,11 +37,12 @@ public class Stay {
 
         this.refusalReason = refusalReason;
         this.totalBilledAmount = new Piece(BigDecimal.ZERO);
+        this.amenities = new Amenities(List.of());
     }
 
     public Stay(Status status, int reservedAtNight, RoomPackage roomPackage, int stayDuration, RoomNumber roomNumber,
             Integer firstNight, Integer lastNight, StayRefusal refusalReason, Piece totalBilledAmount,
-            Boolean lastMealSatisfied /* , StayFoodInfo stayFoodInfo */) {
+            Boolean lastMealSatisfied) {
         this.status = status;
         this.reservedAtNight = reservedAtNight;
         this.roomPackage = roomPackage;
@@ -51,7 +53,7 @@ public class Stay {
         this.refusalReason = refusalReason;
         this.totalBilledAmount = totalBilledAmount;
         this.lastMealSatisfied = lastMealSatisfied;
-        // this.stayFoodInfo = stayFoodInfo;
+        this.amenities = new Amenities(List.of());
     }
 
     public void addNightlyFeeToBilledAmount() {
@@ -164,7 +166,7 @@ public class Stay {
         return lastMealSatisfied;
     }
 
-    public StayFoodInfo applyAmenities(StayFoodInfo initialStayFoodInfo) {
-        return amenities.applyAmenities(initialStayFoodInfo);
+    public Meal applyAmenities(Meal initialMeal) {
+        return amenities.applyAmenities(initialMeal);
     }
 }

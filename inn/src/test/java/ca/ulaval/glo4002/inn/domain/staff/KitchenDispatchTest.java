@@ -50,7 +50,7 @@ class KitchenDispatchTest {
     @BeforeEach
     void setUp() {
         kitchenDispatch = new KitchenDispatch(pantry, travellers, A_NIGHT);
-        when(travellers.demandFor(any()))
+        when(travellers.demandFor(any(), eq(A_NIGHT)))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
         when(pantry.hasExpiringReserveAt(any(), eq(A_NIGHT)))
                 .thenAnswer(invocation -> expiringFoodTypes.contains(invocation.getArgument(0)));

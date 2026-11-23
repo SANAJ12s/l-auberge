@@ -6,20 +6,25 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.inn.domain.Piece;
-import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.StayFoodInfo;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.CarnivoreDiet;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.Diet;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.HerbivoreDiet;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.LithovoreDiet;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class AmenitiesTest {
 
+    private static final Diet A_CHOSEN_DIET = new LithovoreDiet();
+    private static final Diet ANOTHER_CHOSEN_DIET = new CarnivoreDiet();
     private static final AmenitySubscribable A_SET_MENU_AMENITY = new SetMenuAmenity();
     private static final AmenitySubscribable A_HALF_BOARD_AMENITY = new HalfBoardAmenity();
-    private static final AmenitySubscribable A_CHOSEN_DIET_AMENITY = new ChosenDietAmenity(FoodType.MINERAL);
-    private static final AmenitySubscribable ANOTHER_CHOSEN_DIET_AMENITY = new ChosenDietAmenity(FoodType.MEAT);
+    private static final AmenitySubscribable A_CHOSEN_DIET_AMENITY = new ChosenDietAmenity(A_CHOSEN_DIET);
+    private static final AmenitySubscribable ANOTHER_CHOSEN_DIET_AMENITY = new ChosenDietAmenity(ANOTHER_CHOSEN_DIET);
     private static final Piece AN_AMOUNT = new Piece(BigDecimal.valueOf(100.00));
     private static final int A_NUMBER_OF_PORTIONS = 20;
-    private static final StayFoodInfo A_STAY_FOOD_INFO = new StayFoodInfo(A_NUMBER_OF_PORTIONS, null);
+    private static final Meal A_MEAL = new Meal(A_NUMBER_OF_PORTIONS, new HerbivoreDiet());
 
     private Amenities amenities;
 
@@ -28,10 +33,10 @@ class AmenitiesTest {
         amenities = new Amenities(List.of());
 
         Piece price = amenities.applyPricing(AN_AMOUNT);
-        StayFoodInfo foodInfo = amenities.applyAmenities(A_STAY_FOOD_INFO);
+        Meal meal = amenities.applyAmenities(A_MEAL);
 
         assertEquals(AN_AMOUNT, price);
-        assertEquals(A_STAY_FOOD_INFO, foodInfo);
+        assertEquals(A_MEAL, meal);
     }
 
     @Test
@@ -48,10 +53,10 @@ class AmenitiesTest {
     void givenHalfBoardAmenity_whenApplyingAmenities_thenHalvePortions() {
         amenities = new Amenities(List.of(A_HALF_BOARD_AMENITY));
 
-        StayFoodInfo foodInfo = amenities.applyAmenities(A_STAY_FOOD_INFO);
+        Meal meal = amenities.applyAmenities(A_MEAL);
 
         int expectedPortions = A_NUMBER_OF_PORTIONS / 2;
-        assertEquals(expectedPortions, foodInfo.appetite());
+        assertEquals(expectedPortions, meal.appetite());
     }
 
     @Test
@@ -68,10 +73,10 @@ class AmenitiesTest {
     void givenSetMenuAmenity_whenApplyingAmenities_thenAddsAPortion() {
         amenities = new Amenities(List.of(A_SET_MENU_AMENITY));
 
-        StayFoodInfo foodInfo = amenities.applyAmenities(A_STAY_FOOD_INFO);
+        Meal meal = amenities.applyAmenities(A_MEAL);
 
         int expectedPortions = A_NUMBER_OF_PORTIONS + 1;
-        assertEquals(expectedPortions, foodInfo.appetite());
+        assertEquals(expectedPortions, meal.appetite());
     }
 
     @Test
@@ -88,10 +93,9 @@ class AmenitiesTest {
     void givenChosenDietAmenity_whenApplyingAmenities_thenSetsDiet() {
         amenities = new Amenities(List.of(A_CHOSEN_DIET_AMENITY));
 
-        StayFoodInfo foodInfo = amenities.applyAmenities(A_STAY_FOOD_INFO);
+        Meal meal = amenities.applyAmenities(A_MEAL);
 
-        List<FoodType> expectedFoodTypes = List.of(FoodType.MINERAL);
-        assertEquals(expectedFoodTypes, foodInfo.chosenDiet());
+        assertEquals(A_CHOSEN_DIET, meal.diet());
     }
 
     @Test
@@ -110,10 +114,9 @@ class AmenitiesTest {
     void givenMultipleChosenDietAmenities_whenApplyingAmenities_thenDietIsLastChosen() {
         amenities = new Amenities(List.of(A_CHOSEN_DIET_AMENITY, ANOTHER_CHOSEN_DIET_AMENITY));
 
-        StayFoodInfo foodInfo = amenities.applyAmenities(A_STAY_FOOD_INFO);
+        Meal meal = amenities.applyAmenities(A_MEAL);
 
-        List<FoodType> expectedFoodTypes = List.of(FoodType.MEAT);
-        assertEquals(expectedFoodTypes, foodInfo.chosenDiet());
+        assertEquals(ANOTHER_CHOSEN_DIET, meal.diet());
     }
 
     @Test

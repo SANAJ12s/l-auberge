@@ -351,7 +351,7 @@ class TravellersTest {
         when(traveller.occupiesARoom()).thenReturn(false);
         travellers.createTraveller(traveller);
 
-        int demand = travellers.demandFor(FoodType.MEAT);
+        int demand = travellers.demandFor(FoodType.MEAT, A_NIGHT);
 
         assertEquals(NO_DEMAND, demand);
     }
@@ -359,10 +359,10 @@ class TravellersTest {
     @Test
     void givenPresentTraveller_whenDemandFor_thenHisDemandIsCounted() {
         when(traveller.occupiesARoom()).thenReturn(true);
-        when(traveller.demandFor(FoodType.MEAT)).thenReturn(A_SHARE);
+        when(traveller.demandFor(FoodType.MEAT, A_NIGHT)).thenReturn(A_SHARE);
         travellers.createTraveller(traveller);
 
-        int demand = travellers.demandFor(FoodType.MEAT);
+        int demand = travellers.demandFor(FoodType.MEAT, A_NIGHT);
 
         assertEquals(A_SHARE, demand);
     }

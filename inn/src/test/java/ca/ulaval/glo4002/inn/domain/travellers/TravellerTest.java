@@ -43,6 +43,8 @@ class TravellerTest {
     private static final int THE_NEXT_NIGHT = A_NIGHT + 1;
     private static final FoodType A_FOOD_TYPE_IN_THE_MEAL = FoodType.MEAT;
     private static final Meal THE_MEAL = new Meal(THE_APPETITE_FOR_THAT_MASS, new CarnivoreDiet());
+    private static final int THE_APPETITE_AFTER_AMENITIES = THE_APPETITE_FOR_THAT_MASS + 1;
+    private static final Meal THE_MEAL_AFTER_AMENITIES = new Meal(THE_APPETITE_AFTER_AMENITIES, new CarnivoreDiet());
     private static final ServedMeal A_SATISFIED_MEAL = new ServedMeal(List.of(new ServedPortion(
             A_FOOD_TYPE_IN_THE_MEAL, THE_APPETITE_FOR_THAT_MASS, THE_APPETITE_FOR_THAT_MASS)));
     private static final ServedMeal AN_UNSATISFIED_MEAL = new ServedMeal(List.of(new ServedPortion(
@@ -134,20 +136,29 @@ class TravellerTest {
 
     @Test
     void whenDemandFor_thenItsMealCountsOnePortionPerStarted40Kg() {
-        when(species.mealFor(THE_APPETITE_FOR_THAT_MASS)).thenReturn(THE_MEAL);
+        givenAStayWhoseAmenitiesTurnTheMealInto(THE_MEAL);
 
-        int demand = traveller.demandFor(A_FOOD_TYPE_IN_THE_MEAL);
+        int demand = traveller.demandFor(A_FOOD_TYPE_IN_THE_MEAL, A_NIGHT);
 
         assertEquals(THE_APPETITE_FOR_THAT_MASS, demand);
     }
 
     @Test
     void givenAFoodTypeItsMealDoesNotContain_whenDemandFor_thenNothing() {
-        when(species.mealFor(THE_APPETITE_FOR_THAT_MASS)).thenReturn(THE_MEAL);
+        givenAStayWhoseAmenitiesTurnTheMealInto(THE_MEAL);
 
-        int demand = traveller.demandFor(FoodType.MINERAL);
+        int demand = traveller.demandFor(FoodType.MINERAL, A_NIGHT);
 
         assertEquals(0, demand);
+    }
+
+    @Test
+    void givenAmenitiesOnItsStay_whenDemandFor_thenDemandOfTheMealAfterAmenities() {
+        givenAStayWhoseAmenitiesTurnTheMealInto(THE_MEAL_AFTER_AMENITIES);
+
+        int demand = traveller.demandFor(A_FOOD_TYPE_IN_THE_MEAL, A_NIGHT);
+
+        assertEquals(THE_APPETITE_AFTER_AMENITIES, demand);
     }
 
     @Test
@@ -204,6 +215,17 @@ class TravellerTest {
         traveller.serveTraveller(pantry, A_NIGHT, servings);
 
         verify(pantry).serve(THE_MEAL.portions());
+    }
+
+    @Test
+    void givenAmenitiesOnItsStay_whenServing_thenPantryServesTheMealAfterAmenities() {
+        givenAStayWhoseAmenitiesTurnTheMealInto(THE_MEAL_AFTER_AMENITIES);
+        when(stay.isActive()).thenReturn(true);
+        when(pantry.serve(THE_MEAL_AFTER_AMENITIES.portions())).thenReturn(A_SATISFIED_MEAL);
+
+        traveller.serveTraveller(pantry, A_NIGHT, servings);
+
+        verify(pantry).serve(THE_MEAL_AFTER_AMENITIES.portions());
     }
 
     @Test
@@ -282,11 +304,16 @@ class TravellerTest {
     }
 
     private void givenAnOccupantServed(ServedMeal servedMeal) {
-        traveller.addStay(stay);
+        givenAStayWhoseAmenitiesTurnTheMealInto(THE_MEAL);
         when(stay.isActive()).thenReturn(true);
+        when(pantry.serve(THE_MEAL.portions())).thenReturn(servedMeal);
+    }
+
+    private void givenAStayWhoseAmenitiesTurnTheMealInto(Meal mealAfterAmenities) {
+        traveller.addStay(stay);
         when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
         when(species.mealFor(THE_APPETITE_FOR_THAT_MASS)).thenReturn(THE_MEAL);
-        when(pantry.serve(THE_MEAL.portions())).thenReturn(servedMeal);
+        when(stay.applyAmenities(THE_MEAL)).thenReturn(mealAfterAmenities);
     }
 
     private void givenAStaySpentTonightEndingAt(int lastNight) {

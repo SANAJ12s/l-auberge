@@ -133,8 +133,8 @@ public class Traveller {
         return stayHistory.findSpentAt(night);
     }
 
-    public int demandFor(FoodType foodType) {
-        return baseMeal().demandFor(foodType);
+    public int demandFor(FoodType foodType, int night) {
+        return mealAt(night).demandFor(foodType);
     }
 
     public void serveTraveller(Pantry pantry, int night, Servings servings) {
@@ -142,13 +142,17 @@ public class Traveller {
             return;
         }
 
-        ServedMeal servedMeal = pantry.serve(baseMeal().portions());
+        ServedMeal servedMeal = pantry.serve(mealAt(night).portions());
         servings.record(existenceNumber, servedMeal);
         findStaySpentAt(night).recordMeal(servedMeal.isSatisfied());
 
         if (!servedMeal.isSatisfied()) {
             finishStayEarly(night);
         }
+    }
+
+    private Meal mealAt(int night) {
+        return findStaySpentAt(night).applyAmenities(baseMeal());
     }
 
     private Meal baseMeal() {

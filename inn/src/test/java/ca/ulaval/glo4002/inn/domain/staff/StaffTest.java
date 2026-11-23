@@ -29,6 +29,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -179,7 +180,7 @@ class StaffTest {
 
     private void establishShift(StaffingStrategy strategy) {
         when(rooms.occupiedAmbiancesByLowestRoomNumber()).thenReturn(occupiedRequirements);
-        when(travellers.demandFor(any()))
+        when(travellers.demandFor(any(), eq(A_NIGHT)))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
         staff.establishShift(strategy, rooms, pantry, travellers, A_NIGHT);
     }

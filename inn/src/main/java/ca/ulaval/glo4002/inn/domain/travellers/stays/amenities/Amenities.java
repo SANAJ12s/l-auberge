@@ -4,7 +4,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.Piece;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.StayFoodInfo;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 
 public class Amenities {
 
@@ -14,14 +14,14 @@ public class Amenities {
         this.amenities = new LinkedList<>(amenities);
     }
 
-    public StayFoodInfo applyAmenities(StayFoodInfo initialStayFoodInfo) {
-        StayFoodInfo newStayFoodInfo = initialStayFoodInfo;
+    public Meal applyAmenities(Meal initialMeal) {
+        Meal meal = initialMeal;
 
         for (AmenitySubscribable amenity : amenities) {
-            newStayFoodInfo = amenity.applyAmenityFoodInfo(newStayFoodInfo);
+            meal = amenity.applyToMeal(meal);
         }
 
-        return newStayFoodInfo;
+        return meal;
     }
 
     public Piece applyPricing(Piece initialPrice) {

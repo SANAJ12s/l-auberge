@@ -22,11 +22,13 @@ import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class ServiceDispatchTest {
 
+    private static final int A_NIGHT = 6;
     private static final String AN_EMPLOYEE_NAME = "A";
     private static final String ANOTHER_EMPLOYEE_NAME = "B";
     private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
@@ -55,8 +57,8 @@ class ServiceDispatchTest {
 
     @BeforeEach
     void setUp() {
-        serviceDispatch = new ServiceDispatch(pantry, travellers);
-        when(travellers.demandFor(any()))
+        serviceDispatch = new ServiceDispatch(pantry, travellers, A_NIGHT);
+        when(travellers.demandFor(any(), eq(A_NIGHT)))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
     }
 

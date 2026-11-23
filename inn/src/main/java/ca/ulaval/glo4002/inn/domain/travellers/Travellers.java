@@ -131,12 +131,12 @@ public class Travellers {
                 .toList();
     }
 
-    public int demandFor(FoodType foodType) {
+    public int demandFor(FoodType foodType, int night) {
         int demand = 0;
 
         for (Traveller traveller : travellers.values()) {
             if (traveller.occupiesARoom()) {
-                demand += traveller.demandFor(foodType);
+                demand += traveller.demandFor(foodType, night);
             }
         }
         return demand;

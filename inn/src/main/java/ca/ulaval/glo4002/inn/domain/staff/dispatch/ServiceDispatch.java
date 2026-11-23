@@ -13,17 +13,19 @@ public class ServiceDispatch implements Dispatch {
 
     private final Pantry pantry;
     private final Travellers travellers;
+    private final int night;
 
-    public ServiceDispatch(Pantry pantry, Travellers travellers) {
+    public ServiceDispatch(Pantry pantry, Travellers travellers, int night) {
         this.pantry = pantry;
         this.travellers = travellers;
+        this.night = night;
     }
 
     @Override
     public void assign(List<Employee> available) {
         pantry.resetCooks();
         for (FoodType foodType : FoodType.inKitchenOrder()) {
-            int demand = travellers.demandFor(foodType);
+            int demand = travellers.demandFor(foodType, night);
             pantry.setDemand(foodType, demand);
             int capacity = 0;
 
