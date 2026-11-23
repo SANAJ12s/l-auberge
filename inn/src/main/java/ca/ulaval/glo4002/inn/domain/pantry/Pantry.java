@@ -117,6 +117,10 @@ public class Pantry {
         return portion.served(received);
     }
 
+    public ServedMeal serve(List<Portion> portions) {
+        return new ServedMeal(portions.stream().map(this::serve).toList());
+    }
+
     public boolean halfOrMoreExpires(int night) {
         int totalStock = 0;
         int totalExpiring = 0;
