@@ -1,5 +1,10 @@
 package ca.ulaval.glo4002.inn.domain.species;
 
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
+
+import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
@@ -30,36 +35,44 @@ public class SpeciesFactory {
     private Quidam createQuidam() {
         Requirements requirements = new Requirements(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.TEMPERATE);
         Diet diet = dietFactory.createDiet(DietType.OMNIVORE);
-        return new Quidam(requirements, diet);
+        return new Quidam(requirements, diet, yields(6, 6, 2));
     }
 
     private Pyrophore createPyrophore() {
         Requirements requirements = new Requirements(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.HOT);
         Diet diet = dietFactory.createDiet(DietType.CARNIVORE);
-        return new Pyrophore(requirements, diet);
+        return new Pyrophore(requirements, diet, yields(2, 10, 0));
     }
 
     private Plantagenet createPlantagenet() {
         Requirements requirements = new Requirements(Atmosphere.HUMID, Gravity.NORMAL, Temperature.HOT);
         Diet diet = dietFactory.createDiet(DietType.HERBIVORE);
-        return new Plantagenet(requirements, diet);
+        return new Plantagenet(requirements, diet, yields(10, 0, 2));
     }
 
     private Merfolk createMerfolk() {
         Requirements requirements = new Requirements(Atmosphere.HUMID, Gravity.LIGHT, Temperature.COLD);
         Diet diet = dietFactory.createDiet(DietType.HERBIVORE);
-        return new Merfolk(requirements, diet);
+        return new Merfolk(requirements, diet, yields(8, 4, 0));
     }
 
     private Menhir createMenhir() {
         Requirements requirements = new Requirements(Atmosphere.STANDARD, Gravity.HEAVY, Temperature.COLD);
         Diet diet = dietFactory.createDiet(DietType.LITHOVORE);
-        return new Menhir(requirements, diet);
+        return new Menhir(requirements, diet, yields(0, 2, 12));
     }
 
     private Metamorphe createMetamorphe() {
         Requirements requirements = new Requirements(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.TEMPERATE);
         Diet diet = dietFactory.createDiet(DietType.OMNIVORE);
         return new Metamorphe(requirements, diet);
+    }
+
+    private Map<FoodType, Integer> yields(int plant, int meat, int mineral) {
+        Map<FoodType, Integer> yields = new EnumMap<>(FoodType.class);
+        yields.put(FoodType.PLANT, plant);
+        yields.put(FoodType.MEAT, meat);
+        yields.put(FoodType.MINERAL, mineral);
+        return Collections.unmodifiableMap(yields);
     }
 }
