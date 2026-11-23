@@ -15,10 +15,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenDispatch;
 import ca.ulaval.glo4002.inn.domain.staff.policy.kitchen.KitchenPolicyTypes;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -31,6 +33,8 @@ class KitchenDispatchTest {
     private static final int A_NIGHT = 6;
     private static final int NO_DEMAND = 0;
     private static final int PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET = 10;
+    private static final NonMetamorphableSpecies PLANTAGENET = new SpeciesFactory(new DietFactory())
+            .createStaffSpecies("PLANTAGENET");
 
     @Mock
     private Pantry pantry;
@@ -72,7 +76,7 @@ class KitchenDispatchTest {
 
     @Test
     void givenFreshnessFirst_whenAssign_thenKeeperIsPostedBeforeCooks() {
-        Employee plantagenet = addAvailable(Species.PLANTAGENET);
+        Employee plantagenet = addAvailable(PLANTAGENET);
         givenHalfOrMoreExpiring();
         givenExpiringReserve(FoodType.PLANT);
         givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
@@ -84,7 +88,7 @@ class KitchenDispatchTest {
 
     @Test
     void givenServiceFirst_whenAssign_thenCooksArePostedBeforeKeeper() {
-        Employee plantagenet = addAvailable(Species.PLANTAGENET);
+        Employee plantagenet = addAvailable(PLANTAGENET);
         givenLessThanHalfExpiring();
         givenExpiringReserve(FoodType.PLANT);
         givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
@@ -94,8 +98,8 @@ class KitchenDispatchTest {
         assertEquals(Post.KITCHEN, plantagenet.getCurrentPost());
     }
 
-    private Employee addAvailable(Species species) {
-        Employee employee = new Employee(species.name(), species);
+    private Employee addAvailable(NonMetamorphableSpecies species) {
+        Employee employee = new Employee(species.type().name(), species);
         available.add(employee);
         return employee;
     }

@@ -39,7 +39,7 @@ public class SQLiteInnRepository implements InnRepository {
         pantryPersistence = new SQLitePantryPersistence(database);
         dormitoryPersistence = new SQLiteDormitoryPersistence(database);
         travellersPersistence = new SQLiteTravellersPersistence(database, speciesFactory);
-        staffPersistence = new SQLiteStaffPersistence(database);
+        staffPersistence = new SQLiteStaffPersistence(database, speciesFactory);
         frontDeskPersistence = new SQLiteFrontDeskPersistence(database, speciesFactory);
         lastNightSummaryPersistence = new SQLiteLastNightSummaryPersistence(database);
         database.inTransaction(() -> inn = loadInn());

@@ -20,11 +20,11 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.RequestStayAction;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
@@ -199,7 +199,7 @@ public class SQLiteFrontDeskPersistence {
 
     private Action readHireEmployee(ResultSet resultSet) throws SQLException {
         return new HireEmployeeAction(resultSet.getString("staff_name"),
-                Species.valueOf(resultSet.getString("species")));
+                speciesFactory.createStaffSpecies(resultSet.getString("species")));
     }
 
     private void saveFoodAction(int position, Action action) {
@@ -236,8 +236,8 @@ public class SQLiteFrontDeskPersistence {
 
     private void saveEmploymentAction(int position, Action action) {
         switch (action) {
-            case HireEmployeeAction(String staffName, Species species) -> {
-                database.update(INSERT_EMPLOYEE_HIRING_SQL, position, staffName, species);
+            case HireEmployeeAction(String staffName, NonMetamorphableSpecies species) -> {
+                database.update(INSERT_EMPLOYEE_HIRING_SQL, position, staffName, species.type());
             }
             default -> throw new IllegalStateException(
                     "Unsupported employment action: " + action.getClass().getSimpleName());

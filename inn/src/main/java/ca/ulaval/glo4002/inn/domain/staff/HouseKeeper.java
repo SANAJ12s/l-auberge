@@ -3,10 +3,10 @@ package ca.ulaval.glo4002.inn.domain.staff;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 
 public record HouseKeeper(
-        List<Species> staffSpeciesRequired,
+        Requirements requirements,
         List<RoomNumber> roomNumbers,
         int occupants,
         String staffName) {

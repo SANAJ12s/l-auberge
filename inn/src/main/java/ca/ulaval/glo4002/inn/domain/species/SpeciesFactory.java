@@ -1,7 +1,9 @@
 package ca.ulaval.glo4002.inn.domain.species;
 
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
@@ -38,6 +40,26 @@ public class SpeciesFactory {
             case MENHIR -> createMenhir();
             case METAMORPHE -> createMetamorphe();
         };
+    }
+
+    public NonMetamorphableSpecies createStaffSpecies(String name) {
+        SpeciesType type = SpeciesType.fromString(name);
+        return staffSpecies().stream()
+                .filter(species -> species.type() == type)
+                .findFirst()
+                .orElse(null);
+    }
+
+    public List<SpeciesType> staffSpeciesSuitedTo(Requirements requirements) {
+        return staffSpecies().stream()
+                .filter(species -> species.isSuitedTo(requirements))
+                .map(Species::type)
+                .sorted(Comparator.comparing(SpeciesType::name))
+                .toList();
+    }
+
+    private List<NonMetamorphableSpecies> staffSpecies() {
+        return List.of(createQuidam(), createPyrophore(), createPlantagenet(), createMerfolk(), createMenhir());
     }
 
     private Quidam createQuidam() {
