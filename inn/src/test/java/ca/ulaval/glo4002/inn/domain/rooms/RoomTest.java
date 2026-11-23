@@ -4,16 +4,22 @@ import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 class RoomTest {
 
     private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(1);
@@ -32,6 +38,8 @@ class RoomTest {
     private static final String ANOTHER_TRAVELLER_NAME = "Ortie";
     private static final int ONE_PRESENT_OCCUPANT = 1;
 
+    @Mock
+    private Species species;
     private Room room;
 
     @BeforeEach
@@ -116,5 +124,23 @@ class RoomTest {
         int presentOccupants = room.countPresentOccupants();
 
         assertEquals(ONE_PRESENT_OCCUPANT, presentOccupants);
+    }
+
+    @Test
+    void givenASpeciesSuitedToItsRequirements_whenIsSuitableFor_thenTrue() {
+        when(species.isSuitedTo(STANDARD_REQUIREMENTS)).thenReturn(true);
+
+        boolean suitable = room.isSuitableFor(species);
+
+        assertTrue(suitable);
+    }
+
+    @Test
+    void givenASpeciesNotSuitedToItsRequirements_whenIsSuitableFor_thenFalse() {
+        when(species.isSuitedTo(STANDARD_REQUIREMENTS)).thenReturn(false);
+
+        boolean suitable = room.isSuitableFor(species);
+
+        assertFalse(suitable);
     }
 }

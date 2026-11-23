@@ -26,6 +26,8 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import ca.ulaval.glo4002.inn.domain.species.Species;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundException;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
@@ -49,15 +51,12 @@ class TravellersTest {
             Temperature.COLD);
     private static final String A_TRAVELLER_NAME = "Aliqua";
     private static final String A_NAME_LATER_IN_ALPHABET = "Zeta";
-    private static final TravellerInfo A_TRAVELLER_INFO = new TravellerInfo(AN_EXISTENCE_NUMBER, A_TRAVELLER_NAME,
-            Species.QUIDAM, 100, HomeDimension.SALARIA);
     private static final StayRefusal NO_REFUSAL_REASON = null;
     private static final FactLog ANY_FACT_LOG = new FactLog();
     private static final HomeDimension A_HOME_DIMENSION = HomeDimension.SALARIA;
-    private static final Species A_SPECIES = Species.QUIDAM;
+    private static final SpeciesType A_SPECIES_TYPE = SpeciesType.QUIDAM;
     private static final int A_MASS_KG = 100;
     private static final int NO_DEMAND = 0;
-    private static final List<FoodType> SUITABLE_FOOD_TYPES = List.of(FoodType.MEAT, FoodType.PLANT);
     private static final int A_SHARE = 2;
     private static final Serving A_SERVING = new Serving(AN_EXISTENCE_NUMBER, FoodType.MEAT, A_SHARE, A_SHARE);
 
@@ -76,12 +75,19 @@ class TravellersTest {
     @Mock
     Rooms rooms;
 
+    @Mock
+    Species species;
+
     Travellers travellers;
+
+    TravellerInfo aTravellerInfo;
 
     @BeforeEach
     void setUp() {
         travellers = new Travellers();
         when(traveller.getExistenceNumber()).thenReturn(existenceNumber);
+        aTravellerInfo = new TravellerInfo(AN_EXISTENCE_NUMBER, A_TRAVELLER_NAME, species, 100,
+                HomeDimension.SALARIA);
     }
 
     @Test
@@ -124,7 +130,7 @@ class TravellersTest {
     void givenNoSuchTraveller_whenFindOrCreateTraveller_thenTravellerIsCreatedWithTheExistenceNumber() {
         travellers.createTraveller(traveller);
 
-        Traveller createdTraveller = travellers.findOrCreateTraveller(A_TRAVELLER_INFO);
+        Traveller createdTraveller = travellers.findOrCreateTraveller(aTravellerInfo);
 
         assertEquals(AN_EXISTENCE_NUMBER, createdTraveller.getExistenceNumber());
     }
@@ -132,7 +138,7 @@ class TravellersTest {
     @Test
     void givenNoSuchTraveller_whenFindOrCreateTraveller_thenTravellerCanBeFoundAfterwards() {
         travellers.createTraveller(traveller);
-        Traveller createdTraveller = travellers.findOrCreateTraveller(A_TRAVELLER_INFO);
+        Traveller createdTraveller = travellers.findOrCreateTraveller(aTravellerInfo);
 
         Traveller travellerFound = travellers.findTraveller(AN_EXISTENCE_NUMBER);
 
@@ -142,9 +148,9 @@ class TravellersTest {
     @Test
     void givenTravellerWithThatExistenceNumber_whenFindOrCreateTraveller_thenExistingTravellerIsReturned() {
         travellers.createTraveller(traveller);
-        Traveller existingTraveller = travellers.findOrCreateTraveller(A_TRAVELLER_INFO);
+        Traveller existingTraveller = travellers.findOrCreateTraveller(aTravellerInfo);
 
-        Traveller travellerFound = travellers.findOrCreateTraveller(A_TRAVELLER_INFO);
+        Traveller travellerFound = travellers.findOrCreateTraveller(aTravellerInfo);
 
         assertSame(existingTraveller, travellerFound);
     }
@@ -164,7 +170,7 @@ class TravellersTest {
     void givenStayStartingAtNight_whenCheckinWaitingTravellers_thenArrivalFactIsAdded() {
         when(traveller.findStayStartingAt(A_NIGHT)).thenReturn(aStay(Status.BOOKED));
         when(traveller.getHomeDimension()).thenReturn(A_HOME_DIMENSION);
-        when(traveller.getSpecies()).thenReturn(A_SPECIES);
+        when(traveller.getSpeciesType()).thenReturn(A_SPECIES_TYPE);
         when(traveller.getTravellerMassKg()).thenReturn(A_MASS_KG);
         travellers.createTraveller(traveller);
         FactLog factLog = new FactLog();
@@ -174,7 +180,7 @@ class TravellersTest {
         ArrivalFact arrivalFact = (ArrivalFact) factLog.getAll().getFirst();
         assertEquals(existenceNumber, arrivalFact.getExistenceNumber());
         assertEquals(A_HOME_DIMENSION, arrivalFact.getHomeDimension());
-        assertEquals(A_SPECIES, arrivalFact.getSpecies());
+        assertEquals(A_SPECIES_TYPE, arrivalFact.getSpeciesType());
         assertEquals(A_MASS_KG, arrivalFact.getTravellerMassKg());
     }
 
@@ -351,10 +357,9 @@ class TravellersTest {
     }
 
     @Test
-    void givenPresentTraveller_whenDemandFor_thenHisShareIsCounted() {
+    void givenPresentTraveller_whenDemandFor_thenHisDemandIsCounted() {
         when(traveller.occupiesARoom()).thenReturn(true);
-        when(traveller.findSuitableFoodTypes()).thenReturn(SUITABLE_FOOD_TYPES);
-        when(traveller.calculateInitialPortion(SUITABLE_FOOD_TYPES.size())).thenReturn(A_SHARE);
+        when(traveller.demandFor(FoodType.MEAT)).thenReturn(A_SHARE);
         travellers.createTraveller(traveller);
 
         int demand = travellers.demandFor(FoodType.MEAT);

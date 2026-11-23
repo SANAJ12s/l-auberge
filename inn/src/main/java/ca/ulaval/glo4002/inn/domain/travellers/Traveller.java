@@ -1,19 +1,23 @@
 package ca.ulaval.glo4002.inn.domain.travellers;
 
-import java.util.List;
 import java.util.Optional;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.pantry.ServedMeal;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
+import ca.ulaval.glo4002.inn.domain.species.Species;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.*;
 
 public class Traveller {
+
+    private static final double KG_PER_PORTION = 40;
 
     private ExistenceNumber existenceNumber;
     private String travellerName;
@@ -71,6 +75,10 @@ public class Traveller {
         return species;
     }
 
+    public SpeciesType getSpeciesType() {
+        return species.type();
+    }
+
     public int getTravellerMassKg() {
         return travellerMassKg;
     }
@@ -125,51 +133,30 @@ public class Traveller {
         return stayHistory.findSpentAt(night);
     }
 
-    public List<FoodType> findSuitableFoodTypes() {
-        return species.getSuitableFoodTypes(); // déléguer à species !! a tout pour calculer portion
-    }
-
-    protected int calculateInitialPortion(int numberOfFoodTypes) {
-        return (int) Math.ceil(Math.ceil((double) travellerMassKg / 40) / numberOfFoodTypes);
-    }
-
-    // potentiellement move régime ? objet portion par foodtype avec qte ?
-    private StayFoodInfo getFoodPortion() {
-        List<FoodType> suitableFoodTypes = findSuitableFoodTypes();
-        int quantity = calculateInitialPortion(suitableFoodTypes.size());
-
-        return null;
+    public int demandFor(FoodType foodType) {
+        return baseMeal().demandFor(foodType);
     }
 
     public void serveTraveller(Pantry pantry, int night, Servings servings) {
-        Optional<Stay> stay = findCurrentStay();
-        if (stay.isEmpty()) {
+        if (!occupiesARoom()) {
             return;
         }
 
-        StayFoodInfo initial = getFoodPortion();
-        StayFoodInfo current = stay.get().applyAmenities(initial);
+        ServedMeal servedMeal = pantry.serve(baseMeal().portions());
+        servings.record(existenceNumber, servedMeal);
+        findStaySpentAt(night).recordMeal(servedMeal.isSatisfied());
 
-        boolean mealSatisfied = takeMealFrom(pantry, servings, current);
-        findStaySpentAt(night).recordMeal(mealSatisfied);
-
-        if (!mealSatisfied) {
+        if (!servedMeal.isSatisfied()) {
             finishStayEarly(night);
         }
     }
 
-    private boolean takeMealFrom(Pantry pantry, Servings servings, StayFoodInfo currentFoodInfo) {
-        boolean mealSatisfied = true;
+    private Meal baseMeal() {
+        return species.mealFor(baseAppetite());
+    }
 
-        for (FoodType foodType : currentFoodInfo.chosenDiet()) {
-            int receivedQuantity = pantry.sendFoodToOccupant(foodType, currentFoodInfo.appetite());
-            servings.addServing(new Serving(existenceNumber, foodType, currentFoodInfo.appetite(), receivedQuantity));
-
-            if (currentFoodInfo.appetite() > receivedQuantity) {
-                mealSatisfied = false;
-            }
-        }
-        return mealSatisfied;
+    private int baseAppetite() {
+        return (int) Math.ceil(travellerMassKg / KG_PER_PORTION);
     }
 
     public void resetDeparture() {

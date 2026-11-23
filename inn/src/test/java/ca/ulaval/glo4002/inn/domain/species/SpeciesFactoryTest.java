@@ -13,6 +13,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.diet.DietType;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -43,5 +44,19 @@ class SpeciesFactoryTest {
         Species species = speciesFactory.createSpecies(A_SPECIES_TYPE);
 
         assertEquals(new Meal(AN_APPETITE, THE_DIET_GIVEN_BY_THE_DIET_FACTORY), species.mealFor(AN_APPETITE));
+    }
+
+    @Test
+    void givenALowerCaseSpeciesName_whenCreateSpecies_thenSpeciesIsOfThatType() {
+        Species species = speciesFactory.createSpecies("pyrophore");
+
+        assertEquals(SpeciesType.PYROPHORE, species.type());
+    }
+
+    @Test
+    void givenAnUnknownSpeciesName_whenCreateSpecies_thenNoSpecies() {
+        Species species = speciesFactory.createSpecies("DRAGON");
+
+        assertNull(species);
     }
 }

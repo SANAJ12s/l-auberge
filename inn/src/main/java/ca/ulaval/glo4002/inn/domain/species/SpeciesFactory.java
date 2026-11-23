@@ -21,6 +21,14 @@ public class SpeciesFactory {
         this.dietFactory = dietFactory;
     }
 
+    public Species createSpecies(String name) {
+        SpeciesType type = SpeciesType.fromString(name);
+        if (type == null) {
+            return null;
+        }
+        return createSpecies(type);
+    }
+
     public Species createSpecies(SpeciesType type) {
         return switch (type) {
             case QUIDAM -> createQuidam();

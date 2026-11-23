@@ -20,7 +20,7 @@ public class TravellerMapper {
         return new TravellerResponse(
                 traveller.getExistenceNumber().value(),
                 traveller.getTravellerName(),
-                traveller.getSpecies().toString(),
+                traveller.getSpeciesType().name(),
                 traveller.getTravellerMassKg(),
                 traveller.getHomeDimension().toString(),
                 traveller.getStayHistory()
@@ -40,7 +40,7 @@ public class TravellerMapper {
         return new PresentTravellerResponse(
                 traveller.getExistenceNumber().value(),
                 traveller.getTravellerName(),
-                traveller.getSpecies().toString(),
+                traveller.getSpeciesType().name(),
                 traveller.getCurrentRoomNumber().roomNumber(),
                 traveller.getLastMealSatisfied());
     }

@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.inn.interfaces.rest;
 
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -9,9 +10,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.application.InnService;
+import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.InnStateResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.travellers.PresentTravellerResponse;
@@ -27,17 +28,24 @@ class InnResourceTest {
     private static final int A_NIGHT = 5;
     private static final String AN_EXISTENCE_NUMBER = "EX-4417-Q";
     private static final String A_TRAVELLER_NAME = "Aliqua";
-    private static final List<Traveller> PRESENT_TRAVELLERS = List.of(new Traveller(
-            new ExistenceNumber(AN_EXISTENCE_NUMBER), A_TRAVELLER_NAME, Species.QUIDAM, 100, HomeDimension.SALARIA));
     private static final List<PresentTravellerResponse> PRESENT_TRAVELLER_RESPONSES = List.of(
-            new PresentTravellerResponse(AN_EXISTENCE_NUMBER, A_TRAVELLER_NAME, Species.QUIDAM.toString(), 1, true));
+            new PresentTravellerResponse(AN_EXISTENCE_NUMBER, A_TRAVELLER_NAME, "QUIDAM", 1, true));
 
     @Mock
     private InnService service;
     @Mock
     private TravellerMapper travellerMapper;
+    @Mock
+    private Species species;
     @InjectMocks
     private InnResource resource;
+    private List<Traveller> presentTravellers;
+
+    @BeforeEach
+    void setUp() {
+        presentTravellers = List.of(new Traveller(
+                new ExistenceNumber(AN_EXISTENCE_NUMBER), A_TRAVELLER_NAME, species, 100, HomeDimension.SALARIA));
+    }
 
     @Test
     void whenGetInnState_thenReturnsCurrentNight() {
@@ -57,8 +65,8 @@ class InnResourceTest {
 
     @Test
     void whenGetPresentTravellers_thenReturnsMappedPresentTravellers() {
-        when(service.getPresentTravellers()).thenReturn(PRESENT_TRAVELLERS);
-        when(travellerMapper.toPresentResponse(PRESENT_TRAVELLERS)).thenReturn(PRESENT_TRAVELLER_RESPONSES);
+        when(service.getPresentTravellers()).thenReturn(presentTravellers);
+        when(travellerMapper.toPresentResponse(presentTravellers)).thenReturn(PRESENT_TRAVELLER_RESPONSES);
 
         Response response = resource.getPresentTravellers();
 

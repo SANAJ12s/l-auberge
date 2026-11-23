@@ -332,22 +332,6 @@ public class PantryTest {
     }
 
     @Test
-    void whenSendingFoodToOccupant_thenReturnsQuantitySentByTheReserveOfThatFoodType() {
-        when(aFoodReserve.sendFoodToOccupant(A_QUANTITY)).thenReturn(A_RECEIVED_QUANTITY);
-
-        int receivedQuantity = pantry.sendFoodToOccupant(A_FOOD_TYPE, A_QUANTITY);
-
-        assertEquals(A_RECEIVED_QUANTITY, receivedQuantity);
-    }
-
-    @Test
-    void whenSendingFoodToOccupant_thenOtherReservesAreNotUsed() {
-        pantry.sendFoodToOccupant(A_FOOD_TYPE, A_QUANTITY);
-
-        verify(anotherFoodReserve, never()).sendFoodToOccupant(anyInt());
-    }
-
-    @Test
     void whenServingAPortion_thenReturnsWhatTheReserveOfItsFoodTypeSent() {
         when(aFoodReserve.sendFoodToOccupant(A_QUANTITY)).thenReturn(A_RECEIVED_QUANTITY);
 

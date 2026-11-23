@@ -17,6 +17,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.ConfigureRoomAction;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.KitchenFirstStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
@@ -24,6 +25,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.RequestStayAction;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -40,10 +42,11 @@ public abstract class InnRepositoryTest {
     private static final int ANOTHER_ROOM_NUMBER = 102;
     private static final int A_ROOM_CAPACITY = 2;
     private static final int A_MASS_KG = 70;
+    private static final SpeciesFactory A_SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
     private static final TravellerInfo A_TRAVELLER_INFO = new TravellerInfo(new ExistenceNumber("EX-4417-Q"),
-            "Aliqua", A_SPECIES, A_MASS_KG, HomeDimension.SALARIA);
+            "Aliqua", A_SPECIES_FACTORY.createSpecies(A_SPECIES.name()), A_MASS_KG, HomeDimension.SALARIA);
     private static final TravellerInfo ANOTHER_TRAVELLER_INFO = new TravellerInfo(new ExistenceNumber("EX-1234-O"),
-            "Ondine", ANOTHER_SPECIES, A_MASS_KG, HomeDimension.NIMBE);
+            "Ondine", A_SPECIES_FACTORY.createSpecies(ANOTHER_SPECIES.name()), A_MASS_KG, HomeDimension.NIMBE);
     private static final int A_STAY_DURATION = 3;
     private static final String A_MEAT_COOK_NAME = "Pyra";
     private static final String A_PLANT_COOK_NAME = "Planta";

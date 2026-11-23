@@ -108,10 +108,6 @@ public class Pantry {
                 .orElse(null);
     }
 
-    public int sendFoodToOccupant(FoodType foodType, int quantity) {
-        return foodReserves.get(foodType).sendFoodToOccupant(quantity);
-    }
-
     public ServedPortion serve(Portion portion) {
         int received = foodReserves.get(portion.foodType()).sendFoodToOccupant(portion.quantity());
         return portion.served(received);

@@ -9,8 +9,11 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import ca.ulaval.glo4002.inn.domain.species.Species;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
@@ -21,15 +24,18 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class RoomsTest {
 
-    private static final Species A_SPECIES = Species.QUIDAM;
     private static final int A_SMALLER_NUMBER = 1;
     private static final int A_BIGGER_NUMBER = 2;
     private static final RoomNumber A_SMALLER_ROOM_NUMBER = new RoomNumber(A_SMALLER_NUMBER);
     private static final int ONE_FREE_PLACE = 1;
     private static final int TWO_FREE_PLACES = 2;
-    private static final Requirements AN_REQUIREMENTS = A_SPECIES.getSuitableAmbiance();
-    private static final Requirements ANOTHER_REQUIREMENTS = Species.MENHIR.getSuitableAmbiance();
+    private static final Requirements AN_REQUIREMENTS = new Requirements(Atmosphere.STANDARD, Gravity.NORMAL,
+            Temperature.TEMPERATE);
+    private static final Requirements ANOTHER_REQUIREMENTS = new Requirements(Atmosphere.STANDARD, Gravity.HEAVY,
+            Temperature.COLD);
 
+    @Mock
+    private Species species;
     @Mock
     private Room room;
     @Mock
@@ -132,7 +138,7 @@ class RoomsTest {
         when(anotherRoom.getRoomNumber()).thenReturn(A_SMALLER_ROOM_NUMBER);
         givenSuitableRoom(anotherRoom, ONE_FREE_PLACE);
 
-        Room chosenRoom = rooms.findSuitableRoom(A_SPECIES);
+        Room chosenRoom = rooms.findSuitableRoom(species);
 
         assertSame(anotherRoom, chosenRoom);
     }
@@ -144,28 +150,28 @@ class RoomsTest {
         when(anotherRoom.getRoomNumber()).thenReturn(A_SMALLER_ROOM_NUMBER);
         givenSuitableRoom(anotherRoom, ONE_FREE_PLACE);
 
-        Room chosenRoom = rooms.findSuitableRoom(A_SPECIES);
+        Room chosenRoom = rooms.findSuitableRoom(species);
 
         assertSame(anotherRoom, chosenRoom);
     }
 
     @Test
     void givenOnlyFullSuitableRoom_whenFindingSuitableRoom_thenNoRoomIsFound() {
-        when(room.isSuitableFor(A_SPECIES)).thenReturn(true);
+        when(room.isSuitableFor(species)).thenReturn(true);
         when(room.hasFreePlace()).thenReturn(false);
         rooms.configure(room);
 
-        Room chosenRoom = rooms.findSuitableRoom(A_SPECIES);
+        Room chosenRoom = rooms.findSuitableRoom(species);
 
         assertNull(chosenRoom);
     }
 
     @Test
     void givenNoSuitableRoom_whenFindingSuitableRoom_thenNoRoomIsFound() {
-        when(room.isSuitableFor(A_SPECIES)).thenReturn(false);
+        when(room.isSuitableFor(species)).thenReturn(false);
         rooms.configure(room);
 
-        Room chosenRoom = rooms.findSuitableRoom(A_SPECIES);
+        Room chosenRoom = rooms.findSuitableRoom(species);
 
         assertNull(chosenRoom);
     }
@@ -233,7 +239,7 @@ class RoomsTest {
     }
 
     private void givenSuitableRoom(Room suitableRoom, int freePlaces) {
-        when(suitableRoom.isSuitableFor(A_SPECIES)).thenReturn(true);
+        when(suitableRoom.isSuitableFor(species)).thenReturn(true);
         when(suitableRoom.hasFreePlace()).thenReturn(true);
         when(suitableRoom.getRoomFreeSpaces()).thenReturn(freePlaces);
         rooms.configure(suitableRoom);

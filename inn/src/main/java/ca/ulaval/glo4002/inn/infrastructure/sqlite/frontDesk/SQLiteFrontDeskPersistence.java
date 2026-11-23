@@ -20,6 +20,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
@@ -99,9 +100,11 @@ public class SQLiteFrontDeskPersistence {
             """;
 
     private final SQLiteDatabase database;
+    private final SpeciesFactory speciesFactory;
 
-    public SQLiteFrontDeskPersistence(SQLiteDatabase database) {
+    public SQLiteFrontDeskPersistence(SQLiteDatabase database, SpeciesFactory speciesFactory) {
         this.database = database;
+        this.speciesFactory = speciesFactory;
     }
 
     public FrontDesk load() {
@@ -179,7 +182,7 @@ public class SQLiteFrontDeskPersistence {
         TravellerInfo travellerInfo = new TravellerInfo(
                 new ExistenceNumber(resultSet.getString("existence_number")),
                 resultSet.getString("traveller_name"),
-                Species.valueOf(resultSet.getString("species")),
+                speciesFactory.createSpecies(resultSet.getString("species")),
                 resultSet.getInt("mass_kg"),
                 HomeDimension.valueOf(resultSet.getString("home_dimension")));
         return Map.entry(resultSet.getInt("position"), new RequestStayAction(travellerInfo,
@@ -224,7 +227,7 @@ public class SQLiteFrontDeskPersistence {
             }
             case RequestStayAction(TravellerInfo travellerInfo, RoomPackage roomPackage, int nights) -> {
                 database.update(INSERT_STAY_REQUEST_SQL, position, travellerInfo.existenceNumber().value(),
-                        travellerInfo.travellerName(), travellerInfo.species(), travellerInfo.massKg(),
+                        travellerInfo.travellerName(), travellerInfo.species().type(), travellerInfo.massKg(),
                         travellerInfo.homeDimension(), roomPackage, nights);
             }
             default -> throw new IllegalStateException("Unsupported room action: " + action.getClass().getSimpleName());
