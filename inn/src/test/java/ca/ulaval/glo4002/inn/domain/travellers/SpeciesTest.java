@@ -12,6 +12,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SpeciesTest {
@@ -22,8 +23,6 @@ class SpeciesTest {
     private static final Requirements AN_REQUIREMENTS_NO_SPECIES_NEEDS = new Requirements(Atmosphere.STANDARD,
             Gravity.NORMAL,
             Temperature.COLD);
-    private static final Requirements THE_INVALID_REQUIREMENTS = new Requirements(Atmosphere.INVALID, Gravity.INVALID,
-            Temperature.INVALID);
     private static final String A_LOWER_CASE_NAME = "menhir";
     private static final String AN_UNKNOWN_NAME = "DRAGON";
 
@@ -35,29 +34,22 @@ class SpeciesTest {
     }
 
     @Test
-    void givenUnknownName_whenFromString_thenReturnsInvalid() {
+    void givenUnknownName_whenFromString_thenReturnsNull() {
         Species species = Species.fromString(AN_UNKNOWN_NAME);
 
-        assertEquals(Species.INVALID, species);
+        assertNull(species);
     }
 
     @Test
     void givenTheAmbianceOfASpecies_whenSuitedTo_thenReturnsThatSpecies() {
-        List<Species> suited = Species.suitedTo(A_SPECIES.getSuitableAmbiance());
+        List<Species> suited = A_SPECIES.suitedTo(A_SPECIES.getSuitableAmbiance());
 
         assertEquals(List.of(A_SPECIES), suited);
     }
 
     @Test
     void givenAnAmbianceNoSpeciesNeeds_whenSuitedTo_thenReturnsNoSpecies() {
-        List<Species> suited = Species.suitedTo(AN_REQUIREMENTS_NO_SPECIES_NEEDS);
-
-        assertTrue(suited.isEmpty());
-    }
-
-    @Test
-    void givenTheInvalidAmbiance_whenSuitedTo_thenInvalidIsExcluded() {
-        List<Species> suited = Species.suitedTo(THE_INVALID_REQUIREMENTS);
+        List<Species> suited = A_SPECIES.suitedTo(AN_REQUIREMENTS_NO_SPECIES_NEEDS);
 
         assertTrue(suited.isEmpty());
     }

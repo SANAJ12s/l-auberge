@@ -15,6 +15,7 @@ class LanesTest {
     private static final LaneEntryType PORTAL = LaneEntryType.PORTAL;
     private static final LaneEntryType CURRENT = LaneEntryType.CURRENT;
     private static final LaneEntryType CONVOY = LaneEntryType.CONVOY;
+    private static final LaneEntryType INVALID = LaneEntryType.INVALID;
 
     private static final int A_QUOTA = 300;
     private static final Piece A_CROSSING_FEE = new Piece(BigDecimal.valueOf(1000));
@@ -38,7 +39,7 @@ class LanesTest {
     void givenNoLanes_whenInitializing_thenAllLaneEntryTypesPresentInDeclarationOrder() {
         Lanes newLanes = new Lanes();
 
-        assertEquals(List.of(PORTAL, CURRENT, CONVOY), laneEntryTypesOf(newLanes));
+        assertEquals(List.of(PORTAL, CURRENT, CONVOY, INVALID), laneEntryTypesOf(newLanes));
     }
 
     @Test
