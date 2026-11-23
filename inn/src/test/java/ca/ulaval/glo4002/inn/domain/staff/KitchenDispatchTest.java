@@ -14,14 +14,17 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenAssignment;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenDispatch;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenSupply;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.PantryStatus;
+import ca.ulaval.glo4002.inn.domain.staff.policy.kitchen.KitchenPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -32,41 +35,42 @@ class KitchenDispatchTest {
     private static final int PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET = 10;
 
     @Mock
-    private Pantry pantry;
+    private KitchenSupply kitchenSupply;
     @Mock
     private Travellers travellers;
 
     private final Map<FoodType, Integer> demands = new EnumMap<>(FoodType.class);
     private final Set<FoodType> expiringFoodTypes = EnumSet.noneOf(FoodType.class);
     private final List<Employee> available = new ArrayList<>();
+    private boolean halfOrMoreExpires;
 
     private KitchenDispatch kitchenDispatch;
 
     @BeforeEach
     void setUp() {
-        kitchenDispatch = new KitchenDispatch(pantry, travellers, A_NIGHT);
+        kitchenDispatch = new KitchenDispatch(kitchenSupply, travellers, A_NIGHT);
         when(travellers.demandFor(any()))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
-        when(pantry.hasExpiringReserveAt(any(), eq(A_NIGHT)))
-                .thenAnswer(invocation -> expiringFoodTypes.contains(invocation.getArgument(0)));
+        when(kitchenSupply.statusAt(A_NIGHT))
+                .thenAnswer(invocation -> new PantryStatus(halfOrMoreExpires, expiringFoodTypes));
     }
 
     @Test
-    void givenHalfOrMoreExpires_whenAssign_thenFreshnessPolicyIsFreshnessFirst() {
+    void givenHalfOrMoreExpires_whenAssign_thenKitchenPolicyIsFreshnessFirst() {
         givenHalfOrMoreExpiring();
 
         kitchenDispatch.assign(available);
 
-        assertEquals(FreshnessPolicy.FRESHNESS_FIRST, kitchenDispatch.getKitchenPolicy());
+        assertEquals(KitchenPolicyTypes.FRESHNESS_FIRST, kitchenDispatch.getKitchenPolicy());
     }
 
     @Test
-    void givenLessThanHalfExpires_whenAssign_thenFreshnessPolicyIsServiceFirst() {
+    void givenLessThanHalfExpires_whenAssign_thenKitchenPolicyIsServiceFirst() {
         givenLessThanHalfExpiring();
 
         kitchenDispatch.assign(available);
 
-        assertEquals(FreshnessPolicy.SERVICE_FIRST, kitchenDispatch.getKitchenPolicy());
+        assertEquals(KitchenPolicyTypes.SERVICE_FIRST, kitchenDispatch.getKitchenPolicy());
     }
 
     @Test
@@ -93,6 +97,13 @@ class KitchenDispatchTest {
         assertEquals(Post.KITCHEN, plantagenet.getCurrentPost());
     }
 
+    @Test
+    void whenAssign_thenAssignmentIsAppliedToKitchenSupply() {
+        kitchenDispatch.assign(available);
+
+        verify(kitchenSupply).prepareService(any(KitchenAssignment.class));
+    }
+
     private Employee addAvailable(Species species) {
         Employee employee = new Employee(species.name(), species);
         available.add(employee);
@@ -108,10 +119,10 @@ class KitchenDispatchTest {
     }
 
     private void givenHalfOrMoreExpiring() {
-        when(pantry.halfOrMoreExpires(A_NIGHT)).thenReturn(true);
+        halfOrMoreExpires = true;
     }
 
     private void givenLessThanHalfExpiring() {
-        when(pantry.halfOrMoreExpires(A_NIGHT)).thenReturn(false);
+        halfOrMoreExpires = false;
     }
 }

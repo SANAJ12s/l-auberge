@@ -4,27 +4,25 @@ import java.util.Comparator;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.staff.Employee;
 import ca.ulaval.glo4002.inn.domain.staff.Post;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 
 public class ServiceDispatch implements Dispatch {
 
-    private final Pantry pantry;
     private final Travellers travellers;
+    private final KitchenAssignment kitchenAssignment;
 
-    public ServiceDispatch(Pantry pantry, Travellers travellers) {
-        this.pantry = pantry;
+    public ServiceDispatch(Travellers travellers, KitchenAssignment kitchenAssignment) {
         this.travellers = travellers;
+        this.kitchenAssignment = kitchenAssignment;
     }
 
     @Override
     public void assign(List<Employee> available) {
-        pantry.resetCooks();
         for (FoodType foodType : FoodType.inKitchenOrder()) {
             int demand = travellers.demandFor(foodType);
-            pantry.setDemand(foodType, demand);
+            kitchenAssignment.setDemand(foodType, demand);
             int capacity = 0;
 
             while (capacity < demand) {
@@ -36,7 +34,7 @@ public class ServiceDispatch implements Dispatch {
                 bestCook.assignPost(Post.KITCHEN, foodType);
                 available.remove(bestCook);
                 capacity += bestCook.cookingYield(foodType);
-                pantry.addCook(foodType, bestCook);
+                kitchenAssignment.addCook(foodType, bestCook);
             }
         }
     }

@@ -12,7 +12,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenAssignment;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.ServiceDispatch;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
@@ -36,8 +36,6 @@ class ServiceDispatchTest {
     private static final int ONE_EMPLOYEE = 1;
 
     @Mock
-    private Pantry pantry;
-    @Mock
     private Travellers travellers;
 
     private final Map<FoodType, Integer> demands = new EnumMap<>(FoodType.class);
@@ -47,7 +45,7 @@ class ServiceDispatchTest {
 
     @BeforeEach
     void setUp() {
-        serviceDispatch = new ServiceDispatch(pantry, travellers);
+        serviceDispatch = new ServiceDispatch(travellers, new KitchenAssignment());
         when(travellers.demandFor(any()))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
     }

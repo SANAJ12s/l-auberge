@@ -4,25 +4,23 @@ import java.util.Comparator;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.staff.Employee;
 import ca.ulaval.glo4002.inn.domain.staff.Post;
 
 public class FreshnessDispatch implements Dispatch {
 
-    private final Pantry pantry;
-    private final int night;
+    private final PantryStatus pantryStatus;
+    private final KitchenAssignment kitchenAssignment;
 
-    public FreshnessDispatch(Pantry pantry, int night) {
-        this.pantry = pantry;
-        this.night = night;
+    public FreshnessDispatch(PantryStatus pantryStatus, KitchenAssignment kitchenAssignment) {
+        this.pantryStatus = pantryStatus;
+        this.kitchenAssignment = kitchenAssignment;
     }
 
     @Override
     public void assign(List<Employee> available) {
-        pantry.resetFreshness();
         for (FoodType foodType : FoodType.inKitchenOrder()) {
-            if (!pantry.hasExpiringReserveAt(foodType, night)) {
+            if (!pantryStatus.hasExpiringReserve(foodType)) {
                 continue;
             }
             available.stream()
@@ -31,7 +29,7 @@ public class FreshnessDispatch implements Dispatch {
                             .thenComparing(Employee::getName))
                     .ifPresent(e -> {
                         e.assignPost(Post.FRESHNESS, foodType);
-                        pantry.keepFresh(foodType, e.getName());
+                        kitchenAssignment.keepFresh(foodType, e.getName());
                         available.remove(e);
                     });
         }

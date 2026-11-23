@@ -6,10 +6,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
-import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingDispatch;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenDispatch;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenSupply;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
@@ -33,15 +33,14 @@ public class Staff {
         }
     }
 
-    // pas passer pantry complet -> pantry summary
-    public void establishShift(StaffingStrategy staffingStrategy, Rooms rooms, Pantry pantry, Travellers travellers,
-            int night) {
+    public void establishShift(StaffingStrategy staffingStrategy, Rooms rooms, KitchenSupply kitchenSupply,
+            Travellers travellers, int night) {
         employees.forEach(Employee::startNight);
         List<String> exhausted = namesOf(employees.stream().filter(Employee::isExhausted).toList());
         List<Employee> available = availableByName();
 
         HousekeepingDispatch housekeeping = new HousekeepingDispatch(rooms);
-        KitchenDispatch kitchen = new KitchenDispatch(pantry, travellers, night);
+        KitchenDispatch kitchen = new KitchenDispatch(kitchenSupply, travellers, night);
         staffingStrategy.assignStaff(housekeeping, kitchen, available);
 
         List<String> resting = namesOf(available);
