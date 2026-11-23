@@ -135,6 +135,17 @@ class PassageFileTest {
         assertFalse(file.isClosed());
     }
 
+    @Test
+    void givenOpenFile_whenUpdatingSpecies_thenLaneFollowsTheNewSpecies() {
+        PassageFile file = createPassageFile(Species.QUIDAM);
+
+        file.updateTravellerInformation(HomeDimension.SALARIA, A_MASS_KG, Species.MENHIR);
+
+        assertAll(
+                () -> assertEquals(Species.MENHIR, file.getSpecies()),
+                () -> assertEquals(LaneEntryType.CONVOY, file.getLaneEntryType()));
+    }
+
     private PassageFile createPassageFile(Species species) {
         return new PassageFile(
                 AN_EXISTENCE_NUMBER,

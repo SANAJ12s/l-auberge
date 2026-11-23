@@ -3,12 +3,15 @@ package ca.ulaval.glo4002.consulate.interfaces.rest.mappers;
 import java.math.BigDecimal;
 
 import org.junit.jupiter.api.Test;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
+import ca.ulaval.glo4002.consulate.interfaces.configuration.CustomJsonProvider;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.PassageFileResponse;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -39,8 +42,19 @@ class PassageFileMapperTest {
         PassageFileResponse response = mapper.toResponse(passageFile);
 
         assertAll(
-                () -> assertEquals(Species.MENHIR, response.species),
+                () -> assertEquals("MENHIR", response.species),
                 () -> assertEquals(LaneEntryType.CONVOY, response.lane));
+    }
+
+    @Test
+    void whenSerializingMappedPassageFile_thenSpeciesAndLaneAreUppercaseStrings() {
+        ObjectMapper objectMapper = new CustomJsonProvider().getContext(PassageFileResponse.class);
+
+        JsonNode json = objectMapper.valueToTree(mapper.toResponse(createPassageFile()));
+
+        assertAll(
+                () -> assertEquals("MENHIR", json.get("species").textValue()),
+                () -> assertEquals("CONVOY", json.get("lane").textValue()));
     }
 
     @Test
