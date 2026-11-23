@@ -9,18 +9,12 @@ import java.util.Map;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
 import ca.ulaval.glo4002.inn.domain.staff.Employee;
-import ca.ulaval.glo4002.inn.domain.travellers.diet.PortionWidthdrawal;
-import ca.ulaval.glo4002.inn.domain.travellers.diet.Servable;
 
-public class Pantry implements Servable {
+public class Pantry {
 
     private final List<ProcessedOrder> orders;
     private final List<Subscription> subscriptions;
     private final Map<FoodType, FoodReserve> foodReserves;
-
-    private final FoodReserve plantFoodReserve = new FoodReserve(FoodType.PLANT);
-    private final FoodReserve meatFoodReserve = new FoodReserve(FoodType.MEAT);
-    private final FoodReserve mineralFoodReserve = new FoodReserve(FoodType.MINERAL);
 
     public Pantry(Map<FoodType, FoodReserve> foodReserves, List<ProcessedOrder> orders,
             List<Subscription> subscriptions) {
@@ -118,6 +112,11 @@ public class Pantry implements Servable {
         return foodReserves.get(foodType).sendFoodToOccupant(quantity);
     }
 
+    public ServedPortion serve(Portion portion) {
+        int received = foodReserves.get(portion.foodType()).sendFoodToOccupant(portion.quantity());
+        return portion.served(received);
+    }
+
     public boolean halfOrMoreExpires(int night) {
         int totalStock = 0;
         int totalExpiring = 0;
@@ -165,20 +164,5 @@ public class Pantry implements Servable {
                 .stream()
                 .map(FoodReserve::summarize)
                 .toList();
-    }
-
-    public PortionWidthdrawal withdrawPlantPortions(int portions) {
-        plantFoodReserve.withdraw(portions);
-        return new PortionWidthdrawal(portions, FoodType.PLANT);
-    }
-
-    public PortionWidthdrawal withdrawMeatPortions(int portions) {
-        meatFoodReserve.withdraw(portions);
-        return new PortionWidthdrawal(portions, FoodType.MEAT);
-    }
-
-    public PortionWidthdrawal withdrawMineralPortions(int portions) {
-        mineralFoodReserve.withdraw(portions);
-        return new PortionWidthdrawal(portions, FoodType.MINERAL);
     }
 }

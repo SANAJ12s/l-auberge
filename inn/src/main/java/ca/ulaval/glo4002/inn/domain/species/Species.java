@@ -2,11 +2,11 @@ package ca.ulaval.glo4002.inn.domain.species;
 
 import java.util.List;
 
-import ca.ulaval.glo4002.inn.domain.travellers.diet.PortionWidthdrawal;
+import ca.ulaval.glo4002.inn.domain.pantry.Portion;
 
 public interface Species {
 
-    List<PortionWidthdrawal> eat(int requiredPortions);
+    List<Portion> eat(int requiredPortions);
 
     Species transform();
 }

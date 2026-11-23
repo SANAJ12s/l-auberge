@@ -2,16 +2,13 @@ package ca.ulaval.glo4002.inn.domain.travellers.diet;
 
 import java.util.List;
 
-public class LithovoreDiet implements Diet {
+import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
+import ca.ulaval.glo4002.inn.domain.pantry.Portion;
 
-    private final Servable servable;
+public record LithovoreDiet() implements Diet {
 
-    public LithovoreDiet(Servable servable) {
-        this.servable = servable;
-    }
-
-    public List<PortionWidthdrawal> consume(int portions) {
-        PortionWidthdrawal mineralWithdrawal = servable.withdrawMineralPortions(portions);
-        return List.of(mineralWithdrawal);
+    @Override
+    public List<Portion> portionsFor(int appetite) {
+        return List.of(new Portion(FoodType.MINERAL, appetite));
     }
 }

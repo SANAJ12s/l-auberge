@@ -347,6 +347,22 @@ public class PantryTest {
         verify(anotherFoodReserve, never()).sendFoodToOccupant(anyInt());
     }
 
+    @Test
+    void whenServingAPortion_thenReturnsWhatTheReserveOfItsFoodTypeSent() {
+        when(aFoodReserve.sendFoodToOccupant(A_QUANTITY)).thenReturn(A_RECEIVED_QUANTITY);
+
+        ServedPortion servedPortion = pantry.serve(new Portion(A_FOOD_TYPE, A_QUANTITY));
+
+        assertEquals(new ServedPortion(A_FOOD_TYPE, A_QUANTITY, A_RECEIVED_QUANTITY), servedPortion);
+    }
+
+    @Test
+    void whenServingAPortion_thenOtherReservesAreNotUsed() {
+        pantry.serve(new Portion(A_FOOD_TYPE, A_QUANTITY));
+
+        verify(anotherFoodReserve, never()).sendFoodToOccupant(anyInt());
+    }
+
     private void givenReserve(FoodReserve reserve, int stockedQuantity, int expiringQuantity) {
         when(reserve.getStockedQuantity()).thenReturn(stockedQuantity);
         when(reserve.expiringQuantityAt(TONIGHT)).thenReturn(expiringQuantity);

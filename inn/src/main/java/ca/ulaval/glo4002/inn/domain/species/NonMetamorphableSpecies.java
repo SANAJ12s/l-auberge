@@ -2,9 +2,9 @@ package ca.ulaval.glo4002.inn.domain.species;
 
 import java.util.List;
 
+import ca.ulaval.glo4002.inn.domain.pantry.Portion;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Diet;
-import ca.ulaval.glo4002.inn.domain.travellers.diet.PortionWidthdrawal;
 
 public abstract class NonMetamorphableSpecies implements Species {
 
@@ -16,8 +16,8 @@ public abstract class NonMetamorphableSpecies implements Species {
         this.diet = diet;
     }
 
-    public List<PortionWidthdrawal> eat(int requiredPortions) {
-        return diet.consume(requiredPortions);
+    public List<Portion> eat(int requiredPortions) {
+        return diet.portionsFor(requiredPortions);
     }
 
     public Species transform() {
