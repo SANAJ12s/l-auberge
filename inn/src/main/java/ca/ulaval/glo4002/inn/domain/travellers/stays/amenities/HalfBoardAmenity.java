@@ -5,15 +5,15 @@ import java.math.BigDecimal;
 import ca.ulaval.glo4002.inn.domain.Piece;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 
-public class HalfBoardAmenity implements AmenitySubscribable {
+public class HalfBoardAmenity extends Amenity {
 
     @Override
-    public Meal applyToMeal(Meal meal) {
+    protected Meal transform(Meal meal) {
         return meal.halved();
     }
 
     @Override
-    public Piece calculateAmenityPricing(Piece preAmenityRate) {
+    protected Piece price(Piece preAmenityRate) {
         Piece halfBoardBenefit = preAmenityRate.multiply(BigDecimal.valueOf(0.20));
         return preAmenityRate.subtract(halfBoardBenefit);
     }

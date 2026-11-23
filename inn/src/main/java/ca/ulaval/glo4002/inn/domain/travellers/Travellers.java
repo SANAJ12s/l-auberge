@@ -106,7 +106,7 @@ public class Travellers {
         for (Traveller traveller : travellers.values()) {
             Stay stay = traveller.findStaySpentAt(night);
             if (stay != null) {
-                stay.addNightlyFeeToBilledAmount();
+                stay.addNightlyFeeToBilledAmount(night);
             }
         }
     }

@@ -152,7 +152,7 @@ public class Traveller {
     }
 
     private Meal mealAt(int night) {
-        return findStaySpentAt(night).applyAmenities(baseMeal());
+        return findStaySpentAt(night).applyAmenities(night, baseMeal());
     }
 
     private Meal baseMeal() {

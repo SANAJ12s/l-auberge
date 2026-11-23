@@ -313,7 +313,7 @@ class TravellerTest {
         traveller.addStay(stay);
         when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
         when(species.mealFor(THE_APPETITE_FOR_THAT_MASS)).thenReturn(THE_MEAL);
-        when(stay.applyAmenities(THE_MEAL)).thenReturn(mealAfterAmenities);
+        when(stay.applyAmenities(A_NIGHT, THE_MEAL)).thenReturn(mealAfterAmenities);
     }
 
     private void givenAStaySpentTonightEndingAt(int lastNight) {

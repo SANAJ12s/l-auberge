@@ -9,6 +9,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenities;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 
 public class Stay {
 
@@ -56,9 +57,9 @@ public class Stay {
         this.amenities = new Amenities(List.of());
     }
 
-    public void addNightlyFeeToBilledAmount() {
+    public void addNightlyFeeToBilledAmount(int night) {
         Piece nightlyFee = roomPackage.getPiecesPerNight();
-        Piece totalAmount = amenities.applyPricing(nightlyFee);
+        Piece totalAmount = amenities.applyPricing(night, nightlyFee);
         totalBilledAmount = totalBilledAmount.add(totalAmount);
     }
 
@@ -166,7 +167,12 @@ public class Stay {
         return lastMealSatisfied;
     }
 
-    public Meal applyAmenities(Meal initialMeal) {
-        return amenities.applyAmenities(initialMeal);
+    public void subscribeAmenity(Amenity amenity, int executionNight) {
+        amenity.takeEffectFrom(isBooked() ? firstNight : executionNight + 1);
+        amenities.subscribe(amenity);
+    }
+
+    public Meal applyAmenities(int night, Meal initialMeal) {
+        return amenities.applyAmenities(night, initialMeal);
     }
 }
