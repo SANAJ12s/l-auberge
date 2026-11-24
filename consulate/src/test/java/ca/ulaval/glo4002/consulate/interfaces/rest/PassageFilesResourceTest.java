@@ -29,7 +29,7 @@ class PassageFilesResourceTest {
     private static final PassageFile A_PASSAGE_FILE = new PassageFile(AN_EXISTENCE_NUMBER, A_VISIT,
             HomeDimension.SALARIA, A_MASS_KG, Species.QUIDAM, AN_OPENING_HEARING);
     private static final PassageFileResponse A_PASSAGE_FILE_RESPONSE = new PassageFileResponse(AN_EXISTENCE_NUMBER,
-            A_VISIT, HomeDimension.SALARIA, Species.QUIDAM, LaneEntryType.PORTAL, A_MASS_KG, FileStatus.IN_STAY,
+            A_VISIT, HomeDimension.SALARIA, "QUIDAM", LaneEntryType.PORTAL, A_MASS_KG, FileStatus.IN_STAY,
             AN_OPENING_HEARING, null, null);
 
     @Mock

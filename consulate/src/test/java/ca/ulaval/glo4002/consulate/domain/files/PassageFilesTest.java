@@ -134,6 +134,23 @@ class PassageFilesTest {
     }
 
     @Test
+    void givenFileToBoard_whenArrivalChangesSpecies_thenFileWaitsInTheLaneOfTheNewSpecies() {
+        passageFiles.processTravellerArrival(new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.BOUCANIA, A_MASS_KG,
+                Species.QUIDAM), FIRST_HEARING);
+        passageFiles.getCurrentPassageFile(AN_EXISTENCE_NUMBER).markReadyToBoard();
+
+        passageFiles.processTravellerArrival(new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.BOUCANIA, A_MASS_KG,
+                Species.PLANTAGENET), SECOND_HEARING);
+
+        PassageFile currentFile = passageFiles.getCurrentPassageFile(AN_EXISTENCE_NUMBER);
+        assertAll(
+                () -> assertEquals(List.of(),
+                        passageFiles.getPassageFilesReadyToBoard(HomeDimension.BOUCANIA, LaneEntryType.PORTAL)),
+                () -> assertEquals(List.of(currentFile),
+                        passageFiles.getPassageFilesReadyToBoard(HomeDimension.BOUCANIA, LaneEntryType.CURRENT)));
+    }
+
+    @Test
     void givenSeveralVisitsOfATraveller_whenRestoringFiles_thenCurrentFileIsTheLastVisit() {
         PassageFile firstVisit = new PassageFile(AN_EXISTENCE_NUMBER, FIRST_VISIT, HomeDimension.BOUCANIA, A_MASS_KG,
                 A_SPECIES, FIRST_HEARING);
