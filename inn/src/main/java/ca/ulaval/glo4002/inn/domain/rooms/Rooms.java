@@ -7,10 +7,13 @@ import java.util.Map;
 
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
-import ca.ulaval.glo4002.inn.domain.species.Species;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingAssignment;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingSite;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingStatus;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.OccupiedAmbiance;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 
-public class Rooms {
+public class Rooms implements HousekeepingSite {
 
     private final Map<RoomNumber, Room> rooms = new HashMap<>();
 
@@ -98,6 +101,28 @@ public class Rooms {
                 .filter(Room::hasPresentOccupant)
                 .sorted(Comparator.comparingInt(room -> room.getRoomNumber().roomNumber()))
                 .toList();
+    }
+
+    @Override
+    public HousekeepingStatus statusAt(int night) {
+        List<OccupiedAmbiance> ambiances = occupiedAmbiancesByLowestRoomNumber()
+                .stream()
+                .map(this::occupiedAmbiance)
+                .toList();
+        return new HousekeepingStatus(ambiances);
+    }
+
+    @Override
+    public void prepare(HousekeepingAssignment assignment) {
+        resetCleaning();
+        assignment.cleanedAmbiances().forEach(this::clean);
+    }
+
+    private OccupiedAmbiance occupiedAmbiance(Requirements requirements) {
+        List<Room> occupiedRooms = occupiedRoomsWith(requirements);
+        List<RoomNumber> roomNumbers = occupiedRooms.stream().map(Room::getRoomNumber).toList();
+        int presentOccupants = occupiedRooms.stream().mapToInt(Room::countPresentOccupants).sum();
+        return new OccupiedAmbiance(requirements, roomNumbers, presentOccupants);
     }
 
     public void resetCleaning() {

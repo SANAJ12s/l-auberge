@@ -14,18 +14,20 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
-import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
-import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenAssignment;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenDispatch;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenSupply;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.PantryStatus;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.ShiftReport;
 import ca.ulaval.glo4002.inn.domain.staff.policy.kitchen.KitchenPolicyTypes;
+import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 class KitchenDispatchTest {
@@ -37,27 +39,33 @@ class KitchenDispatchTest {
             .createStaffSpecies("PLANTAGENET");
 
     @Mock
-    private Pantry pantry;
+    private KitchenSupply pantry;
     @Mock
     private Travellers travellers;
 
     private final Map<FoodType, Integer> demands = new EnumMap<>(FoodType.class);
     private final Set<FoodType> expiringFoodTypes = EnumSet.noneOf(FoodType.class);
     private final List<Employee> available = new ArrayList<>();
+    private boolean halfOrMoreExpires;
 
     private KitchenDispatch kitchenDispatch;
 
     @BeforeEach
     void setUp() {
         kitchenDispatch = new KitchenDispatch(pantry, travellers, A_NIGHT);
-        when(travellers.demandFor(any(), eq(A_NIGHT)))
+        lenient().when(travellers.demandFor(any()))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
-        when(pantry.hasExpiringReserveAt(any(), eq(A_NIGHT)))
-                .thenAnswer(invocation -> expiringFoodTypes.contains(invocation.getArgument(0)));
+        lenient().when(pantry.statusAt(A_NIGHT))
+                .thenAnswer(invocation -> new PantryStatus(halfOrMoreExpires, expiringFoodTypes));
     }
 
     @Test
-    void givenHalfOrMoreExpires_whenAssign_thenFreshnessPolicyIsFreshnessFirst() {
+    void whenPost_thenIsKitchen() {
+        assertEquals(Post.KITCHEN, kitchenDispatch.post());
+    }
+
+    @Test
+    void givenHalfOrMoreExpires_whenAssign_thenKitchenPolicyIsFreshnessFirst() {
         givenHalfOrMoreExpiring();
 
         kitchenDispatch.assign(available);
@@ -66,7 +74,7 @@ class KitchenDispatchTest {
     }
 
     @Test
-    void givenLessThanHalfExpires_whenAssign_thenFreshnessPolicyIsServiceFirst() {
+    void givenLessThanHalfExpires_whenAssign_thenKitchenPolicyIsServiceFirst() {
         givenLessThanHalfExpiring();
 
         kitchenDispatch.assign(available);
@@ -98,8 +106,26 @@ class KitchenDispatchTest {
         assertEquals(Post.KITCHEN, plantagenet.getCurrentPost());
     }
 
-    private Employee addAvailable(NonMetamorphableSpecies species) {
-        Employee employee = new Employee(species.type().name(), species);
+    @Test
+    void whenAssign_thenAssignmentIsPreparedInPantry() {
+        kitchenDispatch.assign(available);
+
+        verify(pantry).prepare(any(KitchenAssignment.class));
+    }
+
+    @Test
+    void givenHalfOrMoreExpires_whenReportTo_thenKitchenPolicyIsReported() {
+        givenHalfOrMoreExpiring();
+        kitchenDispatch.assign(available);
+        ShiftReport report = new ShiftReport();
+
+        kitchenDispatch.reportTo(report);
+
+        assertEquals(KitchenPolicyTypes.FRESHNESS_FIRST, report.kitchenPolicy());
+    }
+
+    private Employee addAvailable(Species species) {
+        Employee employee = new Employee(species.name(), species);
         available.add(employee);
         return employee;
     }
@@ -113,10 +139,10 @@ class KitchenDispatchTest {
     }
 
     private void givenHalfOrMoreExpiring() {
-        when(pantry.halfOrMoreExpires(A_NIGHT)).thenReturn(true);
+        halfOrMoreExpires = true;
     }
 
     private void givenLessThanHalfExpiring() {
-        when(pantry.halfOrMoreExpires(A_NIGHT)).thenReturn(false);
+        halfOrMoreExpires = false;
     }
 }

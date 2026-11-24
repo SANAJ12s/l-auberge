@@ -66,8 +66,7 @@ class InnTest {
     private static final int A_NUMBER_OF_NIGHTS = 3;
     private static final int ZERO_NIGHTS = 0;
     private static final StaffingStrategy A_STAFFING_STRATEGY = new KitchenFirstStrategy();
-    private static final ShiftSummary A_SHIFT_SUMMARY = new ShiftSummary(StaffingPolicyTypes.KITCHEN_FIRST, null,
-            List.of(),
+    private static final ShiftSummary A_SHIFT_SUMMARY = new ShiftSummary(StaffingPolicyTypes.KITCHEN_FIRST, null, List.of(),
             List.of(), List.of());
     private static final int A_DEMAND = 12;
     private static final String A_COOK = "Brann";
@@ -106,6 +105,7 @@ class InnTest {
 
     @BeforeEach
     void setUp() {
+        when(dormitory.getRooms()).thenReturn(rooms);
         inn = new Inn(A_NIGHT, pantry, dormitory, travellers, staff, new FrontDesk(), NO_LAST_NIGHT_SUMMARY);
         aTravellerInfo = new TravellerInfo(new ExistenceNumber("EX-4417-Q"), "Aliqua", species, 100,
                 HomeDimension.SALARIA);
@@ -116,6 +116,12 @@ class InnTest {
         Inn newInn = new Inn();
 
         assertEquals(FIRST_NIGHT, newInn.getCurrentNight());
+    }
+
+    @Test
+    void whenCreated_thenRoomsAndPantryAreStaffedWorkplaces() {
+        verify(staff).addWorkplace(rooms);
+        verify(staff).addWorkplace(pantry);
     }
 
     @Test
@@ -195,7 +201,7 @@ class InnTest {
         InOrder inOrder = inOrder(travellers, staff, pantry);
         inOrder.verify(travellers)
                 .checkinWaitingTravellers(eq(THE_NEXT_NIGHT), eq(rooms), any(FactLog.class));
-        inOrder.verify(staff).establishShift(A_STAFFING_STRATEGY, rooms, pantry, travellers, THE_NEXT_NIGHT);
+        inOrder.verify(staff).establishShift(A_STAFFING_STRATEGY, travellers, THE_NEXT_NIGHT);
         inOrder.verify(pantry).stockDeliveries(THE_NEXT_NIGHT);
         inOrder.verify(pantry).discardExpired(THE_NEXT_NIGHT);
         inOrder.verify(travellers).serveOccupants(pantry, THE_NEXT_NIGHT);
