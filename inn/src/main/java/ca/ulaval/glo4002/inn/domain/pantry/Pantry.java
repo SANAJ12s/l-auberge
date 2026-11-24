@@ -13,10 +13,8 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenAssignment;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenSupply;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.PantryStatus;
-import ca.ulaval.glo4002.inn.domain.travellers.diet.PortionWidthdrawal;
-import ca.ulaval.glo4002.inn.domain.travellers.diet.Servable;
 
-public class Pantry implements Servable, KitchenSupply {
+public class Pantry implements KitchenSupply {
 
     private final List<ProcessedOrder> orders;
     private final List<Subscription> subscriptions;
@@ -143,7 +141,8 @@ public class Pantry implements Servable, KitchenSupply {
 
     @Override
     public PantryStatus statusAt(int night) {
-        Set<FoodType> expiringFoodTypes = foodReserves.values().stream()
+        Set<FoodType> expiringFoodTypes = foodReserves.values()
+                .stream()
                 .filter(reserve -> reserve.hasExpiringAt(night))
                 .map(FoodReserve::getFoodType)
                 .collect(Collectors.toSet());

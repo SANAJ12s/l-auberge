@@ -37,7 +37,7 @@ public class KitchenDispatch implements Dispatch {
         kitchenPolicy = KitchenPolicyTypes.forStatus(pantryStatus);
 
         FreshnessDispatch freshness = new FreshnessDispatch(pantryStatus, kitchenAssignment);
-        ServiceDispatch service = new ServiceDispatch(travellers, kitchenAssignment);
+        ServiceDispatch service = new ServiceDispatch(travellers, kitchenAssignment, night);
 
         KitchenPolicyStrategy strategy = factory.createKitchenStrategy(kitchenPolicy);
         strategy.assignStaff(freshness, service, available);

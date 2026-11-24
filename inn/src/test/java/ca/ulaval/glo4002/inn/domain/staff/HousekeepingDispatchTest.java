@@ -11,14 +11,19 @@ import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingAssignment;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingDispatch;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingSite;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingStatus;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.OccupiedAmbiance;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.ShiftReport;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.lenient;
@@ -104,7 +109,7 @@ class HousekeepingDispatchTest {
 
     @Test
     void givenAnOccupiedAmbiance_whenReportTo_thenHouseKeeperIsReported() {
-        addAvailable(Species.PLANTAGENET);
+        addAvailable(PLANTAGENET);
         givenOccupiedAmbiances(PLANTAGENET_REQUIREMENTS);
         housekeepingDispatch.assign(available);
         ShiftReport report = new ShiftReport();

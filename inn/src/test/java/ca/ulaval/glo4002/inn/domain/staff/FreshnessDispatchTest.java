@@ -9,10 +9,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
+import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.FreshnessDispatch;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenAssignment;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.PantryStatus;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -50,7 +52,7 @@ class FreshnessDispatchTest {
 
     @Test
     void givenAnExpiringReserve_whenAssign_thenKeeperIsRecordedInAssignment() {
-        Employee plantagenet = addAvailable(Species.PLANTAGENET);
+        Employee plantagenet = addAvailable(PLANTAGENET);
         givenExpiringReserve(FoodType.PLANT);
 
         assign();
@@ -95,8 +97,8 @@ class FreshnessDispatchTest {
         new FreshnessDispatch(pantryStatus, kitchenAssignment).assign(available);
     }
 
-    private Employee addAvailable(Species species) {
-        return addAvailable(species.name(), species);
+    private Employee addAvailable(NonMetamorphableSpecies species) {
+        return addAvailable(species.type().name(), species);
     }
 
     private Employee addAvailable(String staffName, NonMetamorphableSpecies species) {

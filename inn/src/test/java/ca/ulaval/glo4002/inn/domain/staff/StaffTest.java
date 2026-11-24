@@ -19,13 +19,15 @@ import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingStatus;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.OccupiedAmbiance;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.PantryStatus;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.HouseKeepingFirstStrategy;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.KitchenFirstStrategy;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 
@@ -185,7 +187,7 @@ class StaffTest {
     private void establishShift(StaffingStrategy strategy) {
         when(rooms.statusAt(A_NIGHT)).thenReturn(new HousekeepingStatus(occupiedAmbiances));
         when(pantry.statusAt(A_NIGHT)).thenReturn(NOTHING_EXPIRES);
-        when(travellers.demandFor(any()))
+        when(travellers.demandFor(any(), eq(A_NIGHT)))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
         staff.establishShift(strategy, travellers, A_NIGHT);
     }

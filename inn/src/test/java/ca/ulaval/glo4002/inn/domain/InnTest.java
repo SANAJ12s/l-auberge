@@ -66,7 +66,8 @@ class InnTest {
     private static final int A_NUMBER_OF_NIGHTS = 3;
     private static final int ZERO_NIGHTS = 0;
     private static final StaffingStrategy A_STAFFING_STRATEGY = new KitchenFirstStrategy();
-    private static final ShiftSummary A_SHIFT_SUMMARY = new ShiftSummary(StaffingPolicyTypes.KITCHEN_FIRST, null, List.of(),
+    private static final ShiftSummary A_SHIFT_SUMMARY = new ShiftSummary(StaffingPolicyTypes.KITCHEN_FIRST, null,
+            List.of(),
             List.of(), List.of());
     private static final int A_DEMAND = 12;
     private static final String A_COOK = "Brann";

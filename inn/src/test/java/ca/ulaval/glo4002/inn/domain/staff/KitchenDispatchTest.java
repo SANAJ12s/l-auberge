@@ -14,18 +14,20 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
+import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenAssignment;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenDispatch;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenSupply;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.PantryStatus;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.ShiftReport;
 import ca.ulaval.glo4002.inn.domain.staff.policy.kitchen.KitchenPolicyTypes;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 
@@ -53,7 +55,7 @@ class KitchenDispatchTest {
     @BeforeEach
     void setUp() {
         kitchenDispatch = new KitchenDispatch(pantry, travellers, A_NIGHT);
-        lenient().when(travellers.demandFor(any()))
+        lenient().when(travellers.demandFor(any(), eq(A_NIGHT)))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
         lenient().when(pantry.statusAt(A_NIGHT))
                 .thenAnswer(invocation -> new PantryStatus(halfOrMoreExpires, expiringFoodTypes));
@@ -124,8 +126,8 @@ class KitchenDispatchTest {
         assertEquals(KitchenPolicyTypes.FRESHNESS_FIRST, report.kitchenPolicy());
     }
 
-    private Employee addAvailable(Species species) {
-        Employee employee = new Employee(species.name(), species);
+    private Employee addAvailable(NonMetamorphableSpecies species) {
+        Employee employee = new Employee(species.type().name(), species);
         available.add(employee);
         return employee;
     }

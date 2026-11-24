@@ -12,10 +12,12 @@ public class ServiceDispatch implements Assignable {
 
     private final Travellers travellers;
     private final KitchenAssignment kitchenAssignment;
+    private final int night;
 
-    public ServiceDispatch(Travellers travellers, KitchenAssignment kitchenAssignment) {
+    public ServiceDispatch(Travellers travellers, KitchenAssignment kitchenAssignment, int night) {
         this.travellers = travellers;
         this.kitchenAssignment = kitchenAssignment;
+        this.night = night;
     }
 
     @Override
@@ -26,7 +28,7 @@ public class ServiceDispatch implements Assignable {
     @Override
     public void assign(List<Employee> available) {
         for (FoodType foodType : FoodType.inKitchenOrder()) {
-            int demand = travellers.demandFor(foodType);
+            int demand = travellers.demandFor(foodType, night);
             kitchenAssignment.setDemand(foodType, demand);
             int capacity = 0;
 
