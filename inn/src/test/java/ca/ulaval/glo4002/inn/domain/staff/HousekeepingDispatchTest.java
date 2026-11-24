@@ -38,10 +38,10 @@ class HousekeepingDispatchTest {
     private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
     private static final NonMetamorphableSpecies PLANTAGENET = SPECIES_FACTORY.createStaffSpecies("PLANTAGENET");
     private static final NonMetamorphableSpecies MENHIR = SPECIES_FACTORY.createStaffSpecies("MENHIR");
-    private static final Requirements PLANTAGENET_REQUIREMENTS = new Requirements(Atmosphere.HUMID, Gravity.NORMAL,
-            Temperature.HOT);
-    private static final Requirements MENHIR_REQUIREMENTS = new Requirements(Atmosphere.STANDARD, Gravity.HEAVY,
-            Temperature.COLD);
+    private static final Requirements PLANTAGENET_REQUIREMENTS = new Requirements(
+            Atmosphere.HUMID, Gravity.NORMAL, Temperature.HOT);
+    private static final Requirements MENHIR_REQUIREMENTS = new Requirements(
+            Atmosphere.STANDARD, Gravity.HEAVY, Temperature.COLD);
     private static final int ONE_EMPLOYEE = 1;
     private static final int NO_PRESENT_OCCUPANT = 0;
 

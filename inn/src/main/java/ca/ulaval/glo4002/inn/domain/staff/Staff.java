@@ -11,8 +11,11 @@ import ca.ulaval.glo4002.inn.domain.staff.dispatch.*;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 
+// probleme nom...
+// définir clairement responsabilités !! post-it !
 public class Staff {
-
+    // pas besoin generique, pas de probleme a savoir exactement quoi assigner
+    // juste ici si rajoute autre service donc degat minime
     private final List<Employee> employees;
     private ShiftSummary currentShift;
     private final List<Workplace> workplaces = new ArrayList<>();
@@ -69,7 +72,7 @@ public class Staff {
     }
 
     private ShiftSummary summarize(StaffingStrategy staffingStrategy, ShiftReport report, List<String> resting,
-            List<String> exhausted) {
+                                   List<String> exhausted) {
         return new ShiftSummary(staffingStrategy.getStaffingPolicy(), report.kitchenPolicy(),
                 report.houseKeepers(), resting, exhausted);
     }
