@@ -5,6 +5,8 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -54,7 +56,7 @@ class ServiceDispatchTest {
     @BeforeEach
     void setUp() {
         serviceDispatch = new ServiceDispatch(travellers, new KitchenAssignment());
-        when(travellers.demandFor(any()))
+        when(travellers.demandFor(any(), A_NIGHT))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
     }
 

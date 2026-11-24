@@ -13,17 +13,15 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenAssignment;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenSupply;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.PantryStatus;
-import ca.ulaval.glo4002.inn.domain.travellers.diet.PortionWidthdrawal;
-import ca.ulaval.glo4002.inn.domain.travellers.diet.Servable;
 
-public class Pantry implements Servable, KitchenSupply {
+public class Pantry implements KitchenSupply {
 
     private final List<ProcessedOrder> orders;
     private final List<Subscription> subscriptions;
     private final Map<FoodType, FoodReserve> foodReserves;
 
     public Pantry(Map<FoodType, FoodReserve> foodReserves, List<ProcessedOrder> orders,
-            List<Subscription> subscriptions) {
+                  List<Subscription> subscriptions) {
         this.orders = new ArrayList<>(orders);
         this.subscriptions = new ArrayList<>(subscriptions);
         this.foodReserves = new EnumMap<>(foodReserves);

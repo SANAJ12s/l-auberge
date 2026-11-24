@@ -7,6 +7,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
+import ca.ulaval.glo4002.inn.domain.species.Species;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -20,7 +23,6 @@ import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenSupply;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.PantryStatus;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.ShiftReport;
 import ca.ulaval.glo4002.inn.domain.staff.policy.kitchen.KitchenPolicyTypes;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 
@@ -53,7 +55,7 @@ class KitchenDispatchTest {
     @BeforeEach
     void setUp() {
         kitchenDispatch = new KitchenDispatch(pantry, travellers, A_NIGHT);
-        lenient().when(travellers.demandFor(any()))
+        lenient().when(travellers.demandFor(any(), A_NIGHT))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
         lenient().when(pantry.statusAt(A_NIGHT))
                 .thenAnswer(invocation -> new PantryStatus(halfOrMoreExpires, expiringFoodTypes));
@@ -124,8 +126,8 @@ class KitchenDispatchTest {
         assertEquals(KitchenPolicyTypes.FRESHNESS_FIRST, report.kitchenPolicy());
     }
 
-    private Employee addAvailable(Species species) {
-        Employee employee = new Employee(species.name(), species);
+    private Employee addAvailable(NonMetamorphableSpecies species) {
+        Employee employee = new Employee(species.type().name(), species);
         available.add(employee);
         return employee;
     }

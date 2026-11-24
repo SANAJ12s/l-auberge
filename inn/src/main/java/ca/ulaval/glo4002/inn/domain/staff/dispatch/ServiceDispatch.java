@@ -26,7 +26,7 @@ public class ServiceDispatch implements Assignable {
     @Override
     public void assign(List<Employee> available) {
         for (FoodType foodType : FoodType.inKitchenOrder()) {
-            int demand = travellers.demandFor(foodType);
+            int demand = travellers.demandFor(foodType, 67); //todo: passer la nuit
             kitchenAssignment.setDemand(foodType, demand);
             int capacity = 0;
 

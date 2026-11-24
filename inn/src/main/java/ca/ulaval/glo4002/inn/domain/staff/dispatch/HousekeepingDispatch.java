@@ -40,7 +40,7 @@ public class HousekeepingDispatch implements Dispatch {
             }
 
             houseKeepers.add(new HouseKeeper(
-                    requirements.suitedSpecies(),
+                    requirements,
                     ambiance.roomNumbers(),
                     ambiance.presentOccupants(),
                     housekeeper == null ? null : housekeeper.getName()));
