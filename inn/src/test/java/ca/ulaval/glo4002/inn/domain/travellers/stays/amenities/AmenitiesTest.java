@@ -26,6 +26,7 @@ class AmenitiesTest {
     private static final Piece AN_AMOUNT = new Piece(BigDecimal.valueOf(100.00));
     private static final int A_NUMBER_OF_PORTIONS = 20;
     private static final Meal A_MEAL = new Meal(A_NUMBER_OF_PORTIONS, new HerbivoreDiet());
+    private static final Meal A_THREE_PORTION_MEAL = new Meal(3, new HerbivoreDiet());
 
     private Amenities amenities;
 
@@ -128,5 +129,23 @@ class AmenitiesTest {
 
         Piece expectedAmount = AN_AMOUNT.multiply(BigDecimal.valueOf(1.25)).multiply(BigDecimal.valueOf(1.25));
         assertEquals(expectedAmount, price);
+    }
+
+    @Test
+    void givenSetMenuThenHalfBoard_whenApplyingAmenities_thenHalvesLast() {
+        amenities = new Amenities(List.of(A_SET_MENU_AMENITY, A_HALF_BOARD_AMENITY));
+
+        Meal meal = amenities.applyAmenities(A_NIGHT, A_THREE_PORTION_MEAL);
+
+        assertEquals(2, meal.appetite());
+    }
+
+    @Test
+    void givenHalfBoardThenSetMenu_whenApplyingAmenities_thenAddsPortionLast() {
+        amenities = new Amenities(List.of(A_HALF_BOARD_AMENITY, A_SET_MENU_AMENITY));
+
+        Meal meal = amenities.applyAmenities(A_NIGHT, A_THREE_PORTION_MEAL);
+
+        assertEquals(3, meal.appetite());
     }
 }

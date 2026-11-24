@@ -388,6 +388,16 @@ class InnTest {
     }
 
     @Test
+    void givenAmenityAction_whenExecuteNight_thenActionIsExecuted() {
+        inn.addAmenityAction(anAction);
+        givenAnEstablishedShift();
+
+        inn.executeNight(A_STAFFING_STRATEGY);
+
+        verify(anAction).execute(inn);
+    }
+
+    @Test
     void whenSubscribeAmenity_thenTravellersSubscribeItAtTheCurrentNight() {
         inn.subscribeAmenity(aTravellerInfo.existenceNumber(), amenity);
 
