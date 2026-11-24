@@ -27,6 +27,12 @@ import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.RequestStayAction;
+import ca.ulaval.glo4002.inn.domain.travellers.actions.SubscribeAmenityAction;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.DietType;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityFactory;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityType;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.ChosenDietAmenity;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
 
 public class SQLiteFrontDeskPersistence {
@@ -60,6 +66,11 @@ public class SQLiteFrontDeskPersistence {
             FROM pending_employee_hirings
             ORDER BY position
             """;
+    private static final String SELECT_AMENITY_SUBSCRIPTIONS_SQL = """
+            SELECT existence_number, amenity, chosen_diet
+            FROM pending_amenity_subscriptions
+            ORDER BY position
+            """;
     private static final String DELETE_ORDER_PLACEMENTS_SQL = "DELETE FROM pending_order_placements";
     private static final String DELETE_SUBSCRIPTIONS_SQL = "DELETE FROM pending_subscriptions";
     private static final String DELETE_SUBSCRIPTION_CANCELLATIONS_SQL = "DELETE FROM pending_subscription_cancellations";
@@ -67,6 +78,7 @@ public class SQLiteFrontDeskPersistence {
     private static final String DELETE_ROOM_RECONFIGURATIONS_SQL = "DELETE FROM pending_room_reconfigurations";
     private static final String DELETE_STAY_REQUESTS_SQL = "DELETE FROM pending_stay_requests";
     private static final String DELETE_EMPLOYEE_HIRINGS_SQL = "DELETE FROM pending_employee_hirings";
+    private static final String DELETE_AMENITY_SUBSCRIPTIONS_SQL = "DELETE FROM pending_amenity_subscriptions";
     private static final String INSERT_ORDER_PLACEMENT_SQL = """
             INSERT INTO pending_order_placements (position, food_type, quantity, delivery_delay)
             VALUES (?, ?, ?, ?)
@@ -98,13 +110,20 @@ public class SQLiteFrontDeskPersistence {
             INSERT INTO pending_employee_hirings (position, staff_name, species)
             VALUES (?, ?, ?)
             """;
+    private static final String INSERT_AMENITY_SUBSCRIPTION_SQL = """
+            INSERT INTO pending_amenity_subscriptions (position, existence_number, amenity, chosen_diet)
+            VALUES (?, ?, ?, ?)
+            """;
 
     private final SQLiteDatabase database;
     private final SpeciesFactory speciesFactory;
+    private final AmenityFactory amenityFactory;
 
-    public SQLiteFrontDeskPersistence(SQLiteDatabase database, SpeciesFactory speciesFactory) {
+    public SQLiteFrontDeskPersistence(SQLiteDatabase database, SpeciesFactory speciesFactory,
+            AmenityFactory amenityFactory) {
         this.database = database;
         this.speciesFactory = speciesFactory;
+        this.amenityFactory = amenityFactory;
     }
 
     public FrontDesk load() {
@@ -117,7 +136,8 @@ public class SQLiteFrontDeskPersistence {
                 database.query(SELECT_ROOM_RECONFIGURATIONS_SQL, this::readReconfigureRoom),
                 database.query(SELECT_STAY_REQUESTS_SQL, this::readRequestStay)));
         List<Action> employmentActions = database.query(SELECT_EMPLOYEE_HIRINGS_SQL, this::readHireEmployee);
-        return new FrontDesk(foodActions, roomActions, employmentActions);
+        List<Action> amenityActions = database.query(SELECT_AMENITY_SUBSCRIPTIONS_SQL, this::readSubscribeAmenity);
+        return new FrontDesk(foodActions, roomActions, employmentActions, amenityActions);
     }
 
     public void save(FrontDesk frontDesk) {
@@ -128,6 +148,7 @@ public class SQLiteFrontDeskPersistence {
         database.update(DELETE_ROOM_RECONFIGURATIONS_SQL);
         database.update(DELETE_STAY_REQUESTS_SQL);
         database.update(DELETE_EMPLOYEE_HIRINGS_SQL);
+        database.update(DELETE_AMENITY_SUBSCRIPTIONS_SQL);
         List<Action> foodActions = frontDesk.getFoodActions();
         for (int position = 0; position < foodActions.size(); position++) {
             saveFoodAction(position, foodActions.get(position));
@@ -139,6 +160,10 @@ public class SQLiteFrontDeskPersistence {
         List<Action> employmentActions = frontDesk.getEmploymentActions();
         for (int position = 0; position < employmentActions.size(); position++) {
             saveEmploymentAction(position, employmentActions.get(position));
+        }
+        List<Action> amenityActions = frontDesk.getAmenityActions();
+        for (int position = 0; position < amenityActions.size(); position++) {
+            saveAmenityAction(position, amenityActions.get(position));
         }
     }
 
@@ -202,6 +227,13 @@ public class SQLiteFrontDeskPersistence {
                 speciesFactory.createStaffSpecies(resultSet.getString("species")));
     }
 
+    private Action readSubscribeAmenity(ResultSet resultSet) throws SQLException {
+        Amenity amenity = amenityFactory.createAmenity(
+                SQLiteDatabase.nullableEnum(resultSet, "amenity", AmenityType.class),
+                SQLiteDatabase.nullableEnum(resultSet, "chosen_diet", DietType.class));
+        return new SubscribeAmenityAction(new ExistenceNumber(resultSet.getString("existence_number")), amenity);
+    }
+
     private void saveFoodAction(int position, Action action) {
         switch (action) {
             case PlaceOrderAction(FoodType foodType, int quantity, int deliveryDelay) -> {
@@ -242,6 +274,25 @@ public class SQLiteFrontDeskPersistence {
             default -> throw new IllegalStateException(
                     "Unsupported employment action: " + action.getClass().getSimpleName());
         }
+    }
+
+    private void saveAmenityAction(int position, Action action) {
+        switch (action) {
+            case SubscribeAmenityAction(ExistenceNumber existenceNumber, Amenity amenity) -> {
+                database.update(INSERT_AMENITY_SUBSCRIPTION_SQL, position, existenceNumber.value(),
+                        amenityTypeOf(amenity), chosenDietTypeOf(amenity));
+            }
+            default -> throw new IllegalStateException(
+                    "Unsupported amenity action: " + action.getClass().getSimpleName());
+        }
+    }
+
+    private AmenityType amenityTypeOf(Amenity amenity) {
+        return amenity == null ? null : amenity.type();
+    }
+
+    private DietType chosenDietTypeOf(Amenity amenity) {
+        return amenity instanceof ChosenDietAmenity chosenDietAmenity ? chosenDietAmenity.getChosenDietType() : null;
     }
 
     private void saveRoom(String sql, int position, Room room) {

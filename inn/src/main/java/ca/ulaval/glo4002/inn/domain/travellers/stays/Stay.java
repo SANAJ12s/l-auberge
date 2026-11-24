@@ -43,7 +43,7 @@ public class Stay {
 
     public Stay(Status status, int reservedAtNight, RoomPackage roomPackage, int stayDuration, RoomNumber roomNumber,
             Integer firstNight, Integer lastNight, StayRefusal refusalReason, Piece totalBilledAmount,
-            Boolean lastMealSatisfied) {
+            Boolean lastMealSatisfied, List<Amenity> amenities) {
         this.status = status;
         this.reservedAtNight = reservedAtNight;
         this.roomPackage = roomPackage;
@@ -54,7 +54,7 @@ public class Stay {
         this.refusalReason = refusalReason;
         this.totalBilledAmount = totalBilledAmount;
         this.lastMealSatisfied = lastMealSatisfied;
-        this.amenities = new Amenities(List.of());
+        this.amenities = new Amenities(amenities);
     }
 
     public void addNightlyFeeToBilledAmount(int night) {
@@ -170,6 +170,10 @@ public class Stay {
     public void subscribeAmenity(Amenity amenity, int executionNight) {
         amenity.takeEffectFrom(isBooked() ? firstNight : executionNight + 1);
         amenities.subscribe(amenity);
+    }
+
+    public List<Amenity> getAmenities() {
+        return amenities.getAmenities();
     }
 
     public Meal applyAmenities(int night, Meal initialMeal) {

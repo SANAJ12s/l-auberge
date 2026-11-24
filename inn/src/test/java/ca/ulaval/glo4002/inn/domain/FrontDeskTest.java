@@ -30,14 +30,16 @@ class FrontDeskTest {
         FrontDesk frontDesk = new FrontDesk(
                 List.of(A_FOOD_ACTION),
                 List.of(A_ROOM_ACTION),
-                List.of(AN_EMPLOYMENT_ACTION));
+                List.of(AN_EMPLOYMENT_ACTION),
+                List.of(AN_AMENITY_ACTION));
 
         List<Action> actions = frontDesk.actionsToExecute();
 
-        assertEquals(3, actions.size());
+        assertEquals(4, actions.size());
         assertEquals(A_FOOD_ACTION, actions.get(0));
         assertEquals(A_ROOM_ACTION, actions.get(1));
         assertEquals(AN_EMPLOYMENT_ACTION, actions.get(2));
+        assertEquals(AN_AMENITY_ACTION, actions.get(3));
     }
 
     @Test

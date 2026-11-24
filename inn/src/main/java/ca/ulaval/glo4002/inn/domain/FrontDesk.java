@@ -19,11 +19,12 @@ public class FrontDesk {
         amenityActions = new ArrayList<>();
     }
 
-    public FrontDesk(List<Action> foodActions, List<Action> roomActions, List<Action> employmentActions) {
+    public FrontDesk(List<Action> foodActions, List<Action> roomActions, List<Action> employmentActions,
+            List<Action> amenityActions) {
         this.foodActions = new ArrayList<>(foodActions);
         this.roomActions = new ArrayList<>(roomActions);
         this.employmentActions = new ArrayList<>(employmentActions);
-        this.amenityActions = new ArrayList<>();
+        this.amenityActions = new ArrayList<>(amenityActions);
     }
 
     public List<Action> getFoodActions() {

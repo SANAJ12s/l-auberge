@@ -29,8 +29,13 @@ import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.RequestStayAction;
+import ca.ulaval.glo4002.inn.domain.travellers.actions.SubscribeAmenityAction;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.OmnivoreDiet;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityType;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.ChosenDietAmenity;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.HalfBoardAmenity;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.SetMenuAmenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 
 import static ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.AmenityRefusal.STAY_NOT_ONGOING;
@@ -101,6 +106,8 @@ public abstract class InnRepositoryTest {
         inn.configureRoom(new Room(new RoomNumber(A_ROOM_NUMBER), THE_REQUIREMENTS_OF_THE_SPECIES, A_ROOM_CAPACITY));
         inn.configureRoom(new Room(new RoomNumber(A_ROOM_NUMBER), THE_REQUIREMENTS_OF_THE_SPECIES, A_ROOM_CAPACITY));
         inn.requestAStay(A_TRAVELLER_INFO, RoomPackage.COMFORT, A_STAY_DURATION);
+        inn.subscribeAmenity(A_TRAVELLER_INFO.existenceNumber(), new ChosenDietAmenity(new OmnivoreDiet()));
+        inn.subscribeAmenity(A_TRAVELLER_INFO.existenceNumber(), new HalfBoardAmenity());
         inn.hireEmployee(A_MEAT_COOK_NAME, A_SPECIES_FACTORY.createStaffSpecies("PYROPHORE"));
         inn.hireEmployee(A_PLANT_COOK_NAME, A_SPECIES_FACTORY.createStaffSpecies("PLANTAGENET"));
         inn.hireEmployee(A_HOUSEKEEPER_NAME, A_SPECIES);
@@ -111,6 +118,8 @@ public abstract class InnRepositoryTest {
                 THE_REQUIREMENTS_OF_THE_OTHER_SPECIES, A_ROOM_CAPACITY)));
         inn.addRoomAction(new RequestStayAction(ANOTHER_TRAVELLER_INFO, RoomPackage.MODEST, A_STAY_DURATION));
         inn.addEmployeeAction(new HireEmployeeAction(ANOTHER_EMPLOYEE_NAME, ANOTHER_SPECIES));
+        inn.addAmenityAction(new SubscribeAmenityAction(ANOTHER_TRAVELLER_INFO.existenceNumber(),
+                new SetMenuAmenity()));
         RejectedAmenities rejectedAmenities = inn.getRejectedAmenities();
         rejectedAmenities.reject(AN_UNKNOWN_EXISTENCE_NUMBER, ANOTHER_AMENITY, A_REJECTION_NIGHT, STAY_NOT_ONGOING);
         rejectedAmenities.reject(A_TRAVELLER_INFO.existenceNumber(), AN_AMENITY, A_REJECTION_NIGHT, STAY_NOT_ONGOING);

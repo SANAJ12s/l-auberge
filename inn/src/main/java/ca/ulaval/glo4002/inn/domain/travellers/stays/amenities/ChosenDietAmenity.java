@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 
 import ca.ulaval.glo4002.inn.domain.Piece;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Diet;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.DietType;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 
 public class ChosenDietAmenity extends Amenity {
@@ -17,6 +18,10 @@ public class ChosenDietAmenity extends Amenity {
     @Override
     public AmenityType type() {
         return AmenityType.CHOSEN_DIET;
+    }
+
+    public DietType getChosenDietType() {
+        return chosenDiet.type();
     }
 
     @Override

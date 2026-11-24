@@ -10,6 +10,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityFactory;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers.stays.SQLiteStaysPersistence;
 
@@ -29,9 +30,10 @@ public class SQLiteTravellersPersistence {
     private final SQLiteStaysPersistence staysPersistence;
     private final SpeciesFactory speciesFactory;
 
-    public SQLiteTravellersPersistence(SQLiteDatabase database, SpeciesFactory speciesFactory) {
+    public SQLiteTravellersPersistence(SQLiteDatabase database, SpeciesFactory speciesFactory,
+            AmenityFactory amenityFactory) {
         this.database = database;
-        this.staysPersistence = new SQLiteStaysPersistence(database);
+        this.staysPersistence = new SQLiteStaysPersistence(database, amenityFactory);
         this.speciesFactory = speciesFactory;
     }
 

@@ -1,6 +1,7 @@
 package ca.ulaval.glo4002.inn.domain.travellers.stays;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -45,7 +46,7 @@ class StayTest {
     @Test
     void whenAddNightlyFeeToBilledAmount_thenAddsNightlyFeeToBilledAmount() {
         Stay stay = new Stay(Status.BOOKED, A_RESERVED_AT_NIGHT, A_ROOM_PACKAGE, A_STAY_DURATION, A_ROOM_NUMBER,
-                THE_FIRST_NIGHT, THE_LAST_NIGHT, NO_REFUSAL_REASON, AN_AMOUNT, null);
+                THE_FIRST_NIGHT, THE_LAST_NIGHT, NO_REFUSAL_REASON, AN_AMOUNT, null, List.of());
 
         stay.addNightlyFeeToBilledAmount(THE_FIRST_NIGHT);
 

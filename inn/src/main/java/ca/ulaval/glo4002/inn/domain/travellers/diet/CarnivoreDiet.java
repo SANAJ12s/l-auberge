@@ -8,6 +8,11 @@ import ca.ulaval.glo4002.inn.domain.pantry.Portion;
 public record CarnivoreDiet() implements Diet {
 
     @Override
+    public DietType type() {
+        return DietType.CARNIVORE;
+    }
+
+    @Override
     public List<Portion> portionsFor(int appetite) {
         return List.of(new Portion(FoodType.MEAT, appetite));
     }

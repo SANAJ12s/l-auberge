@@ -13,6 +13,10 @@ public abstract class Amenity {
         effectiveFromNight = night;
     }
 
+    public int getEffectiveFromNight() {
+        return effectiveFromNight;
+    }
+
     public Meal applyToMeal(int night, Meal meal) {
         if (!isEffectiveAt(night)) {
             return meal;
