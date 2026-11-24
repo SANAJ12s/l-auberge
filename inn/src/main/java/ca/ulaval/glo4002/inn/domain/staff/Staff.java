@@ -6,10 +6,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
-import ca.ulaval.glo4002.inn.domain.staff.dispatch.*;
-import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
-import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.*;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 

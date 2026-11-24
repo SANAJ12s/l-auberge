@@ -141,7 +141,8 @@ public class Pantry implements KitchenSupply {
 
     @Override
     public PantryStatus statusAt(int night) {
-        Set<FoodType> expiringFoodTypes = foodReserves.values().stream()
+        Set<FoodType> expiringFoodTypes = foodReserves.values()
+                .stream()
                 .filter(reserve -> reserve.hasExpiringAt(night))
                 .map(FoodReserve::getFoodType)
                 .collect(Collectors.toSet());
