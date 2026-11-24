@@ -353,7 +353,7 @@ public class PantryTest {
         when(aFoodReserve.sendFoodToOccupant(A_QUANTITY)).thenReturn(A_RECEIVED_QUANTITY);
         when(anotherFoodReserve.sendFoodToOccupant(A_QUANTITY)).thenReturn(A_QUANTITY);
 
-        ServedMeal servedMeal = pantry.serve(
+        ServedMeal servedMeal = pantry.serveMeal(
                 List.of(new Portion(A_FOOD_TYPE, A_QUANTITY), new Portion(ANOTHER_FOOD_TYPE, A_QUANTITY)));
 
         assertEquals(new ServedMeal(List.of(new ServedPortion(A_FOOD_TYPE, A_QUANTITY, A_RECEIVED_QUANTITY),

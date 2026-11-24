@@ -222,18 +222,18 @@ class TravellerTest {
 
         traveller.serveTraveller(pantry, A_NIGHT, servings);
 
-        verify(pantry).serve(THE_MEAL.portions());
+        verify(pantry).serveMeal(THE_MEAL.portions());
     }
 
     @Test
     void givenAmenitiesOnItsStay_whenServing_thenPantryServesTheMealAfterAmenities() {
         givenAStayWhoseAmenitiesTurnTheMealInto(THE_MEAL_AFTER_AMENITIES);
         when(stay.isActive()).thenReturn(true);
-        when(pantry.serve(THE_MEAL_AFTER_AMENITIES.portions())).thenReturn(A_SATISFIED_MEAL);
+        when(pantry.serveMeal(THE_MEAL_AFTER_AMENITIES.portions())).thenReturn(A_SATISFIED_MEAL);
 
         traveller.serveTraveller(pantry, A_NIGHT, servings);
 
-        verify(pantry).serve(THE_MEAL_AFTER_AMENITIES.portions());
+        verify(pantry).serveMeal(THE_MEAL_AFTER_AMENITIES.portions());
     }
 
     @Test
@@ -336,7 +336,7 @@ class TravellerTest {
     private void givenAnOccupantServed(ServedMeal servedMeal) {
         givenAStayWhoseAmenitiesTurnTheMealInto(THE_MEAL);
         when(stay.isActive()).thenReturn(true);
-        when(pantry.serve(THE_MEAL.portions())).thenReturn(servedMeal);
+        when(pantry.serveMeal(THE_MEAL.portions())).thenReturn(servedMeal);
     }
 
     private void givenAStayWhoseAmenitiesTurnTheMealInto(Meal mealAfterAmenities) {

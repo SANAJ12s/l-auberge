@@ -57,10 +57,26 @@ public class Kitchen {
     }
 
     public boolean hasExpiringAt(int night) {
-        foodReserve.hasExpiringAt(night, foodType);
+        return foodReserve.hasExpiringAt(night, foodType);
     }
 
     public FoodType getFoodType() {
         return foodType;
+    }
+
+    public int getStockedQuantity() {
+        return foodReserve.getStockedQuantity();
+    }
+
+    public int expiringQuantityAt(int night) {
+        return foodReserve.expiringQuantityAt(night, foodType);
+    }
+
+    public FoodReserve getFoodReserve() {
+        return foodReserve;
+    }
+
+    public void stock(int quantity, int night) {
+        foodReserve.stock(quantity, night);
     }
 }

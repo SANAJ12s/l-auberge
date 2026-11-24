@@ -57,12 +57,12 @@ public class Pantry implements KitchenSupply {
     }
 
     public void stock(FoodType foodType, int quantity, int night) {
-        foodReserves.get(foodType).stock(quantity, night);
+        kitchens.get(foodType).stock(quantity, night);
     }
 
     public void discardExpired(int night) {
-        for (FoodReserve reserve : foodReserves.values()) {
-            reserve.discardExpiredFood(night);
+        for (Kitchen kitchen : kitchens.values()) {
+            kitchen.discardExpiredIfNotFresh(night);
         }
     }
 
@@ -73,6 +73,12 @@ public class Pantry implements KitchenSupply {
     }
 
     public Map<FoodType, FoodReserve> getFoodReserves() {
+        Map<FoodType, FoodReserve> foodReserves = new EnumMap<>(FoodType.class);
+
+        kitchens.forEach((foodType, kitchen) ->
+                foodReserves.put(foodType, kitchen.getFoodReserve())
+        );
+
         return Collections.unmodifiableMap(foodReserves);
     }
 
@@ -111,30 +117,28 @@ public class Pantry implements KitchenSupply {
     }
 
     public ServedPortion serve(Portion portion) {
-        int received = foodReserves.get(portion.foodType()).sendFoodToOccupant(portion.quantity());
+        int received = kitchens.get(portion.foodType()).sendFoodToOccupant(portion.quantity());
         return portion.served(received);
     }
 
-    public ServedMeal serve(List<Portion> portions) {
+    public ServedMeal serveMeal(List<Portion> portions) {
         return new ServedMeal(portions.stream().map(this::serve).toList());
     }
 
     public boolean halfOrMoreExpires(int night) {
         int totalStock = 0;
         int totalExpiring = 0;
-        for (FoodReserve reserve : foodReserves.values()) {
-            totalStock += reserve.getStockedQuantity();
-            totalExpiring += reserve.expiringQuantityAt(night);
+
+        for (FoodType foodType : FoodType.values()) {
+            Kitchen kitchen = kitchens.get(foodType);
+
+            totalStock += kitchen.getStockedQuantity();
+            totalExpiring += kitchen.expiringQuantityAt(night);
         }
         if (totalStock == 0) {
             return false;
         }
         return totalExpiring * 2 >= totalStock;
-    }
-
-    public boolean hasExpiringReserveAt(FoodType foodType, int currentNight) {
-        FoodReserve reserve = foodReserves.get(foodType);
-        return reserve.hasExpiringAt(currentNight);
     }
 
     @Override

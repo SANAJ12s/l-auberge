@@ -155,7 +155,7 @@ public class Traveller {
             return;
         }
 
-        ServedMeal servedMeal = pantry.serve(mealAt(night).portions());
+        ServedMeal servedMeal = pantry.serveMeal(mealAt(night).portions());
         servings.record(existenceNumber, servedMeal);
         findStaySpentAt(night).recordMeal(servedMeal.isSatisfied());
 
