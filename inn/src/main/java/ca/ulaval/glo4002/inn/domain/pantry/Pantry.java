@@ -6,11 +6,15 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
-import ca.ulaval.glo4002.inn.domain.staff.Employee;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenAssignment;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenSupply;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.PantryStatus;
 
-public class Pantry {
+public class Pantry implements KitchenSupply {
 
     private final List<ProcessedOrder> orders;
     private final List<Subscription> subscriptions;
@@ -108,8 +112,13 @@ public class Pantry {
                 .orElse(null);
     }
 
-    public int sendFoodToOccupant(FoodType foodType, int quantity) {
-        return foodReserves.get(foodType).sendFoodToOccupant(quantity);
+    public ServedPortion serve(Portion portion) {
+        int received = foodReserves.get(portion.foodType()).sendFoodToOccupant(portion.quantity());
+        return portion.served(received);
+    }
+
+    public ServedMeal serve(List<Portion> portions) {
+        return new ServedMeal(portions.stream().map(this::serve).toList());
     }
 
     public boolean halfOrMoreExpires(int night) {
@@ -130,24 +139,30 @@ public class Pantry {
         return reserve.hasExpiringAt(currentNight);
     }
 
-    public void resetCooks() {
-        foodReserves.values().forEach(FoodReserve::resetCooks);
+    @Override
+    public PantryStatus statusAt(int night) {
+        Set<FoodType> expiringFoodTypes = foodReserves.values()
+                .stream()
+                .filter(reserve -> reserve.hasExpiringAt(night))
+                .map(FoodReserve::getFoodType)
+                .collect(Collectors.toSet());
+        return new PantryStatus(halfOrMoreExpires(night), expiringFoodTypes);
     }
 
-    public void addCook(FoodType foodType, Employee bestCook) {
-        foodReserves.get(foodType).addCook(bestCook);
-    }
+    @Override
+    public void prepare(KitchenAssignment kitchenAssignment) {
+        for (FoodReserve reserve : foodReserves.values()) {
+            FoodType foodType = reserve.getFoodType();
+            reserve.resetCooks();
+            reserve.resetFreshness();
+            reserve.setDemand(kitchenAssignment.demandFor(foodType));
+            kitchenAssignment.cooksFor(foodType).forEach(reserve::addCook);
 
-    public void resetFreshness() {
-        foodReserves.values().forEach(FoodReserve::resetFreshness);
-    }
-
-    public void keepFresh(FoodType foodType, String employeeName) {
-        foodReserves.get(foodType).keepFresh(employeeName);
-    }
-
-    public void setDemand(FoodType foodType, int demand) {
-        foodReserves.get(foodType).setDemand(demand);
+            String keeper = kitchenAssignment.freshnessKeeperFor(foodType);
+            if (keeper != null) {
+                reserve.keepFresh(keeper);
+            }
+        }
     }
 
     public void recordStockAtServiceTime() {
@@ -160,5 +175,4 @@ public class Pantry {
                 .map(FoodReserve::summarize)
                 .toList();
     }
-
 }

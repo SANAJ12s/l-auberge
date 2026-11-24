@@ -21,20 +21,22 @@ import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
+import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.staff.Staff;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.KitchenFirstStrategy;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
@@ -60,8 +62,6 @@ class InnTest {
     private static final Subscription A_SUBSCRIPTION = new Subscription(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY,
             A_PERIOD, AN_EXECUTION_NIGHT);
     private static final List<Subscription> A_SUBSCRIPTION_LIST = List.of(A_SUBSCRIPTION);
-    private static final TravellerInfo A_TRAVELLER_INFO = new TravellerInfo(new ExistenceNumber("EX-4417-Q"), "Aliqua",
-            Species.QUIDAM, 100, HomeDimension.SALARIA);
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
     private static final RoomPackage NO_ROOM_PACKAGE = null;
     private static final LastNightSummary NO_LAST_NIGHT_SUMMARY = null;
@@ -81,7 +81,10 @@ class InnTest {
     private static final Servings THE_TRAVELLERS_SERVINGS = new Servings();
 
     private Inn inn;
+    private TravellerInfo aTravellerInfo;
 
+    @Mock
+    private Species species;
     @Mock
     private Pantry pantry;
     @Mock
@@ -100,12 +103,17 @@ class InnTest {
     private Traveller knownTraveller;
     @Mock
     private Staff staff;
+    @Mock
+    private Amenity amenity;
     @Captor
     private ArgumentCaptor<Subscription> subscriptionCaptor;
 
     @BeforeEach
     void setUp() {
+        when(dormitory.getRooms()).thenReturn(rooms);
         inn = new Inn(A_NIGHT, pantry, dormitory, travellers, staff, new FrontDesk(), NO_LAST_NIGHT_SUMMARY);
+        aTravellerInfo = new TravellerInfo(new ExistenceNumber("EX-4417-Q"), "Aliqua", species, 100,
+                HomeDimension.SALARIA);
     }
 
     @Test
@@ -113,6 +121,12 @@ class InnTest {
         Inn newInn = new Inn();
 
         assertEquals(FIRST_NIGHT, newInn.getCurrentNight());
+    }
+
+    @Test
+    void whenCreated_thenRoomsAndPantryAreStaffedWorkplaces() {
+        verify(staff).addWorkplace(rooms);
+        verify(staff).addWorkplace(pantry);
     }
 
     @Test
@@ -192,7 +206,7 @@ class InnTest {
         InOrder inOrder = inOrder(travellers, staff, pantry);
         inOrder.verify(travellers)
                 .checkinWaitingTravellers(eq(THE_NEXT_NIGHT), eq(rooms), any(FactLog.class));
-        inOrder.verify(staff).establishShift(A_STAFFING_STRATEGY, rooms, pantry, travellers, THE_NEXT_NIGHT);
+        inOrder.verify(staff).establishShift(A_STAFFING_STRATEGY, travellers, THE_NEXT_NIGHT);
         inOrder.verify(pantry).stockDeliveries(THE_NEXT_NIGHT);
         inOrder.verify(pantry).discardExpired(THE_NEXT_NIGHT);
         inOrder.verify(travellers).serveOccupants(pantry, THE_NEXT_NIGHT);
@@ -312,18 +326,18 @@ class InnTest {
 
     @Test
     void whenRequestAStay_thenTravellerIsRegisteredFromTheTravellerInfo() {
-        when(travellers.findOrCreateTraveller(A_TRAVELLER_INFO)).thenReturn(knownTraveller);
+        when(travellers.findOrCreateTraveller(aTravellerInfo)).thenReturn(knownTraveller);
 
-        inn.requestAStay(A_TRAVELLER_INFO, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+        inn.requestAStay(aTravellerInfo, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
-        verify(travellers).findOrCreateTraveller(A_TRAVELLER_INFO);
+        verify(travellers).findOrCreateTraveller(aTravellerInfo);
     }
 
     @Test
     void whenRequestAStay_thenDormitoryBooksTheStayForTheRegisteredTraveller() {
-        when(travellers.findOrCreateTraveller(A_TRAVELLER_INFO)).thenReturn(knownTraveller);
+        when(travellers.findOrCreateTraveller(aTravellerInfo)).thenReturn(knownTraveller);
 
-        inn.requestAStay(A_TRAVELLER_INFO, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+        inn.requestAStay(aTravellerInfo, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
         verify(dormitory).requestAStay(A_NIGHT, knownTraveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
     }
@@ -344,14 +358,14 @@ class InnTest {
 
     @Test
     void givenZeroNights_whenRequestAStay_thenNoTravellerIsRegistered() {
-        inn.requestAStay(A_TRAVELLER_INFO, A_ROOM_PACKAGE, ZERO_NIGHTS);
+        inn.requestAStay(aTravellerInfo, A_ROOM_PACKAGE, ZERO_NIGHTS);
 
         verify(travellers, never()).findOrCreateTraveller(any());
     }
 
     @Test
     void givenNoRoomPackage_whenRequestAStay_thenNoTravellerIsRegistered() {
-        inn.requestAStay(A_TRAVELLER_INFO, NO_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+        inn.requestAStay(aTravellerInfo, NO_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
         verify(travellers, never()).findOrCreateTraveller(any());
     }
@@ -371,6 +385,31 @@ class InnTest {
         List<Traveller> returnedTravellers = inn.getPresentTravellers();
 
         assertEquals(presentTravellers, returnedTravellers);
+    }
+
+    @Test
+    void givenAmenityAction_whenExecuteNight_thenActionIsExecuted() {
+        inn.addAmenityAction(anAction);
+        givenAnEstablishedShift();
+
+        inn.executeNight(A_STAFFING_STRATEGY);
+
+        verify(anAction).execute(inn);
+    }
+
+    @Test
+    void whenSubscribeAmenity_thenTravellersSubscribeItAtTheCurrentNight() {
+        inn.subscribeAmenity(aTravellerInfo.existenceNumber(), amenity);
+
+        verify(travellers).subscribeAmenity(aTravellerInfo.existenceNumber(), amenity, A_NIGHT,
+                inn.getRejectedAmenities());
+    }
+
+    @Test
+    void givenNoAmenity_whenSubscribeAmenity_thenNothingIsSubscribed() {
+        inn.subscribeAmenity(aTravellerInfo.existenceNumber(), null);
+
+        verify(travellers, never()).subscribeAmenity(any(), any(), anyInt(), any());
     }
 
     private void givenAnEstablishedShift() {

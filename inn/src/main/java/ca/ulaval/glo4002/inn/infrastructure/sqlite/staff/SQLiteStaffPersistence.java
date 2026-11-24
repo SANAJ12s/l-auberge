@@ -4,10 +4,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.staff.Employee;
 import ca.ulaval.glo4002.inn.domain.staff.Post;
 import ca.ulaval.glo4002.inn.domain.staff.Staff;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
 
 public class SQLiteStaffPersistence {
@@ -24,9 +24,11 @@ public class SQLiteStaffPersistence {
             """;
 
     private final SQLiteDatabase database;
+    private final SpeciesFactory speciesFactory;
 
-    public SQLiteStaffPersistence(SQLiteDatabase database) {
+    public SQLiteStaffPersistence(SQLiteDatabase database, SpeciesFactory speciesFactory) {
         this.database = database;
+        this.speciesFactory = speciesFactory;
     }
 
     public Staff load() {
@@ -36,14 +38,15 @@ public class SQLiteStaffPersistence {
     public void save(Staff staff) {
         database.update(DELETE_EMPLOYEES_SQL);
         for (Employee employee : staff.getEmployees()) {
-            database.update(INSERT_EMPLOYEE_SQL, employee.getName(), employee.getSpecies(),
+            database.update(INSERT_EMPLOYEE_SQL, employee.getName(), employee.getSpeciesType(),
                     employee.getConsecutiveNights(), employee.isExhausted(), employee.getCurrentPost(),
                     employee.getCurrentFoodType());
         }
     }
 
     private Employee readEmployee(ResultSet resultSet) throws SQLException {
-        return new Employee(resultSet.getString("staff_name"), Species.valueOf(resultSet.getString("species")),
+        return new Employee(resultSet.getString("staff_name"),
+                speciesFactory.createStaffSpecies(resultSet.getString("species")),
                 resultSet.getInt("consecutive_nights"), resultSet.getBoolean("exhausted"),
                 SQLiteDatabase.nullableEnum(resultSet, "current_post", Post.class),
                 SQLiteDatabase.nullableEnum(resultSet, "current_food_type", FoodType.class));

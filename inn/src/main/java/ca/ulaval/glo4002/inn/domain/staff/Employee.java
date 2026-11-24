@@ -1,19 +1,20 @@
 package ca.ulaval.glo4002.inn.domain.staff;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
+import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 
 public class Employee {
 
     private String staffName;
-    private Species species;
+    private NonMetamorphableSpecies species;
     private int consecutiveNights;
     private boolean exhausted;
     private Post currentPost;
     private FoodType currentFoodType;
 
-    public Employee(String name, Species species) {
+    public Employee(String name, NonMetamorphableSpecies species) {
         this.staffName = name;
         this.species = species;
         this.consecutiveNights = 0;
@@ -22,8 +23,8 @@ public class Employee {
         this.currentFoodType = null;
     }
 
-    public Employee(String name, Species species, int consecutiveNights, boolean exhausted, Post currentPost,
-            FoodType currentFoodType) {
+    public Employee(String name, NonMetamorphableSpecies species, int consecutiveNights, boolean exhausted,
+            Post currentPost, FoodType currentFoodType) {
         this.staffName = name;
         this.species = species;
         this.consecutiveNights = consecutiveNights;
@@ -36,8 +37,8 @@ public class Employee {
         return staffName;
     }
 
-    public Species getSpecies() {
-        return species;
+    public SpeciesType getSpeciesType() {
+        return species.type();
     }
 
     public int getConsecutiveNights() {
@@ -77,8 +78,8 @@ public class Employee {
         currentFoodType = null;
     }
 
-    public boolean isSuitableAmbiance(Ambiance ambiance) {
-        return species.getSuitableAmbiance().equals(ambiance);
+    public boolean isSuitableAmbiance(Requirements requirements) {
+        return species.isSuitedTo(requirements);
     }
 
     public boolean produces(FoodType foodType) {
@@ -86,6 +87,6 @@ public class Employee {
     }
 
     public int cookingYield(FoodType foodType) {
-        return species.cookingYields().get(foodType);
+        return species.cookingYield(foodType);
     }
 }

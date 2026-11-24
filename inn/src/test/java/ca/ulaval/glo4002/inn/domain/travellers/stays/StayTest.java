@@ -1,6 +1,7 @@
 package ca.ulaval.glo4002.inn.domain.travellers.stays;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -9,6 +10,9 @@ import ca.ulaval.glo4002.inn.domain.Piece;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.HerbivoreDiet;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.SetMenuAmenity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -29,6 +33,7 @@ class StayTest {
     private static final int THE_LAST_NIGHT = THE_FIRST_NIGHT + A_STAY_DURATION - 1;
     private static final int THE_NIGHT_BEFORE_LAST = THE_LAST_NIGHT - 1;
     private static final int THE_NIGHT_AFTER_LAST = THE_LAST_NIGHT + 1;
+    private static final Meal A_MEAL = new Meal(3, new HerbivoreDiet());
 
     private Stay stay;
 
@@ -41,9 +46,9 @@ class StayTest {
     @Test
     void whenAddNightlyFeeToBilledAmount_thenAddsNightlyFeeToBilledAmount() {
         Stay stay = new Stay(Status.BOOKED, A_RESERVED_AT_NIGHT, A_ROOM_PACKAGE, A_STAY_DURATION, A_ROOM_NUMBER,
-                THE_FIRST_NIGHT, THE_LAST_NIGHT, NO_REFUSAL_REASON, AN_AMOUNT, null);
+                THE_FIRST_NIGHT, THE_LAST_NIGHT, NO_REFUSAL_REASON, AN_AMOUNT, null, List.of());
 
-        stay.addNightlyFeeToBilledAmount();
+        stay.addNightlyFeeToBilledAmount(THE_FIRST_NIGHT);
 
         Piece expectedNightlyFee = AN_AMOUNT.add(A_ROOM_PACKAGE.getPiecesPerNight());
         assertEquals(expectedNightlyFee.getAmount(), stay.getTotalBilledAmount().getAmount());
@@ -124,5 +129,30 @@ class StayTest {
         stay.recordMeal(false);
 
         assertFalse(stay.getLastMealSatisfied());
+    }
+
+    @Test
+    void givenBookedStay_whenSubscribeAmenity_thenAmenityAppliesFromItsFirstNight() {
+        stay.subscribeAmenity(new SetMenuAmenity(), A_RESERVED_AT_NIGHT);
+
+        assertEquals(A_MEAL.withOneMorePortion(), stay.applyAmenities(THE_FIRST_NIGHT, A_MEAL));
+    }
+
+    @Test
+    void givenActiveStay_whenSubscribeAmenity_thenAmenityDoesNotApplyThatNight() {
+        stay.activate();
+
+        stay.subscribeAmenity(new SetMenuAmenity(), THE_FIRST_NIGHT);
+
+        assertEquals(A_MEAL, stay.applyAmenities(THE_FIRST_NIGHT, A_MEAL));
+    }
+
+    @Test
+    void givenActiveStay_whenSubscribeAmenity_thenAmenityAppliesFromTheNextNight() {
+        stay.activate();
+
+        stay.subscribeAmenity(new SetMenuAmenity(), THE_FIRST_NIGHT);
+
+        assertEquals(A_MEAL.withOneMorePortion(), stay.applyAmenities(THE_FIRST_NIGHT + 1, A_MEAL));
     }
 }

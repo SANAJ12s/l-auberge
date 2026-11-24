@@ -6,11 +6,15 @@ import java.util.List;
 import java.util.Map;
 
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
+import ca.ulaval.glo4002.inn.domain.species.Species;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingAssignment;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingSite;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingStatus;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.OccupiedAmbiance;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
-public class Rooms {
+public class Rooms implements HousekeepingSite {
 
     private final Map<RoomNumber, Room> rooms = new HashMap<>();
 
@@ -77,7 +81,7 @@ public class Rooms {
         return rooms.get(room.getRoomNumber());
     }
 
-    public List<Ambiance> occupiedAmbiancesByLowestRoomNumber() {
+    public List<Requirements> occupiedAmbiancesByLowestRoomNumber() {
         return occupiedRoomsByNumber()
                 .stream()
                 .map(Room::getAmbiance)
@@ -85,10 +89,10 @@ public class Rooms {
                 .toList();
     }
 
-    public List<Room> occupiedRoomsWith(Ambiance ambiance) {
+    public List<Room> occupiedRoomsWith(Requirements requirements) {
         return occupiedRoomsByNumber()
                 .stream()
-                .filter(room -> room.getAmbiance().equals(ambiance))
+                .filter(room -> room.getAmbiance().equals(requirements))
                 .toList();
     }
 
@@ -100,11 +104,33 @@ public class Rooms {
                 .toList();
     }
 
+    @Override
+    public HousekeepingStatus statusAt(int night) {
+        List<OccupiedAmbiance> ambiances = occupiedAmbiancesByLowestRoomNumber()
+                .stream()
+                .map(this::occupiedAmbiance)
+                .toList();
+        return new HousekeepingStatus(ambiances);
+    }
+
+    @Override
+    public void prepare(HousekeepingAssignment assignment) {
+        resetCleaning();
+        assignment.cleanedAmbiances().forEach(this::clean);
+    }
+
+    private OccupiedAmbiance occupiedAmbiance(Requirements requirements) {
+        List<Room> occupiedRooms = occupiedRoomsWith(requirements);
+        List<RoomNumber> roomNumbers = occupiedRooms.stream().map(Room::getRoomNumber).toList();
+        int presentOccupants = occupiedRooms.stream().mapToInt(Room::countPresentOccupants).sum();
+        return new OccupiedAmbiance(requirements, roomNumbers, presentOccupants);
+    }
+
     public void resetCleaning() {
         rooms.values().forEach(Room::markUncleaned);
     }
 
-    public void clean(Ambiance ambiance) {
-        occupiedRoomsWith(ambiance).forEach(Room::markCleaned);
+    public void clean(Requirements requirements) {
+        occupiedRoomsWith(requirements).forEach(Room::markCleaned);
     }
 }

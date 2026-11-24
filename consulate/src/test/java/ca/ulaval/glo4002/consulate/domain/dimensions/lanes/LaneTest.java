@@ -104,6 +104,27 @@ class LaneTest {
     }
 
     @Test
+    void givenConvoyLaneBelowItsDepartureThreshold_whenCheckingDeparture_thenDoesNotDepart() {
+        Lane convoyLane = new Lane(LaneEntryType.CONVOY, SOME_RULES);
+
+        assertFalse(convoyLane.allowsDeparture(ITS_DEPARTURE_THRESHOLD - 1));
+    }
+
+    @Test
+    void givenConvoyLaneReachingItsDepartureThreshold_whenCheckingDeparture_thenDeparts() {
+        Lane convoyLane = new Lane(LaneEntryType.CONVOY, SOME_RULES);
+
+        assertTrue(convoyLane.allowsDeparture(ITS_DEPARTURE_THRESHOLD));
+    }
+
+    @Test
+    void givenNonConvoyLane_whenCheckingDeparture_thenAlwaysDeparts() {
+        Lane nonConvoyLane = new Lane(LaneEntryType.PORTAL, SOME_RULES);
+
+        assertTrue(nonConvoyLane.allowsDeparture(0));
+    }
+
+    @Test
     void whenCopyingLane_thenCopyHasSameStateButIsIndependent() {
         Lane convoyLane = new Lane(LaneEntryType.CONVOY, SOME_RULES);
         convoyLane.updateWaitingTravellers(A_DIMENSION,

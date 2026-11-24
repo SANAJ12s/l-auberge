@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.inn.domain;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Objects;
 
 public class Piece {
 
@@ -28,5 +29,25 @@ public class Piece {
 
     public Piece subtract(Piece otherPiece) {
         return new Piece(this.amount.subtract(otherPiece.amount));
+    }
+
+    public Piece multiply(BigDecimal multiplier) {
+        return new Piece(this.amount.multiply(multiplier));
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof Piece otherPiece)) {
+            return false;
+        }
+        return amount.equals(otherPiece.amount);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(amount);
     }
 }

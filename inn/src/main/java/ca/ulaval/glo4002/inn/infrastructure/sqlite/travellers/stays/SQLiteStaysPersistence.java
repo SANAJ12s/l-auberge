@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers.stays;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.Piece;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
@@ -10,13 +11,15 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayHistory;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityFactory;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
 
 public class SQLiteStaysPersistence {
 
     private static final String SELECT_STAYS_SQL = """
-            SELECT status, reserved_at_night, room_package, stay_duration, room_number, first_night, last_night,
-                   refusal_reason, total_billed_amount, last_meal_satisfied
+            SELECT traveller_existence_number, status, reserved_at_night, room_package, stay_duration, room_number,
+                   first_night, last_night, refusal_reason, total_billed_amount, last_meal_satisfied,
+                   ROW_NUMBER() OVER (ORDER BY id) - 1 AS stay_position
             FROM stays
             WHERE traveller_existence_number = ?
             ORDER BY id
@@ -30,9 +33,11 @@ public class SQLiteStaysPersistence {
             """;
 
     private final SQLiteDatabase database;
+    private final SQLiteStayAmenitiesPersistence stayAmenitiesPersistence;
 
-    public SQLiteStaysPersistence(SQLiteDatabase database) {
+    public SQLiteStaysPersistence(SQLiteDatabase database, AmenityFactory amenityFactory) {
         this.database = database;
+        this.stayAmenitiesPersistence = new SQLiteStayAmenitiesPersistence(database, amenityFactory);
     }
 
     public StayHistory load(String existenceNumber) {
@@ -42,15 +47,19 @@ public class SQLiteStaysPersistence {
     }
 
     public void deleteAll() {
+        stayAmenitiesPersistence.deleteAll();
         database.update(DELETE_STAYS_SQL);
     }
 
     public void save(String existenceNumber, StayHistory stayHistory) {
-        for (Stay stay : stayHistory.getAll()) {
+        List<Stay> stays = stayHistory.getAll();
+        for (int stayPosition = 0; stayPosition < stays.size(); stayPosition++) {
+            Stay stay = stays.get(stayPosition);
             database.update(INSERT_STAY_SQL, existenceNumber, stay.getStatus(), stay.getReservedAtNight(),
                     stay.getRoomPackage(), stay.getStayDuration(), roomNumberOf(stay), stay.getFirstNight(),
                     stay.getLastNight(), stay.getRefusalReason(), stay.getTotalBilledAmount().getAmount(),
                     stay.getLastMealSatisfied());
+            stayAmenitiesPersistence.save(existenceNumber, stayPosition, stay.getAmenities());
         }
     }
 
@@ -63,7 +72,9 @@ public class SQLiteStaysPersistence {
                 SQLiteDatabase.nullableInt(resultSet, "last_night"),
                 SQLiteDatabase.nullableEnum(resultSet, "refusal_reason", StayRefusal.class),
                 new Piece(resultSet.getBigDecimal("total_billed_amount")),
-                SQLiteDatabase.nullableBoolean(resultSet, "last_meal_satisfied"));
+                SQLiteDatabase.nullableBoolean(resultSet, "last_meal_satisfied"),
+                stayAmenitiesPersistence.load(resultSet.getString("traveller_existence_number"),
+                        resultSet.getInt("stay_position")));
     }
 
     private Integer roomNumberOf(Stay stay) {

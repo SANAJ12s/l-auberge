@@ -2,19 +2,27 @@ package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 
 import java.util.List;
 
+import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.staff.Employee;
 import ca.ulaval.glo4002.inn.domain.staff.Staff;
 import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StaffRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.StaffResponse;
+import jakarta.inject.Inject;
 
 public class StaffMapper {
+
+    private final SpeciesFactory speciesFactory;
+
+    @Inject
+    public StaffMapper(SpeciesFactory speciesFactory) {
+        this.speciesFactory = speciesFactory;
+    }
 
     public HireEmployeeAction toAction(StaffRequest request) {
         return new HireEmployeeAction(
                 request.staffName(),
-                Species.fromString(request.species()));
+                speciesFactory.createStaffSpecies(request.species()));
     }
 
     public List<StaffResponse> toResponse(Staff staff) {
@@ -27,7 +35,7 @@ public class StaffMapper {
     private StaffResponse toResponse(Employee employee) {
         return new StaffResponse(
                 employee.getName(),
-                employee.getSpecies().toString(),
+                employee.getSpeciesType().name(),
                 employee.getConsecutiveNights(),
                 employee.isExhausted(),
                 employee.getCurrentPost() != null

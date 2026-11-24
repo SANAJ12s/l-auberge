@@ -1,11 +1,15 @@
 package ca.ulaval.glo4002.inn.domain.travellers.stays;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.Piece;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenities;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 
 public class Stay {
 
@@ -19,6 +23,7 @@ public class Stay {
     private StayRefusal refusalReason;
     private Piece totalBilledAmount;
     private Boolean lastMealSatisfied;
+    private Amenities amenities;
 
     public Stay(Status status, int reservedAtNight, RoomPackage roomPackage,
             int stayDuration, RoomNumber roomNumber, StayRefusal refusalReason) {
@@ -33,11 +38,12 @@ public class Stay {
 
         this.refusalReason = refusalReason;
         this.totalBilledAmount = new Piece(BigDecimal.ZERO);
+        this.amenities = new Amenities(List.of());
     }
 
     public Stay(Status status, int reservedAtNight, RoomPackage roomPackage, int stayDuration, RoomNumber roomNumber,
             Integer firstNight, Integer lastNight, StayRefusal refusalReason, Piece totalBilledAmount,
-            Boolean lastMealSatisfied) {
+            Boolean lastMealSatisfied, List<Amenity> amenities) {
         this.status = status;
         this.reservedAtNight = reservedAtNight;
         this.roomPackage = roomPackage;
@@ -48,12 +54,13 @@ public class Stay {
         this.refusalReason = refusalReason;
         this.totalBilledAmount = totalBilledAmount;
         this.lastMealSatisfied = lastMealSatisfied;
+        this.amenities = new Amenities(amenities);
     }
 
-    public void addNightlyFeeToBilledAmount() {
+    public void addNightlyFeeToBilledAmount(int night) {
         Piece nightlyFee = roomPackage.getPiecesPerNight();
-
-        totalBilledAmount = totalBilledAmount.add(nightlyFee);
+        Piece totalAmount = amenities.applyPricing(night, nightlyFee);
+        totalBilledAmount = totalBilledAmount.add(totalAmount);
     }
 
     public void activate() {
@@ -158,5 +165,18 @@ public class Stay {
 
     public Boolean getLastMealSatisfied() {
         return lastMealSatisfied;
+    }
+
+    public void subscribeAmenity(Amenity amenity, int executionNight) {
+        amenity.takeEffectFrom(isBooked() ? firstNight : executionNight + 1);
+        amenities.subscribe(amenity);
+    }
+
+    public List<Amenity> getAmenities() {
+        return amenities.getAmenities();
+    }
+
+    public Meal applyAmenities(int night, Meal initialMeal) {
+        return amenities.applyAmenities(night, initialMeal);
     }
 }

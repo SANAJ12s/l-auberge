@@ -14,11 +14,14 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 import ca.ulaval.glo4002.inn.domain.staff.HouseKeeper;
 import ca.ulaval.glo4002.inn.domain.staff.policy.kitchen.KitchenPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
 
 public class SQLiteLastNightSummaryPersistence {
@@ -38,15 +41,9 @@ public class SQLiteLastNightSummaryPersistence {
             ORDER BY id
             """;
     private static final String SELECT_HOUSEKEEPERS_SQL = """
-            SELECT position, occupants, staff_name
+            SELECT position, atmosphere, gravity, temperature, occupants, staff_name
             FROM last_night_housekeepers
             ORDER BY position
-            """;
-    private static final String SELECT_HOUSEKEEPER_SPECIES_SQL = """
-            SELECT species
-            FROM last_night_housekeeper_species
-            WHERE housekeeper_position = ?
-            ORDER BY id
             """;
     private static final String SELECT_HOUSEKEEPER_ROOMS_SQL = """
             SELECT room_number
@@ -79,7 +76,6 @@ public class SQLiteLastNightSummaryPersistence {
     private static final String DELETE_SERVINGS_SQL = "DELETE FROM last_night_servings";
     private static final String DELETE_DEPARTURES_SQL = "DELETE FROM last_night_departures";
     private static final String DELETE_HOUSEKEEPERS_SQL = "DELETE FROM last_night_housekeepers";
-    private static final String DELETE_HOUSEKEEPER_SPECIES_SQL = "DELETE FROM last_night_housekeeper_species";
     private static final String DELETE_HOUSEKEEPER_ROOMS_SQL = "DELETE FROM last_night_housekeeper_rooms";
     private static final String DELETE_RESERVES_SQL = "DELETE FROM last_night_reserves";
     private static final String DELETE_RESERVE_COOKS_SQL = "DELETE FROM last_night_reserve_cooks";
@@ -98,12 +94,8 @@ public class SQLiteLastNightSummaryPersistence {
             VALUES (?, ?)
             """;
     private static final String INSERT_HOUSEKEEPER_SQL = """
-            INSERT INTO last_night_housekeepers (position, occupants, staff_name)
-            VALUES (?, ?, ?)
-            """;
-    private static final String INSERT_HOUSEKEEPER_SPECIES_SQL = """
-            INSERT INTO last_night_housekeeper_species (housekeeper_position, species)
-            VALUES (?, ?)
+            INSERT INTO last_night_housekeepers (position, atmosphere, gravity, temperature, occupants, staff_name)
+            VALUES (?, ?, ?, ?, ?, ?)
             """;
     private static final String INSERT_HOUSEKEEPER_ROOM_SQL = """
             INSERT INTO last_night_housekeeper_rooms (housekeeper_position, room_number)
@@ -155,7 +147,6 @@ public class SQLiteLastNightSummaryPersistence {
     }
 
     private void deleteAll() {
-        database.update(DELETE_HOUSEKEEPER_SPECIES_SQL);
         database.update(DELETE_HOUSEKEEPER_ROOMS_SQL);
         database.update(DELETE_HOUSEKEEPERS_SQL);
         database.update(DELETE_RESERVE_COOKS_SQL);
@@ -195,15 +186,14 @@ public class SQLiteLastNightSummaryPersistence {
 
     private HouseKeeper readHouseKeeper(ResultSet resultSet) throws SQLException {
         int position = resultSet.getInt("position");
+        Requirements requirements = new Requirements(Atmosphere.valueOf(resultSet.getString("atmosphere")),
+                Gravity.valueOf(resultSet.getString("gravity")),
+                Temperature.valueOf(resultSet.getString("temperature")));
         return new HouseKeeper(
-                database.query(SELECT_HOUSEKEEPER_SPECIES_SQL, this::readSpecies, position),
+                requirements,
                 database.query(SELECT_HOUSEKEEPER_ROOMS_SQL, this::readRoomNumber, position),
                 resultSet.getInt("occupants"),
                 resultSet.getString("staff_name"));
-    }
-
-    private Species readSpecies(ResultSet resultSet) throws SQLException {
-        return Species.valueOf(resultSet.getString("species"));
     }
 
     private RoomNumber readRoomNumber(ResultSet resultSet) throws SQLException {
@@ -240,10 +230,9 @@ public class SQLiteLastNightSummaryPersistence {
     private void saveHouseKeepers(List<HouseKeeper> houseKeepers) {
         for (int position = 0; position < houseKeepers.size(); position++) {
             HouseKeeper houseKeeper = houseKeepers.get(position);
-            database.update(INSERT_HOUSEKEEPER_SQL, position, houseKeeper.occupants(), houseKeeper.staffName());
-            for (Species species : houseKeeper.staffSpeciesRequired()) {
-                database.update(INSERT_HOUSEKEEPER_SPECIES_SQL, position, species);
-            }
+            Requirements requirements = houseKeeper.requirements();
+            database.update(INSERT_HOUSEKEEPER_SQL, position, requirements.atmosphere(), requirements.gravity(),
+                    requirements.temperature(), houseKeeper.occupants(), houseKeeper.staffName());
             for (RoomNumber roomNumber : houseKeeper.roomNumbers()) {
                 database.update(INSERT_HOUSEKEEPER_ROOM_SQL, position, roomNumber.roomNumber());
             }

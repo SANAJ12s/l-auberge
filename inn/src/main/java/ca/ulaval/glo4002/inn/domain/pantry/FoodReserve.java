@@ -9,6 +9,8 @@ import ca.ulaval.glo4002.inn.domain.staff.Employee;
 
 public class FoodReserve {
 
+    // record pour summary, construit à chaque soir, devrait pas être prop., devrait
+    // etre extrant
     // duplication de connaissance !! attention out of sync
     // pas trop de funkiness
     private final FoodType foodType;
@@ -62,6 +64,7 @@ public class FoodReserve {
         this.totalOverflowed = 0;
     }
 
+    // pourrait retourner sommaire
     public void stock(int quantity, int night) {
         int quantityThatFits = Math.min(quantity, availableSpace());
         if (quantityThatFits > 0) {
@@ -71,7 +74,7 @@ public class FoodReserve {
         totalOverflowed += quantity - quantityThatFits;
     }
 
-    public void discardExpired(int night) {
+    public void discardExpired(int night /* , boolean isKeptFresh */) {
         if (isKeptFresh()) {
             return;
         }

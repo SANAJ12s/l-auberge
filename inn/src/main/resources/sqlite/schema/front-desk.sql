@@ -52,3 +52,10 @@ CREATE TABLE IF NOT EXISTS pending_employee_hirings (
     staff_name TEXT,
     species TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS pending_amenity_subscriptions (
+    position INTEGER PRIMARY KEY,
+    existence_number TEXT,
+    amenity TEXT,
+    chosen_diet TEXT
+);

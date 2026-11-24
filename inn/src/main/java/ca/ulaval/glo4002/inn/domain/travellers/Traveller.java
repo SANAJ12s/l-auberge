@@ -1,19 +1,26 @@
 package ca.ulaval.glo4002.inn.domain.travellers;
 
-import java.util.List;
 import java.util.Optional;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.pantry.ServedMeal;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
+import ca.ulaval.glo4002.inn.domain.species.Species;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.*;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.AmenityRefusal;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 
 public class Traveller {
+
+    private static final double KG_PER_PORTION = 40;
 
     private ExistenceNumber existenceNumber;
     private String travellerName;
@@ -71,6 +78,10 @@ public class Traveller {
         return species;
     }
 
+    public SpeciesType getSpeciesType() {
+        return species.type();
+    }
+
     public int getTravellerMassKg() {
         return travellerMassKg;
     }
@@ -125,12 +136,18 @@ public class Traveller {
         return stayHistory.findSpentAt(night);
     }
 
-    public List<FoodType> findSuitableFoodTypes() {
-        return species.getSuitableFoodTypes();
+    public void subscribeAmenity(Amenity amenity, int night, RejectedAmenities rejectedAmenities) {
+        Optional<Stay> currentStay = findCurrentStay();
+        if (currentStay.isEmpty()) {
+            rejectedAmenities.reject(existenceNumber, amenity.type(), night, AmenityRefusal.STAY_NOT_ONGOING);
+            return;
+        }
+
+        currentStay.get().subscribeAmenity(amenity, night);
     }
 
-    public int calculatePortion(int numberOfFoodTypes) {
-        return (int) Math.ceil(Math.ceil((double) travellerMassKg / 40) / numberOfFoodTypes);
+    public int demandFor(FoodType foodType, int night) {
+        return mealAt(night).demandFor(foodType);
     }
 
     public void serveTraveller(Pantry pantry, int night, Servings servings) {
@@ -138,25 +155,25 @@ public class Traveller {
             return;
         }
 
-        boolean mealSatisfied = takeMealFrom(pantry, servings);
-        findStaySpentAt(night).recordMeal(mealSatisfied);
-        if (!mealSatisfied) {
+        ServedMeal servedMeal = pantry.serve(mealAt(night).portions());
+        servings.record(existenceNumber, servedMeal);
+        findStaySpentAt(night).recordMeal(servedMeal.isSatisfied());
+
+        if (!servedMeal.isSatisfied()) {
             finishStayEarly(night);
         }
     }
 
-    private boolean takeMealFrom(Pantry pantry, Servings servings) {
-        List<FoodType> suitableFoodTypes = findSuitableFoodTypes();
-        int quantity = calculatePortion(suitableFoodTypes.size());
-        boolean mealSatisfied = true;
-        for (FoodType foodType : suitableFoodTypes) {
-            int receivedQuantity = pantry.sendFoodToOccupant(foodType, quantity);
-            servings.addServing(new Serving(existenceNumber, foodType, quantity, receivedQuantity));
-            if (quantity > receivedQuantity) {
-                mealSatisfied = false;
-            }
-        }
-        return mealSatisfied;
+    private Meal mealAt(int night) {
+        return findStaySpentAt(night).applyAmenities(night, baseMeal());
+    }
+
+    private Meal baseMeal() {
+        return species.mealFor(baseAppetite());
+    }
+
+    private int baseAppetite() {
+        return (int) Math.ceil(travellerMassKg / KG_PER_PORTION);
     }
 
     public void resetDeparture() {
