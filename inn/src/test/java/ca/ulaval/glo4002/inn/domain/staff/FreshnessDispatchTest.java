@@ -22,6 +22,10 @@ class FreshnessDispatchTest {
     private static final String AN_EMPLOYEE_NAME = "A";
     private static final String ANOTHER_EMPLOYEE_NAME = "B";
     private static final int ONE_EMPLOYEE = 1;
+    private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
+    private static final NonMetamorphableSpecies PLANTAGENET = SPECIES_FACTORY.createStaffSpecies("PLANTAGENET");
+    private static final NonMetamorphableSpecies PYROPHORE = SPECIES_FACTORY.createStaffSpecies("PYROPHORE");
+    private static final NonMetamorphableSpecies MENHIR = SPECIES_FACTORY.createStaffSpecies("MENHIR");
 
     private final Set<FoodType> expiringFoodTypes = EnumSet.noneOf(FoodType.class);
     private final List<Employee> available = new ArrayList<>();
@@ -35,8 +39,8 @@ class FreshnessDispatchTest {
 
     @Test
     void givenAnExpiringReserve_whenAssign_thenLowestYieldKeepsItFresh() {
-        addAvailable(Species.PLANTAGENET);
-        Employee pyrophore = addAvailable(Species.PYROPHORE);
+        addAvailable(PLANTAGENET);
+        Employee pyrophore = addAvailable(PYROPHORE);
         givenExpiringReserve(FoodType.PLANT);
 
         assign();
@@ -56,8 +60,8 @@ class FreshnessDispatchTest {
 
     @Test
     void givenEqualYields_whenAssign_thenFirstByNameKeepsItFresh() {
-        addAvailable(ANOTHER_EMPLOYEE_NAME, Species.PLANTAGENET);
-        Employee firstByName = addAvailable(AN_EMPLOYEE_NAME, Species.PLANTAGENET);
+        addAvailable(ANOTHER_EMPLOYEE_NAME, PLANTAGENET);
+        Employee firstByName = addAvailable(AN_EMPLOYEE_NAME, PLANTAGENET);
         givenExpiringReserve(FoodType.PLANT);
 
         assign();
@@ -67,7 +71,7 @@ class FreshnessDispatchTest {
 
     @Test
     void givenOnlyZeroYieldEmployees_whenAssign_thenNobodyKeepsItFresh() {
-        Employee menhir = addAvailable(Species.MENHIR);
+        Employee menhir = addAvailable(MENHIR);
         givenExpiringReserve(FoodType.PLANT);
 
         assign();
@@ -77,8 +81,8 @@ class FreshnessDispatchTest {
 
     @Test
     void givenAnExpiringReserve_whenAssign_thenOnlyOneKeeperIsPosted() {
-        addAvailable(AN_EMPLOYEE_NAME, Species.PLANTAGENET);
-        addAvailable(ANOTHER_EMPLOYEE_NAME, Species.PLANTAGENET);
+        addAvailable(AN_EMPLOYEE_NAME, PLANTAGENET);
+        addAvailable(ANOTHER_EMPLOYEE_NAME, PLANTAGENET);
         givenExpiringReserve(FoodType.PLANT);
 
         assign();
@@ -95,7 +99,7 @@ class FreshnessDispatchTest {
         return addAvailable(species.name(), species);
     }
 
-    private Employee addAvailable(String staffName, Species species) {
+    private Employee addAvailable(String staffName, NonMetamorphableSpecies species) {
         Employee employee = new Employee(staffName, species);
         available.add(employee);
         return employee;

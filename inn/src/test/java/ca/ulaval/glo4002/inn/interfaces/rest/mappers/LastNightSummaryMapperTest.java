@@ -3,6 +3,10 @@ package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
@@ -11,22 +15,31 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.staff.HouseKeeper;
 import ca.ulaval.glo4002.inn.domain.staff.policy.kitchen.KitchenPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.HousekeepingResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.ReserveResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.ShiftResponse;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 class LastNightSummaryMapperTest {
 
     private static final int A_NIGHT = 7;
     private static final StaffingPolicyTypes A_STAFFING_POLICY = StaffingPolicyTypes.HOUSEKEEPING_FIRST;
     private static final KitchenPolicyTypes A_FRESHNESS_POLICY = KitchenPolicyTypes.SERVICE_FIRST;
-    private static final Species A_REQUIRED_SPECIES = Species.MENHIR;
+    private static final SpeciesType A_REQUIRED_SPECIES = SpeciesType.MENHIR;
+    private static final Requirements THE_REQUIREMENTS_OF_THE_ROOMS = new Requirements(Atmosphere.STANDARD,
+            Gravity.HEAVY, Temperature.COLD);
     private static final int A_ROOM_NUMBER = 4;
     private static final int SOME_OCCUPANTS = 3;
     private static final String A_HOUSEKEEPER = "Basaltazar";
@@ -38,7 +51,7 @@ class LastNightSummaryMapperTest {
     private static final int A_STOCK_AT_SERVICE_TIME = 40;
     private static final String A_RESTING_EMPLOYEE = "Aquarelle";
     private static final String AN_EXHAUSTED_EMPLOYEE = "Aliqua";
-    private static final HouseKeeper A_HOUSEKEEPING_ENTRY = new HouseKeeper(List.of(A_REQUIRED_SPECIES),
+    private static final HouseKeeper A_HOUSEKEEPING_ENTRY = new HouseKeeper(THE_REQUIREMENTS_OF_THE_ROOMS,
             List.of(new RoomNumber(A_ROOM_NUMBER)), SOME_OCCUPANTS, A_HOUSEKEEPER);
     private static final ReserveSummary A_RESERVE = new ReserveSummary(A_FOOD_TYPE, A_DEMAND, List.of(A_COOK),
             A_CAPACITY, A_FRESHNESS_KEEPER, A_STOCK_AT_SERVICE_TIME);
@@ -47,7 +60,10 @@ class LastNightSummaryMapperTest {
     private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, new Servings(),
             new Departures(), A_SHIFT_SUMMARY, List.of(A_RESERVE));
 
-    private final LastNightSummaryMapper mapper = new LastNightSummaryMapper();
+    @Mock
+    private SpeciesFactory speciesFactory;
+    @InjectMocks
+    private LastNightSummaryMapper mapper;
 
     @Test
     void whenToResponse_thenPoliciesAreMapped() {
@@ -59,6 +75,9 @@ class LastNightSummaryMapperTest {
 
     @Test
     void whenToResponse_thenHousekeepingIsMapped() {
+        when(speciesFactory.staffSpeciesSuitedTo(THE_REQUIREMENTS_OF_THE_ROOMS))
+                .thenReturn(List.of(A_REQUIRED_SPECIES));
+
         HousekeepingResponse housekeeping = toShiftResponse().housekeeping.getFirst();
 
         assertEquals(List.of(A_REQUIRED_SPECIES.name()), housekeeping.staffSpeciesRequired);

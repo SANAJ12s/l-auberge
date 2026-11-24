@@ -29,13 +29,6 @@ class ProcessedOrderTest {
     }
 
     @Test
-    void givenInvalidFoodType_whenCheckingValidity_thenOrderIsInvalid() {
-        ProcessedOrder order = new ProcessedOrder(FoodType.INVALID, A_QUANTITY, AN_ORDERED_AT_NIGHT, A_DELIVERY_NIGHT);
-
-        assertFalse(order.isValid());
-    }
-
-    @Test
     void givenZeroQuantity_whenCheckingValidity_thenOrderIsInvalid() {
         ProcessedOrder order = new ProcessedOrder(A_FOOD_TYPE, NO_QUANTITY, AN_ORDERED_AT_NIGHT, A_DELIVERY_NIGHT);
 

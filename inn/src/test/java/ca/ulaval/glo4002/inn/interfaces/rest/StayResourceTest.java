@@ -10,6 +10,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ca.ulaval.glo4002.inn.application.InnService;
 import ca.ulaval.glo4002.inn.application.RoomService;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
+import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.RequestStayAction;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StayRequest;
@@ -40,16 +41,6 @@ class StayResourceTest {
             A_ROOM_PACKAGE,
             A_NUMBER_OF_NIGHTS);
 
-    private static final RequestStayAction A_DEMAND_STAY_ACTION = new RequestStayAction(
-            new TravellerInfo(
-                    new ExistenceNumber(AN_EXISTANCE_NUMBER),
-                    A_TRAVELLER_NAME,
-                    Species.fromString(A_SPECIES),
-                    A_MASS,
-                    HomeDimension.fromString(A_HOME_DIMENSION)),
-            RoomPackage.fromString(A_ROOM_PACKAGE),
-            A_NUMBER_OF_NIGHTS);
-
     @Mock
     private InnService innService;
 
@@ -59,19 +50,33 @@ class StayResourceTest {
     @Mock
     private StayMapper stayMapper;
 
+    @Mock
+    private Species species;
+
     @InjectMocks
     private StayResource stayResource;
 
+    private RequestStayAction aDemandStayAction;
+
     @BeforeEach
     void setUp() {
-        when(stayMapper.toAction(A_STAY_REQUEST)).thenReturn(A_DEMAND_STAY_ACTION);
+        aDemandStayAction = new RequestStayAction(
+                new TravellerInfo(
+                        new ExistenceNumber(AN_EXISTANCE_NUMBER),
+                        A_TRAVELLER_NAME,
+                        species,
+                        A_MASS,
+                        HomeDimension.fromString(A_HOME_DIMENSION)),
+                RoomPackage.fromString(A_ROOM_PACKAGE),
+                A_NUMBER_OF_NIGHTS);
+        when(stayMapper.toAction(A_STAY_REQUEST)).thenReturn(aDemandStayAction);
     }
 
     @Test
     void whenBookStay_thenDelegatesBookAStayActionToRoomService() {
         stayResource.bookStay(A_STAY_REQUEST);
 
-        verify(roomService).bookAStay(A_DEMAND_STAY_ACTION);
+        verify(roomService).bookAStay(aDemandStayAction);
     }
 
     @Test

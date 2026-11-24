@@ -12,7 +12,6 @@ import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingSite;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingStatus;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.OccupiedAmbiance;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
 public class Rooms implements HousekeepingSite {
 

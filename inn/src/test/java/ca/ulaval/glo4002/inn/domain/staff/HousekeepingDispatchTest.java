@@ -30,8 +30,13 @@ class HousekeepingDispatchTest {
     private static final int A_NIGHT = 6;
     private static final String AN_EMPLOYEE_NAME = "A";
     private static final String ANOTHER_EMPLOYEE_NAME = "B";
-    private static final Requirements PLANTAGENET_REQUIREMENTS = Species.PLANTAGENET.getSuitableAmbiance();
-    private static final Requirements MENHIR_REQUIREMENTS = Species.MENHIR.getSuitableAmbiance();
+    private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
+    private static final NonMetamorphableSpecies PLANTAGENET = SPECIES_FACTORY.createStaffSpecies("PLANTAGENET");
+    private static final NonMetamorphableSpecies MENHIR = SPECIES_FACTORY.createStaffSpecies("MENHIR");
+    private static final Requirements PLANTAGENET_REQUIREMENTS = new Requirements(Atmosphere.HUMID, Gravity.NORMAL,
+            Temperature.HOT);
+    private static final Requirements MENHIR_REQUIREMENTS = new Requirements(Atmosphere.STANDARD, Gravity.HEAVY,
+            Temperature.COLD);
     private static final int ONE_EMPLOYEE = 1;
     private static final int NO_PRESENT_OCCUPANT = 0;
 
@@ -58,7 +63,7 @@ class HousekeepingDispatchTest {
 
     @Test
     void givenUnstaffableAmbiance_whenAssign_thenNextAmbianceIsStaffed() {
-        Employee plantagenet = addAvailable(Species.PLANTAGENET);
+        Employee plantagenet = addAvailable(PLANTAGENET);
         givenOccupiedAmbiances(MENHIR_REQUIREMENTS, PLANTAGENET_REQUIREMENTS);
 
         housekeepingDispatch.assign(available);
@@ -68,8 +73,8 @@ class HousekeepingDispatchTest {
 
     @Test
     void givenTwoCompatibleEmployees_whenAssign_thenOnlyOneIsPosted() {
-        addAvailable(AN_EMPLOYEE_NAME, Species.PLANTAGENET);
-        addAvailable(ANOTHER_EMPLOYEE_NAME, Species.PLANTAGENET);
+        addAvailable(AN_EMPLOYEE_NAME, PLANTAGENET);
+        addAvailable(ANOTHER_EMPLOYEE_NAME, PLANTAGENET);
         givenOccupiedAmbiances(PLANTAGENET_REQUIREMENTS);
 
         housekeepingDispatch.assign(available);
@@ -79,7 +84,7 @@ class HousekeepingDispatchTest {
 
     @Test
     void givenACompatibleEmployee_whenAssign_thenAmbianceIsCleaned() {
-        addAvailable(Species.PLANTAGENET);
+        addAvailable(PLANTAGENET);
         givenOccupiedAmbiances(PLANTAGENET_REQUIREMENTS);
 
         housekeepingDispatch.assign(available);
@@ -89,7 +94,7 @@ class HousekeepingDispatchTest {
 
     @Test
     void givenNoCompatibleEmployee_whenAssign_thenNothingIsCleaned() {
-        addAvailable(Species.MENHIR);
+        addAvailable(MENHIR);
         givenOccupiedAmbiances(PLANTAGENET_REQUIREMENTS);
 
         housekeepingDispatch.assign(available);
@@ -114,11 +119,11 @@ class HousekeepingDispatchTest {
         return assignmentCaptor.getValue();
     }
 
-    private Employee addAvailable(Species species) {
-        return addAvailable(species.name(), species);
+    private Employee addAvailable(NonMetamorphableSpecies species) {
+        return addAvailable(species.type().name(), species);
     }
 
-    private Employee addAvailable(String staffName, Species species) {
+    private Employee addAvailable(String staffName, NonMetamorphableSpecies species) {
         Employee employee = new Employee(staffName, species);
         available.add(employee);
         return employee;

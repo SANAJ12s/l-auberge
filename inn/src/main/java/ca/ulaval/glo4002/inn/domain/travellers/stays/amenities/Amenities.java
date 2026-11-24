@@ -4,41 +4,41 @@ import java.util.LinkedList;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.Piece;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.StayFoodInfo;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 
 public class Amenities {
 
-    private LinkedList<AmenitySubscribable> amenities;
+    private LinkedList<Amenity> amenities;
 
-    public Amenities(List<AmenitySubscribable> amenities) {
+    public Amenities(List<Amenity> amenities) {
         this.amenities = new LinkedList<>(amenities);
     }
 
-    public StayFoodInfo applyAmenities(StayFoodInfo initialStayFoodInfo) {
-        StayFoodInfo newStayFoodInfo = initialStayFoodInfo;
+    public Meal applyAmenities(int night, Meal initialMeal) {
+        Meal meal = initialMeal;
 
-        for (AmenitySubscribable amenity : amenities) {
-            newStayFoodInfo = amenity.applyAmenityFoodInfo(newStayFoodInfo);
+        for (Amenity amenity : amenities) {
+            meal = amenity.applyToMeal(night, meal);
         }
 
-        return newStayFoodInfo;
+        return meal;
     }
 
-    public Piece applyPricing(Piece initialPrice) {
+    public Piece applyPricing(int night, Piece initialPrice) {
         Piece newPrice = initialPrice;
 
-        for (AmenitySubscribable amenity : amenities) {
-            newPrice = amenity.calculateAmenityPricing(newPrice);
+        for (Amenity amenity : amenities) {
+            newPrice = amenity.calculateAmenityPricing(night, newPrice);
         }
 
         return newPrice;
     }
 
-    public void addAmenity(AmenitySubscribable amenity) {
+    public void subscribe(Amenity amenity) {
         amenities.addLast(amenity);
     }
 
-    public List<AmenitySubscribable> getAmenities() {
+    public List<Amenity> getAmenities() {
         return List.copyOf(amenities);
     }
 }

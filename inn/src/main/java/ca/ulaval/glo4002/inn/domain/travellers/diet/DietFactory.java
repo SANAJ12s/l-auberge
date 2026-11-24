@@ -2,12 +2,6 @@ package ca.ulaval.glo4002.inn.domain.travellers.diet;
 
 public class DietFactory {
 
-    private final Servable servable;
-
-    public DietFactory(Servable servable) {
-        this.servable = servable;
-    }
-
     public Diet createDiet(DietType dietType) {
         return switch (dietType) {
             case CARNIVORE -> createCarnivoreDiet();
@@ -18,18 +12,18 @@ public class DietFactory {
     }
 
     private CarnivoreDiet createCarnivoreDiet() {
-        return new CarnivoreDiet(servable);
+        return new CarnivoreDiet();
     }
 
     private HerbivoreDiet createHerbivoreDiet() {
-        return new HerbivoreDiet(servable);
+        return new HerbivoreDiet();
     }
 
     private LithovoreDiet createLithovoreDiet() {
-        return new LithovoreDiet(servable);
+        return new LithovoreDiet();
     }
 
     private OmnivoreDiet createOmnivoreDiet() {
-        return new OmnivoreDiet(servable);
+        return new OmnivoreDiet();
     }
 }

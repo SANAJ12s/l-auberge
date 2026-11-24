@@ -7,6 +7,8 @@ import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.InnRepository;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.dormitory.SQLiteDormitoryPersistence;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.frontDesk.SQLiteFrontDeskPersistence;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.lastNightSummary.SQLiteLastNightSummaryPersistence;
@@ -33,11 +35,12 @@ public class SQLiteInnRepository implements InnRepository {
         SQLiteConnectionFactory connectionFactory = new SQLiteConnectionFactory(databasePath);
         new SQLiteDatabaseInitializer(connectionFactory).initialize();
         database = new SQLiteDatabase(connectionFactory);
+        SpeciesFactory speciesFactory = new SpeciesFactory(new DietFactory());
         pantryPersistence = new SQLitePantryPersistence(database);
         dormitoryPersistence = new SQLiteDormitoryPersistence(database);
-        travellersPersistence = new SQLiteTravellersPersistence(database);
-        staffPersistence = new SQLiteStaffPersistence(database);
-        frontDeskPersistence = new SQLiteFrontDeskPersistence(database);
+        travellersPersistence = new SQLiteTravellersPersistence(database, speciesFactory);
+        staffPersistence = new SQLiteStaffPersistence(database, speciesFactory);
+        frontDeskPersistence = new SQLiteFrontDeskPersistence(database, speciesFactory);
         lastNightSummaryPersistence = new SQLiteLastNightSummaryPersistence(database);
         database.inTransaction(() -> inn = loadInn());
     }

@@ -5,8 +5,8 @@ import java.util.List;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
+import ca.ulaval.glo4002.inn.domain.pantry.Portion;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
-import ca.ulaval.glo4002.inn.domain.travellers.diet.PortionWidthdrawal;
 
 public class Traveller {
 
@@ -25,7 +25,7 @@ public class Traveller {
 
     public Servings eatNightlyServings() {
         int requiredPortions = calculateNightlyFoodNeedInPortions();
-        List<PortionWidthdrawal> portionWidthdrawals = species.eat(requiredPortions);
+        List<Portion> portionWidthdrawals = species.eat(requiredPortions);
 
         return compileNightlyServings(requiredPortions, portionWidthdrawals);
     }
@@ -34,12 +34,12 @@ public class Traveller {
         return (int) Math.ceil((double) massKg / 40.0);
     }
 
-    private Servings compileNightlyServings(int requiredPortions, List<PortionWidthdrawal> portionWithdrawals) {
+    private Servings compileNightlyServings(int requiredPortions, List<Portion> portionWithdrawals) {
         Servings nightlyServings = new Servings();
 
-        for (PortionWidthdrawal portionWithdrawal : portionWithdrawals) {
+        for (Portion portionWithdrawal : portionWithdrawals) {
             FoodType foodType = portionWithdrawal.foodType();
-            int receivedPortions = portionWithdrawal.portions();
+            int receivedPortions = portionWithdrawal.quantity();
 
             Serving serving = createServing(foodType, requiredPortions, receivedPortions);
             nightlyServings.addServing(serving);

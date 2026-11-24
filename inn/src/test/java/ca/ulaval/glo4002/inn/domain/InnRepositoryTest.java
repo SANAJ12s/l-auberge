@@ -16,14 +16,20 @@ import ca.ulaval.glo4002.inn.domain.pantry.actions.PlaceOrderAction;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.ConfigureRoomAction;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
-import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.KitchenFirstStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.RequestStayAction;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -34,8 +40,13 @@ public abstract class InnRepositoryTest {
     private static final int NO_DELIVERY_DELAY = 0;
     private static final String A_SUBSCRIPTION_NAME = "Verger";
     private static final int A_PERIOD = 3;
-    private static final Species A_SPECIES = Species.QUIDAM;
-    private static final Species ANOTHER_SPECIES = Species.MERFOLK;
+    private static final SpeciesFactory A_SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
+    private static final NonMetamorphableSpecies A_SPECIES = A_SPECIES_FACTORY.createStaffSpecies("QUIDAM");
+    private static final Requirements THE_REQUIREMENTS_OF_THE_SPECIES = new Requirements(Atmosphere.STANDARD,
+            Gravity.NORMAL, Temperature.TEMPERATE);
+    private static final NonMetamorphableSpecies ANOTHER_SPECIES = A_SPECIES_FACTORY.createStaffSpecies("MERFOLK");
+    private static final Requirements THE_REQUIREMENTS_OF_THE_OTHER_SPECIES = new Requirements(Atmosphere.HUMID,
+            Gravity.LIGHT, Temperature.COLD);
     private static final int A_ROOM_NUMBER = 101;
     private static final int ANOTHER_ROOM_NUMBER = 102;
     private static final int A_ROOM_CAPACITY = 2;
@@ -80,17 +91,17 @@ public abstract class InnRepositoryTest {
         inn.placeOrder(FoodType.MEAT, A_QUANTITY, NO_DELIVERY_DELAY);
         inn.placeOrder(FoodType.MINERAL, A_QUANTITY, A_DELIVERY_DELAY);
         inn.subscribe(A_SUBSCRIPTION_NAME, FoodType.MEAT, A_QUANTITY, A_PERIOD);
-        inn.configureRoom(new Room(new RoomNumber(A_ROOM_NUMBER), A_SPECIES.getSuitableAmbiance(), A_ROOM_CAPACITY));
-        inn.configureRoom(new Room(new RoomNumber(A_ROOM_NUMBER), A_SPECIES.getSuitableAmbiance(), A_ROOM_CAPACITY));
+        inn.configureRoom(new Room(new RoomNumber(A_ROOM_NUMBER), THE_REQUIREMENTS_OF_THE_SPECIES, A_ROOM_CAPACITY));
+        inn.configureRoom(new Room(new RoomNumber(A_ROOM_NUMBER), THE_REQUIREMENTS_OF_THE_SPECIES, A_ROOM_CAPACITY));
         inn.requestAStay(A_TRAVELLER_INFO, RoomPackage.COMFORT, A_STAY_DURATION);
-        inn.hireEmployee(A_MEAT_COOK_NAME, Species.PYROPHORE);
-        inn.hireEmployee(A_PLANT_COOK_NAME, Species.PLANTAGENET);
+        inn.hireEmployee(A_MEAT_COOK_NAME, A_SPECIES_FACTORY.createStaffSpecies("PYROPHORE"));
+        inn.hireEmployee(A_PLANT_COOK_NAME, A_SPECIES_FACTORY.createStaffSpecies("PLANTAGENET"));
         inn.hireEmployee(A_HOUSEKEEPER_NAME, A_SPECIES);
-        inn.executeNight(StaffingPolicyTypes.KITCHEN_FIRST);
+        inn.executeNight(new KitchenFirstStrategy());
         inn.addFoodAction(new PlaceOrderAction(FoodType.MINERAL, A_QUANTITY, A_DELIVERY_DELAY));
         inn.addFoodAction(new CancelSubscriptionAction(A_SUBSCRIPTION_NAME));
         inn.addRoomAction(new ConfigureRoomAction(new Room(new RoomNumber(ANOTHER_ROOM_NUMBER),
-                ANOTHER_SPECIES.getSuitableAmbiance(), A_ROOM_CAPACITY)));
+                THE_REQUIREMENTS_OF_THE_OTHER_SPECIES, A_ROOM_CAPACITY)));
         inn.addRoomAction(new RequestStayAction(ANOTHER_TRAVELLER_INFO, RoomPackage.MODEST, A_STAY_DURATION));
         inn.addEmployeeAction(new HireEmployeeAction(ANOTHER_EMPLOYEE_NAME, ANOTHER_SPECIES));
         return inn;
