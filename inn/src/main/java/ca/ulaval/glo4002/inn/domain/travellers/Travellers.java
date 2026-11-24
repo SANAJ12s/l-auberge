@@ -17,6 +17,8 @@ import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundException;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.AmenityRefusal;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 
 public class Travellers {
 
@@ -60,11 +62,15 @@ public class Travellers {
         return travellers.get(existenceNumber);
     }
 
-    public void subscribeAmenity(ExistenceNumber existenceNumber, Amenity amenity, int night) {
+    public void subscribeAmenity(ExistenceNumber existenceNumber, Amenity amenity, int night,
+            RejectedAmenities rejectedAmenities) {
         Traveller traveller = travellers.get(existenceNumber);
-        if (traveller != null) {
-            traveller.subscribeAmenity(amenity, night);
+        if (traveller == null) {
+            rejectedAmenities.reject(existenceNumber, amenity.type(), night, AmenityRefusal.STAY_NOT_ONGOING);
+            return;
         }
+
+        traveller.subscribeAmenity(amenity, night, rejectedAmenities);
     }
 
     public List<Traveller> getAll() {

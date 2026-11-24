@@ -36,7 +36,7 @@ public class AmenityMapper {
     private AmenityRejectionResponse toResponse(RejectedAmenity rejectedAmenity) {
         return new AmenityRejectionResponse(
                 rejectedAmenity.existenceNumber().value(),
-                rejectedAmenity.amenity(),
+                rejectedAmenity.amenity().toString(),
                 rejectedAmenity.rejectedAtNight(),
                 rejectedAmenity.reason().toString());
     }

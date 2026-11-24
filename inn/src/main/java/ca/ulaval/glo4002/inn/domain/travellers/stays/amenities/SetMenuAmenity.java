@@ -8,6 +8,11 @@ import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 public class SetMenuAmenity extends Amenity {
 
     @Override
+    public AmenityType type() {
+        return AmenityType.SET_MENU;
+    }
+
+    @Override
     protected Meal transform(Meal meal) {
         return meal.withOneMorePortion();
     }

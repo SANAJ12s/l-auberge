@@ -15,6 +15,11 @@ public class ChosenDietAmenity extends Amenity {
     }
 
     @Override
+    public AmenityType type() {
+        return AmenityType.CHOSEN_DIET;
+    }
+
+    @Override
     protected Meal transform(Meal meal) {
         return meal.withDiet(chosenDiet);
     }

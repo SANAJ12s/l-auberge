@@ -32,6 +32,10 @@ import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundExcep
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityType;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.AmenityRefusal;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenity;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -60,6 +64,7 @@ class TravellersTest {
     private static final int NO_DEMAND = 0;
     private static final int A_SHARE = 2;
     private static final Serving A_SERVING = new Serving(AN_EXISTENCE_NUMBER, FoodType.MEAT, A_SHARE, A_SHARE);
+    private static final AmenityType AN_AMENITY_TYPE = AmenityType.HALF_BOARD;
 
     @Mock
     Traveller traveller;
@@ -374,19 +379,23 @@ class TravellersTest {
     @Test
     void givenAKnownTraveller_whenSubscribeAmenity_thenTravellerSubscribesIt() {
         travellers.createTraveller(traveller);
+        RejectedAmenities rejectedAmenities = new RejectedAmenities();
 
-        travellers.subscribeAmenity(existenceNumber, amenity, A_NIGHT);
+        travellers.subscribeAmenity(existenceNumber, amenity, A_NIGHT, rejectedAmenities);
 
-        verify(traveller).subscribeAmenity(amenity, A_NIGHT);
+        verify(traveller).subscribeAmenity(amenity, A_NIGHT, rejectedAmenities);
     }
 
     @Test
-    void givenAnUnknownTraveller_whenSubscribeAmenity_thenNothingHappens() {
+    void givenAnUnknownTraveller_whenSubscribeAmenity_thenSubscriptionIsRejectedAsStayNotOngoing() {
         travellers.createTraveller(traveller);
+        when(amenity.type()).thenReturn(AN_AMENITY_TYPE);
+        RejectedAmenities rejectedAmenities = new RejectedAmenities();
 
-        travellers.subscribeAmenity(UNUSED_EXISTENCE_NUMBER, amenity, A_NIGHT);
+        travellers.subscribeAmenity(UNUSED_EXISTENCE_NUMBER, amenity, A_NIGHT, rejectedAmenities);
 
-        verify(traveller, never()).subscribeAmenity(any(), anyInt());
+        assertEquals(List.of(new RejectedAmenity(UNUSED_EXISTENCE_NUMBER, AN_AMENITY_TYPE, A_NIGHT,
+                AmenityRefusal.STAY_NOT_ONGOING)), rejectedAmenities.getAll());
     }
 
     private Stay aStay(Status status) {

@@ -391,14 +391,15 @@ class InnTest {
     void whenSubscribeAmenity_thenTravellersSubscribeItAtTheCurrentNight() {
         inn.subscribeAmenity(aTravellerInfo.existenceNumber(), amenity);
 
-        verify(travellers).subscribeAmenity(aTravellerInfo.existenceNumber(), amenity, A_NIGHT);
+        verify(travellers).subscribeAmenity(aTravellerInfo.existenceNumber(), amenity, A_NIGHT,
+                inn.getRejectedAmenities());
     }
 
     @Test
     void givenNoAmenity_whenSubscribeAmenity_thenNothingIsSubscribed() {
         inn.subscribeAmenity(aTravellerInfo.existenceNumber(), null);
 
-        verify(travellers, never()).subscribeAmenity(any(), any(), anyInt());
+        verify(travellers, never()).subscribeAmenity(any(), any(), anyInt(), any());
     }
 
     private void givenAnEstablishedShift() {

@@ -12,6 +12,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.SubscribeAmenityAction;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityFactory;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityType;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.AmenityRefusal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.AmenityRequest;
@@ -65,9 +66,9 @@ class AmenityMapperTest {
     @Test
     void givenRejections_whenMapped_thenAllFieldsAreMappedInInsertionOrder() {
         RejectedAmenities rejectedAmenities = new RejectedAmenities();
-        rejectedAmenities.reject(new ExistenceNumber(AN_EXISTENCE_NUMBER), AN_AMENITY, A_NIGHT,
+        rejectedAmenities.reject(new ExistenceNumber(AN_EXISTENCE_NUMBER), AmenityType.CHOSEN_DIET, A_NIGHT,
                 AmenityRefusal.STAY_NOT_ONGOING);
-        rejectedAmenities.reject(new ExistenceNumber(ANOTHER_EXISTENCE_NUMBER), ANOTHER_AMENITY, A_LATER_NIGHT,
+        rejectedAmenities.reject(new ExistenceNumber(ANOTHER_EXISTENCE_NUMBER), AmenityType.SET_MENU, A_LATER_NIGHT,
                 AmenityRefusal.STAY_NOT_ONGOING);
 
         List<AmenityRejectionResponse> responses = mapper.toResponse(rejectedAmenities);

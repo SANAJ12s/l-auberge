@@ -15,6 +15,8 @@ import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.*;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.AmenityRefusal;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 
 public class Traveller {
 
@@ -134,8 +136,14 @@ public class Traveller {
         return stayHistory.findSpentAt(night);
     }
 
-    public void subscribeAmenity(Amenity amenity, int night) {
-        findCurrentStay().ifPresent(stay -> stay.subscribeAmenity(amenity, night));
+    public void subscribeAmenity(Amenity amenity, int night, RejectedAmenities rejectedAmenities) {
+        Optional<Stay> currentStay = findCurrentStay();
+        if (currentStay.isEmpty()) {
+            rejectedAmenities.reject(existenceNumber, amenity.type(), night, AmenityRefusal.STAY_NOT_ONGOING);
+            return;
+        }
+
+        currentStay.get().subscribeAmenity(amenity, night);
     }
 
     public int demandFor(FoodType foodType, int night) {

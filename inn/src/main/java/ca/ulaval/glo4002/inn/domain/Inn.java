@@ -210,7 +210,7 @@ public class Inn {
             return;
         }
 
-        travellers.subscribeAmenity(existenceNumber, amenity, currentNight);
+        travellers.subscribeAmenity(existenceNumber, amenity, currentNight, rejectedAmenities);
     }
 
 }

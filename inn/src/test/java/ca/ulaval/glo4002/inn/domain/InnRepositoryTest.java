@@ -30,6 +30,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.RequestStayAction;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityType;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 
 import static ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.AmenityRefusal.STAY_NOT_ONGOING;
@@ -65,8 +66,8 @@ public abstract class InnRepositoryTest {
     private static final Set<String> NIGHT_WORKING_STATE = Set.of(
             "lastNightLog", "staff.currentShift", "travellers.departures", "travellers.servings");
     private static final ExistenceNumber AN_UNKNOWN_EXISTENCE_NUMBER = new ExistenceNumber("EX-0000-X");
-    private static final String AN_AMENITY = "HALF_BOARD";
-    private static final String ANOTHER_AMENITY = "SET_MENU";
+    private static final AmenityType AN_AMENITY = AmenityType.HALF_BOARD;
+    private static final AmenityType ANOTHER_AMENITY = AmenityType.SET_MENU;
     private static final int A_REJECTION_NIGHT = 1;
     private static final String JAVA_PACKAGE_PREFIX = "java.";
 

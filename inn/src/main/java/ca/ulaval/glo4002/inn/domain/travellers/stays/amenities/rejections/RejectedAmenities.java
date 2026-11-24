@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityType;
 
 public class RejectedAmenities {
 
@@ -17,7 +18,7 @@ public class RejectedAmenities {
         this.rejectedAmenities = new ArrayList<>(rejectedAmenities);
     }
 
-    public void reject(ExistenceNumber existenceNumber, String amenity, int night, AmenityRefusal reason) {
+    public void reject(ExistenceNumber existenceNumber, AmenityType amenity, int night, AmenityRefusal reason) {
         rejectedAmenities.add(new RejectedAmenity(existenceNumber, amenity, night, reason));
     }
 

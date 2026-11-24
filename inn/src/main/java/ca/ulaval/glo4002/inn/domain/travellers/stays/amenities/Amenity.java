@@ -7,6 +7,8 @@ public abstract class Amenity {
 
     private int effectiveFromNight;
 
+    public abstract AmenityType type();
+
     public void takeEffectFrom(int night) {
         effectiveFromNight = night;
     }

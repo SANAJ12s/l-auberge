@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -14,8 +15,8 @@ class RejectedAmenitiesTest {
 
     private static final ExistenceNumber AN_EXISTENCE_NUMBER = new ExistenceNumber("EX-4417-Q");
     private static final ExistenceNumber AN_UNKNOWN_EXISTENCE_NUMBER = new ExistenceNumber("EX-0000-X");
-    private static final String AN_AMENITY = "SET_MENU";
-    private static final String ANOTHER_AMENITY = "HALF_BOARD";
+    private static final AmenityType AN_AMENITY = AmenityType.SET_MENU;
+    private static final AmenityType ANOTHER_AMENITY = AmenityType.HALF_BOARD;
     private static final int A_NIGHT = 3;
     private static final int A_LATER_NIGHT = 4;
 

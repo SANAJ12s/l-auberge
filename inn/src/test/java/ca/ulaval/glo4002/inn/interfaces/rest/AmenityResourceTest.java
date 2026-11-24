@@ -11,6 +11,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ca.ulaval.glo4002.inn.application.InnService;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityFactory;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityType;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.AmenityRefusal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 import ca.ulaval.glo4002.inn.interfaces.configuration.CustomJsonProvider;
@@ -62,9 +63,9 @@ class AmenityResourceTest {
     @Test
     void givenRejections_whenShowRejectedAmenities_thenReturnsExactPayloadInInsertionOrder()
             throws JsonProcessingException {
-        rejectedAmenities.reject(new ExistenceNumber(AN_UNKNOWN_EXISTENCE_NUMBER), "HALF_BOARD", A_NIGHT,
+        rejectedAmenities.reject(new ExistenceNumber(AN_UNKNOWN_EXISTENCE_NUMBER), AmenityType.HALF_BOARD, A_NIGHT,
                 AmenityRefusal.STAY_NOT_ONGOING);
-        rejectedAmenities.reject(new ExistenceNumber(AN_EXISTENCE_NUMBER), "SET_MENU", A_LATER_NIGHT,
+        rejectedAmenities.reject(new ExistenceNumber(AN_EXISTENCE_NUMBER), AmenityType.SET_MENU, A_LATER_NIGHT,
                 AmenityRefusal.STAY_NOT_ONGOING);
 
         Response response = resource.showRejectedAmenities();

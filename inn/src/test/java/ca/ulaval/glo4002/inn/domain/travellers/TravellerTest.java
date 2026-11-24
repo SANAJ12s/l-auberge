@@ -25,6 +25,10 @@ import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityType;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.AmenityRefusal;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -55,6 +59,7 @@ class TravellerTest {
     private static final int A_STAY_DURATION = 3;
     private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(1);
     private static final StayRefusal NO_REFUSAL_REASON = null;
+    private static final AmenityType AN_AMENITY_TYPE = AmenityType.HALF_BOARD;
 
     @Mock
     private Species species;
@@ -311,18 +316,21 @@ class TravellerTest {
         traveller.addStay(stay);
         when(stay.isActiveOrBooked()).thenReturn(true);
 
-        traveller.subscribeAmenity(amenity, A_NIGHT);
+        traveller.subscribeAmenity(amenity, A_NIGHT, new RejectedAmenities());
 
         verify(stay).subscribeAmenity(amenity, A_NIGHT);
     }
 
     @Test
-    void givenNoCurrentStay_whenSubscribeAmenity_thenNothingHappens() {
+    void givenNoCurrentStay_whenSubscribeAmenity_thenSubscriptionIsRejectedAsStayNotOngoing() {
         traveller.addStay(stay);
+        when(amenity.type()).thenReturn(AN_AMENITY_TYPE);
+        RejectedAmenities rejectedAmenities = new RejectedAmenities();
 
-        traveller.subscribeAmenity(amenity, A_NIGHT);
+        traveller.subscribeAmenity(amenity, A_NIGHT, rejectedAmenities);
 
-        verify(stay, never()).subscribeAmenity(any(), anyInt());
+        assertEquals(List.of(new RejectedAmenity(AN_EXISTANCE_NUMBER, AN_AMENITY_TYPE, A_NIGHT,
+                AmenityRefusal.STAY_NOT_ONGOING)), rejectedAmenities.getAll());
     }
 
     private void givenAnOccupantServed(ServedMeal servedMeal) {

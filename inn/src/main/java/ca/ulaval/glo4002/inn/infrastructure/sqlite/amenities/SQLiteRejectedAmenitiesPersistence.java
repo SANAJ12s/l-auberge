@@ -4,6 +4,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityType;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.AmenityRefusal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenity;
@@ -39,7 +40,7 @@ public class SQLiteRejectedAmenitiesPersistence {
 
     private RejectedAmenity readRejectedAmenity(ResultSet resultSet) throws SQLException {
         return new RejectedAmenity(new ExistenceNumber(resultSet.getString("existence_number")),
-                resultSet.getString("amenity"), resultSet.getInt("rejected_at_night"),
+                AmenityType.valueOf(resultSet.getString("amenity")), resultSet.getInt("rejected_at_night"),
                 AmenityRefusal.valueOf(resultSet.getString("reason")));
     }
 
