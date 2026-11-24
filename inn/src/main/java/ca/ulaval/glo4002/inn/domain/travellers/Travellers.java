@@ -83,7 +83,7 @@ public class Travellers {
                 stay.activate();
                 rooms.checkIn(stay.getRoomNumber(), traveller.getExistenceNumber());
                 factLog.addFact(new ArrivalFact(traveller.getExistenceNumber(), traveller.getHomeDimension(),
-                        traveller.getTravellerMassKg(), traveller.getSpecies()));
+                        traveller.getTravellerMassKg(), traveller.getSpeciesType()));
             }
         }
     }
@@ -106,7 +106,7 @@ public class Travellers {
         for (Traveller traveller : travellers.values()) {
             Stay stay = traveller.findStaySpentAt(night);
             if (stay != null) {
-                stay.addNightlyFeeToBilledAmount();
+                stay.addNightlyFeeToBilledAmount(night);
             }
         }
     }
@@ -131,13 +131,12 @@ public class Travellers {
                 .toList();
     }
 
-    public int demandFor(FoodType foodType) {
+    public int demandFor(FoodType foodType, int night) {
         int demand = 0;
 
         for (Traveller traveller : travellers.values()) {
-            List<FoodType> suitableFoodTypes = traveller.findSuitableFoodTypes();
-            if (traveller.occupiesARoom() && suitableFoodTypes.contains(foodType)) {
-                demand += traveller.calculateInitialPortion(suitableFoodTypes.size());
+            if (traveller.occupiesARoom()) {
+                demand += traveller.demandFor(foodType, night);
             }
         }
         return demand;

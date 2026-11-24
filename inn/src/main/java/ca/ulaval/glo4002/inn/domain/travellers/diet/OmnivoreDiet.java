@@ -2,24 +2,19 @@ package ca.ulaval.glo4002.inn.domain.travellers.diet;
 
 import java.util.List;
 
-public class OmnivoreDiet implements Diet {
+import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
+import ca.ulaval.glo4002.inn.domain.pantry.Portion;
 
-    private final Servable servable;
+public record OmnivoreDiet() implements Diet {
 
-    public OmnivoreDiet(Servable servable) {
-        this.servable = servable;
+    @Override
+    public List<Portion> portionsFor(int appetite) {
+        int portionsOfEach = calculatePortionsForEachFoodType(appetite);
+
+        return List.of(new Portion(FoodType.PLANT, portionsOfEach), new Portion(FoodType.MEAT, portionsOfEach));
     }
 
-    public List<PortionWidthdrawal> consume(int portions) {
-        int portionsOfEach = calculatePortionsForEachFoodType(portions);
-
-        PortionWidthdrawal plantWithdrawal = servable.withdrawPlantPortions(portionsOfEach);
-        PortionWidthdrawal meatWithdrawal = servable.withdrawMeatPortions(portionsOfEach);
-
-        return List.of(plantWithdrawal, meatWithdrawal);
-    }
-
-    private int calculatePortionsForEachFoodType(int portions) {
-        return (int) Math.ceil((double) portions / 2);
+    private int calculatePortionsForEachFoodType(int appetite) {
+        return (int) Math.ceil((double) appetite / 2);
     }
 }

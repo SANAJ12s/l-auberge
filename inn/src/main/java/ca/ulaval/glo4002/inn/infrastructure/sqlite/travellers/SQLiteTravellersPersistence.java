@@ -5,9 +5,9 @@ import java.sql.SQLException;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
@@ -27,10 +27,12 @@ public class SQLiteTravellersPersistence {
 
     private final SQLiteDatabase database;
     private final SQLiteStaysPersistence staysPersistence;
+    private final SpeciesFactory speciesFactory;
 
-    public SQLiteTravellersPersistence(SQLiteDatabase database) {
+    public SQLiteTravellersPersistence(SQLiteDatabase database, SpeciesFactory speciesFactory) {
         this.database = database;
         this.staysPersistence = new SQLiteStaysPersistence(database);
+        this.speciesFactory = speciesFactory;
     }
 
     public Travellers load() {
@@ -47,7 +49,7 @@ public class SQLiteTravellersPersistence {
         ExistenceNumber existenceNumber = new ExistenceNumber(resultSet.getString("existence_number"));
         Cause departureCause = SQLiteDatabase.nullableEnum(resultSet, "departure_cause", Cause.class);
         return new Traveller(existenceNumber, resultSet.getString("traveller_name"),
-                Species.valueOf(resultSet.getString("species")), resultSet.getInt("mass_kg"),
+                speciesFactory.createSpecies(resultSet.getString("species")), resultSet.getInt("mass_kg"),
                 HomeDimension.valueOf(resultSet.getString("home_dimension")),
                 staysPersistence.load(existenceNumber.value()),
                 departureCause == null ? null : new Departure(existenceNumber, departureCause));
@@ -55,8 +57,9 @@ public class SQLiteTravellersPersistence {
 
     private void saveTraveller(Traveller traveller) {
         String existenceNumber = traveller.getExistenceNumber().value();
-        database.update(INSERT_TRAVELLER_SQL, existenceNumber, traveller.getTravellerName(), traveller.getSpecies(),
-                traveller.getTravellerMassKg(), traveller.getHomeDimension(), departureCauseOf(traveller));
+        database.update(INSERT_TRAVELLER_SQL, existenceNumber, traveller.getTravellerName(),
+                traveller.getSpeciesType(), traveller.getTravellerMassKg(), traveller.getHomeDimension(),
+                departureCauseOf(traveller));
         staysPersistence.save(existenceNumber, traveller.getStayHistory());
     }
 

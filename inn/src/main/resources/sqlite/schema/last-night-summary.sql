@@ -21,15 +21,11 @@ CREATE TABLE IF NOT EXISTS last_night_departures (
 
 CREATE TABLE IF NOT EXISTS last_night_housekeepers (
     position INTEGER PRIMARY KEY,
+    atmosphere TEXT NOT NULL,
+    gravity TEXT NOT NULL,
+    temperature TEXT NOT NULL,
     occupants INTEGER NOT NULL,
     staff_name TEXT
-);
-
-CREATE TABLE IF NOT EXISTS last_night_housekeeper_species (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    housekeeper_position INTEGER NOT NULL,
-    species TEXT NOT NULL,
-    FOREIGN KEY (housekeeper_position) REFERENCES last_night_housekeepers (position)
 );
 
 CREATE TABLE IF NOT EXISTS last_night_housekeeper_rooms (

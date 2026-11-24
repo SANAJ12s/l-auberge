@@ -13,8 +13,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.FreshnessDispatch;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -29,6 +31,10 @@ class FreshnessDispatchTest {
     private static final String AN_EMPLOYEE_NAME = "A";
     private static final String ANOTHER_EMPLOYEE_NAME = "B";
     private static final int ONE_EMPLOYEE = 1;
+    private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
+    private static final NonMetamorphableSpecies PLANTAGENET = SPECIES_FACTORY.createStaffSpecies("PLANTAGENET");
+    private static final NonMetamorphableSpecies PYROPHORE = SPECIES_FACTORY.createStaffSpecies("PYROPHORE");
+    private static final NonMetamorphableSpecies MENHIR = SPECIES_FACTORY.createStaffSpecies("MENHIR");
 
     @Mock
     private Pantry pantry;
@@ -47,8 +53,8 @@ class FreshnessDispatchTest {
 
     @Test
     void givenAnExpiringReserve_whenAssign_thenLowestYieldKeepsItFresh() {
-        addAvailable(Species.PLANTAGENET);
-        Employee pyrophore = addAvailable(Species.PYROPHORE);
+        addAvailable(PLANTAGENET);
+        Employee pyrophore = addAvailable(PYROPHORE);
         givenExpiringReserve(FoodType.PLANT);
 
         freshnessDispatch.assign(available);
@@ -58,8 +64,8 @@ class FreshnessDispatchTest {
 
     @Test
     void givenEqualYields_whenAssign_thenFirstByNameKeepsItFresh() {
-        addAvailable(ANOTHER_EMPLOYEE_NAME, Species.PLANTAGENET);
-        Employee firstByName = addAvailable(AN_EMPLOYEE_NAME, Species.PLANTAGENET);
+        addAvailable(ANOTHER_EMPLOYEE_NAME, PLANTAGENET);
+        Employee firstByName = addAvailable(AN_EMPLOYEE_NAME, PLANTAGENET);
         givenExpiringReserve(FoodType.PLANT);
 
         freshnessDispatch.assign(available);
@@ -69,7 +75,7 @@ class FreshnessDispatchTest {
 
     @Test
     void givenOnlyZeroYieldEmployees_whenAssign_thenNobodyKeepsItFresh() {
-        Employee menhir = addAvailable(Species.MENHIR);
+        Employee menhir = addAvailable(MENHIR);
         givenExpiringReserve(FoodType.PLANT);
 
         freshnessDispatch.assign(available);
@@ -79,8 +85,8 @@ class FreshnessDispatchTest {
 
     @Test
     void givenAnExpiringReserve_whenAssign_thenOnlyOneKeeperIsPosted() {
-        addAvailable(AN_EMPLOYEE_NAME, Species.PLANTAGENET);
-        addAvailable(ANOTHER_EMPLOYEE_NAME, Species.PLANTAGENET);
+        addAvailable(AN_EMPLOYEE_NAME, PLANTAGENET);
+        addAvailable(ANOTHER_EMPLOYEE_NAME, PLANTAGENET);
         givenExpiringReserve(FoodType.PLANT);
 
         freshnessDispatch.assign(available);
@@ -88,11 +94,11 @@ class FreshnessDispatchTest {
         assertEquals(ONE_EMPLOYEE, available.size());
     }
 
-    private Employee addAvailable(Species species) {
-        return addAvailable(species.name(), species);
+    private Employee addAvailable(NonMetamorphableSpecies species) {
+        return addAvailable(species.type().name(), species);
     }
 
-    private Employee addAvailable(String staffName, Species species) {
+    private Employee addAvailable(String staffName, NonMetamorphableSpecies species) {
         Employee employee = new Employee(staffName, species);
         available.add(employee);
         return employee;

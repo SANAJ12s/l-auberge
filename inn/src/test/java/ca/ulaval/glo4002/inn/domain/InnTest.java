@@ -21,11 +21,13 @@ import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
+import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.staff.Staff;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.KitchenFirstStrategy;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
@@ -58,15 +60,14 @@ class InnTest {
     private static final Subscription A_SUBSCRIPTION = new Subscription(A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY,
             A_PERIOD, AN_EXECUTION_NIGHT);
     private static final List<Subscription> A_SUBSCRIPTION_LIST = List.of(A_SUBSCRIPTION);
-    private static final TravellerInfo A_TRAVELLER_INFO = new TravellerInfo(new ExistenceNumber("EX-4417-Q"), "Aliqua",
-            Species.QUIDAM, 100, HomeDimension.SALARIA);
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
     private static final RoomPackage NO_ROOM_PACKAGE = null;
     private static final LastNightSummary NO_LAST_NIGHT_SUMMARY = null;
     private static final int A_NUMBER_OF_NIGHTS = 3;
     private static final int ZERO_NIGHTS = 0;
-    private static final StaffingPolicyTypes A_STAFFING_POLICY = StaffingPolicyTypes.KITCHEN_FIRST;
-    private static final ShiftSummary A_SHIFT_SUMMARY = new ShiftSummary(A_STAFFING_POLICY, null, List.of(),
+    private static final StaffingStrategy A_STAFFING_STRATEGY = new KitchenFirstStrategy();
+    private static final ShiftSummary A_SHIFT_SUMMARY = new ShiftSummary(StaffingPolicyTypes.KITCHEN_FIRST, null,
+            List.of(),
             List.of(), List.of());
     private static final int A_DEMAND = 12;
     private static final String A_COOK = "Brann";
@@ -78,7 +79,10 @@ class InnTest {
     private static final Servings THE_TRAVELLERS_SERVINGS = new Servings();
 
     private Inn inn;
+    private TravellerInfo aTravellerInfo;
 
+    @Mock
+    private Species species;
     @Mock
     private Pantry pantry;
     @Mock
@@ -103,6 +107,8 @@ class InnTest {
     @BeforeEach
     void setUp() {
         inn = new Inn(A_NIGHT, pantry, dormitory, travellers, staff, new FrontDesk(), NO_LAST_NIGHT_SUMMARY);
+        aTravellerInfo = new TravellerInfo(new ExistenceNumber("EX-4417-Q"), "Aliqua", species, 100,
+                HomeDimension.SALARIA);
     }
 
     @Test
@@ -118,8 +124,8 @@ class InnTest {
                 NO_LAST_NIGHT_SUMMARY);
         givenAnEstablishedShift();
 
-        int night1 = innFirstNight.executeNight(A_STAFFING_POLICY);
-        int night2 = innFirstNight.executeNight(A_STAFFING_POLICY);
+        int night1 = innFirstNight.executeNight(A_STAFFING_STRATEGY);
+        int night2 = innFirstNight.executeNight(A_STAFFING_STRATEGY);
 
         assertEquals(1, night1);
         assertEquals(2, night2);
@@ -137,7 +143,7 @@ class InnTest {
         inn.addFoodAction(anAction);
         givenAnEstablishedShift();
 
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         verify(anAction).execute(inn);
     }
@@ -148,7 +154,7 @@ class InnTest {
         inn.addFoodAction(anotherAction);
         givenAnEstablishedShift();
 
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         InOrder inOrder = inOrder(anAction, anotherAction);
         inOrder.verify(anAction).execute(any());
@@ -160,8 +166,8 @@ class InnTest {
         inn.addFoodAction(anAction);
         givenAnEstablishedShift();
 
-        inn.executeNight(A_STAFFING_POLICY);
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         verify(anAction, times(1)).execute(any());
     }
@@ -171,7 +177,7 @@ class InnTest {
         inn.addFoodAction(anAction);
         givenAnEstablishedShift();
 
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         InOrder inOrder = inOrder(anAction, travellers);
         inOrder.verify(anAction).execute(inn);
@@ -184,12 +190,12 @@ class InnTest {
         when(dormitory.getRooms()).thenReturn(rooms);
         givenAnEstablishedShift();
 
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         InOrder inOrder = inOrder(travellers, staff, pantry);
         inOrder.verify(travellers)
                 .checkinWaitingTravellers(eq(THE_NEXT_NIGHT), eq(rooms), any(FactLog.class));
-        inOrder.verify(staff).establishShift(A_STAFFING_POLICY, rooms, pantry, travellers, THE_NEXT_NIGHT);
+        inOrder.verify(staff).establishShift(A_STAFFING_STRATEGY, rooms, pantry, travellers, THE_NEXT_NIGHT);
         inOrder.verify(pantry).stockDeliveries(THE_NEXT_NIGHT);
         inOrder.verify(pantry).discardExpired(THE_NEXT_NIGHT);
         inOrder.verify(travellers).serveOccupants(pantry, THE_NEXT_NIGHT);
@@ -201,7 +207,7 @@ class InnTest {
     void whenExecuteNight_thenReservesAreSummarizedAfterTheConsequences() {
         givenAnEstablishedShift();
 
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         InOrder inOrder = inOrder(travellers, pantry);
         inOrder.verify(travellers).billOccupants(THE_NEXT_NIGHT);
@@ -212,7 +218,7 @@ class InnTest {
     void whenExecuteNight_thenLastNightSummaryIsTheOneOfTheExecutedNight() {
         givenAnEstablishedShift();
 
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         assertEquals(THE_NEXT_NIGHT, inn.getLastNightSummary().night());
     }
@@ -221,7 +227,7 @@ class InnTest {
     void whenExecuteNight_thenLastNightSummaryHoldsTheEstablishedShift() {
         givenAnEstablishedShift();
 
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         assertEquals(A_SHIFT_SUMMARY, inn.getLastNightSummary().shiftSummary());
     }
@@ -231,7 +237,7 @@ class InnTest {
         givenAnEstablishedShift();
         when(travellers.getServings()).thenReturn(THE_TRAVELLERS_SERVINGS);
 
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         assertSame(THE_TRAVELLERS_SERVINGS, inn.getLastNightSummary().servings());
     }
@@ -241,7 +247,7 @@ class InnTest {
         givenAnEstablishedShift();
         when(pantry.summarizeReserves()).thenReturn(SOME_RESERVES);
 
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         assertEquals(SOME_RESERVES, inn.getLastNightSummary().reserves());
     }
@@ -250,7 +256,7 @@ class InnTest {
     void whenExecuteNight_thenLastNightLogIsForTheExecutedNight() {
         givenAnEstablishedShift();
 
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         assertEquals(THE_NEXT_NIGHT, inn.getLastNightLog().night());
     }
@@ -260,7 +266,7 @@ class InnTest {
         when(dormitory.getRooms()).thenReturn(rooms);
         givenAnEstablishedShift();
 
-        inn.executeNight(A_STAFFING_POLICY);
+        inn.executeNight(A_STAFFING_STRATEGY);
 
         ArgumentCaptor<FactLog> recordedFactLog = ArgumentCaptor.forClass(FactLog.class);
         verify(travellers).checkoutOccupants(eq(THE_NEXT_NIGHT), eq(rooms), recordedFactLog.capture());
@@ -309,18 +315,18 @@ class InnTest {
 
     @Test
     void whenRequestAStay_thenTravellerIsRegisteredFromTheTravellerInfo() {
-        when(travellers.findOrCreateTraveller(A_TRAVELLER_INFO)).thenReturn(knownTraveller);
+        when(travellers.findOrCreateTraveller(aTravellerInfo)).thenReturn(knownTraveller);
 
-        inn.requestAStay(A_TRAVELLER_INFO, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+        inn.requestAStay(aTravellerInfo, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
-        verify(travellers).findOrCreateTraveller(A_TRAVELLER_INFO);
+        verify(travellers).findOrCreateTraveller(aTravellerInfo);
     }
 
     @Test
     void whenRequestAStay_thenDormitoryBooksTheStayForTheRegisteredTraveller() {
-        when(travellers.findOrCreateTraveller(A_TRAVELLER_INFO)).thenReturn(knownTraveller);
+        when(travellers.findOrCreateTraveller(aTravellerInfo)).thenReturn(knownTraveller);
 
-        inn.requestAStay(A_TRAVELLER_INFO, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+        inn.requestAStay(aTravellerInfo, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
         verify(dormitory).requestAStay(A_NIGHT, knownTraveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
     }
@@ -341,14 +347,14 @@ class InnTest {
 
     @Test
     void givenZeroNights_whenRequestAStay_thenNoTravellerIsRegistered() {
-        inn.requestAStay(A_TRAVELLER_INFO, A_ROOM_PACKAGE, ZERO_NIGHTS);
+        inn.requestAStay(aTravellerInfo, A_ROOM_PACKAGE, ZERO_NIGHTS);
 
         verify(travellers, never()).findOrCreateTraveller(any());
     }
 
     @Test
     void givenNoRoomPackage_whenRequestAStay_thenNoTravellerIsRegistered() {
-        inn.requestAStay(A_TRAVELLER_INFO, NO_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+        inn.requestAStay(aTravellerInfo, NO_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
         verify(travellers, never()).findOrCreateTraveller(any());
     }

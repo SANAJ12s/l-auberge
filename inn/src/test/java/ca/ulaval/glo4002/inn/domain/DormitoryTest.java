@@ -17,10 +17,13 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import ca.ulaval.glo4002.inn.domain.species.Species;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
 
@@ -32,8 +35,10 @@ class DormitoryTest {
     private static final int A_NIGHT = 3;
     private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(1);
     private static final RoomNumber AN_UNKNOWN_ROOM_NUMBER = new RoomNumber(9);
-    private static final Species A_SPECIES = Species.QUIDAM;
-    private static final Requirements AN_REQUIREMENTS_FOR_THE_SPECIES = A_SPECIES.getSuitableAmbiance();
+    private static final Species A_SPECIES = new SpeciesFactory(new DietFactory())
+            .createSpecies(SpeciesType.QUIDAM);
+    private static final Requirements AN_REQUIREMENTS_FOR_THE_SPECIES = new Requirements(Atmosphere.STANDARD,
+            Gravity.NORMAL, Temperature.TEMPERATE);
     private static final Requirements ANOTHER_REQUIREMENTS = new Requirements(Atmosphere.HUMID, Gravity.LIGHT,
             Temperature.COLD);
     private static final int A_CAPACITY = 2;

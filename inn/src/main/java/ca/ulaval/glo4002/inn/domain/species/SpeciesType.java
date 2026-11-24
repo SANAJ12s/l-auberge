@@ -7,5 +7,14 @@ public enum SpeciesType {
     PLANTAGENET,
     MERFOLK,
     MENHIR,
-    METAMORPHE
+    METAMORPHE;
+
+    public static SpeciesType fromString(String value) {
+        for (SpeciesType type : values()) {
+            if (type.name().equalsIgnoreCase(value)) {
+                return type;
+            }
+        }
+        return null;
+    }
 }

@@ -15,13 +15,21 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
-import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.HouseKeepingFirstStrategy;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.KitchenFirstStrategy;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -34,14 +42,21 @@ class StaffTest {
     private static final String AN_EMPLOYEE_NAME = "A";
     private static final String ANOTHER_EMPLOYEE_NAME = "B";
     private static final String AN_EXHAUSTED_EMPLOYEE = "Exhausted";
-    private static final Species A_SPECIES = Species.PLANTAGENET;
-    private static final Species ANOTHER_SPECIES = Species.MENHIR;
-    private static final Requirements PLANTAGENET_REQUIREMENTS = Species.PLANTAGENET.getSuitableAmbiance();
-    private static final Requirements MENHIR_REQUIREMENTS = Species.MENHIR.getSuitableAmbiance();
+    private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
+    private static final NonMetamorphableSpecies PLANTAGENET = SPECIES_FACTORY.createStaffSpecies("PLANTAGENET");
+    private static final NonMetamorphableSpecies MENHIR = SPECIES_FACTORY.createStaffSpecies("MENHIR");
+    private static final NonMetamorphableSpecies A_SPECIES = PLANTAGENET;
+    private static final NonMetamorphableSpecies ANOTHER_SPECIES = MENHIR;
+    private static final Requirements PLANTAGENET_REQUIREMENTS = new Requirements(Atmosphere.HUMID, Gravity.NORMAL,
+            Temperature.HOT);
+    private static final Requirements MENHIR_REQUIREMENTS = new Requirements(Atmosphere.STANDARD, Gravity.HEAVY,
+            Temperature.COLD);
     private static final int ONE_EMPLOYEE = 1;
     private static final int NO_DEMAND = 0;
     private static final int PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET = 10;
     private static final int MINERAL_DEMAND_COVERED_BY_ONE_MENHIR = 12;
+    private static final StaffingStrategy HOUSEKEEPING_FIRST = new HouseKeepingFirstStrategy();
+    private static final StaffingStrategy KITCHEN_FIRST = new KitchenFirstStrategy();
 
     @Mock
     private Rooms rooms;
@@ -73,71 +88,71 @@ class StaffTest {
 
     @Test
     void givenHousekeepingFirst_whenEstablishShift_thenEmployeeDoesHousekeeping() {
-        Employee plantagenet = hire(Species.PLANTAGENET);
+        Employee plantagenet = hire(PLANTAGENET);
         givenOccupiedAmbiances(PLANTAGENET_REQUIREMENTS);
         givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
 
-        establishShift(StaffingPolicyTypes.HOUSEKEEPING_FIRST);
+        establishShift(HOUSEKEEPING_FIRST);
 
         assertEquals(Post.HOUSEKEEPING, plantagenet.getCurrentPost());
     }
 
     @Test
     void givenKitchenFirst_whenEstablishShift_thenEmployeeCooks() {
-        Employee plantagenet = hire(Species.PLANTAGENET);
+        Employee plantagenet = hire(PLANTAGENET);
         givenOccupiedAmbiances(PLANTAGENET_REQUIREMENTS);
         givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
 
-        establishShift(StaffingPolicyTypes.KITCHEN_FIRST);
+        establishShift(KITCHEN_FIRST);
 
         assertEquals(Post.KITCHEN, plantagenet.getCurrentPost());
     }
 
     @Test
     void givenKitchenFirst_whenEstablishShift_thenUnneededCookDoesHousekeeping() {
-        hire(AN_EMPLOYEE_NAME, Species.PLANTAGENET);
-        Employee plantagenet = hire(ANOTHER_EMPLOYEE_NAME, Species.PLANTAGENET);
-        hire(Species.MENHIR);
+        hire(AN_EMPLOYEE_NAME, PLANTAGENET);
+        Employee plantagenet = hire(ANOTHER_EMPLOYEE_NAME, PLANTAGENET);
+        hire(MENHIR);
         givenOccupiedAmbiances(PLANTAGENET_REQUIREMENTS, MENHIR_REQUIREMENTS);
         givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
         givenDemand(FoodType.MINERAL, MINERAL_DEMAND_COVERED_BY_ONE_MENHIR);
 
-        establishShift(StaffingPolicyTypes.KITCHEN_FIRST);
+        establishShift(KITCHEN_FIRST);
 
         assertEquals(Post.HOUSEKEEPING, plantagenet.getCurrentPost());
     }
 
     @Test
     void givenHousekeepingFirst_whenEstablishShift_thenKitchenGetsWhatIsLeft() {
-        hire(AN_EMPLOYEE_NAME, Species.PLANTAGENET);
-        Employee plantagenet = hire(ANOTHER_EMPLOYEE_NAME, Species.PLANTAGENET);
-        hire(Species.MENHIR);
+        hire(AN_EMPLOYEE_NAME, PLANTAGENET);
+        Employee plantagenet = hire(ANOTHER_EMPLOYEE_NAME, PLANTAGENET);
+        hire(MENHIR);
         givenOccupiedAmbiances(PLANTAGENET_REQUIREMENTS, MENHIR_REQUIREMENTS);
         givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
         givenDemand(FoodType.MINERAL, MINERAL_DEMAND_COVERED_BY_ONE_MENHIR);
 
-        establishShift(StaffingPolicyTypes.HOUSEKEEPING_FIRST);
+        establishShift(HOUSEKEEPING_FIRST);
 
         assertEquals(Post.KITCHEN, plantagenet.getCurrentPost());
     }
 
     @Test
     void givenTwoCompatibleEmployees_whenEstablishShift_thenFirstByNameDoesHousekeeping() {
-        hire(ANOTHER_EMPLOYEE_NAME, Species.PLANTAGENET);
-        Employee firstByName = hire(AN_EMPLOYEE_NAME, Species.PLANTAGENET);
+        hire(ANOTHER_EMPLOYEE_NAME, PLANTAGENET);
+        Employee firstByName = hire(AN_EMPLOYEE_NAME, PLANTAGENET);
         givenOccupiedAmbiances(PLANTAGENET_REQUIREMENTS);
 
-        establishShift(StaffingPolicyTypes.HOUSEKEEPING_FIRST);
+        establishShift(HOUSEKEEPING_FIRST);
 
         assertEquals(Post.HOUSEKEEPING, firstByName.getCurrentPost());
     }
 
     @Test
     void givenNoNeed_whenEstablishShift_thenEveryoneRestsSortedByName() {
-        hire(ANOTHER_EMPLOYEE_NAME, Species.PLANTAGENET);
-        hire(AN_EMPLOYEE_NAME, Species.MENHIR);
+        hire(ANOTHER_EMPLOYEE_NAME, PLANTAGENET);
+        hire(AN_EMPLOYEE_NAME, MENHIR);
 
-        establishShift(StaffingPolicyTypes.KITCHEN_FIRST);
+        establishShift(KITCHEN_FIRST);
 
         ShiftSummary shiftSummary = staff.getCurrentShift();
         assertEquals(List.of(AN_EMPLOYEE_NAME, ANOTHER_EMPLOYEE_NAME), shiftSummary.resting());
@@ -147,7 +162,7 @@ class StaffTest {
     void givenAnExhaustedEmployee_whenEstablishShift_thenIsListedExhausted() {
         hireExhausted();
 
-        establishShift(StaffingPolicyTypes.KITCHEN_FIRST);
+        establishShift(KITCHEN_FIRST);
 
         ShiftSummary shiftSummary = staff.getCurrentShift();
         assertEquals(List.of(AN_EXHAUSTED_EMPLOYEE), shiftSummary.exhausted());
@@ -158,23 +173,23 @@ class StaffTest {
         hireExhausted();
         givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
 
-        establishShift(StaffingPolicyTypes.KITCHEN_FIRST);
+        establishShift(KITCHEN_FIRST);
 
         verify(exhaustedEmployee, never()).assignPost(any(), any());
     }
 
-    private void establishShift(StaffingPolicyTypes policy) {
+    private void establishShift(StaffingStrategy strategy) {
         when(rooms.occupiedAmbiancesByLowestRoomNumber()).thenReturn(occupiedRequirements);
-        when(travellers.demandFor(any()))
+        when(travellers.demandFor(any(), eq(A_NIGHT)))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
-        staff.establishShift(policy, rooms, pantry, travellers, A_NIGHT);
+        staff.establishShift(strategy, rooms, pantry, travellers, A_NIGHT);
     }
 
-    private Employee hire(Species species) {
-        return hire(species.name(), species);
+    private Employee hire(NonMetamorphableSpecies species) {
+        return hire(species.type().name(), species);
     }
 
-    private Employee hire(String staffName, Species species) {
+    private Employee hire(String staffName, NonMetamorphableSpecies species) {
         staff.hire(staffName, species);
         return staff.getEmployees().getLast();
     }

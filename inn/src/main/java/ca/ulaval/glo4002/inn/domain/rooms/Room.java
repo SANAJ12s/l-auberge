@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
+import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
 public class Room {
 
@@ -73,7 +73,7 @@ public class Room {
     }
 
     public boolean isSuitableFor(Species species) {
-        return requirements.equals(species.getSuitableAmbiance());
+        return species.isSuitedTo(requirements);
     }
 
     public void checkIn(ExistenceNumber existenceNumber) {

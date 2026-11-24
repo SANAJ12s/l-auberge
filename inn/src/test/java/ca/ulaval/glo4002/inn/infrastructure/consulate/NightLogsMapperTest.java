@@ -12,9 +12,9 @@ import ca.ulaval.glo4002.inn.domain.nightLog.ArrivalFact;
 import ca.ulaval.glo4002.inn.domain.nightLog.DepartureFact;
 import ca.ulaval.glo4002.inn.domain.nightLog.FactLog;
 import ca.ulaval.glo4002.inn.domain.nightLog.NightLog;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.infrastructure.consulate.dto.FactItemRequest;
 import ca.ulaval.glo4002.inn.infrastructure.consulate.dto.NightLogsRequest;
 
@@ -28,7 +28,7 @@ class NightLogsMapperTest {
     private static final String AN_ARRIVING_TRAVELLER = "EX-4417-Q";
     private static final String A_LEAVING_TRAVELLER = "EX-1234-A";
     private static final int A_MASS_KG = 100;
-    private static final Species A_SPECIES = Species.QUIDAM;
+    private static final SpeciesType A_SPECIES = SpeciesType.QUIDAM;
     private static final ArrivalFact AN_ARRIVAL_FACT = new ArrivalFact(new ExistenceNumber(AN_ARRIVING_TRAVELLER),
             HomeDimension.SALARIA, A_MASS_KG, A_SPECIES);
     private static final DepartureFact A_DEPARTURE_FACT = new DepartureFact(new ExistenceNumber(A_LEAVING_TRAVELLER));

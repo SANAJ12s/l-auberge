@@ -332,19 +332,31 @@ public class PantryTest {
     }
 
     @Test
-    void whenSendingFoodToOccupant_thenReturnsQuantitySentByTheReserveOfThatFoodType() {
+    void whenServingAPortion_thenReturnsWhatTheReserveOfItsFoodTypeSent() {
         when(aFoodReserve.sendFoodToOccupant(A_QUANTITY)).thenReturn(A_RECEIVED_QUANTITY);
 
-        int receivedQuantity = pantry.sendFoodToOccupant(A_FOOD_TYPE, A_QUANTITY);
+        ServedPortion servedPortion = pantry.serve(new Portion(A_FOOD_TYPE, A_QUANTITY));
 
-        assertEquals(A_RECEIVED_QUANTITY, receivedQuantity);
+        assertEquals(new ServedPortion(A_FOOD_TYPE, A_QUANTITY, A_RECEIVED_QUANTITY), servedPortion);
     }
 
     @Test
-    void whenSendingFoodToOccupant_thenOtherReservesAreNotUsed() {
-        pantry.sendFoodToOccupant(A_FOOD_TYPE, A_QUANTITY);
+    void whenServingAPortion_thenOtherReservesAreNotUsed() {
+        pantry.serve(new Portion(A_FOOD_TYPE, A_QUANTITY));
 
         verify(anotherFoodReserve, never()).sendFoodToOccupant(anyInt());
+    }
+
+    @Test
+    void whenServingPortions_thenEachPortionIsServedByTheReserveOfItsFoodType() {
+        when(aFoodReserve.sendFoodToOccupant(A_QUANTITY)).thenReturn(A_RECEIVED_QUANTITY);
+        when(anotherFoodReserve.sendFoodToOccupant(A_QUANTITY)).thenReturn(A_QUANTITY);
+
+        ServedMeal servedMeal = pantry.serve(
+                List.of(new Portion(A_FOOD_TYPE, A_QUANTITY), new Portion(ANOTHER_FOOD_TYPE, A_QUANTITY)));
+
+        assertEquals(new ServedMeal(List.of(new ServedPortion(A_FOOD_TYPE, A_QUANTITY, A_RECEIVED_QUANTITY),
+                new ServedPortion(ANOTHER_FOOD_TYPE, A_QUANTITY, A_QUANTITY))), servedMeal);
     }
 
     private void givenReserve(FoodReserve reserve, int stockedQuantity, int expiringQuantity) {
