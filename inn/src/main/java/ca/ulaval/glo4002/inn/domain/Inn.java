@@ -19,6 +19,7 @@ import ca.ulaval.glo4002.inn.domain.staff.Staff;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 
 public class Inn {
 
@@ -29,6 +30,7 @@ public class Inn {
     private final Dormitory dormitory;
     private final Travellers travellers;
     private final Staff staff;
+    private final RejectedAmenities rejectedAmenities;
     private LastNightSummary lastNightSummary;
     private NightLog lastNightLog;
 
@@ -38,6 +40,12 @@ public class Inn {
 
     public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers, Staff staff,
             FrontDesk frontDesk, LastNightSummary lastNightSummary) {
+        this(currentNight, pantry, dormitory, travellers, staff, frontDesk, lastNightSummary,
+                new RejectedAmenities());
+    }
+
+    public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers, Staff staff,
+            FrontDesk frontDesk, LastNightSummary lastNightSummary, RejectedAmenities rejectedAmenities) {
         this.frontDesk = frontDesk;
         this.currentNight = currentNight;
         this.pantry = pantry;
@@ -45,6 +53,7 @@ public class Inn {
         this.travellers = travellers;
         this.staff = staff;
         this.lastNightSummary = lastNightSummary;
+        this.rejectedAmenities = rejectedAmenities;
         staff.addWorkplace(dormitory.getRooms());
         staff.addWorkplace(pantry);
     }
@@ -129,6 +138,10 @@ public class Inn {
 
     public RejectedRooms getRejectedRooms() {
         return dormitory.getRejectedRooms();
+    }
+
+    public RejectedAmenities getRejectedAmenities() {
+        return rejectedAmenities;
     }
 
     public Travellers getTravellers() {

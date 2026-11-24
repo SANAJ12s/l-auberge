@@ -27,6 +27,7 @@ import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyFactory;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -56,6 +57,7 @@ class InnServiceTest {
 
     private static final Pantry A_PANTRY = new Pantry();
     private static final Rooms ROOMS = new Rooms();
+    private static final RejectedAmenities REJECTED_AMENITIES = new RejectedAmenities();
 
     private static final String AN_EXISTANCE_STRING_NUMBER = "EX-4417-Q";
     private static final ExistenceNumber AN_EXISTANCE_NUMBER = new ExistenceNumber(AN_EXISTANCE_STRING_NUMBER);
@@ -177,6 +179,15 @@ class InnServiceTest {
         Rooms rooms = service.getRooms();
 
         assertEquals(ROOMS, rooms);
+    }
+
+    @Test
+    void whenGetRejectedAmenities_thenReturnRejectedAmenities() {
+        when(inn.getRejectedAmenities()).thenReturn(REJECTED_AMENITIES);
+
+        RejectedAmenities rejectedAmenities = service.getRejectedAmenities();
+
+        assertEquals(REJECTED_AMENITIES, rejectedAmenities);
     }
 
     @Test

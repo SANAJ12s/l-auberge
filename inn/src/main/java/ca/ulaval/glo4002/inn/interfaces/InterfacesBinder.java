@@ -34,6 +34,7 @@ public class InterfacesBinder extends AbstractBinder {
         bindAsContract(TravellerResource.class);
         bindAsContract(SubscriptionResource.class);
         bindAsContract(StaffResource.class);
+        bindAsContract(AmenityResource.class);
     }
 
     private void bindMappers() {

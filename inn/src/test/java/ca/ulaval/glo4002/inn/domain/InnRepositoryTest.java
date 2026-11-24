@@ -30,7 +30,9 @@ import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.RequestStayAction;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 
+import static ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.AmenityRefusal.STAY_NOT_ONGOING;
 import static org.junit.jupiter.api.Assertions.fail;
 
 public abstract class InnRepositoryTest {
@@ -62,6 +64,10 @@ public abstract class InnRepositoryTest {
     private static final String ANOTHER_EMPLOYEE_NAME = "Bran";
     private static final Set<String> NIGHT_WORKING_STATE = Set.of(
             "lastNightLog", "staff.currentShift", "travellers.departures", "travellers.servings");
+    private static final ExistenceNumber AN_UNKNOWN_EXISTENCE_NUMBER = new ExistenceNumber("EX-0000-X");
+    private static final String AN_AMENITY = "HALF_BOARD";
+    private static final String ANOTHER_AMENITY = "SET_MENU";
+    private static final int A_REJECTION_NIGHT = 1;
     private static final String JAVA_PACKAGE_PREFIX = "java.";
 
     private InnRepository repository;
@@ -104,6 +110,9 @@ public abstract class InnRepositoryTest {
                 THE_REQUIREMENTS_OF_THE_OTHER_SPECIES, A_ROOM_CAPACITY)));
         inn.addRoomAction(new RequestStayAction(ANOTHER_TRAVELLER_INFO, RoomPackage.MODEST, A_STAY_DURATION));
         inn.addEmployeeAction(new HireEmployeeAction(ANOTHER_EMPLOYEE_NAME, ANOTHER_SPECIES));
+        RejectedAmenities rejectedAmenities = inn.getRejectedAmenities();
+        rejectedAmenities.reject(AN_UNKNOWN_EXISTENCE_NUMBER, ANOTHER_AMENITY, A_REJECTION_NIGHT, STAY_NOT_ONGOING);
+        rejectedAmenities.reject(A_TRAVELLER_INFO.existenceNumber(), AN_AMENITY, A_REJECTION_NIGHT, STAY_NOT_ONGOING);
         return inn;
     }
 
