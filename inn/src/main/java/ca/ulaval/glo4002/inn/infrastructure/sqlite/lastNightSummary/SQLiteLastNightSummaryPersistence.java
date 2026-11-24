@@ -8,7 +8,7 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.KitchenSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
@@ -200,8 +200,8 @@ public class SQLiteLastNightSummaryPersistence {
         return new RoomNumber(resultSet.getInt("room_number"));
     }
 
-    private ReserveSummary readReserve(ResultSet resultSet) throws SQLException {
-        return new ReserveSummary(
+    private KitchenSummary readReserve(ResultSet resultSet) throws SQLException {
+        return new KitchenSummary(
                 FoodType.valueOf(resultSet.getString("food_type")),
                 resultSet.getInt("demand"),
                 database.query(SELECT_RESERVE_COOKS_SQL, this::readCookName, resultSet.getInt("position")),
@@ -239,9 +239,9 @@ public class SQLiteLastNightSummaryPersistence {
         }
     }
 
-    private void saveReserves(List<ReserveSummary> reserves) {
+    private void saveReserves(List<KitchenSummary> reserves) {
         for (int position = 0; position < reserves.size(); position++) {
-            ReserveSummary reserve = reserves.get(position);
+            KitchenSummary reserve = reserves.get(position);
             database.update(INSERT_RESERVE_SQL, position, reserve.foodType(), reserve.demand(), reserve.capacity(),
                     reserve.freshnessKeeper(), reserve.stockAtServiceTime());
             for (String cookName : reserve.cooks()) {

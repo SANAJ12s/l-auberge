@@ -1,5 +1,6 @@
 package ca.ulaval.glo4002.inn.domain.pantry;
 
+import ca.ulaval.glo4002.inn.domain.pantry.kitchen.FoodReserve;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -78,7 +79,7 @@ public class FoodReserveTest {
     void givenLastServingNight_whenDiscardingExpired_thenNothingIsDiscarded() {
         reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
 
-        reserve.discardExpired(LAST_SERVING_NIGHT);
+        reserve.discardExpiredFood(LAST_SERVING_NIGHT);
 
         assertEquals(A_QUANTITY, reserve.getStockedQuantity());
         assertEquals(0, reserve.getTotalDiscarded());
@@ -88,7 +89,7 @@ public class FoodReserveTest {
     void givenExpirationNight_whenDiscardingExpired_thenStockDecreasesAndLossIsCounted() {
         reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
 
-        reserve.discardExpired(EXPIRATION_NIGHT);
+        reserve.discardExpiredFood(EXPIRATION_NIGHT);
 
         assertEquals(0, reserve.getStockedQuantity());
         assertEquals(A_QUANTITY, reserve.getTotalDiscarded());
@@ -98,7 +99,7 @@ public class FoodReserveTest {
     void givenExpirationNight_whenDiscardingExpired_thenShipmentRecordsItsDiscardNight() {
         reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
 
-        reserve.discardExpired(EXPIRATION_NIGHT);
+        reserve.discardExpiredFood(EXPIRATION_NIGHT);
 
         assertEquals(EXPIRATION_NIGHT, reserve.getShipments().getFirst().getDiscardedAtNight());
     }
@@ -106,7 +107,7 @@ public class FoodReserveTest {
     @Test
     void givenDiscardedShipment_whenStocking_thenFreedSpaceCanBeReused() {
         reserve.stock(A_MAX_CAPACITY, A_STOCKED_NIGHT);
-        reserve.discardExpired(EXPIRATION_NIGHT);
+        reserve.discardExpiredFood(EXPIRATION_NIGHT);
 
         reserve.stock(A_QUANTITY, EXPIRATION_NIGHT + 1);
 
@@ -118,7 +119,7 @@ public class FoodReserveTest {
         reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
         reserve.stock(A_QUANTITY, A_LATER_STOCKED_NIGHT);
 
-        reserve.discardExpired(EXPIRATION_NIGHT);
+        reserve.discardExpiredFood(EXPIRATION_NIGHT);
 
         assertEquals(A_QUANTITY, reserve.getStockedQuantity());
         assertEquals(A_QUANTITY, reserve.getTotalDiscarded());
@@ -199,7 +200,7 @@ public class FoodReserveTest {
         reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
         reserve.keepFresh(A_KEEPER_NAME);
 
-        reserve.discardExpired(EXPIRATION_NIGHT);
+        reserve.discardExpiredFood(EXPIRATION_NIGHT);
 
         assertEquals(A_QUANTITY, reserve.getStockedQuantity());
     }
@@ -208,10 +209,10 @@ public class FoodReserveTest {
     void givenAKeeperResetAfterOneNight_whenDiscardingExpired_thenPortionsAreDiscarded() {
         reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
         reserve.keepFresh(A_KEEPER_NAME);
-        reserve.discardExpired(EXPIRATION_NIGHT);
+        reserve.discardExpiredFood(EXPIRATION_NIGHT);
         reserve.resetFreshness();
 
-        reserve.discardExpired(NIGHT_AFTER_EXPIRATION);
+        reserve.discardExpiredFood(NIGHT_AFTER_EXPIRATION);
 
         assertEquals(A_QUANTITY, reserve.getTotalDiscarded());
     }

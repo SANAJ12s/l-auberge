@@ -2,7 +2,7 @@ package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 
 import java.util.List;
 
-import ca.ulaval.glo4002.inn.domain.pantry.FoodReserve;
+import ca.ulaval.glo4002.inn.domain.pantry.kitchen.FoodReserve;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.Shipment;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.pantry.PantryItemResponse;
@@ -27,7 +27,7 @@ public class PantryMapper {
                 .toList();
         return new PantryItemResponse(
                 reserve.getFoodType(),
-                reserve.getMaxCapacity(),
+                reserve.getMaxFoodCapacity(),
                 reserve.getStockedQuantity(),
                 shipments,
                 reserve.getTotalDiscarded(),

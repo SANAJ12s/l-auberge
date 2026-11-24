@@ -9,7 +9,7 @@ import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.KitchenSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.nightLog.FactLog;
@@ -76,7 +76,7 @@ class InnTest {
     private static final int A_COOKING_CAPACITY = 10;
     private static final String NO_FRESHNESS_KEEPER = null;
     private static final int A_STOCK_AT_SERVICE_TIME = 40;
-    private static final List<ReserveSummary> SOME_RESERVES = List.of(new ReserveSummary(A_FOOD_TYPE, A_DEMAND,
+    private static final List<KitchenSummary> SOME_RESERVES = List.of(new KitchenSummary(A_FOOD_TYPE, A_DEMAND,
             List.of(A_COOK), A_COOKING_CAPACITY, NO_FRESHNESS_KEEPER, A_STOCK_AT_SERVICE_TIME));
     private static final Servings THE_TRAVELLERS_SERVINGS = new Servings();
 
@@ -222,7 +222,7 @@ class InnTest {
 
         InOrder inOrder = inOrder(travellers, pantry);
         inOrder.verify(travellers).billOccupants(THE_NEXT_NIGHT);
-        inOrder.verify(pantry).summarizeReserves();
+        inOrder.verify(pantry).summarizeKitchens();
     }
 
     @Test
@@ -256,7 +256,7 @@ class InnTest {
     @Test
     void whenExecuteNight_thenLastNightSummaryHasPantryReserves() {
         givenAnEstablishedShift();
-        when(pantry.summarizeReserves()).thenReturn(SOME_RESERVES);
+        when(pantry.summarizeKitchens()).thenReturn(SOME_RESERVES);
 
         inn.executeNight(A_STAFFING_STRATEGY);
 

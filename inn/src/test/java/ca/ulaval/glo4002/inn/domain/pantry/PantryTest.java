@@ -4,6 +4,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+import ca.ulaval.glo4002.inn.domain.pantry.kitchen.FoodReserve;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -119,9 +120,9 @@ public class PantryTest {
     void whenPantryIsCreated_thenReservesHaveTheirMaxCapacity() {
         Pantry defaultPantry = new Pantry();
 
-        assertEquals(PLANT_MAX_CAPACITY, defaultPantry.getFoodReserves().get(FoodType.PLANT).getMaxCapacity());
-        assertEquals(MEAT_MAX_CAPACITY, defaultPantry.getFoodReserves().get(FoodType.MEAT).getMaxCapacity());
-        assertEquals(MINERAL_MAX_CAPACITY, defaultPantry.getFoodReserves().get(FoodType.MINERAL).getMaxCapacity());
+        assertEquals(PLANT_MAX_CAPACITY, defaultPantry.getFoodReserves().get(FoodType.PLANT).getMaxFoodCapacity());
+        assertEquals(MEAT_MAX_CAPACITY, defaultPantry.getFoodReserves().get(FoodType.MEAT).getMaxFoodCapacity());
+        assertEquals(MINERAL_MAX_CAPACITY, defaultPantry.getFoodReserves().get(FoodType.MINERAL).getMaxFoodCapacity());
     }
 
     @Test
@@ -297,8 +298,8 @@ public class PantryTest {
     void whenDiscardingExpired_thenEveryReserveDiscardsItsExpiredFood() {
         pantry.discardExpired(A_DELIVERY_NIGHT);
 
-        verify(aFoodReserve).discardExpired(A_DELIVERY_NIGHT);
-        verify(anotherFoodReserve).discardExpired(A_DELIVERY_NIGHT);
+        verify(aFoodReserve).discardExpiredFood(A_DELIVERY_NIGHT);
+        verify(anotherFoodReserve).discardExpiredFood(A_DELIVERY_NIGHT);
     }
 
     @Test

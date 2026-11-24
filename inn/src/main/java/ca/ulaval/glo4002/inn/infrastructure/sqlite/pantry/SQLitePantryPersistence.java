@@ -6,7 +6,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-import ca.ulaval.glo4002.inn.domain.pantry.FoodReserve;
+import ca.ulaval.glo4002.inn.domain.pantry.kitchen.FoodReserve;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
@@ -134,7 +134,7 @@ public class SQLitePantryPersistence {
     }
 
     private void saveFoodReserve(FoodReserve foodReserve) {
-        database.update(INSERT_FOOD_RESERVE_SQL, foodReserve.getFoodType(), foodReserve.getMaxCapacity(),
+        database.update(INSERT_FOOD_RESERVE_SQL, foodReserve.getFoodType(), foodReserve.getMaxFoodCapacity(),
                 foodReserve.getStockedQuantity(), foodReserve.getTotalDiscarded(), foodReserve.getTotalOverflowed(),
                 foodReserve.getCookingCapacity(), foodReserve.getTotalCookingCapacity(), foodReserve.getDemand(),
                 foodReserve.getStockAtServiceTime(), foodReserve.getFreshnessKeeper());

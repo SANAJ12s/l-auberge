@@ -4,7 +4,7 @@ import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 
-public record ReserveSummary(
+public record KitchenSummary(
         FoodType foodType,
         int demand,
         List<String> cooks,

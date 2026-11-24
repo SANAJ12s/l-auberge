@@ -97,7 +97,7 @@ public class Inn {
 
     private LastNightSummary snapshotLastNightSummary() {
         return new LastNightSummary(currentNight, travellers.getServings(), travellers.getDepartures(),
-                staff.getCurrentShift(), pantry.summarizeReserves());
+                staff.getCurrentShift(), pantry.summarizeKitchens());
     }
 
     public void addFoodAction(Action action) {

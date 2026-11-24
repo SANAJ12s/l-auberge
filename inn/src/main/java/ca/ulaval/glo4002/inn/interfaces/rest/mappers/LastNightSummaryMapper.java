@@ -4,7 +4,7 @@ import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.KitchenSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
@@ -46,7 +46,7 @@ public class LastNightSummaryMapper {
         return new DepartureResponse(departure.existenceNumber().value(), departure.cause().name());
     }
 
-    private ShiftResponse toShiftResponse(ShiftSummary shiftSummary, List<ReserveSummary> reserves) {
+    private ShiftResponse toShiftResponse(ShiftSummary shiftSummary, List<KitchenSummary> reserves) {
         return new ShiftResponse(
                 nameOrNull(shiftSummary.staffingPolicy()),
                 nameOrNull(shiftSummary.freshnessPolicy()),
@@ -64,7 +64,7 @@ public class LastNightSummaryMapper {
                 houseKeeper.staffName());
     }
 
-    private ReserveResponse toReserveResponse(ReserveSummary reserve) {
+    private ReserveResponse toReserveResponse(KitchenSummary reserve) {
         return new ReserveResponse(
                 reserve.foodType().name(),
                 reserve.demand(),
