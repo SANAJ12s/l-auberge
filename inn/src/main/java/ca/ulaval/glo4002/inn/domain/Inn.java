@@ -18,6 +18,7 @@ import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
 import ca.ulaval.glo4002.inn.domain.staff.Staff;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 
 public class Inn {
 
@@ -100,6 +101,10 @@ public class Inn {
 
     public void addEmployeeAction(Action action) {
         frontDesk.addEmploymentAction(action);
+    }
+
+    public void addAmenityAction(Action action) {
+        frontDesk.addAmenityAction(action);
     }
 
     public List<ProcessedOrder> getOrders() {
@@ -185,6 +190,14 @@ public class Inn {
 
     public void hireEmployee(String staffName, NonMetamorphableSpecies species) {
         staff.hire(staffName, species);
+    }
+
+    public void subscribeAmenity(ExistenceNumber existenceNumber, Amenity amenity) {
+        if (amenity == null) {
+            return;
+        }
+
+        travellers.subscribeAmenity(existenceNumber, amenity, currentNight);
     }
 
 }

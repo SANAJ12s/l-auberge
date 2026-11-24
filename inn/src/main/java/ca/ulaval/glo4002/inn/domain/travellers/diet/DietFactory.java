@@ -11,6 +11,16 @@ public class DietFactory {
         };
     }
 
+    public Diet createDiet(String diet) {
+        return switch (String.valueOf(diet).toUpperCase()) {
+            case "PLANT" -> createHerbivoreDiet();
+            case "MEAT" -> createCarnivoreDiet();
+            case "MINERAL" -> createLithovoreDiet();
+            case "OMNIVORE" -> createOmnivoreDiet();
+            default -> null;
+        };
+    }
+
     private CarnivoreDiet createCarnivoreDiet() {
         return new CarnivoreDiet();
     }

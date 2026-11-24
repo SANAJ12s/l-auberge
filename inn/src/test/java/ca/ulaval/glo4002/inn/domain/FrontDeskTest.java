@@ -15,6 +15,8 @@ class FrontDeskTest {
     };
     private static final Action AN_EMPLOYMENT_ACTION = inn -> {
     };
+    private static final Action AN_AMENITY_ACTION = inn -> {
+    };
 
     @Test
     void whenCreatingFrontDesk_thenActionsAreEmpty() {
@@ -79,6 +81,17 @@ class FrontDeskTest {
                 A_FOOD_ACTION,
                 A_ROOM_ACTION,
                 AN_EMPLOYMENT_ACTION), actions);
+    }
+
+    @Test
+    void givenAmenityAndEmploymentActions_whenActionsToExecute_thenAmenityActionsComeLast() {
+        FrontDesk frontDesk = new FrontDesk();
+        frontDesk.addAmenityAction(AN_AMENITY_ACTION);
+        frontDesk.addEmploymentAction(AN_EMPLOYMENT_ACTION);
+
+        List<Action> actions = frontDesk.actionsToExecute();
+
+        assertEquals(List.of(AN_EMPLOYMENT_ACTION, AN_AMENITY_ACTION), actions);
     }
 
     @Test

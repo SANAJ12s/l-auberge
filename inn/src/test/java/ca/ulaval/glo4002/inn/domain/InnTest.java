@@ -31,10 +31,12 @@ import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
@@ -101,6 +103,8 @@ class InnTest {
     private Traveller knownTraveller;
     @Mock
     private Staff staff;
+    @Mock
+    private Amenity amenity;
     @Captor
     private ArgumentCaptor<Subscription> subscriptionCaptor;
 
@@ -381,6 +385,20 @@ class InnTest {
         List<Traveller> returnedTravellers = inn.getPresentTravellers();
 
         assertEquals(presentTravellers, returnedTravellers);
+    }
+
+    @Test
+    void whenSubscribeAmenity_thenTravellersSubscribeItAtTheCurrentNight() {
+        inn.subscribeAmenity(aTravellerInfo.existenceNumber(), amenity);
+
+        verify(travellers).subscribeAmenity(aTravellerInfo.existenceNumber(), amenity, A_NIGHT);
+    }
+
+    @Test
+    void givenNoAmenity_whenSubscribeAmenity_thenNothingIsSubscribed() {
+        inn.subscribeAmenity(aTravellerInfo.existenceNumber(), null);
+
+        verify(travellers, never()).subscribeAmenity(any(), any(), anyInt());
     }
 
     private void givenAnEstablishedShift() {

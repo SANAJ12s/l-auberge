@@ -14,6 +14,7 @@ import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.*;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 
 public class Traveller {
 
@@ -131,6 +132,10 @@ public class Traveller {
 
     public Stay findStaySpentAt(int night) {
         return stayHistory.findSpentAt(night);
+    }
+
+    public void subscribeAmenity(Amenity amenity, int night) {
+        findCurrentStay().ifPresent(stay -> stay.subscribeAmenity(amenity, night));
     }
 
     public int demandFor(FoodType foodType, int night) {

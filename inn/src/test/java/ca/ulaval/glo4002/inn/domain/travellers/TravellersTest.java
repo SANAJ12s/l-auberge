@@ -31,6 +31,7 @@ import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundException;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -77,6 +78,9 @@ class TravellersTest {
 
     @Mock
     Species species;
+
+    @Mock
+    Amenity amenity;
 
     Travellers travellers;
 
@@ -365,6 +369,24 @@ class TravellersTest {
         int demand = travellers.demandFor(FoodType.MEAT, A_NIGHT);
 
         assertEquals(A_SHARE, demand);
+    }
+
+    @Test
+    void givenAKnownTraveller_whenSubscribeAmenity_thenTravellerSubscribesIt() {
+        travellers.createTraveller(traveller);
+
+        travellers.subscribeAmenity(existenceNumber, amenity, A_NIGHT);
+
+        verify(traveller).subscribeAmenity(amenity, A_NIGHT);
+    }
+
+    @Test
+    void givenAnUnknownTraveller_whenSubscribeAmenity_thenNothingHappens() {
+        travellers.createTraveller(traveller);
+
+        travellers.subscribeAmenity(UNUSED_EXISTENCE_NUMBER, amenity, A_NIGHT);
+
+        verify(traveller, never()).subscribeAmenity(any(), anyInt());
     }
 
     private Stay aStay(Status status) {

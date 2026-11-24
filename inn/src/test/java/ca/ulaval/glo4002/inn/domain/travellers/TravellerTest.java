@@ -24,6 +24,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.diet.CarnivoreDiet;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -61,6 +62,8 @@ class TravellerTest {
     private Stay stay;
     @Mock
     private Pantry pantry;
+    @Mock
+    private Amenity amenity;
     private Traveller traveller;
     private Servings servings;
 
@@ -301,6 +304,25 @@ class TravellerTest {
         traveller.leaveDisgusted(A_NIGHT);
 
         verify(stay, never()).endStayEarly(anyInt());
+    }
+
+    @Test
+    void givenACurrentStay_whenSubscribeAmenity_thenStaySubscribesIt() {
+        traveller.addStay(stay);
+        when(stay.isActiveOrBooked()).thenReturn(true);
+
+        traveller.subscribeAmenity(amenity, A_NIGHT);
+
+        verify(stay).subscribeAmenity(amenity, A_NIGHT);
+    }
+
+    @Test
+    void givenNoCurrentStay_whenSubscribeAmenity_thenNothingHappens() {
+        traveller.addStay(stay);
+
+        traveller.subscribeAmenity(amenity, A_NIGHT);
+
+        verify(stay, never()).subscribeAmenity(any(), anyInt());
     }
 
     private void givenAnOccupantServed(ServedMeal servedMeal) {
