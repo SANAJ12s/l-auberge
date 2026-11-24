@@ -5,8 +5,6 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
-import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

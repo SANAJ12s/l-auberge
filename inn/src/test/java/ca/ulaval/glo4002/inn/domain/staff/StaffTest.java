@@ -6,9 +6,6 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
-import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
-import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -55,11 +52,9 @@ class StaffTest {
     private static final NonMetamorphableSpecies A_SPECIES = PLANTAGENET;
     private static final NonMetamorphableSpecies ANOTHER_SPECIES = MENHIR;
     private static final Requirements PLANTAGENET_REQUIREMENTS = new Requirements(
-            Atmosphere.HUMID, Gravity.NORMAL, Temperature.HOT
-    );
+            Atmosphere.HUMID, Gravity.NORMAL, Temperature.HOT);
     private static final Requirements MENHIR_REQUIREMENTS = new Requirements(
-            Atmosphere.STANDARD, Gravity.HEAVY, Temperature.COLD
-    );
+            Atmosphere.STANDARD, Gravity.HEAVY, Temperature.COLD);
     private static final int ONE_EMPLOYEE = 1;
     private static final int NO_DEMAND = 0;
     private static final int PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET = 10;

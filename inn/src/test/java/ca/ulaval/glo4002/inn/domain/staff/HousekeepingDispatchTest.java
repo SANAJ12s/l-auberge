@@ -3,12 +3,6 @@ package ca.ulaval.glo4002.inn.domain.staff;
 import java.util.ArrayList;
 import java.util.List;
 
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
-import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
-import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
-import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -45,11 +39,9 @@ class HousekeepingDispatchTest {
     private static final NonMetamorphableSpecies PLANTAGENET = SPECIES_FACTORY.createStaffSpecies("PLANTAGENET");
     private static final NonMetamorphableSpecies MENHIR = SPECIES_FACTORY.createStaffSpecies("MENHIR");
     private static final Requirements PLANTAGENET_REQUIREMENTS = new Requirements(
-            Atmosphere.HUMID, Gravity.NORMAL, Temperature.HOT
-    );
+            Atmosphere.HUMID, Gravity.NORMAL, Temperature.HOT);
     private static final Requirements MENHIR_REQUIREMENTS = new Requirements(
-            Atmosphere.STANDARD, Gravity.HEAVY, Temperature.COLD
-    );
+            Atmosphere.STANDARD, Gravity.HEAVY, Temperature.COLD);
     private static final int ONE_EMPLOYEE = 1;
     private static final int NO_PRESENT_OCCUPANT = 0;
 
