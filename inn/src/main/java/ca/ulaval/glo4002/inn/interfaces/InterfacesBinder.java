@@ -3,6 +3,7 @@ package ca.ulaval.glo4002.inn.interfaces;
 import org.glassfish.hk2.utilities.binding.AbstractBinder;
 
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyFactory;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityFactory;
 import ca.ulaval.glo4002.inn.interfaces.rest.*;
@@ -21,6 +22,7 @@ public class InterfacesBinder extends AbstractBinder {
         DietFactory dietFactory = new DietFactory();
         bind(new SpeciesFactory(dietFactory)).to(SpeciesFactory.class);
         bind(new AmenityFactory(dietFactory)).to(AmenityFactory.class);
+        bind(new StaffingPolicyFactory()).to(StaffingPolicyFactory.class);
     }
 
     private void bindResources() {
