@@ -76,6 +76,10 @@ public class Kitchen {
         return foodReserve;
     }
 
+    public FoodReserveShift getFoodReserveShift() {
+        return foodReserveShift;
+    }
+
     public void stock(int quantity, int night) {
         foodReserve.stock(quantity, night);
     }

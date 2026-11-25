@@ -176,4 +176,8 @@ public class Pantry implements KitchenSupply {
                 .map(Kitchen::summarize)
                 .toList();
     }
+
+    public Map<FoodType, Kitchen> getKitchens() {
+        return Collections.unmodifiableMap(kitchens);
+    }
 }

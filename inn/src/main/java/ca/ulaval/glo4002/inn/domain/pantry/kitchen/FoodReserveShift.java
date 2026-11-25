@@ -15,6 +15,20 @@ public class FoodReserveShift {
     private int totalCookingCapacity;
     private String freshnessKeeper;
 
+    public FoodReserveShift(
+            int demand,
+            List<String> cooks,
+            int cookingCapacity,
+            int totalCookingCapacity,
+            String keeper
+    ) {
+        this.cooks = new ArrayList<>(cooks);
+        this.demand = demand;
+        this.cookingCapacity = cookingCapacity;
+        this.totalCookingCapacity = totalCookingCapacity;
+        this.freshnessKeeper = keeper;
+    }
+
     public FoodReserveShift(int demand, List<String> cooks, String keeper) {
         this.cooks = new ArrayList<>(cooks);
         this.demand = demand;
