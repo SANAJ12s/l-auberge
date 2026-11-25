@@ -4,6 +4,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
@@ -56,10 +57,18 @@ public class Rooms implements HousekeepingSite {
     }
 
     public Room findSuitableRoom(Species species) {
+        return findSuitableRoom(species, Room::hasFreePlace);
+    }
+
+    public Room findSuitablePrivateRoom(Species species) {
+        return findSuitableRoom(species, room -> room.isEmpty() && room.hasFreePlace());
+    }
+
+    private Room findSuitableRoom(Species species, Predicate<Room> isAvailable) {
         return rooms.values()
                 .stream()
                 .filter(room -> room.isSuitableFor(species))
-                .filter(Room::hasFreePlace)
+                .filter(isAvailable)
                 .min(Comparator.comparingInt(Room::getRoomFreeSpaces)
                         .thenComparingInt(room -> room.getRoomNumber().roomNumber()))
                 .orElse(null);
