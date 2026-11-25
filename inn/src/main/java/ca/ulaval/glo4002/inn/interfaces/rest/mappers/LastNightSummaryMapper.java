@@ -3,8 +3,8 @@ package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.KitchenSummary;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;

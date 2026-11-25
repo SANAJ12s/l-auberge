@@ -1,16 +1,16 @@
 package ca.ulaval.glo4002.inn.domain.pantry.kitchen;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.when;
-
-import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.staff.Employee;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class KitchenTest {
@@ -19,8 +19,7 @@ class KitchenTest {
     private static final int A_QUANTITY = 12;
     private static final int A_STOCKED_NIGHT = 1;
     private static final int A_COOK_YIELD = 4;
-    private static final int EXPIRATION_NIGHT =
-            A_STOCKED_NIGHT + A_FOOD_TYPE.getShelfLifeInNights();
+    private static final int EXPIRATION_NIGHT = A_STOCKED_NIGHT + A_FOOD_TYPE.getShelfLifeInNights();
     private static final String A_KEEPER_NAME = "Ortie";
 
     private FoodReserve reserve;

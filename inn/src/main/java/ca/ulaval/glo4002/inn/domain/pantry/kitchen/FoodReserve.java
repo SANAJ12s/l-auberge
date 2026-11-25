@@ -1,11 +1,11 @@
 package ca.ulaval.glo4002.inn.domain.pantry.kitchen;
 
-import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.pantry.Shipment;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+
+import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
+import ca.ulaval.glo4002.inn.domain.pantry.Shipment;
 
 public class FoodReserve {
 

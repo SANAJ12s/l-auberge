@@ -6,7 +6,6 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-import ca.ulaval.glo4002.inn.domain.pantry.kitchen.FoodReserve;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
@@ -14,6 +13,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.Shipment;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import ca.ulaval.glo4002.inn.domain.pantry.SubscriptionRefusal;
 import ca.ulaval.glo4002.inn.domain.pantry.SubscriptionStatus;
+import ca.ulaval.glo4002.inn.domain.pantry.kitchen.FoodReserve;
 import ca.ulaval.glo4002.inn.domain.pantry.kitchen.FoodReserveShift;
 import ca.ulaval.glo4002.inn.domain.pantry.kitchen.Kitchen;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
@@ -21,48 +21,48 @@ import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
 public class SQLitePantryPersistence {
 
     private static final String SELECT_KITCHENS_SQL = """
-        SELECT food_type
-        FROM kitchens
-        """;
+            SELECT food_type
+            FROM kitchens
+            """;
 
     private static final String SELECT_FOOD_RESERVE_SQL = """
-        SELECT max_capacity, stocked_quantity, total_discarded, total_overflowed,
-               stock_at_service_time
-        FROM food_reserves
-        WHERE food_type = ?
-        """;
+            SELECT max_capacity, stocked_quantity, total_discarded, total_overflowed,
+                   stock_at_service_time
+            FROM food_reserves
+            WHERE food_type = ?
+            """;
 
     private static final String SELECT_FOOD_RESERVE_SHIFT_SQL = """
-        SELECT cooking_capacity, total_cooking_capacity, demand, freshness_keeper
-        FROM food_reserve_shifts
-        WHERE food_type = ?
-        """;
+            SELECT cooking_capacity, total_cooking_capacity, demand, freshness_keeper
+            FROM food_reserve_shifts
+            WHERE food_type = ?
+            """;
 
     private static final String SELECT_COOKS_SQL = """
-        SELECT cook_name
-        FROM food_reserve_cooks
-        WHERE food_type = ?
-        ORDER BY position
-        """;
+            SELECT cook_name
+            FROM food_reserve_cooks
+            WHERE food_type = ?
+            ORDER BY position
+            """;
 
     private static final String SELECT_SHIPMENTS_SQL = """
-        SELECT quantity, stocked_at_night, discarded_at_night
-        FROM shipments
-        WHERE food_type = ?
-        ORDER BY id
-        """;
+            SELECT quantity, stocked_at_night, discarded_at_night
+            FROM shipments
+            WHERE food_type = ?
+            ORDER BY id
+            """;
 
     private static final String SELECT_ORDERS_SQL = """
-        SELECT food_type, quantity, ordered_at_night, delivery_night
-        FROM processed_orders
-        ORDER BY id
-        """;
+            SELECT food_type, quantity, ordered_at_night, delivery_night
+            FROM processed_orders
+            ORDER BY id
+            """;
 
     private static final String SELECT_SUBSCRIPTIONS_SQL = """
-        SELECT name, food_type, quantity, period, status, refusal_reason, next_delivery_night
-        FROM subscriptions
-        ORDER BY id
-        """;
+            SELECT name, food_type, quantity, period, status, refusal_reason, next_delivery_night
+            FROM subscriptions
+            ORDER BY id
+            """;
     private static final String DELETE_SHIPMENTS_SQL = "DELETE FROM shipments";
     private static final String DELETE_COOKS_SQL = "DELETE FROM food_reserve_cooks";
     private static final String DELETE_FOOD_RESERVE_SHIFTS_SQL = "DELETE FROM food_reserve_shifts";
@@ -71,44 +71,44 @@ public class SQLitePantryPersistence {
     private static final String DELETE_ORDERS_SQL = "DELETE FROM processed_orders";
     private static final String DELETE_SUBSCRIPTIONS_SQL = "DELETE FROM subscriptions";
     private static final String INSERT_KITCHEN_SQL = """
-        INSERT INTO kitchens (food_type)
-        VALUES (?)
-        """;
+            INSERT INTO kitchens (food_type)
+            VALUES (?)
+            """;
 
     private static final String INSERT_FOOD_RESERVE_SQL = """
-        INSERT INTO food_reserves (
-            food_type, max_capacity, stocked_quantity, total_discarded,
-            total_overflowed, stock_at_service_time
-        )
-        VALUES (?, ?, ?, ?, ?, ?)
-        """;
+            INSERT INTO food_reserves (
+                food_type, max_capacity, stocked_quantity, total_discarded,
+                total_overflowed, stock_at_service_time
+            )
+            VALUES (?, ?, ?, ?, ?, ?)
+            """;
 
     private static final String INSERT_FOOD_RESERVE_SHIFT_SQL = """
-        INSERT INTO food_reserve_shifts (
-            food_type, cooking_capacity, total_cooking_capacity, demand, freshness_keeper
-        )
-        VALUES (?, ?, ?, ?, ?)
-        """;
+            INSERT INTO food_reserve_shifts (
+                food_type, cooking_capacity, total_cooking_capacity, demand, freshness_keeper
+            )
+            VALUES (?, ?, ?, ?, ?)
+            """;
 
     private static final String INSERT_COOK_SQL = """
-        INSERT INTO food_reserve_cooks (food_type, position, cook_name)
-        VALUES (?, ?, ?)
-        """;
+            INSERT INTO food_reserve_cooks (food_type, position, cook_name)
+            VALUES (?, ?, ?)
+            """;
 
     private static final String INSERT_SHIPMENT_SQL = """
-        INSERT INTO shipments (food_type, quantity, stocked_at_night, discarded_at_night)
-        VALUES (?, ?, ?, ?)
-        """;
+            INSERT INTO shipments (food_type, quantity, stocked_at_night, discarded_at_night)
+            VALUES (?, ?, ?, ?)
+            """;
 
     private static final String INSERT_ORDER_SQL = """
-        INSERT INTO processed_orders (food_type, quantity, ordered_at_night, delivery_night)
-        VALUES (?, ?, ?, ?)
-        """;
+            INSERT INTO processed_orders (food_type, quantity, ordered_at_night, delivery_night)
+            VALUES (?, ?, ?, ?)
+            """;
 
     private static final String INSERT_SUBSCRIPTION_SQL = """
-        INSERT INTO subscriptions (name, food_type, quantity, period, status, refusal_reason, next_delivery_night)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-        """;
+            INSERT INTO subscriptions (name, food_type, quantity, period, status, refusal_reason, next_delivery_night)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """;
 
     private final SQLiteDatabase database;
 
@@ -149,14 +149,12 @@ public class SQLitePantryPersistence {
         List<FoodReserve> foodReserves = database.query(
                 SELECT_FOOD_RESERVE_SQL,
                 rs -> readFoodReserve(rs, foodType),
-                foodType
-        );
+                foodType);
 
         List<FoodReserveShift> shifts = database.query(
                 SELECT_FOOD_RESERVE_SHIFT_SQL,
                 rs -> readFoodReserveShift(rs, foodType),
-                foodType
-        );
+                foodType);
 
         return new Kitchen(foodType, foodReserves.get(0), shifts.get(0));
     }
@@ -165,8 +163,7 @@ public class SQLitePantryPersistence {
         List<Shipment> shipments = database.query(
                 SELECT_SHIPMENTS_SQL,
                 this::readShipment,
-                foodType
-        );
+                foodType);
 
         return new FoodReserve(
                 resultSet.getInt("max_capacity"),
@@ -174,8 +171,7 @@ public class SQLitePantryPersistence {
                 resultSet.getInt("stocked_quantity"),
                 resultSet.getInt("total_discarded"),
                 resultSet.getInt("total_overflowed"),
-                resultSet.getInt("stock_at_service_time")
-        );
+                resultSet.getInt("stock_at_service_time"));
     }
 
     private FoodReserveShift readFoodReserveShift(ResultSet resultSet, FoodType foodType)
@@ -183,16 +179,14 @@ public class SQLitePantryPersistence {
         List<String> cooks = database.query(
                 SELECT_COOKS_SQL,
                 this::readCookName,
-                foodType
-        );
+                foodType);
 
         return new FoodReserveShift(
                 resultSet.getInt("demand"),
                 cooks,
                 resultSet.getInt("cooking_capacity"),
                 resultSet.getInt("total_cooking_capacity"),
-                resultSet.getString("freshness_keeper")
-        );
+                resultSet.getString("freshness_keeper"));
     }
 
     private String readCookName(ResultSet resultSet) throws SQLException {
@@ -234,8 +228,7 @@ public class SQLitePantryPersistence {
                 foodReserve.getStockedQuantity(),
                 foodReserve.getTotalDiscarded(),
                 foodReserve.getTotalOverflowed(),
-                foodReserve.getStockAtServiceTime()
-        );
+                foodReserve.getStockAtServiceTime());
 
         for (Shipment shipment : foodReserve.getShipments()) {
             database.update(
@@ -243,8 +236,7 @@ public class SQLitePantryPersistence {
                     foodType,
                     shipment.getQuantity(),
                     shipment.getStockedAtNight(),
-                    shipment.getDiscardedAtNight()
-            );
+                    shipment.getDiscardedAtNight());
         }
     }
 
@@ -255,8 +247,7 @@ public class SQLitePantryPersistence {
                 shift.getCookingCapacity(),
                 shift.getTotalCookingCapacity(),
                 shift.getDemand(),
-                shift.getFreshnessKeeper()
-        );
+                shift.getFreshnessKeeper());
 
         List<String> cooks = shift.getCooks();
 
@@ -265,8 +256,7 @@ public class SQLitePantryPersistence {
                     INSERT_COOK_SQL,
                     foodType,
                     i,
-                    cooks.get(i)
-            );
+                    cooks.get(i));
         }
     }
 

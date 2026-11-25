@@ -5,12 +5,13 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-import ca.ulaval.glo4002.inn.domain.pantry.kitchen.Kitchen;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import ca.ulaval.glo4002.inn.domain.pantry.kitchen.Kitchen;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -27,17 +28,17 @@ class PantryTest {
     private static final int A_NIGHT_ORDERED = 67;
     private static final int A_DELIVERY_NIGHT = 256;
 
-    private static final ProcessedOrder PROCESSED_ORDER =
-            new ProcessedOrder(A_FOOD_TYPE, A_QUANTITY, A_NIGHT_ORDERED, A_DELIVERY_NIGHT);
+    private static final ProcessedOrder PROCESSED_ORDER = new ProcessedOrder(A_FOOD_TYPE, A_QUANTITY, A_NIGHT_ORDERED,
+            A_DELIVERY_NIGHT);
 
-    private static final ProcessedOrder AN_ORDER_FOR_A_NIGHT =
-            new ProcessedOrder(A_FOOD_TYPE, A_QUANTITY, A_NIGHT_ORDERED, A_DELIVERY_NIGHT);
+    private static final ProcessedOrder AN_ORDER_FOR_A_NIGHT = new ProcessedOrder(A_FOOD_TYPE, A_QUANTITY,
+            A_NIGHT_ORDERED, A_DELIVERY_NIGHT);
 
-    private static final ProcessedOrder AN_ORDER_FOR_THE_NIGHT_AFTER =
-            new ProcessedOrder(A_FOOD_TYPE, A_QUANTITY, A_NIGHT_ORDERED, A_DELIVERY_NIGHT + 1);
+    private static final ProcessedOrder AN_ORDER_FOR_THE_NIGHT_AFTER = new ProcessedOrder(A_FOOD_TYPE, A_QUANTITY,
+            A_NIGHT_ORDERED, A_DELIVERY_NIGHT + 1);
 
-    private static final ProcessedOrder ANOTHER_ORDER_FOR_THE_SAME_NIGHT =
-            new ProcessedOrder(FoodType.PLANT, A_QUANTITY, A_NIGHT_ORDERED, A_DELIVERY_NIGHT);
+    private static final ProcessedOrder ANOTHER_ORDER_FOR_THE_SAME_NIGHT = new ProcessedOrder(FoodType.PLANT,
+            A_QUANTITY, A_NIGHT_ORDERED, A_DELIVERY_NIGHT);
 
     private static final int PLANT_MAX_CAPACITY = 40;
     private static final int MEAT_MAX_CAPACITY = 30;
@@ -81,9 +82,7 @@ class PantryTest {
                 new EnumMap<>(Map.of(
                         A_FOOD_TYPE, kitchen,
                         ANOTHER_FOOD_TYPE, anotherKitchen,
-                        A_THIRD_FOOD_TYPE, thirdKitchen
-                ))
-        );
+                        A_THIRD_FOOD_TYPE, thirdKitchen)));
 
         subscription = new Subscription(
                 A_SUBSCRIPTION_NAME, A_FOOD_TYPE, A_QUANTITY, A_PERIOD, AN_EXECUTION_NIGHT);
@@ -119,8 +118,7 @@ class PantryTest {
 
         assertEquals(
                 List.of(AN_ORDER_FOR_A_NIGHT, AN_ORDER_FOR_THE_NIGHT_AFTER),
-                pantry.getOrders()
-        );
+                pantry.getOrders());
     }
 
     @Test
@@ -130,8 +128,7 @@ class PantryTest {
 
         assertEquals(
                 List.of(AN_ORDER_FOR_A_NIGHT, ANOTHER_ORDER_FOR_THE_SAME_NIGHT),
-                pantry.getOrders()
-        );
+                pantry.getOrders());
     }
 
     @Test
@@ -140,8 +137,7 @@ class PantryTest {
 
         assertEquals(
                 List.of(FoodType.PLANT, FoodType.MEAT, FoodType.MINERAL),
-                List.copyOf(defaultPantry.getKitchens().keySet())
-        );
+                List.copyOf(defaultPantry.getKitchens().keySet()));
     }
 
     @Test
@@ -240,8 +236,7 @@ class PantryTest {
 
         assertEquals(
                 SubscriptionRefusal.SUBSCRIPTION_NAME_ALREADY_USED,
-                sameNameSubscription.getRefusalReason()
-        );
+                sameNameSubscription.getRefusalReason());
     }
 
     @Test
@@ -377,8 +372,7 @@ class PantryTest {
 
         assertEquals(
                 new ServedPortion(A_FOOD_TYPE, A_QUANTITY, A_RECEIVED_QUANTITY),
-                servedPortion
-        );
+                servedPortion);
     }
 
     @Test
@@ -396,17 +390,13 @@ class PantryTest {
         ServedMeal servedMeal = pantry.serveMeal(
                 List.of(
                         new Portion(A_FOOD_TYPE, A_QUANTITY),
-                        new Portion(ANOTHER_FOOD_TYPE, A_QUANTITY)
-                )
-        );
+                        new Portion(ANOTHER_FOOD_TYPE, A_QUANTITY)));
 
         assertEquals(
                 new ServedMeal(List.of(
                         new ServedPortion(A_FOOD_TYPE, A_QUANTITY, A_RECEIVED_QUANTITY),
-                        new ServedPortion(ANOTHER_FOOD_TYPE, A_QUANTITY, A_QUANTITY)
-                )),
-                servedMeal
-        );
+                        new ServedPortion(ANOTHER_FOOD_TYPE, A_QUANTITY, A_QUANTITY))),
+                servedMeal);
     }
 
     private void givenKitchen(Kitchen kitchen, int stockedQuantity, int expiringQuantity) {

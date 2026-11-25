@@ -1,11 +1,12 @@
 package ca.ulaval.glo4002.inn.domain.pantry.kitchen;
 
+import java.util.List;
+
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.KitchenSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 
-import java.util.List;
-
 public class Kitchen {
+
     private final FoodType foodType;
     private final FoodReserve foodReserve;
     private FoodReserveShift foodReserveShift;
@@ -48,8 +49,7 @@ public class Kitchen {
                 foodReserveShift.getCooks(),
                 foodReserve.getMaxFoodCapacity(),
                 foodReserveShift.getFreshnessKeeper(),
-                foodReserve.getStockAtServiceTime()
-        );
+                foodReserve.getStockAtServiceTime());
     }
 
     public void recordStockAtServiceTime() {

@@ -20,8 +20,7 @@ public class FoodReserveShift {
             List<String> cooks,
             int cookingCapacity,
             int totalCookingCapacity,
-            String keeper
-    ) {
+            String keeper) {
         this.cooks = new ArrayList<>(cooks);
         this.demand = demand;
         this.cookingCapacity = cookingCapacity;

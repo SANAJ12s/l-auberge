@@ -39,8 +39,7 @@ class PantryMapperTest {
                 List.of(new Shipment(A_SHIPMENT_QUANTITY, A_STOCKED_AT_NIGHT)),
                 A_STOCKED_QUANTITY,
                 A_TOTAL_DISCARDED,
-                A_TOTAL_OVERFLOWED
-        );
+                A_TOTAL_OVERFLOWED);
 
         Pantry pantry = createPantry(reserve);
 
@@ -61,15 +60,13 @@ class PantryMapperTest {
         Shipment shipment = new Shipment(
                 A_SHIPMENT_QUANTITY,
                 A_STOCKED_AT_NIGHT,
-                A_DISCARDED_AT_NIGHT
-        );
+                A_DISCARDED_AT_NIGHT);
 
         FoodReserve reserve = createFoodReserve(
                 List.of(shipment),
                 A_STOCKED_QUANTITY,
                 A_TOTAL_DISCARDED,
-                A_TOTAL_OVERFLOWED
-        );
+                A_TOTAL_OVERFLOWED);
 
         Pantry pantry = createPantry(reserve);
 
@@ -88,22 +85,19 @@ class PantryMapperTest {
     void whenMappingPantryWithActiveShipment_thenDiscardedAtNightIsNull() {
         Shipment shipment = new Shipment(
                 A_SHIPMENT_QUANTITY,
-                A_STOCKED_AT_NIGHT
-        );
+                A_STOCKED_AT_NIGHT);
 
         FoodReserve reserve = createFoodReserve(
                 List.of(shipment),
                 A_STOCKED_QUANTITY,
                 0,
-                0
-        );
+                0);
 
         Pantry pantry = createPantry(reserve);
 
         PantryResponse response = mapper.toResponse(pantry);
 
-        ShipmentItemResponse shipmentResponse =
-                response.reserves.get(0).shipments.get(0);
+        ShipmentItemResponse shipmentResponse = response.reserves.get(0).shipments.get(0);
 
         assertNull(shipmentResponse.discardedAtNight);
     }
@@ -123,29 +117,25 @@ class PantryMapperTest {
             List<Shipment> shipments,
             int stockedQuantity,
             int totalDiscarded,
-            int totalOverflowed
-    ) {
+            int totalOverflowed) {
         return new FoodReserve(
                 A_MAX_CAPACITY,
                 shipments,
                 stockedQuantity,
                 totalDiscarded,
                 totalOverflowed,
-                A_STOCK_AT_SERVICE_TIME
-        );
+                A_STOCK_AT_SERVICE_TIME);
     }
 
     private Pantry createPantry(FoodReserve reserve) {
         Kitchen kitchen = new Kitchen(
                 A_FOOD_TYPE,
                 reserve,
-                new FoodReserveShift()
-        );
+                new FoodReserveShift());
 
         return new Pantry(
                 List.of(),
                 List.of(),
-                Map.of(A_FOOD_TYPE, kitchen)
-        );
+                Map.of(A_FOOD_TYPE, kitchen));
     }
 }

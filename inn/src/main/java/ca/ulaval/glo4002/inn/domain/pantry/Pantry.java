@@ -18,8 +18,8 @@ public class Pantry implements KitchenSupply {
     private final Map<FoodType, Kitchen> kitchens;
 
     public Pantry(List<ProcessedOrder> orders,
-                  List<Subscription> subscriptions,
-                  Map<FoodType, Kitchen> kitchens) {
+            List<Subscription> subscriptions,
+            Map<FoodType, Kitchen> kitchens) {
         this.orders = new ArrayList<>(orders);
         this.subscriptions = new ArrayList<>(subscriptions);
         this.kitchens = new EnumMap<>(kitchens);
@@ -75,9 +75,7 @@ public class Pantry implements KitchenSupply {
     public Map<FoodType, FoodReserve> getFoodReserves() {
         Map<FoodType, FoodReserve> foodReserves = new EnumMap<>(FoodType.class);
 
-        kitchens.forEach((foodType, kitchen) ->
-                foodReserves.put(foodType, kitchen.getFoodReserve())
-        );
+        kitchens.forEach((foodType, kitchen) -> foodReserves.put(foodType, kitchen.getFoodReserve()));
 
         return Collections.unmodifiableMap(foodReserves);
     }
