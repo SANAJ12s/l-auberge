@@ -26,7 +26,7 @@ public class StayMapper {
         TravellerInfo travellerInfo = toTravellerInfo(stayRequest);
         RoomPackage roomPackage = RoomPackage.fromString(stayRequest.roomPackage());
         int stayDuration = stayRequest.nights();
-        return new RequestStayAction(travellerInfo, roomPackage, stayDuration);
+        return new RequestStayAction(travellerInfo, roomPackage, stayDuration, stayRequest.privateRoom());
     }
 
     public StayResponse toResponse(Stay stay) {

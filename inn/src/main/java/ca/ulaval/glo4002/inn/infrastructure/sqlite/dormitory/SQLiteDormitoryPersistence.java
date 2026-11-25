@@ -27,7 +27,7 @@ public class SQLiteDormitoryPersistence {
             FROM rooms
             """;
     private static final String SELECT_OCCUPANTS_SQL = """
-            SELECT existence_number, traveller_name, present
+            SELECT existence_number, traveller_name, present, private_room
             FROM occupants
             WHERE room_number = ?
             ORDER BY id
@@ -45,8 +45,8 @@ public class SQLiteDormitoryPersistence {
             VALUES (?, ?, ?, ?, ?, ?)
             """;
     private static final String INSERT_OCCUPANT_SQL = """
-            INSERT INTO occupants (room_number, existence_number, traveller_name, present)
-            VALUES (?, ?, ?, ?)
+            INSERT INTO occupants (room_number, existence_number, traveller_name, present, private_room)
+            VALUES (?, ?, ?, ?, ?)
             """;
     private static final String INSERT_REJECTED_ROOM_SQL = """
             INSERT INTO rejected_rooms (room_number, operation, reason, rejected_night)
@@ -86,7 +86,8 @@ public class SQLiteDormitoryPersistence {
 
     private Occupant readOccupant(ResultSet resultSet) throws SQLException {
         return new Occupant(new ExistenceNumber(resultSet.getString("existence_number")),
-                resultSet.getString("traveller_name"), resultSet.getBoolean("present"));
+                resultSet.getString("traveller_name"), resultSet.getBoolean("present"),
+                resultSet.getBoolean("private_room"));
     }
 
     private RejectedRoom readRejectedRoom(ResultSet resultSet) throws SQLException {
@@ -103,7 +104,7 @@ public class SQLiteDormitoryPersistence {
                 room.getRoomCapacity(), room.getCleanedLastNight());
         for (Occupant occupant : room.getOccupants()) {
             database.update(INSERT_OCCUPANT_SQL, roomNumber, occupant.existenceNumber().value(),
-                    occupant.travellerName(), occupant.isPresent());
+                    occupant.travellerName(), occupant.isPresent(), occupant.hasPrivateRoom());
         }
     }
 

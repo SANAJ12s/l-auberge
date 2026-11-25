@@ -66,7 +66,14 @@ public class Dormitory {
     }
 
     public void requestAStay(int currentNight, Traveller traveller, RoomPackage roomPackage, int stayDuration) {
-        Room room = rooms.findSuitableRoom(traveller.getSpecies());
+        requestAStay(currentNight, traveller, roomPackage, stayDuration, false);
+    }
+
+    public void requestAStay(int currentNight, Traveller traveller, RoomPackage roomPackage, int stayDuration,
+            boolean privateRoom) {
+        Room room = privateRoom
+                ? rooms.findSuitablePrivateRoom(traveller.getSpecies())
+                : rooms.findSuitableRoom(traveller.getSpecies());
 
         RoomNumber roomNumber = null;
         StayRefusal refusalReason = null;
@@ -80,7 +87,8 @@ public class Dormitory {
             status = Status.REFUSED;
         } else {
             roomNumber = room.getRoomNumber();
-            room.addOccupant(new Occupant(traveller.getExistenceNumber(), traveller.getTravellerName()));
+            room.addOccupant(new Occupant(traveller.getExistenceNumber(), traveller.getTravellerName(), false,
+                    privateRoom));
         }
 
         traveller.addStay(new Stay(
@@ -89,6 +97,7 @@ public class Dormitory {
                 roomPackage,
                 stayDuration,
                 roomNumber,
-                refusalReason));
+                refusalReason,
+                privateRoom));
     }
 }

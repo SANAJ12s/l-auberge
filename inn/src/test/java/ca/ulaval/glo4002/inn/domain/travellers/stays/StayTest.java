@@ -12,6 +12,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.HerbivoreDiet;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.HalfBoardAmenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.SetMenuAmenity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,6 +25,7 @@ class StayTest {
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.ROYAL;
     private static final int A_STAY_DURATION = 55;
     private static final Piece AN_AMOUNT = new Piece(new BigDecimal(225.00));
+    private static final Piece PRIVATE_COMFORT_RATE_WITH_SET_MENU_AND_HALF_BOARD = new Piece(BigDecimal.valueOf(512));
     private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(1);
     private static final RoomNumber NO_ROOM = null;
     private static final int A_RESERVED_AT_NIGHT = 4;
@@ -46,12 +48,24 @@ class StayTest {
     @Test
     void whenAddNightlyFeeToBilledAmount_thenAddsNightlyFeeToBilledAmount() {
         Stay stay = new Stay(Status.BOOKED, A_RESERVED_AT_NIGHT, A_ROOM_PACKAGE, A_STAY_DURATION, A_ROOM_NUMBER,
-                THE_FIRST_NIGHT, THE_LAST_NIGHT, NO_REFUSAL_REASON, AN_AMOUNT, null, List.of());
+                THE_FIRST_NIGHT, THE_LAST_NIGHT, NO_REFUSAL_REASON, AN_AMOUNT, null, List.of(), false);
 
         stay.addNightlyFeeToBilledAmount(THE_FIRST_NIGHT);
 
         Piece expectedNightlyFee = AN_AMOUNT.add(A_ROOM_PACKAGE.getPiecesPerNight());
         assertEquals(expectedNightlyFee.getAmount(), stay.getTotalBilledAmount().getAmount());
+    }
+
+    @Test
+    void givenPrivateStayWithAmenities_whenBillingNight_thenMultipliesBaseRateBeforeAmenities() {
+        Stay privateStay = new Stay(Status.BOOKED, A_RESERVED_AT_NIGHT, RoomPackage.COMFORT, A_STAY_DURATION,
+                A_ROOM_NUMBER, NO_REFUSAL_REASON, true);
+        privateStay.subscribeAmenity(new SetMenuAmenity(), A_RESERVED_AT_NIGHT);
+        privateStay.subscribeAmenity(new HalfBoardAmenity(), A_RESERVED_AT_NIGHT);
+
+        privateStay.addNightlyFeeToBilledAmount(THE_FIRST_NIGHT);
+
+        assertEquals(PRIVATE_COMFORT_RATE_WITH_SET_MENU_AND_HALF_BOARD, privateStay.getTotalBilledAmount());
     }
 
     @Test

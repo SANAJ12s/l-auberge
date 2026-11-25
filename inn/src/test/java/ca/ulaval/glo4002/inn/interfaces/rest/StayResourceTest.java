@@ -39,7 +39,8 @@ class StayResourceTest {
             A_MASS,
             A_HOME_DIMENSION,
             A_ROOM_PACKAGE,
-            A_NUMBER_OF_NIGHTS);
+            A_NUMBER_OF_NIGHTS,
+            false);
 
     @Mock
     private InnService innService;

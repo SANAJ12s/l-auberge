@@ -33,11 +33,11 @@ class RequestStayActionTest {
     }
 
     @Test
-    void whenExecuted_thenInnDemandsStay() {
-        RequestStayAction action = new RequestStayAction(travellerInfo, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+    void givenPrivateRoomRequested_whenExecuted_thenInnBooksWithPrivateRoomPreference() {
+        RequestStayAction action = new RequestStayAction(travellerInfo, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS, true);
 
         action.execute(inn);
 
-        verify(inn).requestAStay(travellerInfo, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+        verify(inn).requestAStay(travellerInfo, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS, true);
     }
 }

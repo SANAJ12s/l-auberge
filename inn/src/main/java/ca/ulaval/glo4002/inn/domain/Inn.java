@@ -193,12 +193,17 @@ public class Inn {
     }
 
     public void requestAStay(TravellerInfo travellerInfo, RoomPackage roomPackage, int stayDuration) {
+        requestAStay(travellerInfo, roomPackage, stayDuration, false);
+    }
+
+    public void requestAStay(TravellerInfo travellerInfo, RoomPackage roomPackage, int stayDuration,
+            boolean privateRoom) {
         if (stayDuration < 1 || roomPackage == null) {
             return;
         }
 
         Traveller traveller = travellers.findOrCreateTraveller(travellerInfo);
-        dormitory.requestAStay(currentNight, traveller, roomPackage, stayDuration);
+        dormitory.requestAStay(currentNight, traveller, roomPackage, stayDuration, privateRoom);
     }
 
     public void hireEmployee(String staffName, NonMetamorphableSpecies species) {
