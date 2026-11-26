@@ -36,6 +36,8 @@ class StayTest {
     private static final int THE_NIGHT_BEFORE_LAST = THE_LAST_NIGHT - 1;
     private static final int THE_NIGHT_AFTER_LAST = THE_LAST_NIGHT + 1;
     private static final Meal A_MEAL = new Meal(3, new HerbivoreDiet());
+    private static final boolean PRIVATE_ROOM = true;
+    private static final boolean SHARED_ROOM = false;
 
     private Stay stay;
 
@@ -48,7 +50,7 @@ class StayTest {
     @Test
     void whenAddNightlyFeeToBilledAmount_thenAddsNightlyFeeToBilledAmount() {
         Stay stay = new Stay(Status.BOOKED, A_RESERVED_AT_NIGHT, A_ROOM_PACKAGE, A_STAY_DURATION, A_ROOM_NUMBER,
-                THE_FIRST_NIGHT, THE_LAST_NIGHT, NO_REFUSAL_REASON, AN_AMOUNT, null, List.of(), false);
+                THE_FIRST_NIGHT, THE_LAST_NIGHT, NO_REFUSAL_REASON, AN_AMOUNT, null, List.of(), SHARED_ROOM);
 
         stay.addNightlyFeeToBilledAmount(THE_FIRST_NIGHT);
 
@@ -59,7 +61,7 @@ class StayTest {
     @Test
     void givenPrivateStayWithAmenities_whenBillingNight_thenMultipliesBaseRateBeforeAmenities() {
         Stay privateStay = new Stay(Status.BOOKED, A_RESERVED_AT_NIGHT, RoomPackage.COMFORT, A_STAY_DURATION,
-                A_ROOM_NUMBER, NO_REFUSAL_REASON, true);
+                A_ROOM_NUMBER, NO_REFUSAL_REASON, PRIVATE_ROOM);
         privateStay.subscribeAmenity(new SetMenuAmenity(), A_RESERVED_AT_NIGHT);
         privateStay.subscribeAmenity(new HalfBoardAmenity(), A_RESERVED_AT_NIGHT);
 

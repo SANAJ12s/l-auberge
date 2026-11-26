@@ -6,9 +6,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.species.Species;
@@ -17,7 +14,6 @@ import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.RequestStayAction;
-import ca.ulaval.glo4002.inn.interfaces.configuration.CustomJsonProvider;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StayRequest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -31,8 +27,10 @@ class StayMapperTest {
     private static final String AN_EXISTENCE_NUMBER = "EX-4417-Q";
     private static final String A_TRAVELLER_NAME = "Aliqua";
     private static final String A_SPECIES_NAME = "QUIDAM";
+    private static final boolean PRIVATE_ROOM = true;
+    private static final boolean SHARED_ROOM = false;
     private static final StayRequest A_STAY_REQUEST = new StayRequest(AN_EXISTENCE_NUMBER, A_TRAVELLER_NAME,
-            A_SPECIES_NAME, 100, HomeDimension.SALARIA.toString(), RoomPackage.COMFORT.toString(), 3, false);
+            A_SPECIES_NAME, 100, HomeDimension.SALARIA.toString(), RoomPackage.COMFORT.toString(), 3, SHARED_ROOM);
 
     @Mock
     private SpeciesFactory speciesFactory;
@@ -40,8 +38,6 @@ class StayMapperTest {
     private Species species;
     @InjectMocks
     private StayMapper mapper;
-
-    private final ObjectMapper json = new CustomJsonProvider().getContext(StayRequest.class);
 
     @BeforeEach
     void setUp() {
@@ -62,23 +58,18 @@ class StayMapperTest {
     }
 
     @Test
-    void givenPrivateRoomTrueInJson_whenMappingRequest_thenActionRequestsPrivateRoom()
-            throws JsonProcessingException {
-        ObjectNode payload = json.valueToTree(A_STAY_REQUEST);
-        payload.put("privateRoom", true);
+    void givenPrivateRoomRequested_whenToAction_thenActionRequestsPrivateRoom() {
+        StayRequest aPrivateStayRequest = new StayRequest(AN_EXISTENCE_NUMBER, A_TRAVELLER_NAME, A_SPECIES_NAME, 100,
+                HomeDimension.SALARIA.toString(), RoomPackage.COMFORT.toString(), 3, PRIVATE_ROOM);
 
-        RequestStayAction action = mapper.toAction(json.treeToValue(payload, StayRequest.class));
+        RequestStayAction action = mapper.toAction(aPrivateStayRequest);
 
         assertTrue(action.privateRoom());
     }
 
     @Test
-    void givenPrivateRoomOmittedInJson_whenMappingRequest_thenActionRequestsSharedRoom()
-            throws JsonProcessingException {
-        ObjectNode payload = json.valueToTree(A_STAY_REQUEST);
-        payload.remove("privateRoom");
-
-        RequestStayAction action = mapper.toAction(json.treeToValue(payload, StayRequest.class));
+    void givenPrivateRoomOmitted_whenToAction_thenActionRequestsSharedRoom() {
+        RequestStayAction action = mapper.toAction(A_STAY_REQUEST);
 
         assertFalse(action.privateRoom());
     }

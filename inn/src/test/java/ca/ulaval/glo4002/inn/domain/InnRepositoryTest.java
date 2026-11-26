@@ -85,6 +85,7 @@ public abstract class InnRepositoryTest {
     private static final AmenityType ANOTHER_AMENITY = AmenityType.SET_MENU;
     private static final int A_REJECTION_NIGHT = 1;
     private static final String JAVA_PACKAGE_PREFIX = "java.";
+    private static final boolean PRIVATE_ROOM = true;
 
     private InnRepository repository;
 
@@ -114,7 +115,7 @@ public abstract class InnRepositoryTest {
                 ANOTHER_TRAVELLER_INFO.travellerName(), A_SPECIES, A_MASS_KG, HomeDimension.SALARIA);
         Inn inn = repository.getInn();
         inn.configureRoom(new Room(roomNumber, THE_REQUIREMENTS_OF_THE_SPECIES, A_ROOM_CAPACITY));
-        inn.addRoomAction(new RequestStayAction(A_TRAVELLER_INFO, RoomPackage.COMFORT, ONE_NIGHT, true));
+        inn.addRoomAction(new RequestStayAction(A_TRAVELLER_INFO, RoomPackage.COMFORT, ONE_NIGHT, PRIVATE_ROOM));
         repository.save(inn);
 
         InnRepository reopenedRepository = reopenInnRepository();
