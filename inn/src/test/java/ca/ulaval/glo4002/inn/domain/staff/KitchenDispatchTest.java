@@ -62,11 +62,6 @@ class KitchenDispatchTest {
     }
 
     @Test
-    void whenPost_thenIsKitchen() {
-        assertEquals(Post.KITCHEN, kitchenDispatch.post());
-    }
-
-    @Test
     void givenHalfOrMoreExpires_whenAssign_thenKitchenPolicyIsFreshnessFirst() {
         givenHalfOrMoreExpiring();
 

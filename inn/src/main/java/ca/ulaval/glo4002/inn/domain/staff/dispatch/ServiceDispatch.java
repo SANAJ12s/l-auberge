@@ -8,7 +8,7 @@ import ca.ulaval.glo4002.inn.domain.staff.Employee;
 import ca.ulaval.glo4002.inn.domain.staff.Post;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 
-public class ServiceDispatch implements Assignable {
+public class ServiceDispatch {
 
     private final Travellers travellers;
     private final KitchenAssignment kitchenAssignment;
@@ -20,12 +20,6 @@ public class ServiceDispatch implements Assignable {
         this.night = night;
     }
 
-    @Override
-    public Post post() {
-        return Post.KITCHEN;
-    }
-
-    @Override
     public void assign(List<Employee> available) {
         for (FoodType foodType : FoodType.inKitchenOrder()) {
             int demand = travellers.demandFor(foodType, night);

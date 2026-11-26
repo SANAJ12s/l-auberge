@@ -54,8 +54,6 @@ public class Inn {
         this.staff = staff;
         this.lastNightSummary = lastNightSummary;
         this.rejectedAmenities = rejectedAmenities;
-        staff.addWorkplace(dormitory.getRooms());
-        staff.addWorkplace(pantry);
     }
 
     public int getCurrentNight() {
@@ -85,7 +83,7 @@ public class Inn {
     private LastNightSummary processConsequences(StaffingStrategy staffingStrategy) {
         FactLog factLog = new FactLog();
         travellers.checkinWaitingTravellers(currentNight, dormitory.getRooms(), factLog);
-        staff.establishShift(staffingStrategy, travellers, currentNight);
+        staff.establishShift(staffingStrategy, dormitory.getRooms(), pantry, travellers, currentNight);
         pantry.stockDeliveries(currentNight);
         pantry.discardExpired(currentNight);
         travellers.serveOccupants(pantry, currentNight);

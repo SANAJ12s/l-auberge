@@ -7,7 +7,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.staff.Employee;
 import ca.ulaval.glo4002.inn.domain.staff.Post;
 
-public class FreshnessDispatch implements Assignable {
+public class FreshnessDispatch {
 
     private final PantryStatus pantryStatus;
     private final KitchenAssignment kitchenAssignment;
@@ -17,12 +17,6 @@ public class FreshnessDispatch implements Assignable {
         this.kitchenAssignment = kitchenAssignment;
     }
 
-    @Override
-    public Post post() {
-        return Post.FRESHNESS;
-    }
-
-    @Override
     public void assign(List<Employee> available) {
         for (FoodType foodType : FoodType.inKitchenOrder()) {
             if (!pantryStatus.hasExpiringReserve(foodType)) {

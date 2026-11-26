@@ -7,20 +7,18 @@ import java.util.stream.Collectors;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
-import ca.ulaval.glo4002.inn.domain.staff.dispatch.*;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingDispatch;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingSite;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenDispatch;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenSupply;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.ShiftReport;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 
-// probleme nom...
-// définir clairement responsabilités !! post-it !
 public class Staff {
 
-    // pas besoin generique, pas de probleme a savoir exactement quoi assigner
-    // juste ici si rajoute autre service donc degat minime
     private final List<Employee> employees;
     private ShiftSummary currentShift;
-    private final List<Workplace> workplaces = new ArrayList<>();
-    private final DispatchFactory dispatchFactory = new DispatchFactory();
 
     public Staff() {
         this.employees = new ArrayList<>();
@@ -36,20 +34,16 @@ public class Staff {
         }
     }
 
-    public void addWorkplace(Workplace workplace) {
-        if (!workplaces.contains(workplace)) {
-            workplaces.add(workplace);
-        }
-    }
-
-    public void establishShift(StaffingStrategy staffingStrategy, Travellers travellers, int night) {
+    public void establishShift(StaffingStrategy staffingStrategy, HousekeepingSite housekeepingSite,
+            KitchenSupply kitchenSupply, Travellers travellers, int night) {
         List<String> exhausted = startNight();
         List<Employee> available = availableByName();
 
-        List<Dispatch> dispatches = createDispatches(travellers, night);
-        staffingStrategy.assignStaff(List.copyOf(dispatches), available);
-        ShiftReport report = collectReports(dispatches);
+        HousekeepingDispatch housekeepingDispatch = new HousekeepingDispatch(housekeepingSite, night);
+        KitchenDispatch kitchenDispatch = new KitchenDispatch(kitchenSupply, travellers, night);
+        staffingStrategy.assignStaff(housekeepingDispatch, kitchenDispatch, available);
 
+        ShiftReport report = collectReports(housekeepingDispatch, kitchenDispatch);
         List<String> resting = namesOf(available);
         employees.forEach(Employee::endNight);
         currentShift = summarize(staffingStrategy, report, resting, exhausted);
@@ -60,15 +54,10 @@ public class Staff {
         return namesOf(employees.stream().filter(Employee::isExhausted).toList());
     }
 
-    private List<Dispatch> createDispatches(Travellers travellers, int night) {
-        return workplaces.stream()
-                .map(workplace -> dispatchFactory.create(workplace, travellers, night))
-                .toList();
-    }
-
-    private ShiftReport collectReports(List<Dispatch> dispatches) {
+    private ShiftReport collectReports(HousekeepingDispatch housekeepingDispatch, KitchenDispatch kitchenDispatch) {
         ShiftReport report = new ShiftReport();
-        dispatches.forEach(dispatch -> dispatch.reportTo(report));
+        housekeepingDispatch.reportTo(report);
+        kitchenDispatch.reportTo(report);
         return report;
     }
 
