@@ -3,8 +3,7 @@ package ca.ulaval.glo4002.inn.domain.travellers.stays;
 public enum StayRefusal {
 
     NO_COMPATIBLE_ROOM,
-    ALREADY_STAYING,
-    INVALID;
+    ALREADY_STAYING;
 
     public static StayRefusal fromString(String reason) {
         for (StayRefusal refusalReason : StayRefusal.values()) {
@@ -12,6 +11,6 @@ public enum StayRefusal {
                 return refusalReason;
             }
         }
-        return StayRefusal.INVALID;
+        return null;
     }
 }

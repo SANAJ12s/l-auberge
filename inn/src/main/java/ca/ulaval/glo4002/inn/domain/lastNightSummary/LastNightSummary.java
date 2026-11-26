@@ -7,5 +7,5 @@ public record LastNightSummary(
         Servings servings,
         Departures departures,
         ShiftSummary shiftSummary,
-        List<ReserveSummary> reserves) {
+        List<KitchenSummary> reserves) {
 }
