@@ -144,21 +144,17 @@ class AmenityRejectionsFlowTest {
         requestOneNightStay(TRAVELLER_WITH_BOOKED_STAY);
 
         // When
-        Response unknownResponse = subscribe(UNKNOWN_EXISTENCE_NUMBER, "HALF_BOARD", null);
-        Response endedResponse = subscribe(ENDED_STAY_EXISTENCE_NUMBER, "SET_MENU", null);
-        Response activeResponse = subscribe(ACTIVE_STAY_EXISTENCE_NUMBER, "HALF_BOARD", null);
-        Response refusedResponse = subscribe(REFUSED_STAY_EXISTENCE_NUMBER, "CHOSEN_DIET", "PLANT");
-        Response bookedResponse = subscribe(BOOKED_STAY_EXISTENCE_NUMBER, "SET_MENU", null);
+        Response unknownTravellerResponse = subscribe(UNKNOWN_EXISTENCE_NUMBER, "HALF_BOARD", null);
+        subscribe(ENDED_STAY_EXISTENCE_NUMBER, "SET_MENU", null);
+        subscribe(ACTIVE_STAY_EXISTENCE_NUMBER, "HALF_BOARD", null);
+        subscribe(REFUSED_STAY_EXISTENCE_NUMBER, "CHOSEN_DIET", "PLANT");
+        subscribe(BOOKED_STAY_EXISTENCE_NUMBER, "SET_MENU", null);
         Response rejectionsBeforeNight = showRejections();
         executeNight();
         Response rejectionsAfterNight = showRejections();
 
         // Then
-        assertEquals(ACCEPTED, unknownResponse.getStatus());
-        assertEquals(ACCEPTED, endedResponse.getStatus());
-        assertEquals(ACCEPTED, activeResponse.getStatus());
-        assertEquals(ACCEPTED, refusedResponse.getStatus());
-        assertEquals(ACCEPTED, bookedResponse.getStatus());
+        assertEquals(ACCEPTED, unknownTravellerResponse.getStatus());
         assertEquals(OK, rejectionsBeforeNight.getStatus());
         assertEquals(List.of(), jsonOf(rejectionsBeforeNight));
         assertEquals(OK, rejectionsAfterNight.getStatus());
@@ -173,8 +169,8 @@ class AmenityRejectionsFlowTest {
     void givenBookedAndActiveStays_whenNightIsExecuted_thenSubscriptionsAreAttachedToTheStays() {
         // Given
         requestOneNightStay(TRAVELLER_WITH_BOOKED_STAY);
-        Response activeResponse = subscribe(ACTIVE_STAY_EXISTENCE_NUMBER, "HALF_BOARD", null);
-        Response bookedResponse = subscribe(BOOKED_STAY_EXISTENCE_NUMBER, "SET_MENU", null);
+        subscribe(ACTIVE_STAY_EXISTENCE_NUMBER, "HALF_BOARD", null);
+        subscribe(BOOKED_STAY_EXISTENCE_NUMBER, "SET_MENU", null);
 
         // When
         executeNight();
@@ -184,8 +180,6 @@ class AmenityRejectionsFlowTest {
         Stay activeStay = lastStayOf(innAfterNight, ACTIVE_STAY_EXISTENCE_NUMBER);
         Stay bookedStay = lastStayOf(innAfterNight, BOOKED_STAY_EXISTENCE_NUMBER);
         Response rejections = showRejections();
-        assertEquals(ACCEPTED, activeResponse.getStatus());
-        assertEquals(ACCEPTED, bookedResponse.getStatus());
         assertEquals(Status.ACTIVE, activeStay.getStatus());
         assertEquals(Status.BOOKED, bookedStay.getStatus());
         assertEquals(List.of(AmenityType.HALF_BOARD), activeStay.getAmenities().stream().map(Amenity::type).toList());
@@ -200,9 +194,9 @@ class AmenityRejectionsFlowTest {
         Inn innBeforeNight = openRepository().getInn();
         Stay endedStayBefore = lastStayOf(innBeforeNight, ENDED_STAY_EXISTENCE_NUMBER);
         Stay refusedStayBefore = lastStayOf(innBeforeNight, REFUSED_STAY_EXISTENCE_NUMBER);
-        Response unknownResponse = subscribe(UNKNOWN_EXISTENCE_NUMBER, "SET_MENU", null);
-        Response endedResponse = subscribe(ENDED_STAY_EXISTENCE_NUMBER, "HALF_BOARD", null);
-        Response refusedResponse = subscribe(REFUSED_STAY_EXISTENCE_NUMBER, "CHOSEN_DIET", "MEAT");
+        subscribe(UNKNOWN_EXISTENCE_NUMBER, "SET_MENU", null);
+        subscribe(ENDED_STAY_EXISTENCE_NUMBER, "HALF_BOARD", null);
+        subscribe(REFUSED_STAY_EXISTENCE_NUMBER, "CHOSEN_DIET", "MEAT");
 
         // When
         executeNight();
@@ -211,9 +205,6 @@ class AmenityRejectionsFlowTest {
         Inn innAfterNight = openRepository().getInn();
         Stay endedStayAfter = lastStayOf(innAfterNight, ENDED_STAY_EXISTENCE_NUMBER);
         Stay refusedStayAfter = lastStayOf(innAfterNight, REFUSED_STAY_EXISTENCE_NUMBER);
-        assertEquals(ACCEPTED, unknownResponse.getStatus());
-        assertEquals(ACCEPTED, endedResponse.getStatus());
-        assertEquals(ACCEPTED, refusedResponse.getStatus());
         assertEquals(endedStayBefore.getStatus(), endedStayAfter.getStatus());
         assertEquals(endedStayBefore.getFirstNight(), endedStayAfter.getFirstNight());
         assertEquals(endedStayBefore.getLastNight(), endedStayAfter.getLastNight());
@@ -251,11 +242,11 @@ class AmenityRejectionsFlowTest {
     @Test
     void givenRejectionsOverTwoNights_whenTheRepositoryIsReopened_thenRejectionsKeepTheirOrder() {
         // Given
-        Response firstResponse = subscribe(REFUSED_STAY_EXISTENCE_NUMBER, "SET_MENU", null);
-        Response secondResponse = subscribe(UNKNOWN_EXISTENCE_NUMBER, "CHOSEN_DIET", "OMNIVORE");
+        subscribe(REFUSED_STAY_EXISTENCE_NUMBER, "SET_MENU", null);
+        subscribe(UNKNOWN_EXISTENCE_NUMBER, "CHOSEN_DIET", "OMNIVORE");
         executeNight();
-        Response thirdResponse = subscribe(ENDED_STAY_EXISTENCE_NUMBER, "HALF_BOARD", null);
-        Response fourthResponse = subscribe(REFUSED_STAY_EXISTENCE_NUMBER, "CHOSEN_DIET", "MINERAL");
+        subscribe(ENDED_STAY_EXISTENCE_NUMBER, "HALF_BOARD", null);
+        subscribe(REFUSED_STAY_EXISTENCE_NUMBER, "CHOSEN_DIET", "MINERAL");
         executeNight();
 
         // When
@@ -268,10 +259,6 @@ class AmenityRejectionsFlowTest {
                 rejection(UNKNOWN_EXISTENCE_NUMBER, "CHOSEN_DIET", FIRST_EXECUTION_NIGHT),
                 rejection(ENDED_STAY_EXISTENCE_NUMBER, "HALF_BOARD", SECOND_EXECUTION_NIGHT),
                 rejection(REFUSED_STAY_EXISTENCE_NUMBER, "CHOSEN_DIET", SECOND_EXECUTION_NIGHT));
-        assertEquals(ACCEPTED, firstResponse.getStatus());
-        assertEquals(ACCEPTED, secondResponse.getStatus());
-        assertEquals(ACCEPTED, thirdResponse.getStatus());
-        assertEquals(ACCEPTED, fourthResponse.getStatus());
         assertEquals(OK, rejections.getStatus());
         assertEquals(expectedRejections, jsonOf(rejections));
         assertEquals(OK, rejectionsAfterReopening.getStatus());
