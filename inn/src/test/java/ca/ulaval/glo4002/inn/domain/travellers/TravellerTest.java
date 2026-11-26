@@ -22,7 +22,9 @@ import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.CarnivoreDiet;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
+import ca.ulaval.glo4002.inn.domain.travellers.exceptions.StayNotFoundException;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.StayBreakdown;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityType;
@@ -33,6 +35,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.Reject
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
@@ -60,6 +63,7 @@ class TravellerTest {
     private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(1);
     private static final StayRefusal NO_REFUSAL_REASON = null;
     private static final AmenityType AN_AMENITY_TYPE = AmenityType.HALF_BOARD;
+    private static final boolean SHARED_ROOM = false;
 
     @Mock
     private Species species;
@@ -331,6 +335,28 @@ class TravellerTest {
 
         assertEquals(List.of(new RejectedAmenity(AN_EXISTANCE_NUMBER, AN_AMENITY_TYPE, A_NIGHT,
                 AmenityRefusal.STAY_NOT_ONGOING)), rejectedAmenities.getAll());
+    }
+
+    @Test
+    void givenCurrentStay_whenBreakdownStay_thenStayBreaksDownBaseMeal() {
+        StayBreakdown theStayBreakdown = new StayBreakdown(AN_EXISTANCE_NUMBER, SHARED_ROOM,
+                THE_APPETITE_FOR_THAT_MASS, A_ROOM_PACKAGE.getPiecesPerNight(), List.of(), THE_APPETITE_FOR_THAT_MASS,
+                A_ROOM_PACKAGE.getPiecesPerNight(), THE_MEAL.portions());
+        traveller.addStay(stay);
+        when(stay.isActiveOrBooked()).thenReturn(true);
+        when(species.mealFor(THE_APPETITE_FOR_THAT_MASS)).thenReturn(THE_MEAL);
+        when(stay.breakdown(AN_EXISTANCE_NUMBER, THE_MEAL, A_NIGHT)).thenReturn(theStayBreakdown);
+
+        StayBreakdown breakdown = traveller.breakdownStay(A_NIGHT);
+
+        assertSame(theStayBreakdown, breakdown);
+    }
+
+    @Test
+    void givenNoBookedOrActiveStay_whenBreakdownStay_thenStayIsNotFound() {
+        traveller.addStay(stay);
+
+        assertThrows(StayNotFoundException.class, () -> traveller.breakdownStay(A_NIGHT));
     }
 
     private void givenAnOccupantServed(ServedMeal servedMeal) {

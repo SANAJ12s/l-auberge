@@ -33,6 +33,7 @@ public class InterfacesBinder extends AbstractBinder {
         bindAsContract(RoomResource.class);
         bindAsContract(StayResource.class);
         bindAsContract(StayAmenityResource.class);
+        bindAsContract(StayBreakdownResource.class);
         bindAsContract(TravellerResource.class);
         bindAsContract(SubscriptionResource.class);
         bindAsContract(StaffResource.class);
@@ -44,6 +45,7 @@ public class InterfacesBinder extends AbstractBinder {
         bindAsContract(PantryMapper.class);
         bindAsContract(RoomMapper.class);
         bindAsContract(StayMapper.class);
+        bindAsContract(StayBreakdownMapper.class);
         bindAsContract(AmenityMapper.class);
         bindAsContract(TravellerMapper.class);
         bindAsContract(SubscriptionMapper.class);

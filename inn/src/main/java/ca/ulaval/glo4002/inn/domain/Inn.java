@@ -18,6 +18,7 @@ import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
 import ca.ulaval.glo4002.inn.domain.staff.Staff;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.StayBreakdown;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 
@@ -150,6 +151,10 @@ public class Inn {
 
     public Traveller getTraveller(ExistenceNumber existenceNumber) {
         return travellers.findTraveller(existenceNumber);
+    }
+
+    public StayBreakdown breakdownStay(ExistenceNumber existenceNumber) {
+        return getTraveller(existenceNumber).breakdownStay(currentNight);
     }
 
     public List<Traveller> getPresentTravellers() {

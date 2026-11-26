@@ -148,4 +148,13 @@ class AmenitiesTest {
 
         assertEquals(3, meal.appetite());
     }
+
+    @Test
+    void whenTypes_thenReturnsTypesInSubscriptionOrder() {
+        amenities = new Amenities(List.of(A_HALF_BOARD_AMENITY, A_SET_MENU_AMENITY, A_HALF_BOARD_AMENITY));
+
+        List<AmenityType> types = amenities.types();
+
+        assertEquals(List.of(AmenityType.HALF_BOARD, AmenityType.SET_MENU, AmenityType.HALF_BOARD), types);
+    }
 }
