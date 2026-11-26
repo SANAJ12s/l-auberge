@@ -63,6 +63,7 @@ class TravellerTest {
     private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(1);
     private static final StayRefusal NO_REFUSAL_REASON = null;
     private static final AmenityType AN_AMENITY_TYPE = AmenityType.HALF_BOARD;
+    private static final boolean SHARED_ROOM = false;
 
     @Mock
     private Species species;
@@ -338,8 +339,8 @@ class TravellerTest {
 
     @Test
     void givenCurrentStay_whenBreakdownStay_thenStayBreaksDownBaseMeal() {
-        StayBreakdown theStayBreakdown = new StayBreakdown(AN_EXISTANCE_NUMBER, false, THE_APPETITE_FOR_THAT_MASS,
-                A_ROOM_PACKAGE.getPiecesPerNight(), List.of(), THE_APPETITE_FOR_THAT_MASS,
+        StayBreakdown theStayBreakdown = new StayBreakdown(AN_EXISTANCE_NUMBER, SHARED_ROOM,
+                THE_APPETITE_FOR_THAT_MASS, A_ROOM_PACKAGE.getPiecesPerNight(), List.of(), THE_APPETITE_FOR_THAT_MASS,
                 A_ROOM_PACKAGE.getPiecesPerNight(), THE_MEAL.portions());
         traveller.addStay(stay);
         when(stay.isActiveOrBooked()).thenReturn(true);
@@ -352,7 +353,7 @@ class TravellerTest {
     }
 
     @Test
-    void givenNoCurrentStay_whenBreakdownStay_thenThrows() {
+    void givenNoBookedOrActiveStay_whenBreakdownStay_thenStayIsNotFound() {
         traveller.addStay(stay);
 
         assertThrows(StayNotFoundException.class, () -> traveller.breakdownStay(A_NIGHT));

@@ -178,7 +178,7 @@ class StayTest {
     }
 
     @Test
-    void givenNoAmenities_whenBreakdown_thenFinalEqualsBase() {
+    void givenNoAmenities_whenBreakdown_thenFinalValuesAreBaseValues() {
         StayBreakdown breakdown = stay.breakdown(AN_EXISTENCE_NUMBER, A_MEAL, A_RESERVED_AT_NIGHT);
 
         Piece theRoyalRate = RoomPackage.ROYAL.getPiecesPerNight();
