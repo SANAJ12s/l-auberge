@@ -16,6 +16,9 @@ import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundException;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.AmenityRefusal;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 
 public class Travellers {
 
@@ -59,6 +62,17 @@ public class Travellers {
         return travellers.get(existenceNumber);
     }
 
+    public void subscribeAmenity(ExistenceNumber existenceNumber, Amenity amenity, int night,
+            RejectedAmenities rejectedAmenities) {
+        Traveller traveller = travellers.get(existenceNumber);
+        if (traveller == null) {
+            rejectedAmenities.reject(existenceNumber, amenity.type(), night, AmenityRefusal.STAY_NOT_ONGOING);
+            return;
+        }
+
+        traveller.subscribeAmenity(amenity, night, rejectedAmenities);
+    }
+
     public List<Traveller> getAll() {
         return List.copyOf(travellers.values());
     }
@@ -83,7 +97,7 @@ public class Travellers {
                 stay.activate();
                 rooms.checkIn(stay.getRoomNumber(), traveller.getExistenceNumber());
                 factLog.addFact(new ArrivalFact(traveller.getExistenceNumber(), traveller.getHomeDimension(),
-                        traveller.getTravellerMassKg(), traveller.getSpecies()));
+                        traveller.getTravellerMassKg(), traveller.getSpeciesType()));
             }
         }
     }
@@ -106,7 +120,7 @@ public class Travellers {
         for (Traveller traveller : travellers.values()) {
             Stay stay = traveller.findStaySpentAt(night);
             if (stay != null) {
-                stay.addNightlyFeeToBilledAmount();
+                stay.addNightlyFeeToBilledAmount(night);
             }
         }
     }
@@ -131,13 +145,12 @@ public class Travellers {
                 .toList();
     }
 
-    public int demandFor(FoodType foodType) {
+    public int demandFor(FoodType foodType, int night) {
         int demand = 0;
 
         for (Traveller traveller : travellers.values()) {
-            List<FoodType> suitableFoodTypes = traveller.findSuitableFoodTypes();
-            if (traveller.occupiesARoom() && suitableFoodTypes.contains(foodType)) {
-                demand += traveller.calculatePortion(suitableFoodTypes.size());
+            if (traveller.occupiesARoom()) {
+                demand += traveller.demandFor(foodType, night);
             }
         }
         return demand;

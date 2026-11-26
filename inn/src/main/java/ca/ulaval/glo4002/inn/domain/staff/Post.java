@@ -4,8 +4,7 @@ public enum Post {
 
     KITCHEN,
     FRESHNESS,
-    HOUSEKEEPING,
-    INVALID;
+    HOUSEKEEPING;
 
     public static Post fromString(String value) {
         for (Post post : Post.values()) {
@@ -13,6 +12,6 @@ public enum Post {
                 return post;
             }
         }
-        return Post.INVALID;
+        return null;
     }
 }

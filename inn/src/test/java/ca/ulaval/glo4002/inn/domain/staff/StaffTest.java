@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.inn.domain.staff;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 
@@ -15,15 +16,24 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingStatus;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.OccupiedAmbiance;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.PantryStatus;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.HouseKeepingFirstStrategy;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.KitchenFirstStrategy;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -36,14 +46,21 @@ class StaffTest {
     private static final String AN_EMPLOYEE_NAME = "A";
     private static final String ANOTHER_EMPLOYEE_NAME = "B";
     private static final String AN_EXHAUSTED_EMPLOYEE = "Exhausted";
-    private static final Species A_SPECIES = Species.PLANTAGENET;
-    private static final Species ANOTHER_SPECIES = Species.MENHIR;
-    private static final Ambiance PLANTAGENET_AMBIANCE = Species.PLANTAGENET.getSuitableAmbiance();
-    private static final Ambiance MENHIR_AMBIANCE = Species.MENHIR.getSuitableAmbiance();
+    private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
+    private static final NonMetamorphableSpecies PLANTAGENET = SPECIES_FACTORY.createStaffSpecies("PLANTAGENET");
+    private static final NonMetamorphableSpecies MENHIR = SPECIES_FACTORY.createStaffSpecies("MENHIR");
+    private static final NonMetamorphableSpecies A_SPECIES = PLANTAGENET;
+    private static final NonMetamorphableSpecies ANOTHER_SPECIES = MENHIR;
+    private static final Requirements PLANTAGENET_REQUIREMENTS = new Requirements(
+            Atmosphere.HUMID, Gravity.NORMAL, Temperature.HOT);
+    private static final Requirements MENHIR_REQUIREMENTS = new Requirements(
+            Atmosphere.STANDARD, Gravity.HEAVY, Temperature.COLD);
     private static final int ONE_EMPLOYEE = 1;
     private static final int NO_DEMAND = 0;
     private static final int PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET = 10;
     private static final int MINERAL_DEMAND_COVERED_BY_ONE_MENHIR = 12;
+    private static final int NO_PRESENT_OCCUPANT = 0;
+    private static final PantryStatus NOTHING_EXPIRES = new PantryStatus(false, EnumSet.noneOf(FoodType.class));
     private static final StaffingStrategy HOUSEKEEPING_FIRST = new HouseKeepingFirstStrategy();
     private static final StaffingStrategy KITCHEN_FIRST = new KitchenFirstStrategy();
 
@@ -56,14 +73,14 @@ class StaffTest {
     @Mock
     private Employee exhaustedEmployee;
 
-    private final List<Ambiance> occupiedAmbiances = new ArrayList<>();
+    private final List<OccupiedAmbiance> occupiedAmbiances = new ArrayList<>();
     private final Map<FoodType, Integer> demands = new EnumMap<>(FoodType.class);
 
     private Staff staff;
 
     @BeforeEach
     void setUp() {
-        staff = new Staff();
+        givenStaff(new Staff());
     }
 
     @Test
@@ -77,8 +94,8 @@ class StaffTest {
 
     @Test
     void givenHousekeepingFirst_whenEstablishShift_thenEmployeeDoesHousekeeping() {
-        Employee plantagenet = hire(Species.PLANTAGENET);
-        givenOccupiedAmbiances(PLANTAGENET_AMBIANCE);
+        Employee plantagenet = hire(PLANTAGENET);
+        givenOccupiedAmbiances(PLANTAGENET_REQUIREMENTS);
         givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
 
         establishShift(HOUSEKEEPING_FIRST);
@@ -88,8 +105,8 @@ class StaffTest {
 
     @Test
     void givenKitchenFirst_whenEstablishShift_thenEmployeeCooks() {
-        Employee plantagenet = hire(Species.PLANTAGENET);
-        givenOccupiedAmbiances(PLANTAGENET_AMBIANCE);
+        Employee plantagenet = hire(PLANTAGENET);
+        givenOccupiedAmbiances(PLANTAGENET_REQUIREMENTS);
         givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
 
         establishShift(KITCHEN_FIRST);
@@ -99,10 +116,10 @@ class StaffTest {
 
     @Test
     void givenKitchenFirst_whenEstablishShift_thenUnneededCookDoesHousekeeping() {
-        hire(AN_EMPLOYEE_NAME, Species.PLANTAGENET);
-        Employee plantagenet = hire(ANOTHER_EMPLOYEE_NAME, Species.PLANTAGENET);
-        hire(Species.MENHIR);
-        givenOccupiedAmbiances(PLANTAGENET_AMBIANCE, MENHIR_AMBIANCE);
+        hire(AN_EMPLOYEE_NAME, PLANTAGENET);
+        Employee plantagenet = hire(ANOTHER_EMPLOYEE_NAME, PLANTAGENET);
+        hire(MENHIR);
+        givenOccupiedAmbiances(PLANTAGENET_REQUIREMENTS, MENHIR_REQUIREMENTS);
         givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
         givenDemand(FoodType.MINERAL, MINERAL_DEMAND_COVERED_BY_ONE_MENHIR);
 
@@ -113,10 +130,10 @@ class StaffTest {
 
     @Test
     void givenHousekeepingFirst_whenEstablishShift_thenKitchenGetsWhatIsLeft() {
-        hire(AN_EMPLOYEE_NAME, Species.PLANTAGENET);
-        Employee plantagenet = hire(ANOTHER_EMPLOYEE_NAME, Species.PLANTAGENET);
-        hire(Species.MENHIR);
-        givenOccupiedAmbiances(PLANTAGENET_AMBIANCE, MENHIR_AMBIANCE);
+        hire(AN_EMPLOYEE_NAME, PLANTAGENET);
+        Employee plantagenet = hire(ANOTHER_EMPLOYEE_NAME, PLANTAGENET);
+        hire(MENHIR);
+        givenOccupiedAmbiances(PLANTAGENET_REQUIREMENTS, MENHIR_REQUIREMENTS);
         givenDemand(FoodType.PLANT, PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET);
         givenDemand(FoodType.MINERAL, MINERAL_DEMAND_COVERED_BY_ONE_MENHIR);
 
@@ -127,9 +144,9 @@ class StaffTest {
 
     @Test
     void givenTwoCompatibleEmployees_whenEstablishShift_thenFirstByNameDoesHousekeeping() {
-        hire(ANOTHER_EMPLOYEE_NAME, Species.PLANTAGENET);
-        Employee firstByName = hire(AN_EMPLOYEE_NAME, Species.PLANTAGENET);
-        givenOccupiedAmbiances(PLANTAGENET_AMBIANCE);
+        hire(ANOTHER_EMPLOYEE_NAME, PLANTAGENET);
+        Employee firstByName = hire(AN_EMPLOYEE_NAME, PLANTAGENET);
+        givenOccupiedAmbiances(PLANTAGENET_REQUIREMENTS);
 
         establishShift(HOUSEKEEPING_FIRST);
 
@@ -138,8 +155,8 @@ class StaffTest {
 
     @Test
     void givenNoNeed_whenEstablishShift_thenEveryoneRestsSortedByName() {
-        hire(ANOTHER_EMPLOYEE_NAME, Species.PLANTAGENET);
-        hire(AN_EMPLOYEE_NAME, Species.MENHIR);
+        hire(ANOTHER_EMPLOYEE_NAME, PLANTAGENET);
+        hire(AN_EMPLOYEE_NAME, MENHIR);
 
         establishShift(KITCHEN_FIRST);
 
@@ -168,17 +185,24 @@ class StaffTest {
     }
 
     private void establishShift(StaffingStrategy strategy) {
-        when(rooms.occupiedAmbiancesByLowestRoomNumber()).thenReturn(occupiedAmbiances);
-        when(travellers.demandFor(any()))
+        when(rooms.statusAt(A_NIGHT)).thenReturn(new HousekeepingStatus(occupiedAmbiances));
+        when(pantry.statusAt(A_NIGHT)).thenReturn(NOTHING_EXPIRES);
+        when(travellers.demandFor(any(), eq(A_NIGHT)))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
-        staff.establishShift(strategy, rooms, pantry, travellers, A_NIGHT);
+        staff.establishShift(strategy, travellers, A_NIGHT);
     }
 
-    private Employee hire(Species species) {
-        return hire(species.name(), species);
+    private void givenStaff(Staff newStaff) {
+        staff = newStaff;
+        staff.addWorkplace(rooms);
+        staff.addWorkplace(pantry);
     }
 
-    private Employee hire(String staffName, Species species) {
+    private Employee hire(NonMetamorphableSpecies species) {
+        return hire(species.type().name(), species);
+    }
+
+    private Employee hire(String staffName, NonMetamorphableSpecies species) {
         staff.hire(staffName, species);
         return staff.getEmployees().getLast();
     }
@@ -186,11 +210,13 @@ class StaffTest {
     private void hireExhausted() {
         when(exhaustedEmployee.isExhausted()).thenReturn(true);
         when(exhaustedEmployee.getName()).thenReturn(AN_EXHAUSTED_EMPLOYEE);
-        staff = new Staff(List.of(exhaustedEmployee));
+        givenStaff(new Staff(List.of(exhaustedEmployee)));
     }
 
-    private void givenOccupiedAmbiances(Ambiance... ambiances) {
-        occupiedAmbiances.addAll(List.of(ambiances));
+    private void givenOccupiedAmbiances(Requirements... requirements) {
+        for (Requirements requirement : requirements) {
+            occupiedAmbiances.add(new OccupiedAmbiance(requirement, List.of(), NO_PRESENT_OCCUPANT));
+        }
     }
 
     private void givenDemand(FoodType foodType, int demand) {

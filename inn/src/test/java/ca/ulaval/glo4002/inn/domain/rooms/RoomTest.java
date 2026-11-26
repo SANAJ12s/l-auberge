@@ -4,21 +4,27 @@ import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 class RoomTest {
 
     private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(1);
     private static final RoomNumber AN_INVALID_ROOM_NUMBER = new RoomNumber(0);
-    private static final Ambiance AN_AMBIANCE = new Ambiance(Atmosphere.STANDARD, Gravity.NORMAL,
+    private static final Requirements STANDARD_REQUIREMENTS = new Requirements(Atmosphere.STANDARD, Gravity.NORMAL,
             Temperature.TEMPERATE);
     private static final int A_ROOM_CAPACITY = 5;
     private static final int TWO_PLACES = 2;
@@ -32,11 +38,13 @@ class RoomTest {
     private static final String ANOTHER_TRAVELLER_NAME = "Ortie";
     private static final int ONE_PRESENT_OCCUPANT = 1;
 
+    @Mock
+    private Species species;
     private Room room;
 
     @BeforeEach
     public void setUp() {
-        room = new Room(A_ROOM_NUMBER, AN_AMBIANCE, A_ROOM_CAPACITY);
+        room = new Room(A_ROOM_NUMBER, STANDARD_REQUIREMENTS, A_ROOM_CAPACITY);
     }
 
     @Test
@@ -48,7 +56,7 @@ class RoomTest {
 
     @Test
     public void givenInvalidRoomNumber_whenIsValidRoom_thenReturnFalse() {
-        Room room = new Room(AN_INVALID_ROOM_NUMBER, AN_AMBIANCE, A_ROOM_CAPACITY);
+        Room room = new Room(AN_INVALID_ROOM_NUMBER, STANDARD_REQUIREMENTS, A_ROOM_CAPACITY);
 
         boolean isValid = room.isValidRoom();
 
@@ -57,7 +65,7 @@ class RoomTest {
 
     @Test
     public void givenInvalidRoomCapacity_whenIsValidRoom_thenReturnFalse() {
-        Room room = new Room(A_ROOM_NUMBER, AN_AMBIANCE, A_NEGATIVE_ROOM_CAPACITY);
+        Room room = new Room(A_ROOM_NUMBER, STANDARD_REQUIREMENTS, A_NEGATIVE_ROOM_CAPACITY);
 
         boolean isValid = room.isValidRoom();
 
@@ -66,14 +74,14 @@ class RoomTest {
 
     @Test
     void givenEmptyRoom_whenCheckingFreePlace_thenHasFreeSpace() {
-        Room room = new Room(A_ROOM_NUMBER, AN_AMBIANCE, A_ROOM_CAPACITY);
+        Room room = new Room(A_ROOM_NUMBER, STANDARD_REQUIREMENTS, A_ROOM_CAPACITY);
 
         assertTrue(room.hasFreePlace());
     }
 
     @Test
     void givenFullRoom_whenCheckingFreePlace_thenNoFreeSpace() {
-        Room room = new Room(A_ROOM_NUMBER, AN_AMBIANCE, TWO_PLACES);
+        Room room = new Room(A_ROOM_NUMBER, STANDARD_REQUIREMENTS, TWO_PLACES);
         room.addOccupant(AN_OCCUPANT);
         room.addOccupant(ANOTHER_OCCUPANT);
 
@@ -82,7 +90,7 @@ class RoomTest {
 
     @Test
     void whenOccupantIsAdded_thenOneLessPlaceIsFree() {
-        Room room = new Room(A_ROOM_NUMBER, AN_AMBIANCE, TWO_PLACES);
+        Room room = new Room(A_ROOM_NUMBER, STANDARD_REQUIREMENTS, TWO_PLACES);
         room.addOccupant(AN_OCCUPANT);
 
         assertEquals(TWO_PLACES - 1, room.getRoomFreeSpaces());
@@ -116,5 +124,23 @@ class RoomTest {
         int presentOccupants = room.countPresentOccupants();
 
         assertEquals(ONE_PRESENT_OCCUPANT, presentOccupants);
+    }
+
+    @Test
+    void givenASpeciesSuitedToItsRequirements_whenIsSuitableFor_thenTrue() {
+        when(species.isSuitedTo(STANDARD_REQUIREMENTS)).thenReturn(true);
+
+        boolean suitable = room.isSuitableFor(species);
+
+        assertTrue(suitable);
+    }
+
+    @Test
+    void givenASpeciesNotSuitedToItsRequirements_whenIsSuitableFor_thenFalse() {
+        when(species.isSuitedTo(STANDARD_REQUIREMENTS)).thenReturn(false);
+
+        boolean suitable = room.isSuitableFor(species);
+
+        assertFalse(suitable);
     }
 }

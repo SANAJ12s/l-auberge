@@ -9,8 +9,13 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import ca.ulaval.glo4002.inn.domain.species.Species;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
@@ -21,15 +26,25 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class RoomsTest {
 
-    private static final Species A_SPECIES = Species.QUIDAM;
     private static final int A_SMALLER_NUMBER = 1;
     private static final int A_BIGGER_NUMBER = 2;
     private static final RoomNumber A_SMALLER_ROOM_NUMBER = new RoomNumber(A_SMALLER_NUMBER);
+    private static final RoomNumber A_BIGGER_ROOM_NUMBER = new RoomNumber(A_BIGGER_NUMBER);
+    private static final RoomNumber AN_INCOMPATIBLE_ROOM_NUMBER = new RoomNumber(3);
     private static final int ONE_FREE_PLACE = 1;
     private static final int TWO_FREE_PLACES = 2;
-    private static final Ambiance AN_AMBIANCE = A_SPECIES.getSuitableAmbiance();
-    private static final Ambiance ANOTHER_AMBIANCE = Species.MENHIR.getSuitableAmbiance();
+    private static final int THREE_FREE_PLACES = 3;
+    private static final int CAPACITY_FOR_ONE_OCCUPANT = 1;
+    private static final int CAPACITY_FOR_TWO_OCCUPANTS = 2;
+    private static final ExistenceNumber AN_EXISTENCE_NUMBER = new ExistenceNumber("EX-01");
+    private static final String A_TRAVELLER_NAME = "Aliqua";
+    private static final Requirements AN_REQUIREMENTS = new Requirements(Atmosphere.STANDARD, Gravity.NORMAL,
+            Temperature.TEMPERATE);
+    private static final Requirements ANOTHER_REQUIREMENTS = new Requirements(Atmosphere.STANDARD, Gravity.HEAVY,
+            Temperature.COLD);
 
+    @Mock
+    private Species species;
     @Mock
     private Room room;
     @Mock
@@ -132,7 +147,7 @@ class RoomsTest {
         when(anotherRoom.getRoomNumber()).thenReturn(A_SMALLER_ROOM_NUMBER);
         givenSuitableRoom(anotherRoom, ONE_FREE_PLACE);
 
-        Room chosenRoom = rooms.findSuitableRoom(A_SPECIES);
+        Room chosenRoom = rooms.findSuitableRoom(species);
 
         assertSame(anotherRoom, chosenRoom);
     }
@@ -144,52 +159,89 @@ class RoomsTest {
         when(anotherRoom.getRoomNumber()).thenReturn(A_SMALLER_ROOM_NUMBER);
         givenSuitableRoom(anotherRoom, ONE_FREE_PLACE);
 
-        Room chosenRoom = rooms.findSuitableRoom(A_SPECIES);
+        Room chosenRoom = rooms.findSuitableRoom(species);
 
         assertSame(anotherRoom, chosenRoom);
     }
 
     @Test
     void givenOnlyFullSuitableRoom_whenFindingSuitableRoom_thenNoRoomIsFound() {
-        when(room.isSuitableFor(A_SPECIES)).thenReturn(true);
+        when(room.isSuitableFor(species)).thenReturn(true);
         when(room.hasFreePlace()).thenReturn(false);
         rooms.configure(room);
 
-        Room chosenRoom = rooms.findSuitableRoom(A_SPECIES);
+        Room chosenRoom = rooms.findSuitableRoom(species);
 
         assertNull(chosenRoom);
     }
 
     @Test
     void givenNoSuitableRoom_whenFindingSuitableRoom_thenNoRoomIsFound() {
-        when(room.isSuitableFor(A_SPECIES)).thenReturn(false);
+        when(room.isSuitableFor(species)).thenReturn(false);
         rooms.configure(room);
 
-        Room chosenRoom = rooms.findSuitableRoom(A_SPECIES);
+        Room chosenRoom = rooms.findSuitableRoom(species);
 
         assertNull(chosenRoom);
     }
 
     @Test
+    void givenCompatibleRoomWithPendingArrival_whenFindingPrivateRoom_thenNoRoomIsFound() {
+        Room bookedRoom = new Room(A_SMALLER_ROOM_NUMBER, AN_REQUIREMENTS, CAPACITY_FOR_TWO_OCCUPANTS);
+        bookedRoom.addOccupant(new Occupant(AN_EXISTENCE_NUMBER, A_TRAVELLER_NAME));
+        when(species.isSuitedTo(AN_REQUIREMENTS)).thenReturn(true);
+        rooms.configure(bookedRoom);
+        rooms.configure(room);
+
+        Room chosenRoom = rooms.findSuitablePrivateRoom(species);
+
+        assertNull(chosenRoom);
+    }
+
+    @Test
+    void givenEmptyRoomsOfDifferentCapacities_whenFindingPrivateRoom_thenSmallestCompatibleRoomIsChosen() {
+        when(room.getRoomNumber()).thenReturn(A_BIGGER_ROOM_NUMBER);
+        when(anotherRoom.getRoomNumber()).thenReturn(A_SMALLER_ROOM_NUMBER);
+        givenSuitableEmptyRoom(room, TWO_FREE_PLACES);
+        givenSuitableEmptyRoom(anotherRoom, THREE_FREE_PLACES);
+        rooms.configure(new Room(AN_INCOMPATIBLE_ROOM_NUMBER, ANOTHER_REQUIREMENTS, CAPACITY_FOR_ONE_OCCUPANT));
+
+        Room chosenRoom = rooms.findSuitablePrivateRoom(species);
+
+        assertSame(room, chosenRoom);
+    }
+
+    @Test
+    void givenSuitableEmptyRoomsOfSameCapacity_whenFindingPrivateRoom_thenSmallestRoomNumberIsChosen() {
+        givenRoomNumberedAfterAnotherRoom();
+        givenSuitableEmptyRoom(room, TWO_FREE_PLACES);
+        givenSuitableEmptyRoom(anotherRoom, TWO_FREE_PLACES);
+
+        Room chosenRoom = rooms.findSuitablePrivateRoom(species);
+
+        assertSame(anotherRoom, chosenRoom);
+    }
+
+    @Test
     void givenAmbiancesInDifferentRooms_whenListingOccupiedAmbiances_thenSortedByLowestRoomNumber() {
         givenRoomNumberedAfterAnotherRoom();
-        givenOccupiedRoom(room, AN_AMBIANCE);
-        givenOccupiedRoom(anotherRoom, ANOTHER_AMBIANCE);
+        givenOccupiedRoom(room, AN_REQUIREMENTS);
+        givenOccupiedRoom(anotherRoom, ANOTHER_REQUIREMENTS);
 
-        List<Ambiance> ambiances = rooms.occupiedAmbiancesByLowestRoomNumber();
+        List<Requirements> requirements = rooms.occupiedAmbiancesByLowestRoomNumber();
 
-        assertEquals(List.of(ANOTHER_AMBIANCE, AN_AMBIANCE), ambiances);
+        assertEquals(List.of(ANOTHER_REQUIREMENTS, AN_REQUIREMENTS), requirements);
     }
 
     @Test
     void givenTwoRoomsOfSameAmbiance_whenListingOccupiedAmbiances_thenAmbianceIsListedOnce() {
         givenRoomNumberedAfterAnotherRoom();
-        givenOccupiedRoom(room, AN_AMBIANCE);
-        givenOccupiedRoom(anotherRoom, AN_AMBIANCE);
+        givenOccupiedRoom(room, AN_REQUIREMENTS);
+        givenOccupiedRoom(anotherRoom, AN_REQUIREMENTS);
 
-        List<Ambiance> ambiances = rooms.occupiedAmbiancesByLowestRoomNumber();
+        List<Requirements> requirements = rooms.occupiedAmbiancesByLowestRoomNumber();
 
-        assertEquals(List.of(AN_AMBIANCE), ambiances);
+        assertEquals(List.of(AN_REQUIREMENTS), requirements);
     }
 
     @Test
@@ -197,16 +249,16 @@ class RoomsTest {
         when(room.hasPresentOccupant()).thenReturn(false);
         rooms.configure(room);
 
-        List<Ambiance> ambiances = rooms.occupiedAmbiancesByLowestRoomNumber();
+        List<Requirements> requirements = rooms.occupiedAmbiancesByLowestRoomNumber();
 
-        assertEquals(List.of(), ambiances);
+        assertEquals(List.of(), requirements);
     }
 
     @Test
     void givenOccupiedRoomOfTheAmbiance_whenClean_thenRoomIsCleaned() {
-        givenOccupiedRoom(room, AN_AMBIANCE);
+        givenOccupiedRoom(room, AN_REQUIREMENTS);
 
-        rooms.clean(AN_AMBIANCE);
+        rooms.clean(AN_REQUIREMENTS);
 
         verify(room).markCleaned();
     }
@@ -216,7 +268,7 @@ class RoomsTest {
         when(room.hasPresentOccupant()).thenReturn(false);
         rooms.configure(room);
 
-        rooms.clean(AN_AMBIANCE);
+        rooms.clean(AN_REQUIREMENTS);
 
         verify(room, never()).markCleaned();
     }
@@ -226,17 +278,22 @@ class RoomsTest {
         when(anotherRoom.getRoomNumber()).thenReturn(A_SMALLER_ROOM_NUMBER);
     }
 
-    private void givenOccupiedRoom(Room occupiedRoom, Ambiance ambiance) {
+    private void givenOccupiedRoom(Room occupiedRoom, Requirements requirements) {
         when(occupiedRoom.hasPresentOccupant()).thenReturn(true);
-        when(occupiedRoom.getAmbiance()).thenReturn(ambiance);
+        when(occupiedRoom.getAmbiance()).thenReturn(requirements);
         rooms.configure(occupiedRoom);
     }
 
     private void givenSuitableRoom(Room suitableRoom, int freePlaces) {
-        when(suitableRoom.isSuitableFor(A_SPECIES)).thenReturn(true);
+        when(suitableRoom.isSuitableFor(species)).thenReturn(true);
         when(suitableRoom.hasFreePlace()).thenReturn(true);
         when(suitableRoom.getRoomFreeSpaces()).thenReturn(freePlaces);
         rooms.configure(suitableRoom);
+    }
+
+    private void givenSuitableEmptyRoom(Room suitableRoom, int freePlaces) {
+        when(suitableRoom.isEmpty()).thenReturn(true);
+        givenSuitableRoom(suitableRoom, freePlaces);
     }
 
     private Room aRoomNumbered(RoomNumber number) {

@@ -234,6 +234,7 @@ export class HttpInnGateway extends InnGateway {
         homeDimension: stay.homeDimension,
         package: stay.roomPackage,
         nights: stay.nights,
+        privateRoom: stay.privateRoom,
       }),
     })
     if (!response.ok) {

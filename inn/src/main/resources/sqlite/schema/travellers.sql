@@ -20,5 +20,15 @@ CREATE TABLE IF NOT EXISTS stays (
     refusal_reason TEXT,
     total_billed_amount REAL NOT NULL,
     last_meal_satisfied INTEGER,
+    private_room INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (traveller_existence_number) REFERENCES travellers (existence_number)
+);
+
+CREATE TABLE IF NOT EXISTS stay_amenities (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    traveller_existence_number TEXT NOT NULL,
+    stay_position INTEGER NOT NULL,
+    amenity TEXT NOT NULL,
+    chosen_diet TEXT,
+    effective_from_night INTEGER NOT NULL
 );

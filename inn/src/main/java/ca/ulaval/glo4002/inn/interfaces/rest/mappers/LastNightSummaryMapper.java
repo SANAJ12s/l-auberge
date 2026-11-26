@@ -3,10 +3,11 @@ package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.KitchenSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.staff.HouseKeeper;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.DepartureResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.HousekeepingResponse;
@@ -14,8 +15,16 @@ import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.LastNightResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.ReserveResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.ServingResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.ShiftResponse;
+import jakarta.inject.Inject;
 
 public class LastNightSummaryMapper {
+
+    private final SpeciesFactory speciesFactory;
+
+    @Inject
+    public LastNightSummaryMapper(SpeciesFactory speciesFactory) {
+        this.speciesFactory = speciesFactory;
+    }
 
     public LastNightResponse toResponse(LastNightSummary nightSummary) {
         return new LastNightResponse(
@@ -37,7 +46,7 @@ public class LastNightSummaryMapper {
         return new DepartureResponse(departure.existenceNumber().value(), departure.cause().name());
     }
 
-    private ShiftResponse toShiftResponse(ShiftSummary shiftSummary, List<ReserveSummary> reserves) {
+    private ShiftResponse toShiftResponse(ShiftSummary shiftSummary, List<KitchenSummary> reserves) {
         return new ShiftResponse(
                 nameOrNull(shiftSummary.staffingPolicy()),
                 nameOrNull(shiftSummary.freshnessPolicy()),
@@ -49,13 +58,13 @@ public class LastNightSummaryMapper {
 
     private HousekeepingResponse toHousekeepingResponse(HouseKeeper houseKeeper) {
         return new HousekeepingResponse(
-                houseKeeper.staffSpeciesRequired().stream().map(Enum::name).toList(),
+                speciesFactory.staffSpeciesSuitedTo(houseKeeper.requirements()).stream().map(Enum::name).toList(),
                 houseKeeper.roomNumbers().stream().map(roomNumber -> roomNumber.roomNumber()).toList(),
                 houseKeeper.occupants(),
                 houseKeeper.staffName());
     }
 
-    private ReserveResponse toReserveResponse(ReserveSummary reserve) {
+    private ReserveResponse toReserveResponse(KitchenSummary reserve) {
         return new ReserveResponse(
                 reserve.foodType().name(),
                 reserve.demand(),

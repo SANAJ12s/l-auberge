@@ -7,4 +7,5 @@ public record EntryRules(Integer entryQuota, Piece crossingFee) {
     public static EntryRules closed() {
         return new EntryRules(null, null);
     }
+
 }

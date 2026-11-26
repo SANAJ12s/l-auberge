@@ -12,9 +12,9 @@ import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRoom;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
@@ -27,7 +27,7 @@ public class SQLiteDormitoryPersistence {
             FROM rooms
             """;
     private static final String SELECT_OCCUPANTS_SQL = """
-            SELECT existence_number, traveller_name, present
+            SELECT existence_number, traveller_name, present, private_room
             FROM occupants
             WHERE room_number = ?
             ORDER BY id
@@ -45,8 +45,8 @@ public class SQLiteDormitoryPersistence {
             VALUES (?, ?, ?, ?, ?, ?)
             """;
     private static final String INSERT_OCCUPANT_SQL = """
-            INSERT INTO occupants (room_number, existence_number, traveller_name, present)
-            VALUES (?, ?, ?, ?)
+            INSERT INTO occupants (room_number, existence_number, traveller_name, present, private_room)
+            VALUES (?, ?, ?, ?, ?)
             """;
     private static final String INSERT_REJECTED_ROOM_SQL = """
             INSERT INTO rejected_rooms (room_number, operation, reason, rejected_night)
@@ -76,17 +76,18 @@ public class SQLiteDormitoryPersistence {
 
     private Room readRoom(ResultSet resultSet) throws SQLException {
         RoomNumber roomNumber = new RoomNumber(resultSet.getInt("room_number"));
-        Ambiance ambiance = new Ambiance(Atmosphere.valueOf(resultSet.getString("atmosphere")),
+        Requirements requirements = new Requirements(Atmosphere.valueOf(resultSet.getString("atmosphere")),
                 Gravity.valueOf(resultSet.getString("gravity")),
                 Temperature.valueOf(resultSet.getString("temperature")));
         List<Occupant> occupants = database.query(SELECT_OCCUPANTS_SQL, this::readOccupant, roomNumber.roomNumber());
-        return new Room(roomNumber, ambiance, resultSet.getInt("room_capacity"), occupants,
+        return new Room(roomNumber, requirements, resultSet.getInt("room_capacity"), occupants,
                 SQLiteDatabase.nullableBoolean(resultSet, "cleaned_last_night"));
     }
 
     private Occupant readOccupant(ResultSet resultSet) throws SQLException {
         return new Occupant(new ExistenceNumber(resultSet.getString("existence_number")),
-                resultSet.getString("traveller_name"), resultSet.getBoolean("present"));
+                resultSet.getString("traveller_name"), resultSet.getBoolean("present"),
+                resultSet.getBoolean("private_room"));
     }
 
     private RejectedRoom readRejectedRoom(ResultSet resultSet) throws SQLException {
@@ -97,12 +98,13 @@ public class SQLiteDormitoryPersistence {
 
     private void saveRoom(Room room) {
         int roomNumber = room.getRoomNumber().roomNumber();
-        Ambiance ambiance = room.getAmbiance();
-        database.update(INSERT_ROOM_SQL, roomNumber, ambiance.atmosphere(), ambiance.gravity(), ambiance.temperature(),
+        Requirements requirements = room.getAmbiance();
+        database.update(INSERT_ROOM_SQL, roomNumber, requirements.atmosphere(), requirements.gravity(),
+                requirements.temperature(),
                 room.getRoomCapacity(), room.getCleanedLastNight());
         for (Occupant occupant : room.getOccupants()) {
             database.update(INSERT_OCCUPANT_SQL, roomNumber, occupant.existenceNumber().value(),
-                    occupant.travellerName(), occupant.isPresent());
+                    occupant.travellerName(), occupant.isPresent(), occupant.hasPrivateRoom());
         }
     }
 

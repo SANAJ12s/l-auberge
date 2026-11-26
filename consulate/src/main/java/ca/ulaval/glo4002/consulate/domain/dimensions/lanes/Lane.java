@@ -1,11 +1,14 @@
 package ca.ulaval.glo4002.consulate.domain.dimensions.lanes;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.departure.DepartureRule;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.departure.DepartureRuleFactory;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
 
 public class Lane {
 
     private final LaneEntryType laneEntryType;
+    private final DepartureRule departureRule;
     private LaneStatus laneStatus;
     private EntryRules entryRules;
     private int waitingTravellers;
@@ -16,6 +19,7 @@ public class Lane {
 
     public Lane(LaneEntryType laneEntryType, LaneStatus laneStatus, EntryRules entryRules, int waitingTravellers) {
         this.laneEntryType = laneEntryType;
+        this.departureRule = new DepartureRuleFactory().createDepartureRule(laneEntryType);
         this.laneStatus = laneStatus;
         this.entryRules = entryRules;
         this.waitingTravellers = waitingTravellers;
@@ -59,10 +63,14 @@ public class Lane {
         if (!isOpen()) {
             return null;
         }
-        return laneEntryType.calculateDepartureThreshold(entryRules);
+        return departureRule.calculateThreshold(entryRules);
     }
 
     public boolean isOpen() {
         return laneStatus == LaneStatus.SERVED;
+    }
+
+    public boolean allowsDeparture(int quotaUsed) {
+        return departureRule.allowsDeparture(quotaUsed, entryRules);
     }
 }

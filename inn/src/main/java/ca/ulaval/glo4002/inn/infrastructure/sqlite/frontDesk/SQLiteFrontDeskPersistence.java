@@ -15,17 +15,24 @@ import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.ConfigureRoomAction;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.ReconfigureRoomAction;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.RequestStayAction;
+import ca.ulaval.glo4002.inn.domain.travellers.actions.SubscribeAmenityAction;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.DietType;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityFactory;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityType;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.ChosenDietAmenity;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
 
 public class SQLiteFrontDeskPersistence {
@@ -51,12 +58,18 @@ public class SQLiteFrontDeskPersistence {
             FROM pending_room_reconfigurations
             """;
     private static final String SELECT_STAY_REQUESTS_SQL = """
-            SELECT position, existence_number, traveller_name, species, mass_kg, home_dimension, room_package, nights
+            SELECT position, existence_number, traveller_name, species, mass_kg, home_dimension, room_package, nights,
+                   private_room
             FROM pending_stay_requests
             """;
     private static final String SELECT_EMPLOYEE_HIRINGS_SQL = """
             SELECT staff_name, species
             FROM pending_employee_hirings
+            ORDER BY position
+            """;
+    private static final String SELECT_AMENITY_SUBSCRIPTIONS_SQL = """
+            SELECT existence_number, amenity, chosen_diet
+            FROM pending_amenity_subscriptions
             ORDER BY position
             """;
     private static final String DELETE_ORDER_PLACEMENTS_SQL = "DELETE FROM pending_order_placements";
@@ -66,6 +79,7 @@ public class SQLiteFrontDeskPersistence {
     private static final String DELETE_ROOM_RECONFIGURATIONS_SQL = "DELETE FROM pending_room_reconfigurations";
     private static final String DELETE_STAY_REQUESTS_SQL = "DELETE FROM pending_stay_requests";
     private static final String DELETE_EMPLOYEE_HIRINGS_SQL = "DELETE FROM pending_employee_hirings";
+    private static final String DELETE_AMENITY_SUBSCRIPTIONS_SQL = "DELETE FROM pending_amenity_subscriptions";
     private static final String INSERT_ORDER_PLACEMENT_SQL = """
             INSERT INTO pending_order_placements (position, food_type, quantity, delivery_delay)
             VALUES (?, ?, ?, ?)
@@ -90,18 +104,27 @@ public class SQLiteFrontDeskPersistence {
             """;
     private static final String INSERT_STAY_REQUEST_SQL = """
             INSERT INTO pending_stay_requests (position, existence_number, traveller_name, species, mass_kg,
-                                               home_dimension, room_package, nights)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                                               home_dimension, room_package, nights, private_room)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
     private static final String INSERT_EMPLOYEE_HIRING_SQL = """
             INSERT INTO pending_employee_hirings (position, staff_name, species)
             VALUES (?, ?, ?)
             """;
+    private static final String INSERT_AMENITY_SUBSCRIPTION_SQL = """
+            INSERT INTO pending_amenity_subscriptions (position, existence_number, amenity, chosen_diet)
+            VALUES (?, ?, ?, ?)
+            """;
 
     private final SQLiteDatabase database;
+    private final SpeciesFactory speciesFactory;
+    private final AmenityFactory amenityFactory;
 
-    public SQLiteFrontDeskPersistence(SQLiteDatabase database) {
+    public SQLiteFrontDeskPersistence(SQLiteDatabase database, SpeciesFactory speciesFactory,
+            AmenityFactory amenityFactory) {
         this.database = database;
+        this.speciesFactory = speciesFactory;
+        this.amenityFactory = amenityFactory;
     }
 
     public FrontDesk load() {
@@ -114,7 +137,8 @@ public class SQLiteFrontDeskPersistence {
                 database.query(SELECT_ROOM_RECONFIGURATIONS_SQL, this::readReconfigureRoom),
                 database.query(SELECT_STAY_REQUESTS_SQL, this::readRequestStay)));
         List<Action> employmentActions = database.query(SELECT_EMPLOYEE_HIRINGS_SQL, this::readHireEmployee);
-        return new FrontDesk(foodActions, roomActions, employmentActions);
+        List<Action> amenityActions = database.query(SELECT_AMENITY_SUBSCRIPTIONS_SQL, this::readSubscribeAmenity);
+        return new FrontDesk(foodActions, roomActions, employmentActions, amenityActions);
     }
 
     public void save(FrontDesk frontDesk) {
@@ -125,6 +149,7 @@ public class SQLiteFrontDeskPersistence {
         database.update(DELETE_ROOM_RECONFIGURATIONS_SQL);
         database.update(DELETE_STAY_REQUESTS_SQL);
         database.update(DELETE_EMPLOYEE_HIRINGS_SQL);
+        database.update(DELETE_AMENITY_SUBSCRIPTIONS_SQL);
         List<Action> foodActions = frontDesk.getFoodActions();
         for (int position = 0; position < foodActions.size(); position++) {
             saveFoodAction(position, foodActions.get(position));
@@ -136,6 +161,10 @@ public class SQLiteFrontDeskPersistence {
         List<Action> employmentActions = frontDesk.getEmploymentActions();
         for (int position = 0; position < employmentActions.size(); position++) {
             saveEmploymentAction(position, employmentActions.get(position));
+        }
+        List<Action> amenityActions = frontDesk.getAmenityActions();
+        for (int position = 0; position < amenityActions.size(); position++) {
+            saveAmenityAction(position, amenityActions.get(position));
         }
     }
 
@@ -179,23 +208,32 @@ public class SQLiteFrontDeskPersistence {
         TravellerInfo travellerInfo = new TravellerInfo(
                 new ExistenceNumber(resultSet.getString("existence_number")),
                 resultSet.getString("traveller_name"),
-                Species.valueOf(resultSet.getString("species")),
+                speciesFactory.createSpecies(resultSet.getString("species")),
                 resultSet.getInt("mass_kg"),
                 HomeDimension.valueOf(resultSet.getString("home_dimension")));
         return Map.entry(resultSet.getInt("position"), new RequestStayAction(travellerInfo,
-                SQLiteDatabase.nullableEnum(resultSet, "room_package", RoomPackage.class), resultSet.getInt("nights")));
+                SQLiteDatabase.nullableEnum(resultSet, "room_package", RoomPackage.class), resultSet.getInt("nights"),
+                resultSet.getBoolean("private_room")));
     }
 
     private Room readRoom(ResultSet resultSet) throws SQLException {
-        Ambiance ambiance = new Ambiance(Atmosphere.valueOf(resultSet.getString("atmosphere")),
+        Requirements requirements = new Requirements(Atmosphere.valueOf(resultSet.getString("atmosphere")),
                 Gravity.valueOf(resultSet.getString("gravity")),
                 Temperature.valueOf(resultSet.getString("temperature")));
-        return new Room(new RoomNumber(resultSet.getInt("room_number")), ambiance, resultSet.getInt("room_capacity"));
+        return new Room(new RoomNumber(resultSet.getInt("room_number")), requirements,
+                resultSet.getInt("room_capacity"));
     }
 
     private Action readHireEmployee(ResultSet resultSet) throws SQLException {
         return new HireEmployeeAction(resultSet.getString("staff_name"),
-                Species.valueOf(resultSet.getString("species")));
+                speciesFactory.createStaffSpecies(resultSet.getString("species")));
+    }
+
+    private Action readSubscribeAmenity(ResultSet resultSet) throws SQLException {
+        Amenity amenity = amenityFactory.createAmenity(
+                SQLiteDatabase.nullableEnum(resultSet, "amenity", AmenityType.class),
+                SQLiteDatabase.nullableEnum(resultSet, "chosen_diet", DietType.class));
+        return new SubscribeAmenityAction(new ExistenceNumber(resultSet.getString("existence_number")), amenity);
     }
 
     private void saveFoodAction(int position, Action action) {
@@ -221,10 +259,10 @@ public class SQLiteFrontDeskPersistence {
             case ReconfigureRoomAction(Room room) -> {
                 saveRoom(INSERT_ROOM_RECONFIGURATION_SQL, position, room);
             }
-            case RequestStayAction(TravellerInfo travellerInfo, RoomPackage roomPackage, int nights) -> {
+            case RequestStayAction(TravellerInfo travellerInfo, RoomPackage roomPackage, int nights, boolean privateRoom) -> {
                 database.update(INSERT_STAY_REQUEST_SQL, position, travellerInfo.existenceNumber().value(),
-                        travellerInfo.travellerName(), travellerInfo.species(), travellerInfo.massKg(),
-                        travellerInfo.homeDimension(), roomPackage, nights);
+                        travellerInfo.travellerName(), travellerInfo.species().type(), travellerInfo.massKg(),
+                        travellerInfo.homeDimension(), roomPackage, nights, privateRoom);
             }
             default -> throw new IllegalStateException("Unsupported room action: " + action.getClass().getSimpleName());
         }
@@ -232,17 +270,37 @@ public class SQLiteFrontDeskPersistence {
 
     private void saveEmploymentAction(int position, Action action) {
         switch (action) {
-            case HireEmployeeAction(String staffName, Species species) -> {
-                database.update(INSERT_EMPLOYEE_HIRING_SQL, position, staffName, species);
+            case HireEmployeeAction(String staffName, NonMetamorphableSpecies species) -> {
+                database.update(INSERT_EMPLOYEE_HIRING_SQL, position, staffName, species.type());
             }
             default -> throw new IllegalStateException(
                     "Unsupported employment action: " + action.getClass().getSimpleName());
         }
     }
 
+    private void saveAmenityAction(int position, Action action) {
+        switch (action) {
+            case SubscribeAmenityAction(ExistenceNumber existenceNumber, Amenity amenity) -> {
+                database.update(INSERT_AMENITY_SUBSCRIPTION_SQL, position, existenceNumber.value(),
+                        amenityTypeOf(amenity), chosenDietTypeOf(amenity));
+            }
+            default -> throw new IllegalStateException(
+                    "Unsupported amenity action: " + action.getClass().getSimpleName());
+        }
+    }
+
+    private AmenityType amenityTypeOf(Amenity amenity) {
+        return amenity == null ? null : amenity.type();
+    }
+
+    private DietType chosenDietTypeOf(Amenity amenity) {
+        return amenity instanceof ChosenDietAmenity chosenDietAmenity ? chosenDietAmenity.getChosenDietType() : null;
+    }
+
     private void saveRoom(String sql, int position, Room room) {
-        Ambiance ambiance = room.getAmbiance();
-        database.update(sql, position, room.getRoomNumber().roomNumber(), ambiance.atmosphere(), ambiance.gravity(),
-                ambiance.temperature(), room.getRoomCapacity());
+        Requirements requirements = room.getAmbiance();
+        database.update(sql, position, room.getRoomNumber().roomNumber(), requirements.atmosphere(),
+                requirements.gravity(),
+                requirements.temperature(), room.getRoomCapacity());
     }
 }

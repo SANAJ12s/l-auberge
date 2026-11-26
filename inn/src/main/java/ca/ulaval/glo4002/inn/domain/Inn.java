@@ -14,9 +14,12 @@ import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
+import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
 import ca.ulaval.glo4002.inn.domain.staff.Staff;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 
 public class Inn {
 
@@ -27,6 +30,7 @@ public class Inn {
     private final Dormitory dormitory;
     private final Travellers travellers;
     private final Staff staff;
+    private final RejectedAmenities rejectedAmenities;
     private LastNightSummary lastNightSummary;
     private NightLog lastNightLog;
 
@@ -36,6 +40,12 @@ public class Inn {
 
     public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers, Staff staff,
             FrontDesk frontDesk, LastNightSummary lastNightSummary) {
+        this(currentNight, pantry, dormitory, travellers, staff, frontDesk, lastNightSummary,
+                new RejectedAmenities());
+    }
+
+    public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers, Staff staff,
+            FrontDesk frontDesk, LastNightSummary lastNightSummary, RejectedAmenities rejectedAmenities) {
         this.frontDesk = frontDesk;
         this.currentNight = currentNight;
         this.pantry = pantry;
@@ -43,6 +53,9 @@ public class Inn {
         this.travellers = travellers;
         this.staff = staff;
         this.lastNightSummary = lastNightSummary;
+        this.rejectedAmenities = rejectedAmenities;
+        staff.addWorkplace(dormitory.getRooms());
+        staff.addWorkplace(pantry);
     }
 
     public int getCurrentNight() {
@@ -68,10 +81,11 @@ public class Inn {
         }
     }
 
+    // retourner compte rendu pour remonter et non creuser, inn assemble à la fin
     private LastNightSummary processConsequences(StaffingStrategy staffingStrategy) {
         FactLog factLog = new FactLog();
         travellers.checkinWaitingTravellers(currentNight, dormitory.getRooms(), factLog);
-        staff.establishShift(staffingStrategy, dormitory.getRooms(), pantry, travellers, currentNight);
+        staff.establishShift(staffingStrategy, travellers, currentNight);
         pantry.stockDeliveries(currentNight);
         pantry.discardExpired(currentNight);
         travellers.serveOccupants(pantry, currentNight);
@@ -83,7 +97,7 @@ public class Inn {
 
     private LastNightSummary snapshotLastNightSummary() {
         return new LastNightSummary(currentNight, travellers.getServings(), travellers.getDepartures(),
-                staff.getCurrentShift(), pantry.summarizeReserves());
+                staff.getCurrentShift(), pantry.summarizeKitchens());
     }
 
     public void addFoodAction(Action action) {
@@ -96,6 +110,10 @@ public class Inn {
 
     public void addEmployeeAction(Action action) {
         frontDesk.addEmploymentAction(action);
+    }
+
+    public void addAmenityAction(Action action) {
+        frontDesk.addAmenityAction(action);
     }
 
     public List<ProcessedOrder> getOrders() {
@@ -120,6 +138,10 @@ public class Inn {
 
     public RejectedRooms getRejectedRooms() {
         return dormitory.getRejectedRooms();
+    }
+
+    public RejectedAmenities getRejectedAmenities() {
+        return rejectedAmenities;
     }
 
     public Travellers getTravellers() {
@@ -171,16 +193,29 @@ public class Inn {
     }
 
     public void requestAStay(TravellerInfo travellerInfo, RoomPackage roomPackage, int stayDuration) {
+        requestAStay(travellerInfo, roomPackage, stayDuration, false);
+    }
+
+    public void requestAStay(TravellerInfo travellerInfo, RoomPackage roomPackage, int stayDuration,
+            boolean privateRoom) {
         if (stayDuration < 1 || roomPackage == null) {
             return;
         }
 
         Traveller traveller = travellers.findOrCreateTraveller(travellerInfo);
-        dormitory.requestAStay(currentNight, traveller, roomPackage, stayDuration);
+        dormitory.requestAStay(currentNight, traveller, roomPackage, stayDuration, privateRoom);
     }
 
-    public void hireEmployee(String staffName, Species species) {
+    public void hireEmployee(String staffName, NonMetamorphableSpecies species) {
         staff.hire(staffName, species);
+    }
+
+    public void subscribeAmenity(ExistenceNumber existenceNumber, Amenity amenity) {
+        if (amenity == null) {
+            return;
+        }
+
+        travellers.subscribeAmenity(existenceNumber, amenity, currentNight, rejectedAmenities);
     }
 
 }
