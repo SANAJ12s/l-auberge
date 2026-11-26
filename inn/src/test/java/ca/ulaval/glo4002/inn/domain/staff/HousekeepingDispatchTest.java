@@ -62,11 +62,6 @@ class HousekeepingDispatchTest {
     }
 
     @Test
-    void whenPost_thenIsHousekeeping() {
-        assertEquals(Post.HOUSEKEEPING, housekeepingDispatch.post());
-    }
-
-    @Test
     void givenUnstaffableAmbiance_whenAssign_thenNextAmbianceIsStaffed() {
         Employee plantagenet = addAvailable(PLANTAGENET);
         givenOccupiedAmbiances(MENHIR_REQUIREMENTS, PLANTAGENET_REQUIREMENTS);

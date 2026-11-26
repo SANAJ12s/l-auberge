@@ -2,13 +2,17 @@ package ca.ulaval.glo4002.inn.domain.staff.policy.staffing;
 
 import java.util.List;
 
-import ca.ulaval.glo4002.inn.domain.staff.Post;
+import ca.ulaval.glo4002.inn.domain.staff.Employee;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingDispatch;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenDispatch;
 
 public class HouseKeepingFirstStrategy implements StaffingStrategy {
 
     @Override
-    public List<Post> postOrder() {
-        return List.of(Post.HOUSEKEEPING, Post.KITCHEN);
+    public void assignStaff(HousekeepingDispatch housekeepingDispatch, KitchenDispatch kitchenDispatch,
+            List<Employee> availableEmployees) {
+        housekeepingDispatch.assign(availableEmployees);
+        kitchenDispatch.assign(availableEmployees);
     }
 
     @Override

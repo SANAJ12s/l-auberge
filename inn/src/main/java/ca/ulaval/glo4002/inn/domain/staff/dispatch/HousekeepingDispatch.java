@@ -8,26 +8,20 @@ import ca.ulaval.glo4002.inn.domain.staff.Employee;
 import ca.ulaval.glo4002.inn.domain.staff.HouseKeeper;
 import ca.ulaval.glo4002.inn.domain.staff.Post;
 
-public class HousekeepingDispatch implements Dispatch {
+public class HousekeepingDispatch {
 
-    private final HousekeepingSite rooms;
+    private final HousekeepingSite houseKeepingSite;
     private final int night;
     private final HousekeepingAssignment housekeepingAssignment = new HousekeepingAssignment();
     private final List<HouseKeeper> houseKeepers = new ArrayList<>();
 
     public HousekeepingDispatch(HousekeepingSite rooms, int night) {
-        this.rooms = rooms;
+        this.houseKeepingSite = rooms;
         this.night = night;
     }
 
-    @Override
-    public Post post() {
-        return Post.HOUSEKEEPING;
-    }
-
-    @Override
     public void assign(List<Employee> available) {
-        HousekeepingStatus status = rooms.statusAt(night);
+        HousekeepingStatus status = houseKeepingSite.statusAt(night);
 
         for (OccupiedAmbiance ambiance : status.occupiedAmbiances()) {
             Requirements requirements = ambiance.requirements();
@@ -46,16 +40,11 @@ public class HousekeepingDispatch implements Dispatch {
                     housekeeper == null ? null : housekeeper.getName()));
         }
 
-        rooms.prepare(housekeepingAssignment);
+        houseKeepingSite.prepare(housekeepingAssignment);
     }
 
-    @Override
     public void reportTo(ShiftReport report) {
         report.recordHouseKeepers(houseKeepers);
-    }
-
-    public List<HouseKeeper> getHouseKeepers() {
-        return List.copyOf(houseKeepers);
     }
 
     private Employee findHouseKeeper(List<Employee> available, Requirements requirements) {

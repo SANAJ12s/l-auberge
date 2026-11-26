@@ -1,6 +1,6 @@
 package ca.ulaval.glo4002.inn.domain.staff.dispatch;
 
-public interface HousekeepingSite extends Workplace {
+public interface HousekeepingSite {
 
     HousekeepingStatus statusAt(int night);
 

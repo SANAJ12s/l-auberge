@@ -189,13 +189,11 @@ class StaffTest {
         when(pantry.statusAt(A_NIGHT)).thenReturn(NOTHING_EXPIRES);
         when(travellers.demandFor(any(), eq(A_NIGHT)))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
-        staff.establishShift(strategy, travellers, A_NIGHT);
+        staff.establishShift(strategy, rooms, pantry, travellers, A_NIGHT);
     }
 
     private void givenStaff(Staff newStaff) {
         staff = newStaff;
-        staff.addWorkplace(rooms);
-        staff.addWorkplace(pantry);
     }
 
     private Employee hire(NonMetamorphableSpecies species) {
