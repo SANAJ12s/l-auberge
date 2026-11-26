@@ -1,11 +1,14 @@
 package ca.ulaval.glo4002.inn.domain.pantry.kitchen;
 
+import java.util.List;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.KitchenSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.staff.Employee;
 
@@ -75,5 +78,27 @@ class KitchenTest {
         kitchen.discardExpiredIfNotFresh(EXPIRATION_NIGHT);
 
         assertEquals(0, reserve.getStockedQuantity());
+    }
+
+    @Test
+    void givenNewShiftWithACook_whenSendingFoodToOccupant_thenCookYieldIsServed() {
+        reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
+        when(cook.cookingYield(A_FOOD_TYPE)).thenReturn(A_COOK_YIELD);
+        kitchen.startNewShift(A_QUANTITY, List.of(cook), null);
+
+        int served = kitchen.sendFoodToOccupant(A_QUANTITY);
+
+        assertEquals(A_COOK_YIELD, served);
+    }
+
+    @Test
+    void givenNewShiftWithACook_whenSummarize_thenCapacityIsTheCookingCapacity() {
+        when(cook.cookingYield(A_FOOD_TYPE)).thenReturn(A_COOK_YIELD);
+        when(cook.getName()).thenReturn("Brann");
+        kitchen.startNewShift(A_QUANTITY, List.of(cook), null);
+
+        KitchenSummary summary = kitchen.summarize();
+
+        assertEquals(A_COOK_YIELD, summary.capacity());
     }
 }

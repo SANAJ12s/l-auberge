@@ -28,8 +28,8 @@ public class FoodReserveShift {
         this.freshnessKeeper = keeper;
     }
 
-    public FoodReserveShift(int demand, List<String> cooks, String keeper) {
-        this.cooks = new ArrayList<>(cooks);
+    public FoodReserveShift(int demand, String keeper) {
+        this.cooks = new ArrayList<>();
         this.demand = demand;
         this.freshnessKeeper = keeper;
     }
