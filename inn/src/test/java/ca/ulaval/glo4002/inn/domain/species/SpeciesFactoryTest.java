@@ -84,7 +84,7 @@ class SpeciesFactoryTest {
 
     @Test
     void givenTheMetamorphName_whenCreateStaffSpecies_thenNoSpecies() {
-        NonMetamorphableSpecies species = speciesFactory.createStaffSpecies("METAMORPHE");
+        NonMetamorphableSpecies species = speciesFactory.createStaffSpecies("METAMORPH");
 
         assertNull(species);
     }

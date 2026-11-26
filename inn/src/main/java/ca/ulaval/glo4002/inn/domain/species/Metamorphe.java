@@ -37,6 +37,6 @@ public class Metamorphe implements Species {
 
     @Override
     public SpeciesType type() {
-        return SpeciesType.METAMORPHE;
+        return SpeciesType.METAMORPH;
     }
 }

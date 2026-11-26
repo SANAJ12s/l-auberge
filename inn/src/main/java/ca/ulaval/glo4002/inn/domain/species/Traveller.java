@@ -14,6 +14,7 @@ public class Traveller {
     private final String name;
     private final Species species;
     private final Species currentForm = null;
+    private final String copiedForm = null;
     private final int massKg;
 
     public Traveller(ExistenceNumber existenceNumber, String name, Species species, int massKg) {

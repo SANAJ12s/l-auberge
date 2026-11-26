@@ -38,7 +38,7 @@ public class SpeciesFactory {
             case PLANTAGENET -> createPlantagenet();
             case MERFOLK -> createMerfolk();
             case MENHIR -> createMenhir();
-            case METAMORPHE -> createMetamorphe();
+            case METAMORPH -> createMetamorphe();
         };
     }
 
