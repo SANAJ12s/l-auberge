@@ -31,6 +31,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.StayBreakdown;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -411,6 +412,21 @@ class InnTest {
         inn.subscribeAmenity(aTravellerInfo.existenceNumber(), null);
 
         verify(travellers, never()).subscribeAmenity(any(), any(), anyInt(), any());
+    }
+
+    @Test
+    void whenBreakdownStay_thenTravellerBreaksDownAtCurrentNight() {
+        ExistenceNumber anExistenceNumber = aTravellerInfo.existenceNumber();
+        int anAppetite = 3;
+        StayBreakdown theStayBreakdown = new StayBreakdown(anExistenceNumber, SHARED_ROOM, anAppetite,
+                A_ROOM_PACKAGE.getPiecesPerNight(), List.of(), anAppetite, A_ROOM_PACKAGE.getPiecesPerNight(),
+                List.of());
+        when(travellers.findTraveller(anExistenceNumber)).thenReturn(knownTraveller);
+        when(knownTraveller.breakdownStay(A_NIGHT)).thenReturn(theStayBreakdown);
+
+        StayBreakdown breakdown = inn.breakdownStay(anExistenceNumber);
+
+        assertSame(theStayBreakdown, breakdown);
     }
 
     private void givenAnEstablishedShift() {

@@ -7,6 +7,7 @@ import ca.ulaval.glo4002.inn.domain.Piece;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenities;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
@@ -68,8 +69,7 @@ public class Stay {
     }
 
     public void addNightlyFeeToBilledAmount(int night) {
-        Piece totalAmount = amenities.applyPricing(night, getBaseNightlyRate());
-        totalBilledAmount = totalBilledAmount.add(totalAmount);
+        totalBilledAmount = totalBilledAmount.add(nightlyRateAt(night));
     }
 
     public Piece getBaseNightlyRate() {
@@ -186,8 +186,23 @@ public class Stay {
     }
 
     public void subscribeAmenity(Amenity amenity, int executionNight) {
-        amenity.takeEffectFrom(isBooked() ? firstNight : executionNight + 1);
+        amenity.takeEffectFrom(nightAmenitiesTakeEffectFrom(executionNight));
         amenities.subscribe(amenity);
+    }
+
+    public StayBreakdown breakdown(ExistenceNumber existenceNumber, Meal baseMeal, int currentNight) {
+        int night = nightAmenitiesTakeEffectFrom(currentNight);
+        Meal finalMeal = amenities.applyAmenities(night, baseMeal);
+        return new StayBreakdown(existenceNumber, privateRoom, baseMeal.appetite(), getBaseNightlyRate(),
+                amenities.types(), finalMeal.appetite(), nightlyRateAt(night), finalMeal.portions());
+    }
+
+    private Piece nightlyRateAt(int night) {
+        return amenities.applyPricing(night, getBaseNightlyRate());
+    }
+
+    private int nightAmenitiesTakeEffectFrom(int currentNight) {
+        return isBooked() ? firstNight : currentNight + 1;
     }
 
     public List<Amenity> getAmenities() {
