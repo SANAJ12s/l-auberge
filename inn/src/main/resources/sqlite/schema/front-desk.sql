@@ -44,7 +44,8 @@ CREATE TABLE IF NOT EXISTS pending_stay_requests (
     mass_kg INTEGER NOT NULL,
     home_dimension TEXT NOT NULL,
     room_package TEXT,
-    nights INTEGER NOT NULL
+    nights INTEGER NOT NULL,
+    private_room INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS pending_employee_hirings (

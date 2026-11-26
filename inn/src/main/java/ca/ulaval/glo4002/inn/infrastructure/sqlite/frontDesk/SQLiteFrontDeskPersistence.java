@@ -58,7 +58,8 @@ public class SQLiteFrontDeskPersistence {
             FROM pending_room_reconfigurations
             """;
     private static final String SELECT_STAY_REQUESTS_SQL = """
-            SELECT position, existence_number, traveller_name, species, mass_kg, home_dimension, room_package, nights
+            SELECT position, existence_number, traveller_name, species, mass_kg, home_dimension, room_package, nights,
+                   private_room
             FROM pending_stay_requests
             """;
     private static final String SELECT_EMPLOYEE_HIRINGS_SQL = """
@@ -103,8 +104,8 @@ public class SQLiteFrontDeskPersistence {
             """;
     private static final String INSERT_STAY_REQUEST_SQL = """
             INSERT INTO pending_stay_requests (position, existence_number, traveller_name, species, mass_kg,
-                                               home_dimension, room_package, nights)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                                               home_dimension, room_package, nights, private_room)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
     private static final String INSERT_EMPLOYEE_HIRING_SQL = """
             INSERT INTO pending_employee_hirings (position, staff_name, species)
@@ -211,7 +212,8 @@ public class SQLiteFrontDeskPersistence {
                 resultSet.getInt("mass_kg"),
                 HomeDimension.valueOf(resultSet.getString("home_dimension")));
         return Map.entry(resultSet.getInt("position"), new RequestStayAction(travellerInfo,
-                SQLiteDatabase.nullableEnum(resultSet, "room_package", RoomPackage.class), resultSet.getInt("nights")));
+                SQLiteDatabase.nullableEnum(resultSet, "room_package", RoomPackage.class), resultSet.getInt("nights"),
+                resultSet.getBoolean("private_room")));
     }
 
     private Room readRoom(ResultSet resultSet) throws SQLException {
@@ -257,10 +259,10 @@ public class SQLiteFrontDeskPersistence {
             case ReconfigureRoomAction(Room room) -> {
                 saveRoom(INSERT_ROOM_RECONFIGURATION_SQL, position, room);
             }
-            case RequestStayAction(TravellerInfo travellerInfo, RoomPackage roomPackage, int nights) -> {
+            case RequestStayAction(TravellerInfo travellerInfo, RoomPackage roomPackage, int nights, boolean privateRoom) -> {
                 database.update(INSERT_STAY_REQUEST_SQL, position, travellerInfo.existenceNumber().value(),
                         travellerInfo.travellerName(), travellerInfo.species().type(), travellerInfo.massKg(),
-                        travellerInfo.homeDimension(), roomPackage, nights);
+                        travellerInfo.homeDimension(), roomPackage, nights, privateRoom);
             }
             default -> throw new IllegalStateException("Unsupported room action: " + action.getClass().getSimpleName());
         }

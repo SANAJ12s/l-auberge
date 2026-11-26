@@ -8,10 +8,15 @@ import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 public record RequestStayAction(
         TravellerInfo travellerInfo,
         RoomPackage roomPackage,
-        int nights) implements Action {
+        int nights,
+        boolean privateRoom) implements Action {
+
+    public RequestStayAction(TravellerInfo travellerInfo, RoomPackage roomPackage, int nights) {
+        this(travellerInfo, roomPackage, nights, false);
+    }
 
     @Override
     public void execute(Inn inn) {
-        inn.requestAStay(travellerInfo, roomPackage, nights);
+        inn.requestAStay(travellerInfo, roomPackage, nights, privateRoom);
     }
 }

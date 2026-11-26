@@ -13,6 +13,9 @@ import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 
 public class Stay {
 
+    private static final BigDecimal PRIVATE_ROOM_RATE_MULTIPLIER = BigDecimal.valueOf(4);
+
+    private final boolean privateRoom;
     private Status status;
     private int reservedAtNight;
     private RoomPackage roomPackage;
@@ -27,6 +30,12 @@ public class Stay {
 
     public Stay(Status status, int reservedAtNight, RoomPackage roomPackage,
             int stayDuration, RoomNumber roomNumber, StayRefusal refusalReason) {
+        this(status, reservedAtNight, roomPackage, stayDuration, roomNumber, refusalReason, false);
+    }
+
+    public Stay(Status status, int reservedAtNight, RoomPackage roomPackage,
+            int stayDuration, RoomNumber roomNumber, StayRefusal refusalReason, boolean privateRoom) {
+        this.privateRoom = privateRoom;
         this.status = status;
         this.reservedAtNight = reservedAtNight;
         this.roomPackage = roomPackage;
@@ -43,7 +52,8 @@ public class Stay {
 
     public Stay(Status status, int reservedAtNight, RoomPackage roomPackage, int stayDuration, RoomNumber roomNumber,
             Integer firstNight, Integer lastNight, StayRefusal refusalReason, Piece totalBilledAmount,
-            Boolean lastMealSatisfied, List<Amenity> amenities) {
+            Boolean lastMealSatisfied, List<Amenity> amenities, boolean privateRoom) {
+        this.privateRoom = privateRoom;
         this.status = status;
         this.reservedAtNight = reservedAtNight;
         this.roomPackage = roomPackage;
@@ -58,9 +68,17 @@ public class Stay {
     }
 
     public void addNightlyFeeToBilledAmount(int night) {
-        Piece nightlyFee = roomPackage.getPiecesPerNight();
-        Piece totalAmount = amenities.applyPricing(night, nightlyFee);
+        Piece totalAmount = amenities.applyPricing(night, getBaseNightlyRate());
         totalBilledAmount = totalBilledAmount.add(totalAmount);
+    }
+
+    public Piece getBaseNightlyRate() {
+        Piece packageRate = roomPackage.getPiecesPerNight();
+        return privateRoom ? packageRate.multiply(PRIVATE_ROOM_RATE_MULTIPLIER) : packageRate;
+    }
+
+    public boolean isPrivateRoom() {
+        return privateRoom;
     }
 
     public void activate() {

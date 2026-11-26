@@ -27,8 +27,8 @@ export class StayService {
     return traveller
   }
 
-  async bookStay({ existenceNumber, travellerName, species, massKg, homeDimension, roomPackage, nights }) {
-    const stay = new StayRequest(existenceNumber, travellerName, species, massKg, homeDimension, roomPackage, nights)
+  async bookStay({ existenceNumber, travellerName, species, massKg, homeDimension, roomPackage, nights, privateRoom }) {
+    const stay = new StayRequest(existenceNumber, travellerName, species, massKg, homeDimension, roomPackage, nights, privateRoom)
     await this.innGateway.bookStay(stay)
     this.knownTravellers.remember(existenceNumber, species)
   }

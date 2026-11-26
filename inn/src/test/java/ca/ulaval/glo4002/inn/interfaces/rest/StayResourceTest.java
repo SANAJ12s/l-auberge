@@ -31,6 +31,7 @@ class StayResourceTest {
     private static final String A_HOME_DIMENSION = "SALARIA";
     private static final String A_ROOM_PACKAGE = "COMFORT";
     private static final int A_NUMBER_OF_NIGHTS = 3;
+    private static final boolean SHARED_ROOM = false;
 
     private static final StayRequest A_STAY_REQUEST = new StayRequest(
             AN_EXISTANCE_NUMBER,
@@ -39,7 +40,8 @@ class StayResourceTest {
             A_MASS,
             A_HOME_DIMENSION,
             A_ROOM_PACKAGE,
-            A_NUMBER_OF_NIGHTS);
+            A_NUMBER_OF_NIGHTS,
+            SHARED_ROOM);
 
     @Mock
     private InnService innService;

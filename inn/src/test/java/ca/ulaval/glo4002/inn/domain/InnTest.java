@@ -79,6 +79,7 @@ class InnTest {
     private static final List<ReserveSummary> SOME_RESERVES = List.of(new ReserveSummary(A_FOOD_TYPE, A_DEMAND,
             List.of(A_COOK), A_COOKING_CAPACITY, NO_FRESHNESS_KEEPER, A_STOCK_AT_SERVICE_TIME));
     private static final Servings THE_TRAVELLERS_SERVINGS = new Servings();
+    private static final boolean SHARED_ROOM = false;
 
     private Inn inn;
     private TravellerInfo aTravellerInfo;
@@ -339,7 +340,7 @@ class InnTest {
 
         inn.requestAStay(aTravellerInfo, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
-        verify(dormitory).requestAStay(A_NIGHT, knownTraveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+        verify(dormitory).requestAStay(A_NIGHT, knownTraveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS, SHARED_ROOM);
     }
 
     @Test

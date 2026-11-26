@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS occupants (
     existence_number TEXT NOT NULL,
     traveller_name TEXT NOT NULL,
     present INTEGER NOT NULL,
+    private_room INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (room_number) REFERENCES rooms (room_number)
 );
 
