@@ -1,5 +1,6 @@
 package ca.ulaval.glo4002.inn.application;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -27,6 +28,7 @@ import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyFactory;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.StayBreakdown;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -64,6 +66,7 @@ class InnServiceTest {
     private static final String A_TRAVELLER_NAME = "Aliqua";
     private static final int A_MASS = A_NUMBER;
     private static final HomeDimension A_HOME_DIMENSION = HomeDimension.BOUCANIA;
+    private static final boolean SHARED_ROOM = false;
 
     private static final Departures ANY_DEPARTURES = new Departures();
     private static final Servings ANY_SERVINGS = new Servings();
@@ -197,6 +200,19 @@ class InnServiceTest {
         Traveller traveller = service.getTraveller(AN_EXISTANCE_STRING_NUMBER);
 
         assertEquals(aTraveller, traveller);
+    }
+
+    @Test
+    void whenGetStayBreakdown_thenReturnsTheInnsBreakdown() {
+        int anAppetite = 3;
+        Piece aRate = new Piece(BigDecimal.valueOf(150));
+        StayBreakdown theStayBreakdown = new StayBreakdown(AN_EXISTANCE_NUMBER, SHARED_ROOM, anAppetite, aRate,
+                List.of(), anAppetite, aRate, List.of());
+        when(inn.breakdownStay(AN_EXISTANCE_NUMBER)).thenReturn(theStayBreakdown);
+
+        StayBreakdown stayBreakdown = service.getStayBreakdown(AN_EXISTANCE_STRING_NUMBER);
+
+        assertSame(theStayBreakdown, stayBreakdown);
     }
 
     @Test

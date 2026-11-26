@@ -18,7 +18,7 @@ public class SQLiteStaysPersistence {
 
     private static final String SELECT_STAYS_SQL = """
             SELECT traveller_existence_number, status, reserved_at_night, room_package, stay_duration, room_number,
-                   first_night, last_night, refusal_reason, total_billed_amount, last_meal_satisfied,
+                   first_night, last_night, refusal_reason, total_billed_amount, last_meal_satisfied, private_room,
                    ROW_NUMBER() OVER (ORDER BY id) - 1 AS stay_position
             FROM stays
             WHERE traveller_existence_number = ?
@@ -28,8 +28,8 @@ public class SQLiteStaysPersistence {
     private static final String INSERT_STAY_SQL = """
             INSERT INTO stays (traveller_existence_number, status, reserved_at_night, room_package, stay_duration,
                                room_number, first_night, last_night, refusal_reason, total_billed_amount,
-                               last_meal_satisfied)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                               last_meal_satisfied, private_room)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
 
     private final SQLiteDatabase database;
@@ -58,7 +58,7 @@ public class SQLiteStaysPersistence {
             database.update(INSERT_STAY_SQL, existenceNumber, stay.getStatus(), stay.getReservedAtNight(),
                     stay.getRoomPackage(), stay.getStayDuration(), roomNumberOf(stay), stay.getFirstNight(),
                     stay.getLastNight(), stay.getRefusalReason(), stay.getTotalBilledAmount().getAmount(),
-                    stay.getLastMealSatisfied());
+                    stay.getLastMealSatisfied(), stay.isPrivateRoom());
             stayAmenitiesPersistence.save(existenceNumber, stayPosition, stay.getAmenities());
         }
     }
@@ -74,7 +74,8 @@ public class SQLiteStaysPersistence {
                 new Piece(resultSet.getBigDecimal("total_billed_amount")),
                 SQLiteDatabase.nullableBoolean(resultSet, "last_meal_satisfied"),
                 stayAmenitiesPersistence.load(resultSet.getString("traveller_existence_number"),
-                        resultSet.getInt("stay_position")));
+                        resultSet.getInt("stay_position")),
+                resultSet.getBoolean("private_room"));
     }
 
     private Integer roomNumberOf(Stay stay) {

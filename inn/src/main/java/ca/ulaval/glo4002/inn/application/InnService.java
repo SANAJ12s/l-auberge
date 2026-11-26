@@ -17,6 +17,7 @@ import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.StayBreakdown;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 import jakarta.inject.Inject;
 
@@ -80,6 +81,11 @@ public class InnService {
         Inn inn = repository.getInn();
         ExistenceNumber number = new ExistenceNumber(existenceNumber);
         return inn.getTraveller(number);
+    }
+
+    public StayBreakdown getStayBreakdown(String existenceNumber) {
+        Inn inn = repository.getInn();
+        return inn.breakdownStay(new ExistenceNumber(existenceNumber));
     }
 
     public List<Traveller> getPresentTravellers() {

@@ -1327,8 +1327,10 @@ const STAY_SPECIES = ['QUIDAM', 'PYROPHORE', 'PLANTAGENET', 'ONDIN', 'MENHIR']
 const STAY_DIMENSIONS = ['SALARIA', 'BOUCANIA', 'HYLEE', 'NIMBE', 'NOCTAMBULIE', 'TESSELLE']
 const STAY_PACKAGES = ['MODEST', 'COMFORT', 'ROYAL']
 const STAY_GAP = 26 // label to stepper, tighter than usual so the whole form fits the page
-const STAY_STATUS_Y = 340
-const STAY_BUTTON_POS = [376, 392]
+const STAY_PRIVATE_ROOM_Y = 335
+const STAY_PRIVATE_ROOM_SIZE = [144, 24]
+const STAY_STATUS_Y = 362
+const STAY_BUTTON_POS = [376, 405]
 const stayForm = {
   existenceNumber: '',
   travellerName: '',
@@ -1337,6 +1339,7 @@ const stayForm = {
   homeDimension: STAY_DIMENSIONS[0],
   roomPackage: 'COMFORT',
   nights: 1,
+  privateRoom: false,
 }
 const lookupForm = { existenceNumber: '' }
 let stayPending = false // a booking is still awaiting the app's answer
@@ -1431,6 +1434,25 @@ function showStaysList() {
   })
 }
 
+function addPrivateRoomOption() {
+  const [width, height] = STAY_PRIVATE_ROOM_SIZE
+  const row = addBookObj(BOOK_PAGES_X[1], STAY_PRIVATE_ROOM_Y, [
+    k.area({ shape: new k.Rect(k.vec2(0, 0), width, height) }),
+    k.z(12),
+  ])
+  row.add([k.sprite(stayForm.privateRoom ? 'Checkbox_01A_On' : 'Checkbox_01A_Off'), k.z(12)])
+  row.add([
+    k.text('Private room', { size: 17, font: FONT.rpgTitle }),
+    k.pos(30, height / 2),
+    k.anchor('left'),
+    k.color(...PAGE_HEADING),
+    k.z(13),
+  ])
+  row.onHover(() => k.setCursor(CURSOR_CLICKABLE))
+  row.onHoverEnd(() => k.setCursor(CURSOR_DEFAULT))
+  row.onClick(() => setField(stayForm, 'privateRoom', !stayForm.privateRoom))
+}
+
 function showBookStayForm() {
   addTextField(224, 'ID', stayForm, 'existenceNumber')
   addTextField(270, 'Name', stayForm, 'travellerName')
@@ -1439,6 +1461,7 @@ function showBookStayForm() {
   addChoiceStepper(1, 'Home dimension', 196, STAY_DIMENSIONS, stayForm.homeDimension, (v) => setField(stayForm, 'homeDimension', v), STAY_GAP)
   addChoiceStepper(1, 'Package', 242, STAY_PACKAGES, stayForm.roomPackage, (v) => setField(stayForm, 'roomPackage', v), STAY_GAP)
   addNumberStepper(1, 'Nights', 288, stayForm.nights, (v) => setField(stayForm, 'nights', v), STAY_GAP)
+  addPrivateRoomOption()
   if (stayMessage) addStatusText(BOOK_PAGES_X[1], STAY_STATUS_Y, stayMessage)
   addBookButton(...STAY_BUTTON_POS, 'Book', sendBookStay, () => props.isBooking)
 }

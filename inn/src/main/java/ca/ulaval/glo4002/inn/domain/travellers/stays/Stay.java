@@ -7,12 +7,16 @@ import ca.ulaval.glo4002.inn.domain.Piece;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenities;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 
 public class Stay {
 
+    private static final BigDecimal PRIVATE_ROOM_RATE_MULTIPLIER = BigDecimal.valueOf(4);
+
+    private final boolean privateRoom;
     private Status status;
     private int reservedAtNight;
     private RoomPackage roomPackage;
@@ -27,6 +31,12 @@ public class Stay {
 
     public Stay(Status status, int reservedAtNight, RoomPackage roomPackage,
             int stayDuration, RoomNumber roomNumber, StayRefusal refusalReason) {
+        this(status, reservedAtNight, roomPackage, stayDuration, roomNumber, refusalReason, false);
+    }
+
+    public Stay(Status status, int reservedAtNight, RoomPackage roomPackage,
+            int stayDuration, RoomNumber roomNumber, StayRefusal refusalReason, boolean privateRoom) {
+        this.privateRoom = privateRoom;
         this.status = status;
         this.reservedAtNight = reservedAtNight;
         this.roomPackage = roomPackage;
@@ -43,7 +53,8 @@ public class Stay {
 
     public Stay(Status status, int reservedAtNight, RoomPackage roomPackage, int stayDuration, RoomNumber roomNumber,
             Integer firstNight, Integer lastNight, StayRefusal refusalReason, Piece totalBilledAmount,
-            Boolean lastMealSatisfied, List<Amenity> amenities) {
+            Boolean lastMealSatisfied, List<Amenity> amenities, boolean privateRoom) {
+        this.privateRoom = privateRoom;
         this.status = status;
         this.reservedAtNight = reservedAtNight;
         this.roomPackage = roomPackage;
@@ -58,9 +69,16 @@ public class Stay {
     }
 
     public void addNightlyFeeToBilledAmount(int night) {
-        Piece nightlyFee = roomPackage.getPiecesPerNight();
-        Piece totalAmount = amenities.applyPricing(night, nightlyFee);
-        totalBilledAmount = totalBilledAmount.add(totalAmount);
+        totalBilledAmount = totalBilledAmount.add(nightlyRateAt(night));
+    }
+
+    public Piece getBaseNightlyRate() {
+        Piece packageRate = roomPackage.getPiecesPerNight();
+        return privateRoom ? packageRate.multiply(PRIVATE_ROOM_RATE_MULTIPLIER) : packageRate;
+    }
+
+    public boolean isPrivateRoom() {
+        return privateRoom;
     }
 
     public void activate() {
@@ -168,8 +186,23 @@ public class Stay {
     }
 
     public void subscribeAmenity(Amenity amenity, int executionNight) {
-        amenity.takeEffectFrom(isBooked() ? firstNight : executionNight + 1);
+        amenity.takeEffectFrom(nightAmenitiesTakeEffectFrom(executionNight));
         amenities.subscribe(amenity);
+    }
+
+    public StayBreakdown breakdown(ExistenceNumber existenceNumber, Meal baseMeal, int currentNight) {
+        int night = nightAmenitiesTakeEffectFrom(currentNight);
+        Meal finalMeal = amenities.applyAmenities(night, baseMeal);
+        return new StayBreakdown(existenceNumber, privateRoom, baseMeal.appetite(), getBaseNightlyRate(),
+                amenities.types(), finalMeal.appetite(), nightlyRateAt(night), finalMeal.portions());
+    }
+
+    private Piece nightlyRateAt(int night) {
+        return amenities.applyPricing(night, getBaseNightlyRate());
+    }
+
+    private int nightAmenitiesTakeEffectFrom(int currentNight) {
+        return isBooked() ? firstNight : currentNight + 1;
     }
 
     public List<Amenity> getAmenities() {

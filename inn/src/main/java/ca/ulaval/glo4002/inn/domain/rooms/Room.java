@@ -49,6 +49,9 @@ public class Room {
     }
 
     public int getRoomFreeSpaces() {
+        if (occupants.stream().anyMatch(Occupant::hasPrivateRoom)) {
+            return 0;
+        }
         return roomCapacity - occupants.size();
     }
 

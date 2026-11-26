@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.inn.domain;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
+import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Map;
@@ -27,11 +28,13 @@ import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.KitchenFirstStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
+import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.RequestStayAction;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.SubscribeAmenityAction;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.OmnivoreDiet;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityType;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.ChosenDietAmenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.HalfBoardAmenity;
@@ -39,6 +42,9 @@ import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.SetMenuAmenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 
 import static ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.AmenityRefusal.STAY_NOT_ONGOING;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 public abstract class InnRepositoryTest {
@@ -64,6 +70,10 @@ public abstract class InnRepositoryTest {
     private static final TravellerInfo ANOTHER_TRAVELLER_INFO = new TravellerInfo(new ExistenceNumber("EX-1234-O"),
             "Ondine", ANOTHER_SPECIES, A_MASS_KG, HomeDimension.NIMBE);
     private static final int A_STAY_DURATION = 3;
+    private static final int ONE_NIGHT = 1;
+    private static final int NO_FREE_PLACES = 0;
+    private static final int ONE_OCCUPANT = 1;
+    private static final Piece PRIVATE_COMFORT_NIGHTLY_RATE = new Piece(BigDecimal.valueOf(600));
     private static final String A_MEAT_COOK_NAME = "Pyra";
     private static final String A_PLANT_COOK_NAME = "Planta";
     private static final String A_HOUSEKEEPER_NAME = "Ortie";
@@ -75,6 +85,7 @@ public abstract class InnRepositoryTest {
     private static final AmenityType ANOTHER_AMENITY = AmenityType.SET_MENU;
     private static final int A_REJECTION_NIGHT = 1;
     private static final String JAVA_PACKAGE_PREFIX = "java.";
+    private static final boolean PRIVATE_ROOM = true;
 
     private InnRepository repository;
 
@@ -95,6 +106,42 @@ public abstract class InnRepositoryTest {
         Inn restoredInn = reopenInnRepository().getInn();
 
         assertSameState(savedInn, restoredInn);
+    }
+
+    @Test
+    void givenPrivateBooking_whenNightRunsAfterReopen_thenRoomIsExclusiveUntilDeparture() {
+        RoomNumber roomNumber = new RoomNumber(A_ROOM_NUMBER);
+        TravellerInfo anotherTraveller = new TravellerInfo(ANOTHER_TRAVELLER_INFO.existenceNumber(),
+                ANOTHER_TRAVELLER_INFO.travellerName(), A_SPECIES, A_MASS_KG, HomeDimension.SALARIA);
+        Inn inn = repository.getInn();
+        inn.configureRoom(new Room(roomNumber, THE_REQUIREMENTS_OF_THE_SPECIES, A_ROOM_CAPACITY));
+        inn.addRoomAction(new RequestStayAction(A_TRAVELLER_INFO, RoomPackage.COMFORT, ONE_NIGHT, PRIVATE_ROOM));
+        repository.save(inn);
+
+        InnRepository reopenedRepository = reopenInnRepository();
+        Inn innAfterRestart = reopenedRepository.getInn();
+        innAfterRestart.executeNight(new KitchenFirstStrategy());
+        Room bookedRoom = innAfterRestart.getRooms().getAll().getFirst();
+        assertEquals(NO_FREE_PLACES, bookedRoom.getRoomFreeSpaces());
+        assertEquals(ONE_OCCUPANT, bookedRoom.getOccupants().size());
+        assertFalse(bookedRoom.hasPresentOccupant());
+        reopenedRepository.save(innAfterRestart);
+
+        Inn innOnDepartureNight = reopenInnRepository().getInn();
+        Traveller privateTraveller = innOnDepartureNight.getTraveller(A_TRAVELLER_INFO.existenceNumber());
+        innOnDepartureNight.addRoomAction(new RequestStayAction(anotherTraveller, RoomPackage.COMFORT, ONE_NIGHT));
+        innOnDepartureNight.executeNight(new KitchenFirstStrategy());
+        Traveller traveller = innOnDepartureNight.getTraveller(anotherTraveller.existenceNumber());
+        assertEquals(StayRefusal.NO_COMPATIBLE_ROOM, traveller.getStayHistory().getAll().getLast().getRefusalReason());
+        assertEquals(A_ROOM_CAPACITY, innOnDepartureNight.getRooms().getAll().getFirst().getRoomFreeSpaces());
+        assertEquals(PRIVATE_COMFORT_NIGHTLY_RATE,
+                privateTraveller.getStayHistory().getAll().getLast().getTotalBilledAmount());
+
+        innOnDepartureNight.addRoomAction(new RequestStayAction(anotherTraveller, RoomPackage.COMFORT, ONE_NIGHT));
+        innOnDepartureNight.executeNight(new KitchenFirstStrategy());
+
+        assertTrue(traveller.getStayHistory().getAll().getLast().isBooked());
+        assertEquals(roomNumber, traveller.getCurrentRoomNumber());
     }
 
     private Inn aLoadedInn() {

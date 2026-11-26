@@ -41,4 +41,8 @@ public class Amenities {
     public List<Amenity> getAmenities() {
         return List.copyOf(amenities);
     }
+
+    public List<AmenityType> types() {
+        return amenities.stream().map(Amenity::type).toList();
+    }
 }

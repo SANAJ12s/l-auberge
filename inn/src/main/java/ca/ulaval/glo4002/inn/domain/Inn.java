@@ -18,6 +18,7 @@ import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
 import ca.ulaval.glo4002.inn.domain.staff.Staff;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.StayBreakdown;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 
@@ -95,7 +96,7 @@ public class Inn {
 
     private LastNightSummary snapshotLastNightSummary() {
         return new LastNightSummary(currentNight, travellers.getServings(), travellers.getDepartures(),
-                staff.getCurrentShift(), pantry.summarizeReserves());
+                staff.getCurrentShift(), pantry.summarizeKitchens());
     }
 
     public void addFoodAction(Action action) {
@@ -150,6 +151,10 @@ public class Inn {
         return travellers.findTraveller(existenceNumber);
     }
 
+    public StayBreakdown breakdownStay(ExistenceNumber existenceNumber) {
+        return getTraveller(existenceNumber).breakdownStay(currentNight);
+    }
+
     public List<Traveller> getPresentTravellers() {
         return travellers.presentOrderByRoomPackage();
     }
@@ -191,12 +196,17 @@ public class Inn {
     }
 
     public void requestAStay(TravellerInfo travellerInfo, RoomPackage roomPackage, int stayDuration) {
+        requestAStay(travellerInfo, roomPackage, stayDuration, false);
+    }
+
+    public void requestAStay(TravellerInfo travellerInfo, RoomPackage roomPackage, int stayDuration,
+            boolean privateRoom) {
         if (stayDuration < 1 || roomPackage == null) {
             return;
         }
 
         Traveller traveller = travellers.findOrCreateTraveller(travellerInfo);
-        dormitory.requestAStay(currentNight, traveller, roomPackage, stayDuration);
+        dormitory.requestAStay(currentNight, traveller, roomPackage, stayDuration, privateRoom);
     }
 
     public void hireEmployee(String staffName, NonMetamorphableSpecies species) {

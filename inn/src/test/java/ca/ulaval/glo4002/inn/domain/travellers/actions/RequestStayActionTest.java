@@ -20,6 +20,7 @@ class RequestStayActionTest {
 
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
     private static final int A_NUMBER_OF_NIGHTS = 3;
+    private static final boolean PRIVATE_ROOM = true;
 
     @Mock
     private Species species;
@@ -33,11 +34,12 @@ class RequestStayActionTest {
     }
 
     @Test
-    void whenExecuted_thenInnDemandsStay() {
-        RequestStayAction action = new RequestStayAction(travellerInfo, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+    void givenPrivateRoomRequested_whenExecuted_thenInnBooksWithPrivateRoomPreference() {
+        RequestStayAction action = new RequestStayAction(travellerInfo, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS,
+                PRIVATE_ROOM);
 
         action.execute(inn);
 
-        verify(inn).requestAStay(travellerInfo, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+        verify(inn).requestAStay(travellerInfo, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS, PRIVATE_ROOM);
     }
 }

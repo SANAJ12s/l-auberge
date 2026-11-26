@@ -8,8 +8,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.KitchenSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.nightLog.FactLog;
@@ -31,6 +31,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.StayBreakdown;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -76,9 +77,10 @@ class InnTest {
     private static final int A_COOKING_CAPACITY = 10;
     private static final String NO_FRESHNESS_KEEPER = null;
     private static final int A_STOCK_AT_SERVICE_TIME = 40;
-    private static final List<ReserveSummary> SOME_RESERVES = List.of(new ReserveSummary(A_FOOD_TYPE, A_DEMAND,
+    private static final List<KitchenSummary> SOME_RESERVES = List.of(new KitchenSummary(A_FOOD_TYPE, A_DEMAND,
             List.of(A_COOK), A_COOKING_CAPACITY, NO_FRESHNESS_KEEPER, A_STOCK_AT_SERVICE_TIME));
     private static final Servings THE_TRAVELLERS_SERVINGS = new Servings();
+    private static final boolean SHARED_ROOM = false;
 
     private Inn inn;
     private TravellerInfo aTravellerInfo;
@@ -215,7 +217,7 @@ class InnTest {
 
         InOrder inOrder = inOrder(travellers, pantry);
         inOrder.verify(travellers).billOccupants(THE_NEXT_NIGHT);
-        inOrder.verify(pantry).summarizeReserves();
+        inOrder.verify(pantry).summarizeKitchens();
     }
 
     @Test
@@ -249,7 +251,7 @@ class InnTest {
     @Test
     void whenExecuteNight_thenLastNightSummaryHasPantryReserves() {
         givenAnEstablishedShift();
-        when(pantry.summarizeReserves()).thenReturn(SOME_RESERVES);
+        when(pantry.summarizeKitchens()).thenReturn(SOME_RESERVES);
 
         inn.executeNight(A_STAFFING_STRATEGY);
 
@@ -332,7 +334,7 @@ class InnTest {
 
         inn.requestAStay(aTravellerInfo, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
-        verify(dormitory).requestAStay(A_NIGHT, knownTraveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+        verify(dormitory).requestAStay(A_NIGHT, knownTraveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS, SHARED_ROOM);
     }
 
     @Test
@@ -403,6 +405,21 @@ class InnTest {
         inn.subscribeAmenity(aTravellerInfo.existenceNumber(), null);
 
         verify(travellers, never()).subscribeAmenity(any(), any(), anyInt(), any());
+    }
+
+    @Test
+    void whenBreakdownStay_thenTravellerBreaksDownAtCurrentNight() {
+        ExistenceNumber anExistenceNumber = aTravellerInfo.existenceNumber();
+        int anAppetite = 3;
+        StayBreakdown theStayBreakdown = new StayBreakdown(anExistenceNumber, SHARED_ROOM, anAppetite,
+                A_ROOM_PACKAGE.getPiecesPerNight(), List.of(), anAppetite, A_ROOM_PACKAGE.getPiecesPerNight(),
+                List.of());
+        when(travellers.findTraveller(anExistenceNumber)).thenReturn(knownTraveller);
+        when(knownTraveller.breakdownStay(A_NIGHT)).thenReturn(theStayBreakdown);
+
+        StayBreakdown breakdown = inn.breakdownStay(anExistenceNumber);
+
+        assertSame(theStayBreakdown, breakdown);
     }
 
     private void givenAnEstablishedShift() {
