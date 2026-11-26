@@ -38,7 +38,7 @@ public class SpeciesFactory {
             case PLANTAGENET -> createPlantagenet();
             case MERFOLK -> createMerfolk();
             case MENHIR -> createMenhir();
-            case METAMORPHE -> createMetamorphe();
+            case METAMORPH -> createMetamorphe();
         };
     }
 
@@ -92,10 +92,10 @@ public class SpeciesFactory {
         return new Menhir(requirements, diet, yields(0, 2, 12));
     }
 
-    private Metamorphe createMetamorphe() {
+    private Metamorph createMetamorphe() {
         Requirements requirements = new Requirements(Atmosphere.STANDARD, Gravity.NORMAL, Temperature.TEMPERATE);
         Diet diet = dietFactory.createDiet(DietType.OMNIVORE);
-        return new Metamorphe(requirements, diet);
+        return new Metamorph(requirements, diet);
     }
 
     private Map<FoodType, Integer> yields(int plant, int meat, int mineral) {

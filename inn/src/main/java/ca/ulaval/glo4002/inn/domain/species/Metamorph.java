@@ -7,14 +7,20 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Diet;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 
-public class Metamorphe implements Species {
+public class Metamorph implements Species {
 
     private final Requirements requirements;
     private final Diet diet;
+    private Species currentForm;
+    private String copiedForm;
+    private boolean isMetamorphed;
 
-    public Metamorphe(Requirements requirements, Diet diet) {
+    public Metamorph(Requirements requirements, Diet diet) {
         this.requirements = requirements;
         this.diet = diet;
+        this.currentForm = this;
+        this.copiedForm = null;
+        this.isMetamorphed = false;
     }
 
     public List<Portion> eat(int requiredPortions) {
@@ -22,12 +28,17 @@ public class Metamorphe implements Species {
     }
 
     public Species transform() {
+        isMetamorphed = true;
         return null; // todo
     }
 
     @Override
     public boolean isSuitedTo(Requirements roomRequirements) {
-        return requirements.equals(roomRequirements);
+        if (isMetamorphed) {
+            return currentForm.isSuitedTo(roomRequirements);
+        } else {
+            return requirements.equals(roomRequirements);
+        }
     }
 
     @Override
@@ -37,6 +48,6 @@ public class Metamorphe implements Species {
 
     @Override
     public SpeciesType type() {
-        return SpeciesType.METAMORPHE;
+        return SpeciesType.METAMORPH;
     }
 }

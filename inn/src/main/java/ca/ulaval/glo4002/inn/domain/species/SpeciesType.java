@@ -7,7 +7,7 @@ public enum SpeciesType {
     PLANTAGENET,
     MERFOLK,
     MENHIR,
-    METAMORPHE;
+    METAMORPH;
 
     public static SpeciesType fromString(String value) {
         for (SpeciesType type : values()) {
