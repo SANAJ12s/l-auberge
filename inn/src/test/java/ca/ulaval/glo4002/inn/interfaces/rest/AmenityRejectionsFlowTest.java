@@ -2,7 +2,6 @@ package ca.ulaval.glo4002.inn.interfaces.rest;
 
 import java.nio.file.Path;
 import java.util.List;
-import java.util.function.Consumer;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -55,31 +54,52 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(MockitoExtension.class)
 class AmenityRejectionsFlowTest {
 
+    private static final int ACCEPTED = Response.Status.ACCEPTED.getStatusCode();
+    private static final int OK = Response.Status.OK.getStatusCode();
+    private static final String STAY_NOT_ONGOING = "STAY_NOT_ONGOING";
+
     private static final String DATABASE_FILE_NAME = "inn.db";
     private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
-    private static final NonMetamorphableSpecies A_ROOMABLE_SPECIES = SPECIES_FACTORY.createStaffSpecies("QUIDAM");
-    private static final NonMetamorphableSpecies AN_UNROOMABLE_SPECIES = SPECIES_FACTORY.createStaffSpecies("MERFOLK");
-    private static final Requirements THE_ROOMABLE_SPECIES_REQUIREMENTS = new Requirements(Atmosphere.STANDARD,
-            Gravity.NORMAL, Temperature.TEMPERATE);
-    private static final int A_ROOM_NUMBER = 101;
-    private static final int A_ROOM_CAPACITY = 2;
-    private static final int A_MASS_KG = 70;
-    private static final int A_LOT_OF_FOOD = 500;
-    private static final int DELIVERY_ON_FIRST_STAY_NIGHT = 2;
+    private static final Requirements ROOM_REQUIREMENTS = new Requirements(Atmosphere.STANDARD, Gravity.NORMAL,
+            Temperature.TEMPERATE);
+    private static final NonMetamorphableSpecies SPECIES_COMPATIBLE_WITH_THE_ROOM = SPECIES_FACTORY
+            .createStaffSpecies("QUIDAM");
+    private static final NonMetamorphableSpecies SPECIES_INCOMPATIBLE_WITH_THE_ROOM = SPECIES_FACTORY
+            .createStaffSpecies("MERFOLK");
+    private static final int ROOM_NUMBER = 101;
+    private static final int ROOM_CAPACITY = 2;
+    private static final int TRAVELLER_MASS_KG = 70;
+    private static final int FOOD_QUANTITY = 500;
+    private static final int DELIVERY_DELAY_TO_FIRST_STAY_NIGHT = 2;
     private static final int ONE_NIGHT = 1;
-    private static final int SEVERAL_NIGHTS = 4;
+    private static final int FOUR_NIGHTS = 4;
 
-    private static final String AN_UNKNOWN_EXISTENCE_NUMBER = "EX-9999-Z";
-    private static final TravellerInfo AN_ACTIVE_TRAVELLER = aTraveller("EX-1000-A", "Actia", A_ROOMABLE_SPECIES);
-    private static final TravellerInfo AN_ENDED_TRAVELLER = aTraveller("EX-2000-E", "Endora", A_ROOMABLE_SPECIES);
-    private static final TravellerInfo A_REFUSED_TRAVELLER = aTraveller("EX-3000-R", "Refia", AN_UNROOMABLE_SPECIES);
-    private static final TravellerInfo A_PRIVATE_REFUSED_TRAVELLER = aTraveller("EX-4000-P", "Priva",
-            A_ROOMABLE_SPECIES);
-    private static final TravellerInfo A_BOOKED_TRAVELLER = aTraveller("EX-5000-B", "Bookia", A_ROOMABLE_SPECIES);
+    private static final String UNKNOWN_EXISTENCE_NUMBER = "EX-9999-Z";
+    private static final String ACTIVE_STAY_EXISTENCE_NUMBER = "EX-1000-A";
+    private static final String ENDED_STAY_EXISTENCE_NUMBER = "EX-2000-E";
+    private static final String REFUSED_STAY_EXISTENCE_NUMBER = "EX-3000-R";
+    private static final String REFUSED_PRIVATE_STAY_EXISTENCE_NUMBER = "EX-4000-P";
+    private static final String BOOKED_STAY_EXISTENCE_NUMBER = "EX-5000-B";
+
+    private static final TravellerInfo TRAVELLER_WITH_ACTIVE_STAY = new TravellerInfo(
+            new ExistenceNumber(ACTIVE_STAY_EXISTENCE_NUMBER), "Actia", SPECIES_COMPATIBLE_WITH_THE_ROOM,
+            TRAVELLER_MASS_KG, HomeDimension.SALARIA);
+    private static final TravellerInfo TRAVELLER_WITH_ENDED_STAY = new TravellerInfo(
+            new ExistenceNumber(ENDED_STAY_EXISTENCE_NUMBER), "Endora", SPECIES_COMPATIBLE_WITH_THE_ROOM,
+            TRAVELLER_MASS_KG, HomeDimension.SALARIA);
+    private static final TravellerInfo TRAVELLER_INCOMPATIBLE_WITH_THE_ROOM = new TravellerInfo(
+            new ExistenceNumber(REFUSED_STAY_EXISTENCE_NUMBER), "Refia", SPECIES_INCOMPATIBLE_WITH_THE_ROOM,
+            TRAVELLER_MASS_KG, HomeDimension.SALARIA);
+    private static final TravellerInfo TRAVELLER_REFUSED_A_PRIVATE_ROOM = new TravellerInfo(
+            new ExistenceNumber(REFUSED_PRIVATE_STAY_EXISTENCE_NUMBER), "Priva", SPECIES_COMPATIBLE_WITH_THE_ROOM,
+            TRAVELLER_MASS_KG, HomeDimension.SALARIA);
+    private static final TravellerInfo TRAVELLER_WITH_BOOKED_STAY = new TravellerInfo(
+            new ExistenceNumber(BOOKED_STAY_EXISTENCE_NUMBER), "Bookia", SPECIES_COMPATIBLE_WITH_THE_ROOM,
+            TRAVELLER_MASS_KG, HomeDimension.SALARIA);
 
     private static final int NIGHT_WHEN_AMENITIES_ARE_REQUESTED = 2;
-    private static final int NIGHT_WHEN_AMENITIES_ARE_EXECUTED = 3;
-    private static final int LATER_EXECUTION_NIGHT = 4;
+    private static final int FIRST_EXECUTION_NIGHT = 3;
+    private static final int SECOND_EXECUTION_NIGHT = 4;
 
     private final ObjectMapper jsonMapper = new CustomJsonProvider().getContext(Object.class);
     private final AmenityMapper amenityMapper = new AmenityMapper(new AmenityFactory(new DietFactory()));
@@ -89,158 +109,204 @@ class AmenityRejectionsFlowTest {
     @Mock
     private ConsulateGateway consulateGateway;
 
+    // After two nights: the four-night stay is active, the one-night stay
+    // has ended, and both the incompatible traveller and the private room
+    // request were refused.
     @BeforeEach
     void setUp() {
-        arrange(inn -> {
-            inn.configureRoom(new Room(new RoomNumber(A_ROOM_NUMBER), THE_ROOMABLE_SPECIES_REQUIREMENTS,
-                    A_ROOM_CAPACITY));
-            inn.hireEmployee("Pyra", SPECIES_FACTORY.createStaffSpecies("PYROPHORE"));
-            inn.hireEmployee("Planta", SPECIES_FACTORY.createStaffSpecies("PLANTAGENET"));
-            inn.hireEmployee("Ortie", A_ROOMABLE_SPECIES);
-            inn.placeOrder(FoodType.MEAT, A_LOT_OF_FOOD, DELIVERY_ON_FIRST_STAY_NIGHT);
-            inn.placeOrder(FoodType.PLANT, A_LOT_OF_FOOD, DELIVERY_ON_FIRST_STAY_NIGHT);
-            inn.addRoomAction(new RequestStayAction(AN_ACTIVE_TRAVELLER, RoomPackage.COMFORT, SEVERAL_NIGHTS));
-            inn.addRoomAction(new RequestStayAction(AN_ENDED_TRAVELLER, RoomPackage.COMFORT, ONE_NIGHT));
-            inn.addRoomAction(new RequestStayAction(A_REFUSED_TRAVELLER, RoomPackage.COMFORT, ONE_NIGHT));
-            inn.addRoomAction(new RequestStayAction(A_PRIVATE_REFUSED_TRAVELLER, RoomPackage.COMFORT, ONE_NIGHT,
-                    true));
-        });
+        InnRepository repository = openRepository();
+        Inn inn = repository.getInn();
+        inn.configureRoom(new Room(new RoomNumber(ROOM_NUMBER), ROOM_REQUIREMENTS, ROOM_CAPACITY));
+        inn.hireEmployee("Pyra", SPECIES_FACTORY.createStaffSpecies("PYROPHORE"));
+        inn.hireEmployee("Planta", SPECIES_FACTORY.createStaffSpecies("PLANTAGENET"));
+        inn.hireEmployee("Ortie", SPECIES_COMPATIBLE_WITH_THE_ROOM);
+        inn.placeOrder(FoodType.MEAT, FOOD_QUANTITY, DELIVERY_DELAY_TO_FIRST_STAY_NIGHT);
+        inn.placeOrder(FoodType.PLANT, FOOD_QUANTITY, DELIVERY_DELAY_TO_FIRST_STAY_NIGHT);
+        inn.addRoomAction(new RequestStayAction(TRAVELLER_WITH_ACTIVE_STAY, RoomPackage.COMFORT, FOUR_NIGHTS));
+        inn.addRoomAction(new RequestStayAction(TRAVELLER_WITH_ENDED_STAY, RoomPackage.COMFORT, ONE_NIGHT));
+        inn.addRoomAction(new RequestStayAction(TRAVELLER_INCOMPATIBLE_WITH_THE_ROOM, RoomPackage.COMFORT,
+                ONE_NIGHT));
+        inn.addRoomAction(new RequestStayAction(TRAVELLER_REFUSED_A_PRIVATE_ROOM, RoomPackage.COMFORT, ONE_NIGHT,
+                true));
+        repository.save(inn);
         executeNight();
         executeNight();
     }
 
     @Test
-    void givenStaysInEveryStatus_whenAmenitiesAreSubscribedAndNightIsExecuted_thenOnlyNotOngoingStaysAreRejected() {
-        assertStayStatus(AN_ACTIVE_TRAVELLER, Status.ACTIVE);
-        assertStayStatus(AN_ENDED_TRAVELLER, Status.ENDED);
-        assertStayStatus(A_REFUSED_TRAVELLER, Status.REFUSED);
-        assertStayStatus(A_PRIVATE_REFUSED_TRAVELLER, Status.REFUSED);
-        assertEquals(NIGHT_WHEN_AMENITIES_ARE_REQUESTED, openInn().getCurrentNight());
-        arrange(inn -> inn.addRoomAction(new RequestStayAction(A_BOOKED_TRAVELLER, RoomPackage.COMFORT,
-                ONE_NIGHT)));
+    void givenStaysNotOngoing_whenNightIsExecuted_thenSubscriptionsAreRejectedInRequestOrder() {
+        // Given
+        Inn innWhenRequested = openRepository().getInn();
+        assertEquals(NIGHT_WHEN_AMENITIES_ARE_REQUESTED, innWhenRequested.getCurrentNight());
+        assertEquals(Status.ACTIVE, lastStayOf(innWhenRequested, ACTIVE_STAY_EXISTENCE_NUMBER).getStatus());
+        assertEquals(Status.ENDED, lastStayOf(innWhenRequested, ENDED_STAY_EXISTENCE_NUMBER).getStatus());
+        assertEquals(Status.REFUSED, lastStayOf(innWhenRequested, REFUSED_STAY_EXISTENCE_NUMBER).getStatus());
+        requestOneNightStay(TRAVELLER_WITH_BOOKED_STAY);
 
-        subscribe(AN_UNKNOWN_EXISTENCE_NUMBER, "HALF_BOARD", null);
-        subscribe(AN_ENDED_TRAVELLER.existenceNumber().value(), "SET_MENU", null);
-        subscribe(AN_ACTIVE_TRAVELLER.existenceNumber().value(), "HALF_BOARD", null);
-        subscribe(A_REFUSED_TRAVELLER.existenceNumber().value(), "CHOSEN_DIET", "PLANT");
-        subscribe(A_BOOKED_TRAVELLER.existenceNumber().value(), "SET_MENU", null);
-        assertEquals(List.of(), rejections());
+        // When
+        Response unknownResponse = subscribe(UNKNOWN_EXISTENCE_NUMBER, "HALF_BOARD", null);
+        Response endedResponse = subscribe(ENDED_STAY_EXISTENCE_NUMBER, "SET_MENU", null);
+        Response activeResponse = subscribe(ACTIVE_STAY_EXISTENCE_NUMBER, "HALF_BOARD", null);
+        Response refusedResponse = subscribe(REFUSED_STAY_EXISTENCE_NUMBER, "CHOSEN_DIET", "PLANT");
+        Response bookedResponse = subscribe(BOOKED_STAY_EXISTENCE_NUMBER, "SET_MENU", null);
+        Response rejectionsBeforeNight = showRejections();
         executeNight();
+        Response rejectionsAfterNight = showRejections();
 
+        // Then
+        assertEquals(ACCEPTED, unknownResponse.getStatus());
+        assertEquals(ACCEPTED, endedResponse.getStatus());
+        assertEquals(ACCEPTED, activeResponse.getStatus());
+        assertEquals(ACCEPTED, refusedResponse.getStatus());
+        assertEquals(ACCEPTED, bookedResponse.getStatus());
+        assertEquals(OK, rejectionsBeforeNight.getStatus());
+        assertEquals(List.of(), jsonOf(rejectionsBeforeNight));
+        assertEquals(OK, rejectionsAfterNight.getStatus());
         assertEquals(List.of(
-                rejection(AN_UNKNOWN_EXISTENCE_NUMBER, "HALF_BOARD", NIGHT_WHEN_AMENITIES_ARE_EXECUTED),
-                rejection(AN_ENDED_TRAVELLER.existenceNumber().value(), "SET_MENU",
-                        NIGHT_WHEN_AMENITIES_ARE_EXECUTED),
-                rejection(A_REFUSED_TRAVELLER.existenceNumber().value(), "CHOSEN_DIET",
-                        NIGHT_WHEN_AMENITIES_ARE_EXECUTED)),
-                rejections());
+                rejection(UNKNOWN_EXISTENCE_NUMBER, "HALF_BOARD", FIRST_EXECUTION_NIGHT),
+                rejection(ENDED_STAY_EXISTENCE_NUMBER, "SET_MENU", FIRST_EXECUTION_NIGHT),
+                rejection(REFUSED_STAY_EXISTENCE_NUMBER, "CHOSEN_DIET", FIRST_EXECUTION_NIGHT)),
+                jsonOf(rejectionsAfterNight));
     }
 
     @Test
-    void givenAcceptedSubscriptions_whenNightIsExecuted_thenBookedAndActiveStaysHoldTheirAmenity() {
-        arrange(inn -> inn.addRoomAction(new RequestStayAction(A_BOOKED_TRAVELLER, RoomPackage.COMFORT,
-                ONE_NIGHT)));
-        subscribe(AN_ACTIVE_TRAVELLER.existenceNumber().value(), "HALF_BOARD", null);
-        subscribe(A_BOOKED_TRAVELLER.existenceNumber().value(), "SET_MENU", null);
+    void givenBookedAndActiveStays_whenNightIsExecuted_thenSubscriptionsAreAttachedToTheStays() {
+        // Given
+        requestOneNightStay(TRAVELLER_WITH_BOOKED_STAY);
+        Response activeResponse = subscribe(ACTIVE_STAY_EXISTENCE_NUMBER, "HALF_BOARD", null);
+        Response bookedResponse = subscribe(BOOKED_STAY_EXISTENCE_NUMBER, "SET_MENU", null);
 
+        // When
         executeNight();
 
-        assertEquals(List.of(AmenityType.HALF_BOARD), amenityTypesOfLastStay(AN_ACTIVE_TRAVELLER));
-        assertEquals(List.of(AmenityType.SET_MENU), amenityTypesOfLastStay(A_BOOKED_TRAVELLER));
-        assertEquals(List.of(), rejections());
+        // Then
+        Inn innAfterNight = openRepository().getInn();
+        Stay activeStay = lastStayOf(innAfterNight, ACTIVE_STAY_EXISTENCE_NUMBER);
+        Stay bookedStay = lastStayOf(innAfterNight, BOOKED_STAY_EXISTENCE_NUMBER);
+        Response rejections = showRejections();
+        assertEquals(ACCEPTED, activeResponse.getStatus());
+        assertEquals(ACCEPTED, bookedResponse.getStatus());
+        assertEquals(Status.ACTIVE, activeStay.getStatus());
+        assertEquals(Status.BOOKED, bookedStay.getStatus());
+        assertEquals(List.of(AmenityType.HALF_BOARD), activeStay.getAmenities().stream().map(Amenity::type).toList());
+        assertEquals(List.of(AmenityType.SET_MENU), bookedStay.getAmenities().stream().map(Amenity::type).toList());
+        assertEquals(OK, rejections.getStatus());
+        assertEquals(List.of(), jsonOf(rejections));
     }
 
     @Test
-    void givenRejectedSubscriptions_whenNightIsExecuted_thenRejectedStaysAreLeftUntouched() {
-        Stay endedStayBefore = lastStayOf(openInn(), AN_ENDED_TRAVELLER);
-        Stay refusedStayBefore = lastStayOf(openInn(), A_REFUSED_TRAVELLER);
-        subscribe(AN_UNKNOWN_EXISTENCE_NUMBER, "SET_MENU", null);
-        subscribe(AN_ENDED_TRAVELLER.existenceNumber().value(), "HALF_BOARD", null);
-        subscribe(A_REFUSED_TRAVELLER.existenceNumber().value(), "CHOSEN_DIET", "MEAT");
+    void givenRejectedSubscriptions_whenNightIsExecuted_thenRejectedStaysAreUnchanged() {
+        // Given
+        Inn innBeforeNight = openRepository().getInn();
+        Stay endedStayBefore = lastStayOf(innBeforeNight, ENDED_STAY_EXISTENCE_NUMBER);
+        Stay refusedStayBefore = lastStayOf(innBeforeNight, REFUSED_STAY_EXISTENCE_NUMBER);
+        Response unknownResponse = subscribe(UNKNOWN_EXISTENCE_NUMBER, "SET_MENU", null);
+        Response endedResponse = subscribe(ENDED_STAY_EXISTENCE_NUMBER, "HALF_BOARD", null);
+        Response refusedResponse = subscribe(REFUSED_STAY_EXISTENCE_NUMBER, "CHOSEN_DIET", "MEAT");
 
+        // When
         executeNight();
 
-        Inn inn = openInn();
-        assertSameStay(endedStayBefore, lastStayOf(inn, AN_ENDED_TRAVELLER));
-        assertSameStay(refusedStayBefore, lastStayOf(inn, A_REFUSED_TRAVELLER));
-        assertEquals(1, inn.getTraveller(AN_ENDED_TRAVELLER.existenceNumber()).getStayHistory().getAll().size());
-        assertEquals(1, inn.getTraveller(A_REFUSED_TRAVELLER.existenceNumber()).getStayHistory().getAll().size());
+        // Then
+        Inn innAfterNight = openRepository().getInn();
+        Stay endedStayAfter = lastStayOf(innAfterNight, ENDED_STAY_EXISTENCE_NUMBER);
+        Stay refusedStayAfter = lastStayOf(innAfterNight, REFUSED_STAY_EXISTENCE_NUMBER);
+        assertEquals(ACCEPTED, unknownResponse.getStatus());
+        assertEquals(ACCEPTED, endedResponse.getStatus());
+        assertEquals(ACCEPTED, refusedResponse.getStatus());
+        assertEquals(endedStayBefore.getStatus(), endedStayAfter.getStatus());
+        assertEquals(endedStayBefore.getFirstNight(), endedStayAfter.getFirstNight());
+        assertEquals(endedStayBefore.getLastNight(), endedStayAfter.getLastNight());
+        assertEquals(endedStayBefore.getRefusalReason(), endedStayAfter.getRefusalReason());
+        assertEquals(endedStayBefore.getTotalBilledAmount(), endedStayAfter.getTotalBilledAmount());
+        assertEquals(List.of(), endedStayAfter.getAmenities());
+        assertEquals(refusedStayBefore.getStatus(), refusedStayAfter.getStatus());
+        assertEquals(refusedStayBefore.getFirstNight(), refusedStayAfter.getFirstNight());
+        assertEquals(refusedStayBefore.getLastNight(), refusedStayAfter.getLastNight());
+        assertEquals(refusedStayBefore.getRefusalReason(), refusedStayAfter.getRefusalReason());
+        assertEquals(refusedStayBefore.getTotalBilledAmount(), refusedStayAfter.getTotalBilledAmount());
+        assertEquals(List.of(), refusedStayAfter.getAmenities());
+        assertEquals(1, stayCountOf(innAfterNight, ENDED_STAY_EXISTENCE_NUMBER));
+        assertEquals(1, stayCountOf(innAfterNight, REFUSED_STAY_EXISTENCE_NUMBER));
         assertThrows(TravellerNotFoundException.class,
-                () -> inn.getTraveller(new ExistenceNumber(AN_UNKNOWN_EXISTENCE_NUMBER)));
+                () -> innAfterNight.getTraveller(new ExistenceNumber(UNKNOWN_EXISTENCE_NUMBER)));
     }
 
     @Test
-    void givenARefusedPrivateBooking_whenRejectedAmenitiesAreShown_thenTheBookingRefusalIsNotListed() {
+    void givenARefusedPrivateRoomBooking_whenRejectedAmenitiesAreShown_thenTheBookingRefusalIsNotListed() {
+        // Given
         executeNight();
 
-        assertTrue(openInn().getTraveller(A_PRIVATE_REFUSED_TRAVELLER.existenceNumber())
-                .getStayHistory()
-                .getAll()
-                .getLast()
-                .isPrivateRoom());
-        assertEquals(List.of(), rejections());
+        // When
+        Response rejections = showRejections();
+
+        // Then
+        Stay refusedPrivateStay = lastStayOf(openRepository().getInn(), REFUSED_PRIVATE_STAY_EXISTENCE_NUMBER);
+        assertEquals(Status.REFUSED, refusedPrivateStay.getStatus());
+        assertTrue(refusedPrivateStay.isPrivateRoom());
+        assertEquals(OK, rejections.getStatus());
+        assertEquals(List.of(), jsonOf(rejections));
     }
 
     @Test
-    void givenRejectionsOverSeveralNights_whenTheRepositoryIsReopened_thenRejectionsAndTheirOrderArePreserved() {
-        subscribe(A_REFUSED_TRAVELLER.existenceNumber().value(), "SET_MENU", null);
-        subscribe(AN_UNKNOWN_EXISTENCE_NUMBER, "CHOSEN_DIET", "OMNIVORE");
+    void givenRejectionsOverTwoNights_whenTheRepositoryIsReopened_thenRejectionsKeepTheirOrder() {
+        // Given
+        Response firstResponse = subscribe(REFUSED_STAY_EXISTENCE_NUMBER, "SET_MENU", null);
+        Response secondResponse = subscribe(UNKNOWN_EXISTENCE_NUMBER, "CHOSEN_DIET", "OMNIVORE");
         executeNight();
-        subscribe(AN_ENDED_TRAVELLER.existenceNumber().value(), "HALF_BOARD", null);
-        subscribe(A_REFUSED_TRAVELLER.existenceNumber().value(), "CHOSEN_DIET", "MINERAL");
+        Response thirdResponse = subscribe(ENDED_STAY_EXISTENCE_NUMBER, "HALF_BOARD", null);
+        Response fourthResponse = subscribe(REFUSED_STAY_EXISTENCE_NUMBER, "CHOSEN_DIET", "MINERAL");
         executeNight();
 
-        List<JsonNode> expected = List.of(
-                rejection(A_REFUSED_TRAVELLER.existenceNumber().value(), "SET_MENU",
-                        NIGHT_WHEN_AMENITIES_ARE_EXECUTED),
-                rejection(AN_UNKNOWN_EXISTENCE_NUMBER, "CHOSEN_DIET", NIGHT_WHEN_AMENITIES_ARE_EXECUTED),
-                rejection(AN_ENDED_TRAVELLER.existenceNumber().value(), "HALF_BOARD", LATER_EXECUTION_NIGHT),
-                rejection(A_REFUSED_TRAVELLER.existenceNumber().value(), "CHOSEN_DIET", LATER_EXECUTION_NIGHT));
-        assertEquals(expected, rejections());
-        assertEquals(expected, rejections());
+        // When
+        Response rejections = showRejections();
+        Response rejectionsAfterReopening = showRejections();
+
+        // Then
+        List<JsonNode> expectedRejections = List.of(
+                rejection(REFUSED_STAY_EXISTENCE_NUMBER, "SET_MENU", FIRST_EXECUTION_NIGHT),
+                rejection(UNKNOWN_EXISTENCE_NUMBER, "CHOSEN_DIET", FIRST_EXECUTION_NIGHT),
+                rejection(ENDED_STAY_EXISTENCE_NUMBER, "HALF_BOARD", SECOND_EXECUTION_NIGHT),
+                rejection(REFUSED_STAY_EXISTENCE_NUMBER, "CHOSEN_DIET", SECOND_EXECUTION_NIGHT));
+        assertEquals(ACCEPTED, firstResponse.getStatus());
+        assertEquals(ACCEPTED, secondResponse.getStatus());
+        assertEquals(ACCEPTED, thirdResponse.getStatus());
+        assertEquals(ACCEPTED, fourthResponse.getStatus());
+        assertEquals(OK, rejections.getStatus());
+        assertEquals(expectedRejections, jsonOf(rejections));
+        assertEquals(OK, rejectionsAfterReopening.getStatus());
+        assertEquals(expectedRejections, jsonOf(rejectionsAfterReopening));
     }
 
-    private static TravellerInfo aTraveller(String existenceNumber, String name, NonMetamorphableSpecies species) {
-        return new TravellerInfo(new ExistenceNumber(existenceNumber), name, species, A_MASS_KG,
-                HomeDimension.SALARIA);
-    }
-
-    private InnRepository reopenRepository() {
+    // Each call opens a new SQLite repository on the same file,
+    // like a server restart between two requests.
+    private InnRepository openRepository() {
         return new SQLiteInnRepository(temporaryDirectory.resolve(DATABASE_FILE_NAME));
     }
 
-    private Inn openInn() {
-        return reopenRepository().getInn();
-    }
-
-    private void arrange(Consumer<Inn> arrangement) {
-        InnRepository repository = reopenRepository();
+    private void requestOneNightStay(TravellerInfo traveller) {
+        InnRepository repository = openRepository();
         Inn inn = repository.getInn();
-        arrangement.accept(inn);
+        inn.addRoomAction(new RequestStayAction(traveller, RoomPackage.COMFORT, ONE_NIGHT));
         repository.save(inn);
     }
 
-    private void subscribe(String existenceNumber, String amenity, String diet) {
-        StayAmenityResource resource = new StayAmenityResource(new AmenityService(reopenRepository()),
-                amenityMapper);
-
-        Response response = resource.subscribeAmenity(existenceNumber, new AmenityRequest(amenity, diet));
-
-        assertEquals(Response.Status.ACCEPTED.getStatusCode(), response.getStatus());
+    private Response subscribe(String existenceNumber, String amenity, String diet) {
+        StayAmenityResource resource = new StayAmenityResource(new AmenityService(openRepository()), amenityMapper);
+        return resource.subscribeAmenity(existenceNumber, new AmenityRequest(amenity, diet));
     }
 
     private void executeNight() {
-        new InnService(reopenRepository(), consulateGateway, new StaffingPolicyFactory())
-                .executeNight(StaffingPolicyTypes.KITCHEN_FIRST);
+        InnService innService = new InnService(openRepository(), consulateGateway, new StaffingPolicyFactory());
+        innService.executeNight(StaffingPolicyTypes.KITCHEN_FIRST);
     }
 
-    private List<JsonNode> rejections() {
-        AmenityResource resource = new AmenityResource(
-                new InnService(reopenRepository(), consulateGateway, new StaffingPolicyFactory()), amenityMapper);
+    private Response showRejections() {
+        InnService innService = new InnService(openRepository(), consulateGateway, new StaffingPolicyFactory());
+        return new AmenityResource(innService, amenityMapper).showRejectedAmenities();
+    }
 
-        Response response = resource.showRejectedAmenities();
-
-        assertEquals(Response.Status.OK.getStatusCode(), response.getStatus());
+    private List<JsonNode> jsonOf(Response response) {
         return jsonMapper.convertValue(response.getEntity(), new TypeReference<List<JsonNode>>() {
         });
     }
@@ -250,27 +316,14 @@ class AmenityRejectionsFlowTest {
                 .put("existenceNumber", existenceNumber)
                 .put("amenity", amenity)
                 .put("rejectedAtNight", night)
-                .put("reason", "STAY_NOT_ONGOING");
+                .put("reason", STAY_NOT_ONGOING);
     }
 
-    private void assertStayStatus(TravellerInfo traveller, Status expectedStatus) {
-        assertEquals(expectedStatus, lastStayOf(openInn(), traveller).getStatus());
+    private static Stay lastStayOf(Inn inn, String existenceNumber) {
+        return inn.getTraveller(new ExistenceNumber(existenceNumber)).getStayHistory().getAll().getLast();
     }
 
-    private List<AmenityType> amenityTypesOfLastStay(TravellerInfo traveller) {
-        return lastStayOf(openInn(), traveller).getAmenities().stream().map(Amenity::type).toList();
-    }
-
-    private static Stay lastStayOf(Inn inn, TravellerInfo traveller) {
-        return inn.getTraveller(traveller.existenceNumber()).getStayHistory().getAll().getLast();
-    }
-
-    private static void assertSameStay(Stay expected, Stay actual) {
-        assertEquals(expected.getStatus(), actual.getStatus());
-        assertEquals(expected.getFirstNight(), actual.getFirstNight());
-        assertEquals(expected.getLastNight(), actual.getLastNight());
-        assertEquals(expected.getRefusalReason(), actual.getRefusalReason());
-        assertEquals(expected.getTotalBilledAmount(), actual.getTotalBilledAmount());
-        assertEquals(List.of(), actual.getAmenities());
+    private static int stayCountOf(Inn inn, String existenceNumber) {
+        return inn.getTraveller(new ExistenceNumber(existenceNumber)).getStayHistory().getAll().size();
     }
 }
