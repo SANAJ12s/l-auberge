@@ -4,6 +4,7 @@ import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.KitchenSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
+import ca.ulaval.glo4002.inn.domain.staff.Employee;
 
 public class Kitchen {
 
@@ -38,8 +39,9 @@ public class Kitchen {
         return totalReceived;
     }
 
-    public void startNewShift(int demand, List<String> cooks, String keeper) {
-        foodReserveShift = new FoodReserveShift(demand, cooks, keeper);
+    public void startNewShift(int demand, List<Employee> cooks, String keeper) {
+        foodReserveShift = new FoodReserveShift(demand, keeper);
+        cooks.forEach(cook -> foodReserveShift.addCook(cook, foodType));
     }
 
     public KitchenSummary summarize() {
@@ -47,7 +49,7 @@ public class Kitchen {
                 foodType,
                 foodReserveShift.getDemand(),
                 foodReserveShift.getCooks(),
-                foodReserve.getMaxFoodCapacity(),
+                foodReserveShift.getTotalCookingCapacity(),
                 foodReserveShift.getFreshnessKeeper(),
                 foodReserve.getStockAtServiceTime());
     }

@@ -155,10 +155,7 @@ public class Pantry implements KitchenSupply {
 
             int foodDemand = kitchenAssignment.demandFor(foodType);
             String keeper = kitchenAssignment.freshnessKeeperFor(foodType);
-            List<String> cooks = kitchenAssignment.cooksFor(foodType)
-                    .stream()
-                    .map(Employee::getName)
-                    .toList();
+            List<Employee> cooks = kitchenAssignment.cooksFor(foodType);
 
             kitchen.startNewShift(foodDemand, cooks, keeper);
         }

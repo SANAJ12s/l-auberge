@@ -12,6 +12,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.pantry.kitchen.Kitchen;
+import ca.ulaval.glo4002.inn.domain.staff.Employee;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenAssignment;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -65,6 +67,9 @@ class PantryTest {
 
     @Mock
     private Kitchen kitchen;
+
+    @Mock
+    private Employee cook;
 
     @Mock
     private Kitchen anotherKitchen;
@@ -397,6 +402,17 @@ class PantryTest {
                         new ServedPortion(A_FOOD_TYPE, A_QUANTITY, A_RECEIVED_QUANTITY),
                         new ServedPortion(ANOTHER_FOOD_TYPE, A_QUANTITY, A_QUANTITY))),
                 servedMeal);
+    }
+
+    @Test
+    void whenPrepare_thenKitchenStartsItsShiftWithItsAssignedCooks() {
+        KitchenAssignment kitchenAssignment = new KitchenAssignment();
+        kitchenAssignment.addCook(A_FOOD_TYPE, cook);
+        kitchenAssignment.setDemand(A_FOOD_TYPE, A_QUANTITY);
+
+        pantry.prepare(kitchenAssignment);
+
+        verify(kitchen).startNewShift(A_QUANTITY, List.of(cook), null);
     }
 
     private void givenKitchen(Kitchen kitchen, int stockedQuantity, int expiringQuantity) {
