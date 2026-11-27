@@ -4,13 +4,14 @@ import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.pantry.Portion;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 
 public interface Species {
 
     List<Portion> eat(int requiredPortions);
 
-    void transform(NonMetamorphableSpecies transformedForm, String copiedTravellerName);
+    void transform(NonMetamorphableSpecies transformedForm, ExistenceNumber copiedTravellerName);
 
     boolean isSuitedTo(Requirements roomRequirements);
 

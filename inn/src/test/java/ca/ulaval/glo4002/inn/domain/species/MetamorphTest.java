@@ -11,6 +11,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.*;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -25,7 +26,7 @@ class MetamorphTest {
             Atmosphere.HUMID, Gravity.LIGHT, Temperature.COLD);
     private static final Diet TRANSFORMED_DIET = new HerbivoreDiet();
     private static final int AN_APPETITE = 15;
-    private static final String A_COPIED_TRAVELLER_NAME = "EX-01";
+    private static final ExistenceNumber A_COPIED_EXISTENCE_NUMBER = new ExistenceNumber("EX-105");
     private static final NonMetamorphableSpecies A_TRANSFORMED_FORM = new Merfolk(
             TRANSFORMED_REQUIREMENTS, TRANSFORMED_DIET, new HashMap<>());
 
@@ -45,7 +46,7 @@ class MetamorphTest {
 
     @Test
     void givenIsMetamorphed_whenIsSuitedTo_thenIsNotSuitedToMetamorphRequirements() {
-        metamorph.transform(A_TRANSFORMED_FORM, A_COPIED_TRAVELLER_NAME);
+        metamorph.transform(A_TRANSFORMED_FORM, A_COPIED_EXISTENCE_NUMBER);
 
         boolean isSuitedTo = metamorph.isSuitedTo(METAMORPH_REQUIREMENTS);
 
@@ -54,7 +55,7 @@ class MetamorphTest {
 
     @Test
     void givenIsMetamorphed_whenIsSuitedTo_thenIsSuitedToTransformedRequirements() {
-        metamorph.transform(A_TRANSFORMED_FORM, A_COPIED_TRAVELLER_NAME);
+        metamorph.transform(A_TRANSFORMED_FORM, A_COPIED_EXISTENCE_NUMBER);
 
         boolean isSuitedTo = metamorph.isSuitedTo(TRANSFORMED_REQUIREMENTS);
 
@@ -70,7 +71,7 @@ class MetamorphTest {
 
     @Test
     void givenIsMetamorphed_whenMealFor_thenUsesCurrentFormDiet() {
-        metamorph.transform(A_TRANSFORMED_FORM, A_COPIED_TRAVELLER_NAME);
+        metamorph.transform(A_TRANSFORMED_FORM, A_COPIED_EXISTENCE_NUMBER);
 
         Meal expectedMeal = metamorph.mealFor(AN_APPETITE);
 

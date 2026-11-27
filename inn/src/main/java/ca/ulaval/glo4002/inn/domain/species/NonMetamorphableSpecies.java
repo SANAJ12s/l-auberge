@@ -6,6 +6,7 @@ import java.util.Map;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Portion;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Diet;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 
@@ -25,7 +26,7 @@ public abstract class NonMetamorphableSpecies implements Species {
         return diet.portionsFor(requiredPortions);
     }
 
-    public void transform(NonMetamorphableSpecies transformedForm, String copiedTravellerName) {
+    public void transform(NonMetamorphableSpecies transformedForm, ExistenceNumber copiedTravellerName) {
         // todo: problème LSP
     }
 

@@ -4,6 +4,7 @@ import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.pantry.Portion;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Diet;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 
@@ -12,7 +13,7 @@ public class Metamorph implements Species {
     private final Requirements requirements;
     private final Diet diet;
     private Species currentForm;
-    private String copiedForm;
+    private ExistenceNumber copiedForm;
     private boolean isMetamorphed;
 
     public Metamorph(Requirements requirements, Diet diet) {
@@ -27,7 +28,7 @@ public class Metamorph implements Species {
         return List.of(); // todo
     }
 
-    public void transform(NonMetamorphableSpecies transformedForm, String copiedTravellerName) {
+    public void transform(NonMetamorphableSpecies transformedForm, ExistenceNumber copiedTravellerName) {
         if (transformedForm != null) {
             isMetamorphed = true;
             currentForm = transformedForm;
