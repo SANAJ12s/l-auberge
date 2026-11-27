@@ -10,7 +10,7 @@ public interface Species {
 
     List<Portion> eat(int requiredPortions);
 
-    Species transform();
+    void transform(NonMetamorphableSpecies transformedForm, String copiedTravellerName);
 
     boolean isSuitedTo(Requirements roomRequirements);
 

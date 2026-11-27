@@ -25,8 +25,8 @@ public abstract class NonMetamorphableSpecies implements Species {
         return diet.portionsFor(requiredPortions);
     }
 
-    public Species transform() {
-        return null;
+    public void transform(NonMetamorphableSpecies transformedForm, String copiedTravellerName) {
+        // todo: problème LSP
     }
 
     @Override

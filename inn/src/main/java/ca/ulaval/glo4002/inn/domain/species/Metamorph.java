@@ -27,9 +27,16 @@ public class Metamorph implements Species {
         return List.of(); // todo
     }
 
-    public Species transform() {
-        isMetamorphed = true;
-        return null; // todo
+    public void transform(NonMetamorphableSpecies transformedForm, String copiedTravellerName) {
+        if (transformedForm != null) {
+            isMetamorphed = true;
+            currentForm = transformedForm;
+            copiedForm = copiedTravellerName;
+        } else {
+            isMetamorphed = false;
+            currentForm = this;
+            copiedForm = null;
+        }
     }
 
     @Override
@@ -43,7 +50,11 @@ public class Metamorph implements Species {
 
     @Override
     public Meal mealFor(int appetite) {
-        return new Meal(appetite, diet);
+        if (isMetamorphed) {
+            return currentForm.mealFor(appetite);
+        } else {
+            return new Meal(appetite, diet);
+        }
     }
 
     @Override
