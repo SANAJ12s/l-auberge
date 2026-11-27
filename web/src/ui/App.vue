@@ -11,6 +11,7 @@ import { useSubscriptions } from './composables/useSubscriptions.js'
 import { useLastNight } from './composables/useLastNight.js'
 import { useStays } from './composables/useStays.js'
 import { useStaff } from './composables/useStaff.js'
+import { useAmenities } from './composables/useAmenities.js'
 import EnteringPlace from './components/EnteringPlace.vue'
 import HeartbeatPanel from './components/HeartbeatPanel.vue'
 import InnGame from './components/InnGame.vue'
@@ -61,6 +62,7 @@ const {
   presentError,
   travellersInInn,
   traveller,
+  breakdown,
   hasLookedUp,
   travellerError,
   isTravellerLoading,
@@ -81,6 +83,16 @@ const {
   refresh: refreshStaff,
   hire: hireEmployee,
 } = useStaff()
+
+const {
+  rejectedAmenities,
+  rejectedError: rejectedAmenitiesError,
+  isRejectedLoading: isRejectedAmenitiesLoading,
+  subscribeError: amenityError,
+  isSubscribing: isAmenitySubmitting,
+  refreshRejected: refreshRejectedAmenities,
+  subscribe: subscribeAmenity,
+} = useAmenities()
 
 const screen = ref('landing')
 const placeCard = ref(null) // { verb, place } while the black "Entering Inn..." or "Leaving Consulate..." card is up
@@ -226,6 +238,7 @@ onMounted(checkHeartbeat)
         :is-present-loading="isPresentLoading"
         :present-error="presentError"
         :traveller="traveller"
+        :breakdown="breakdown"
         :has-looked-up="hasLookedUp"
         :is-traveller-loading="isTravellerLoading"
         :traveller-error="travellerError"
@@ -236,6 +249,13 @@ onMounted(checkHeartbeat)
         :staff-error="staffError"
         :is-hiring="isHiring"
         :hire-error="hireError"
+        :rejected-amenities="rejectedAmenities"
+        :is-rejected-amenities-loading="isRejectedAmenitiesLoading"
+        :rejected-amenities-error="rejectedAmenitiesError"
+        :is-amenity-submitting="isAmenitySubmitting"
+        :amenity-error="amenityError"
+        @rejected-amenities="refreshRejectedAmenities"
+        @subscribe-amenity="subscribeAmenity"
         @staff="refreshStaff"
         @leave="leave('Inn')"
         @hire="hireEmployee"
