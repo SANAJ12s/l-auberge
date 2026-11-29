@@ -20,7 +20,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
-import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
+import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
@@ -270,7 +270,7 @@ public class SQLiteFrontDeskPersistence {
 
     private void saveEmploymentAction(int position, Action action) {
         switch (action) {
-            case HireEmployeeAction(String staffName, NonMetamorphableSpecies species) -> {
+            case HireEmployeeAction(String staffName, StaffSpecies species) -> {
                 database.update(INSERT_EMPLOYEE_HIRING_SQL, position, staffName, species.type());
             }
             default -> throw new IllegalStateException(

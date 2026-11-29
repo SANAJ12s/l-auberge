@@ -9,7 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
+import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.FreshnessDispatch;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenAssignment;
@@ -25,9 +25,9 @@ class FreshnessDispatchTest {
     private static final String ANOTHER_EMPLOYEE_NAME = "B";
     private static final int ONE_EMPLOYEE = 1;
     private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
-    private static final NonMetamorphableSpecies PLANTAGENET = SPECIES_FACTORY.createStaffSpecies("PLANTAGENET");
-    private static final NonMetamorphableSpecies PYROPHORE = SPECIES_FACTORY.createStaffSpecies("PYROPHORE");
-    private static final NonMetamorphableSpecies MENHIR = SPECIES_FACTORY.createStaffSpecies("MENHIR");
+    private static final StaffSpecies PLANTAGENET = SPECIES_FACTORY.createStaffSpecies("PLANTAGENET");
+    private static final StaffSpecies PYROPHORE = SPECIES_FACTORY.createStaffSpecies("PYROPHORE");
+    private static final StaffSpecies MENHIR = SPECIES_FACTORY.createStaffSpecies("MENHIR");
 
     private final Set<FoodType> expiringFoodTypes = EnumSet.noneOf(FoodType.class);
     private final List<Employee> available = new ArrayList<>();
@@ -97,11 +97,11 @@ class FreshnessDispatchTest {
         new FreshnessDispatch(pantryStatus, kitchenAssignment).assign(available);
     }
 
-    private Employee addAvailable(NonMetamorphableSpecies species) {
+    private Employee addAvailable(StaffSpecies species) {
         return addAvailable(species.type().name(), species);
     }
 
-    private Employee addAvailable(String staffName, NonMetamorphableSpecies species) {
+    private Employee addAvailable(String staffName, StaffSpecies species) {
         Employee employee = new Employee(staffName, species);
         available.add(employee);
         return employee;

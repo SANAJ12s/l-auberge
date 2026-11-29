@@ -2,19 +2,19 @@ package ca.ulaval.glo4002.inn.domain.staff;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
-import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
+import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 
 public class Employee {
 
     private String staffName;
-    private NonMetamorphableSpecies species;
+    private StaffSpecies species;
     private int consecutiveNights;
     private boolean exhausted;
     private Post currentPost;
     private FoodType currentFoodType;
 
-    public Employee(String name, NonMetamorphableSpecies species) {
+    public Employee(String name, StaffSpecies species) {
         this.staffName = name;
         this.species = species;
         this.consecutiveNights = 0;
@@ -23,7 +23,7 @@ public class Employee {
         this.currentFoodType = null;
     }
 
-    public Employee(String name, NonMetamorphableSpecies species, int consecutiveNights, boolean exhausted,
+    public Employee(String name, StaffSpecies species, int consecutiveNights, boolean exhausted,
             Post currentPost, FoodType currentFoodType) {
         this.staffName = name;
         this.species = species;

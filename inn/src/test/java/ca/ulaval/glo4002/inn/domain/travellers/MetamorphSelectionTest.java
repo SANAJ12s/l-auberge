@@ -78,12 +78,14 @@ class MetamorphSelectionTest {
     void givenMetamorphAlreadyInAnotherForm_whenSelectingTarget_thenMetamorphCannotBeCopied() {
         Traveller metamorph = traveller(EARLIER_EXISTENCE_NUMBER, EARLIER_NAME, SpeciesType.METAMORPH, HEAVY_MASS_KG,
                 Status.ACTIVE);
-        metamorph.getSpecies()
-                .transform(speciesFactory.createStaffSpecies(SpeciesType.MENHIR.name()),
-                        new ExistenceNumber(OTHER_EXISTENCE_NUMBER));
-        Travellers travellers = new Travellers(List.of(metamorph));
+        metamorph.getSpecies().metamorphInto(speciesFactory.createSpecies(SpeciesType.MENHIR)
+                .formToCopy(new ExistenceNumber("EX-02")));
+        Traveller lighterQuidam = traveller(OTHER_EXISTENCE_NUMBER, LATER_NAME, SpeciesType.QUIDAM, LIGHT_MASS_KG,
+                Status.ACTIVE);
+        Travellers travellers = new Travellers(List.of(metamorph, lighterQuidam));
 
-        assertEquals(NATURAL_TARGET, travellers.selectMetamorphTarget());
+        assertEquals(new MetamorphTarget(SpeciesType.QUIDAM, lighterQuidam.getExistenceNumber()),
+                travellers.selectMetamorphTarget());
     }
 
     @Test

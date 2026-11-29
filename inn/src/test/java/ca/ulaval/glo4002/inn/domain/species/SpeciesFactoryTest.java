@@ -70,28 +70,28 @@ class SpeciesFactoryTest {
 
     @Test
     void givenAStaffSpeciesName_whenCreateStaffSpecies_thenSpeciesIsOfThatType() {
-        NonMetamorphableSpecies species = speciesFactory.createStaffSpecies("MENHIR");
+        StaffSpecies species = speciesFactory.createStaffSpecies("MENHIR");
 
         assertEquals(SpeciesType.MENHIR, species.type());
     }
 
     @Test
     void givenAnUnknownSpeciesName_whenCreateStaffSpecies_thenNoSpecies() {
-        NonMetamorphableSpecies species = speciesFactory.createStaffSpecies("DRAGON");
+        StaffSpecies species = speciesFactory.createStaffSpecies("DRAGON");
 
         assertNull(species);
     }
 
     @Test
     void givenTheMetamorphName_whenCreateStaffSpecies_thenNoSpecies() {
-        NonMetamorphableSpecies species = speciesFactory.createStaffSpecies("METAMORPH");
+        StaffSpecies species = speciesFactory.createStaffSpecies("METAMORPH");
 
         assertNull(species);
     }
 
     @Test
     void whenCreateStaffSpecies_thenSpeciesCooksWithTheYieldsOfItsType() {
-        NonMetamorphableSpecies species = speciesFactory.createStaffSpecies("MENHIR");
+        StaffSpecies species = speciesFactory.createStaffSpecies("MENHIR");
 
         assertEquals(12, species.cookingYield(FoodType.MINERAL));
     }

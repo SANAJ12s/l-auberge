@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
-import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
+import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingDispatch;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingSite;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenDispatch;
@@ -28,7 +28,7 @@ public class Staff {
         this.employees = new ArrayList<>(employees);
     }
 
-    public void hire(String staffName, NonMetamorphableSpecies species) {
+    public void hire(String staffName, StaffSpecies species) {
         if (!employeeAlreadyExists(staffName)) {
             employees.add(new Employee(staffName, species));
         }
