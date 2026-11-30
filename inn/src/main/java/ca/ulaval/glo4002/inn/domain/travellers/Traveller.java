@@ -86,6 +86,10 @@ public class Traveller {
         return species.type();
     }
 
+    public boolean isMetamorph() {
+        return getSpeciesType() == SpeciesType.METAMORPH;
+    }
+
     public int getTravellerMassKg() {
         return travellerMassKg;
     }
