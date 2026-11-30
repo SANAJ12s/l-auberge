@@ -37,15 +37,19 @@ public class Species {
     }
 
     public void metamorphInto(Form copiedForm) {
-        currentForm = metamorphosis.nextForm(currentForm, copiedForm);
+        if (copiedForm != null) {
+            currentForm = metamorphosis.nextForm(currentForm, copiedForm);
+        } else {
+            revertToNaturalForm();
+        }
     }
 
-    public void revertToNaturalForm() {
+    private void revertToNaturalForm() {
         currentForm = naturalForm;
     }
 
-    public SpeciesType currentForm() {
-        return metamorphosis.visibleType(currentForm);
+    public Form currentForm() {
+        return currentForm;
     }
 
     public ExistenceNumber copiedFrom() {

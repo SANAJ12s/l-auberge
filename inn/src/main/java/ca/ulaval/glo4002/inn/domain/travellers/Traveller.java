@@ -10,6 +10,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ServedMeal;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
+import ca.ulaval.glo4002.inn.domain.species.Form;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
@@ -87,7 +88,7 @@ public class Traveller {
         return species.canMetamorph();
     }
 
-    public SpeciesType getCurrentForm() {
+    public Form getCurrentForm() {
         return species.currentForm();
     }
 
@@ -95,8 +96,8 @@ public class Traveller {
         return species.copiedFrom();
     }
 
-    public void metamorphInto(Traveller model) {
-        species.metamorphInto(model.species.formToCopy(model.existenceNumber));
+    public void metamorphInto(Form copiedForm) {
+        species.metamorphInto(copiedForm);
     }
 
     public int getTravellerMassKg() {
@@ -227,13 +228,4 @@ public class Traveller {
         departure = new Departure(existenceNumber, Cause.DISGUSTED);
     }
 
-    // vérifier si ok ou pas avec TDA vvv 🔽 🤔
-
-    public boolean hasActiveStay() {
-        return stayHistory.hasActive();
-    }
-
-    public boolean isAMetamorph() {
-        return species.type() == SpeciesType.METAMORPH;
-    }
 }

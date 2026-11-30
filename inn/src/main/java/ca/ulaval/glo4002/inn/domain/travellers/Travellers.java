@@ -11,7 +11,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
-import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
+import ca.ulaval.glo4002.inn.domain.species.Form;
 import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundException;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
@@ -65,7 +65,7 @@ public class Travellers {
     }
 
     public void subscribeAmenity(ExistenceNumber existenceNumber, Amenity amenity, int night,
-            RejectedAmenities rejectedAmenities) {
+                                 RejectedAmenities rejectedAmenities) {
         Traveller traveller = travellers.get(existenceNumber);
         if (traveller == null) {
             rejectedAmenities.reject(existenceNumber, amenity.type(), night, AmenityRefusal.STAY_NOT_ONGOING);
@@ -155,16 +155,26 @@ public class Travellers {
                 .toList();
     }
 
-    public MetamorphTarget selectMetamorphTarget() {
+    public TransformationSummary morphMetamorph(Rooms rooms) {
+        Form target = selectMetamorphTarget();
+        for (Traveller traveller : travellers.values()) {
+            traveller.metamorphInto(target);
+        }
+        travellers.values().forEach(traveller -> traveller.metamorphInto(target));
+
+        return new TransformationSummary();
+    }
+
+    private Form selectMetamorphTarget() {
         return travellers.values()
                 .stream()
                 .filter(Traveller::occupiesARoom)
-                .filter(traveller -> !traveller.isMetamorph())
+                .filter(traveller -> !traveller.isMetamorph()) //😭😭😭😭😭😭😭😭😭😭😭
                 .min(Comparator.comparingInt(Traveller::getTravellerMassKg)
                         .reversed()
                         .thenComparing(BY_NAME_AND_EXISTENCE_NUMBER))
-                .map(model -> new MetamorphTarget(model.getSpeciesType(), model.getExistenceNumber()))
-                .orElseGet(() -> new MetamorphTarget(SpeciesType.METAMORPH, null));
+                .map(Traveller::getCurrentForm)
+                .orElse(null);
     }
 
     public int demandFor(FoodType foodType, int night) {
