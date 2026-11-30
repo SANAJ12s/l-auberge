@@ -1335,7 +1335,7 @@ function showSubscribeForm() {
 // Travellers. "Travellers" lists everyone the inn has present, three guests per spread, each with their species' headshot.
 // "Traveller" looks a traveller up by existence number and pages through their stays. "Add stay" asks for
 // a new one; like orders and subscriptions, it is queued by the inn until the night runs.
-const STAY_SPECIES = ['QUIDAM', 'PYROPHORE', 'PLANTAGENET', 'ONDIN', 'MENHIR']
+const STAY_SPECIES = ['QUIDAM', 'PYROPHORE', 'PLANTAGENET', 'MERFOLK', 'MENHIR']
 const STAY_DIMENSIONS = ['SALARIA', 'BOUCANIA', 'HYLEE', 'NIMBE', 'NOCTAMBULIE', 'TESSELLE']
 const STAY_PACKAGES = ['MODEST', 'COMFORT', 'ROYAL']
 const STAY_GAP = 26 // label to stepper, tighter than usual so the whole form fits the page
@@ -1411,15 +1411,54 @@ function showTravellerPage() {
 // A line holds BOX_CHARS characters; wrapLines() and indented() help long text fit.
 // breakdown: { privateRoom, baseAppetite, baseRate, amenities: ['SET_MENU', ...], finalAppetite, finalRate,
 //              servings: [{ foodType, portions }] }
+const BILL_AMENITIES_PER_PAGE = 5 // numbered lines under the room line, so the page never overflows
+const BILL_SERVINGS_PER_PAGE = 6
+const billNumber = (value) => (value == null ? '-' : String(+Number(value).toFixed(2)))
+const appetiteAndRate = (label, appetite, rate) => [label, ` Appetite ${billNumber(appetite)}`, ` Rate ${billNumber(rate)}`]
+
+// What answers a traveller contesting their bill: whether the room is private, the amenities stacked in the
+// order the inn applied them, then the appetite and nightly rate before and after that stack.
 function billPages(breakdown) {
-  // TODO(human)
-  return []
+  const { privateRoom, baseAppetite, baseRate, finalAppetite, finalRate } = breakdown
+  const amenities = breakdown.amenities ?? []
+  const servings = breakdown.servings ?? []
+  const pages = []
+
+  const roomLine = privateRoom ? 'Private room' : 'Shared room'
+  if (!privateRoom) {
+    pages.push({ title: 'Amenities', boxes: [[roomLine, ...wrapLines('No amenities without a private room')]] })
+  } else if (!amenities.length) {
+    pages.push({ title: 'Amenities', boxes: [[roomLine, 'No amenities']] })
+  } else {
+    const stack = amenities.map((amenity, i) => `${i + 1}. ${amenity.replaceAll('_', ' ')}`.slice(0, BOX_CHARS))
+    const chunks = Math.ceil(stack.length / BILL_AMENITIES_PER_PAGE)
+    for (let c = 0; c < chunks; c++) {
+      pages.push({
+        title: chunks > 1 ? `Amenities ${c + 1}/${chunks}` : 'Amenities',
+        boxes: [[roomLine], stack.slice(c * BILL_AMENITIES_PER_PAGE, (c + 1) * BILL_AMENITIES_PER_PAGE)],
+      })
+    }
+  }
+
+  pages.push({
+    title: 'Bill',
+    boxes: [appetiteAndRate('Before', baseAppetite, baseRate), appetiteAndRate('After', finalAppetite, finalRate)],
+  })
+
+  for (let c = 0; c < servings.length; c += BILL_SERVINGS_PER_PAGE) {
+    const lines = servings
+      .slice(c, c + BILL_SERVINGS_PER_PAGE)
+      .map(({ foodType, portions }) => `${foodType.replaceAll('_', ' ')} x${portions}`.slice(0, BOX_CHARS))
+    pages.push({ title: 'Servings', boxes: [lines] })
+  }
+  return pages
 }
 
 // Add amenity: whose stay (by existence number) and which amenity; a chosen diet also needs the diet.
 // Like a stay, the inn queues it and only applies (or refuses) it when the night runs.
 const AMENITY_TYPES = ['SET_MENU', 'HALF_BOARD', 'CHOSEN_DIET']
-const AMENITY_DIETS = ['CARNIVORE', 'HERBIVORE', 'LITHOVORE', 'OMNIVORE']
+// The inn names a chosen diet by the food it eats (DietFactory.createDiet(String)), not by the diet's own name.
+const AMENITY_DIETS = ['MEAT', 'PLANT', 'MINERAL', 'OMNIVORE']
 const amenityForm = { existenceNumber: '', amenity: AMENITY_TYPES[0], diet: AMENITY_DIETS[0] }
 let amenityPending = false // a request is still awaiting the app's answer
 let amenityMessage = null // { text, error } shown under the controls
@@ -1432,14 +1471,20 @@ function sendAmenity() {
   rebuildBookPage()
 }
 
+// Everything sits on the left page, the button under the controls; only the status note goes on the right.
+const AMENITY_FIELD_Y = 224
+const AMENITY_TYPE_Y = 280
+const AMENITY_DIET_Y = 330
+const AMENITY_BUTTON_POS = [BOOK_PAGES_X[0] + TEXT_FIELD.width / 2, 396]
+
 function showAmenityForm() {
-  addTextField(236, 'ID', amenityForm, 'existenceNumber')
-  addChoiceStepper(0, 'Amenity', 296, AMENITY_TYPES, amenityForm.amenity, (v) => setField(amenityForm, 'amenity', v))
+  addTextField(AMENITY_FIELD_Y, 'ID', amenityForm, 'existenceNumber')
+  addChoiceStepper(0, 'Amenity', AMENITY_TYPE_Y, AMENITY_TYPES, amenityForm.amenity, (v) => setField(amenityForm, 'amenity', v), STAY_GAP)
   if (amenityForm.amenity === 'CHOSEN_DIET') {
-    addChoiceStepper(1, 'Diet', ROOM_FIELD_Y[0], AMENITY_DIETS, amenityForm.diet, (v) => setField(amenityForm, 'diet', v))
+    addChoiceStepper(0, 'Diet', AMENITY_DIET_Y, AMENITY_DIETS, amenityForm.diet, (v) => setField(amenityForm, 'diet', v), STAY_GAP)
   }
   if (amenityMessage) addStatusText(BOOK_PAGES_X[1], SUB_STATUS_Y, amenityMessage)
-  addBookButton(...SUB_BUTTON_POS, 'Subscribe', sendAmenity, () => props.isAmenitySubmitting)
+  addBookButton(...AMENITY_BUTTON_POS, 'Subscribe', sendAmenity, () => props.isAmenitySubmitting)
 }
 
 // Amenities the night refused, one per spread: whose and which on the left, the reason on the right.
@@ -1716,7 +1761,7 @@ const SPECIES = [
   { key: 'quidam', name: 'Quidam', atmosphere: 'Standard', gravity: 'Normal', temperature: 'Temperate', diet: 'Omnivore', head: [7, 2], span: [2, 16] },
   { key: 'pyrophore', name: 'Pyrophore', atmosphere: 'Standard', gravity: 'Normal', temperature: 'Hot', diet: 'Meat', head: [9, 0], span: [2, 14] },
   { key: 'plantagenet', name: 'Plantagenêt', atmosphere: 'Humid', gravity: 'Normal', temperature: 'Hot', diet: 'Plant', head: [7, 1], span: [1, 16] },
-  { key: 'ondin', name: 'Ondin', atmosphere: 'Humid', gravity: 'Light', temperature: 'Cold', diet: 'Plant', head: [8, 2], span: [1, 16] },
+  { key: 'merfolk', name: 'Merfolk', atmosphere: 'Humid', gravity: 'Light', temperature: 'Cold', diet: 'Plant', head: [8, 2], span: [1, 16] },
   { key: 'menhir', name: 'Menhir', atmosphere: 'Standard', gravity: 'Heavy', temperature: 'Cold', diet: 'Mineral', head: [10, 1], span: [0, 13] },
 ]
 // `span` is the x-range the sprite really covers inside the headshot crop, used to centre it in its column.
@@ -1930,7 +1975,7 @@ const CLIP_VIEWS = [
   { id: 'hire', label: 'Hire' },
   { id: 'policy', label: 'Policy' },
 ]
-const STAFF_SPECIES = ['QUIDAM', 'PYROPHORE', 'PLANTAGENET', 'ONDIN', 'MENHIR']
+const STAFF_SPECIES = ['QUIDAM', 'PYROPHORE', 'PLANTAGENET', 'MERFOLK', 'MENHIR']
 const STAFFING_POLICIES = ['HOUSEKEEPING_FIRST', 'KITCHEN_FIRST']
 const POLICY_NAMES = { HOUSEKEEPING_FIRST: 'Housekeeping', KITCHEN_FIRST: 'Kitchen' }
 const FRESHNESS_NAMES = { FRESHNESS_FIRST: 'Freshness first', SERVICE_FIRST: 'Service first' }
