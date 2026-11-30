@@ -83,6 +83,22 @@ public class Traveller {
         return species.type();
     }
 
+    public boolean isMetamorph() {
+        return species.canMetamorph();
+    }
+
+    public SpeciesType getCurrentForm() {
+        return species.currentForm();
+    }
+
+    public ExistenceNumber getCopiedFrom() {
+        return species.copiedFrom();
+    }
+
+    public void metamorphInto(Traveller model) {
+        species.metamorphInto(model.species.formToCopy(model.existenceNumber));
+    }
+
     public int getTravellerMassKg() {
         return travellerMassKg;
     }
@@ -209,5 +225,15 @@ public class Traveller {
         }
         stay.endStayEarly(night);
         departure = new Departure(existenceNumber, Cause.DISGUSTED);
+    }
+
+    // vérifier si ok ou pas avec TDA vvv 🔽 🤔
+
+    public boolean hasActiveStay() {
+        return stayHistory.hasActive();
+    }
+
+    public boolean isAMetamorph() {
+        return species.type() == SpeciesType.METAMORPH;
     }
 }

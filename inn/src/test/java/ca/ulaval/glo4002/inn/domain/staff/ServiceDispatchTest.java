@@ -12,8 +12,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
+import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenAssignment;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.ServiceDispatch;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
@@ -32,11 +32,11 @@ class ServiceDispatchTest {
     private static final String AN_EMPLOYEE_NAME = "A";
     private static final String ANOTHER_EMPLOYEE_NAME = "B";
     private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
-    private static final NonMetamorphableSpecies QUIDAM = SPECIES_FACTORY.createStaffSpecies("QUIDAM");
-    private static final NonMetamorphableSpecies PYROPHORE = SPECIES_FACTORY.createStaffSpecies("PYROPHORE");
-    private static final NonMetamorphableSpecies PLANTAGENET = SPECIES_FACTORY.createStaffSpecies("PLANTAGENET");
-    private static final NonMetamorphableSpecies MERFOLK = SPECIES_FACTORY.createStaffSpecies("MERFOLK");
-    private static final NonMetamorphableSpecies MENHIR = SPECIES_FACTORY.createStaffSpecies("MENHIR");
+    private static final StaffSpecies QUIDAM = SPECIES_FACTORY.createStaffSpecies("QUIDAM");
+    private static final StaffSpecies PYROPHORE = SPECIES_FACTORY.createStaffSpecies("PYROPHORE");
+    private static final StaffSpecies PLANTAGENET = SPECIES_FACTORY.createStaffSpecies("PLANTAGENET");
+    private static final StaffSpecies MERFOLK = SPECIES_FACTORY.createStaffSpecies("MERFOLK");
+    private static final StaffSpecies MENHIR = SPECIES_FACTORY.createStaffSpecies("MENHIR");
     private static final int NO_DEMAND = 0;
     private static final int A_MEAT_DEMAND = 6;
     private static final int A_PLANT_DEMAND = 4;
@@ -127,11 +127,11 @@ class ServiceDispatchTest {
         assertEquals(FoodType.MEAT, menhir.getCurrentFoodType());
     }
 
-    private Employee addAvailable(NonMetamorphableSpecies species) {
+    private Employee addAvailable(StaffSpecies species) {
         return addAvailable(species.type().name(), species);
     }
 
-    private Employee addAvailable(String staffName, NonMetamorphableSpecies species) {
+    private Employee addAvailable(String staffName, StaffSpecies species) {
         Employee employee = new Employee(staffName, species);
         available.add(employee);
         return employee;

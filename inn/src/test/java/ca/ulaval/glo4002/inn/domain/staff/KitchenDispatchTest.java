@@ -14,8 +14,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
+import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenAssignment;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenDispatch;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenSupply;
@@ -37,7 +37,7 @@ class KitchenDispatchTest {
     private static final int A_NIGHT = 6;
     private static final int NO_DEMAND = 0;
     private static final int PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET = 10;
-    private static final NonMetamorphableSpecies PLANTAGENET = new SpeciesFactory(new DietFactory())
+    private static final StaffSpecies PLANTAGENET = new SpeciesFactory(new DietFactory())
             .createStaffSpecies("PLANTAGENET");
 
     @Mock
@@ -121,7 +121,7 @@ class KitchenDispatchTest {
         assertEquals(KitchenPolicyTypes.FRESHNESS_FIRST, report.kitchenPolicy());
     }
 
-    private Employee addAvailable(NonMetamorphableSpecies species) {
+    private Employee addAvailable(StaffSpecies species) {
         Employee employee = new Employee(species.type().name(), species);
         available.add(employee);
         return employee;

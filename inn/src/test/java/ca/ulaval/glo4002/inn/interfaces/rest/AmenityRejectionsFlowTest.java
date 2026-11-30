@@ -27,7 +27,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
-import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
+import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyFactory;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
@@ -62,10 +62,10 @@ class AmenityRejectionsFlowTest {
     private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
     private static final Requirements ROOM_REQUIREMENTS = new Requirements(Atmosphere.STANDARD, Gravity.NORMAL,
             Temperature.TEMPERATE);
-    private static final NonMetamorphableSpecies SPECIES_COMPATIBLE_WITH_THE_ROOM = SPECIES_FACTORY
-            .createStaffSpecies("QUIDAM");
-    private static final NonMetamorphableSpecies SPECIES_INCOMPATIBLE_WITH_THE_ROOM = SPECIES_FACTORY
-            .createStaffSpecies("MERFOLK");
+    private static final Species SPECIES_COMPATIBLE_WITH_THE_ROOM = SPECIES_FACTORY
+            .createSpecies("QUIDAM");
+    private static final Species SPECIES_INCOMPATIBLE_WITH_THE_ROOM = SPECIES_FACTORY
+            .createSpecies("MERFOLK");
     private static final int ROOM_NUMBER = 101;
     private static final int ROOM_CAPACITY = 2;
     private static final int TRAVELLER_MASS_KG = 70;
@@ -119,7 +119,7 @@ class AmenityRejectionsFlowTest {
         inn.configureRoom(new Room(new RoomNumber(ROOM_NUMBER), ROOM_REQUIREMENTS, ROOM_CAPACITY));
         inn.hireEmployee("Pyra", SPECIES_FACTORY.createStaffSpecies("PYROPHORE"));
         inn.hireEmployee("Planta", SPECIES_FACTORY.createStaffSpecies("PLANTAGENET"));
-        inn.hireEmployee("Ortie", SPECIES_COMPATIBLE_WITH_THE_ROOM);
+        inn.hireEmployee("Ortie", SPECIES_FACTORY.createStaffSpecies("QUIDAM"));
         inn.placeOrder(FoodType.MEAT, FOOD_QUANTITY, DELIVERY_DELAY_TO_FIRST_STAY_NIGHT);
         inn.placeOrder(FoodType.PLANT, FOOD_QUANTITY, DELIVERY_DELAY_TO_FIRST_STAY_NIGHT);
         inn.addRoomAction(new RequestStayAction(TRAVELLER_WITH_ACTIVE_STAY, RoomPackage.COMFORT, FOUR_NIGHTS));
