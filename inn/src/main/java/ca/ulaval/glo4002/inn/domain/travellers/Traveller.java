@@ -1,6 +1,5 @@
 package ca.ulaval.glo4002.inn.domain.travellers;
 
-import java.util.List;
 import java.util.Optional;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
@@ -11,8 +10,6 @@ import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ServedMeal;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
-import ca.ulaval.glo4002.inn.domain.species.Metamorph;
-import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
@@ -238,14 +235,5 @@ public class Traveller {
 
     public boolean isAMetamorph() {
         return species.type() == SpeciesType.METAMORPH;
-    }
-
-    public void transform(Traveller target) {
-        if (target != null) {
-            species.transform(
-                    (NonMetamorphableSpecies) target.species,
-                    target.existenceNumber
-            );
-        }
     }
 }

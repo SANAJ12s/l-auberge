@@ -65,7 +65,7 @@ public class Travellers {
     }
 
     public void subscribeAmenity(ExistenceNumber existenceNumber, Amenity amenity, int night,
-                                 RejectedAmenities rejectedAmenities) {
+            RejectedAmenities rejectedAmenities) {
         Traveller traveller = travellers.get(existenceNumber);
         if (traveller == null) {
             rejectedAmenities.reject(existenceNumber, amenity.type(), night, AmenityRefusal.STAY_NOT_ONGOING);
@@ -185,21 +185,5 @@ public class Travellers {
                         .forEach(occupant -> travellers.get(occupant.existenceNumber()).leaveDisgusted(night));
             }
         }
-    }
-
-    public void transform() {
-        Traveller target = morphTarget();
-
-        travellers.values().forEach(traveller -> traveller.transform(target));
-    }
-
-    private Traveller morphTarget() {
-        return travellers.values().stream()
-                .filter(Traveller::hasActiveStay)
-                .filter(traveller -> !traveller.isAMetamorph())
-                .sorted(Comparator
-                        .comparing(Traveller::getTravellerMassKg).reversed()
-                        .thenComparing(Traveller::getTravellerName))
-                .toList().getFirst();
     }
 }
