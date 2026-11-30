@@ -216,7 +216,7 @@ public class Traveller {
     public void finishStayEarly(int night) {
         Stay stay = findStaySpentAt(night);
         if (stay != null) {
-            boolean stayWasAlreadyCompletingTonight = stay.getLastNight() == night;
+            boolean stayWasAlreadyCompletingTonight = stay.isLastNight(night);
             stay.endStayEarly(night);
             if (!stayWasAlreadyCompletingTonight) {
                 departure = new Departure(existenceNumber, Cause.UNDERFED);
@@ -230,7 +230,7 @@ public class Traveller {
 
     public void leaveDisgusted(int night) {
         Stay stay = findStaySpentAt(night);
-        if (stay == null || stay.getLastNight() == night) {
+        if (stay == null || stay.isLastNight(night)) {
             return;
         }
         stay.endStayEarly(night);

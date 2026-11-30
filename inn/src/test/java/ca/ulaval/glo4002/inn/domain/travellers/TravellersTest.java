@@ -29,13 +29,14 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundException;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.Reservation;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityType;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.AmenityRefusal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenity;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.states.ActiveState;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -56,7 +57,6 @@ class TravellersTest {
             Temperature.COLD);
     private static final String A_TRAVELLER_NAME = "Aliqua";
     private static final String A_NAME_LATER_IN_ALPHABET = "Zeta";
-    private static final StayRefusal NO_REFUSAL_REASON = null;
     private static final FactLog ANY_FACT_LOG = new FactLog();
     private static final HomeDimension A_HOME_DIMENSION = HomeDimension.SALARIA;
     private static final SpeciesType A_SPECIES_TYPE = SpeciesType.QUIDAM;
@@ -166,7 +166,7 @@ class TravellersTest {
 
     @Test
     void givenStayStartingAtNight_whenCheckinWaitingTravellers_thenStayIsActive() {
-        Stay stay = aStay(Status.BOOKED);
+        Stay stay = aBookedStay();
         when(traveller.findStayStartingAt(A_NIGHT)).thenReturn(stay);
         travellers.createTraveller(traveller);
 
@@ -177,7 +177,7 @@ class TravellersTest {
 
     @Test
     void givenStayStartingAtNight_whenCheckinWaitingTravellers_thenArrivalFactIsAdded() {
-        when(traveller.findStayStartingAt(A_NIGHT)).thenReturn(aStay(Status.BOOKED));
+        when(traveller.findStayStartingAt(A_NIGHT)).thenReturn(aBookedStay());
         when(traveller.getHomeDimension()).thenReturn(A_HOME_DIMENSION);
         when(traveller.getSpeciesType()).thenReturn(A_SPECIES_TYPE);
         when(traveller.getTravellerMassKg()).thenReturn(A_MASS_KG);
@@ -205,7 +205,7 @@ class TravellersTest {
 
     @Test
     void givenStayStartingAtNight_whenCheckinWaitingTravellers_thenTravellerIsCheckedInHisRoom() {
-        when(traveller.findStayStartingAt(A_NIGHT)).thenReturn(aStay(Status.BOOKED));
+        when(traveller.findStayStartingAt(A_NIGHT)).thenReturn(aBookedStay());
         travellers.createTraveller(traveller);
 
         travellers.checkinWaitingTravellers(A_NIGHT, rooms, ANY_FACT_LOG);
@@ -215,7 +215,7 @@ class TravellersTest {
 
     @Test
     void givenStaySpentAtNight_whenBillOccupants_thenNightIsBilled() {
-        Stay stay = aStay(Status.ACTIVE);
+        Stay stay = anActiveStay();
         when(traveller.findStaySpentAt(A_NIGHT)).thenReturn(stay);
         travellers.createTraveller(traveller);
 
@@ -226,7 +226,7 @@ class TravellersTest {
 
     @Test
     void givenStayEndingAtNight_whenCheckoutOccupants_thenStayIsEnded() {
-        Stay stay = aStay(Status.ACTIVE);
+        Stay stay = anActiveStay();
         when(traveller.findStayEndingAt(A_NIGHT)).thenReturn(stay);
         travellers.createTraveller(traveller);
 
@@ -237,7 +237,7 @@ class TravellersTest {
 
     @Test
     void givenStayEndingAtNight_whenCheckoutOccupants_thenPlaceIsReleased() {
-        Stay stay = aStay(Status.ACTIVE);
+        Stay stay = anActiveStay();
         when(traveller.findStayEndingAt(A_NIGHT)).thenReturn(stay);
         travellers.createTraveller(traveller);
 
@@ -248,7 +248,7 @@ class TravellersTest {
 
     @Test
     void givenStayEndingAtNight_whenCheckoutOccupants_thenDepartureFactIsAdded() {
-        when(traveller.findStayEndingAt(A_NIGHT)).thenReturn(aStay(Status.ACTIVE));
+        when(traveller.findStayEndingAt(A_NIGHT)).thenReturn(anActiveStay());
         travellers.createTraveller(traveller);
         FactLog factLog = new FactLog();
 
@@ -398,8 +398,17 @@ class TravellersTest {
                 AmenityRefusal.STAY_NOT_ONGOING)), rejectedAmenities.getAll());
     }
 
-    private Stay aStay(Status status) {
-        return new Stay(status, A_RESERVATION_NIGHT, A_ROOM_PACKAGE, A_STAY_DURATION, A_ROOM_NUMBER, NO_REFUSAL_REASON);
+    private Stay aBookedStay() {
+        return Stay.booked(aReservation(), A_ROOM_NUMBER);
+    }
+
+    private Stay anActiveStay() {
+        Reservation reservation = aReservation();
+        return new Stay(reservation, new ActiveState(reservation.period()), A_ROOM_NUMBER);
+    }
+
+    private Reservation aReservation() {
+        return new Reservation(A_RESERVATION_NIGHT, A_ROOM_PACKAGE, A_STAY_DURATION, false);
     }
 
     private void givenAServedTraveller() {
