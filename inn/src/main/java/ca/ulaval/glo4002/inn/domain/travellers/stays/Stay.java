@@ -30,12 +30,12 @@ public class Stay {
     private Amenities amenities;
 
     public Stay(Status status, int reservedAtNight, RoomPackage roomPackage,
-            int stayDuration, RoomNumber roomNumber, StayRefusal refusalReason) {
+                int stayDuration, RoomNumber roomNumber, StayRefusal refusalReason) {
         this(status, reservedAtNight, roomPackage, stayDuration, roomNumber, refusalReason, false);
     }
 
     public Stay(Status status, int reservedAtNight, RoomPackage roomPackage,
-            int stayDuration, RoomNumber roomNumber, StayRefusal refusalReason, boolean privateRoom) {
+                int stayDuration, RoomNumber roomNumber, StayRefusal refusalReason, boolean privateRoom) {
         this.privateRoom = privateRoom;
         this.status = status;
         this.reservedAtNight = reservedAtNight;
@@ -52,8 +52,8 @@ public class Stay {
     }
 
     public Stay(Status status, int reservedAtNight, RoomPackage roomPackage, int stayDuration, RoomNumber roomNumber,
-            Integer firstNight, Integer lastNight, StayRefusal refusalReason, Piece totalBilledAmount,
-            Boolean lastMealSatisfied, List<Amenity> amenities, boolean privateRoom) {
+                Integer firstNight, Integer lastNight, StayRefusal refusalReason, Piece totalBilledAmount,
+                Boolean lastMealSatisfied, List<Amenity> amenities, boolean privateRoom) {
         this.privateRoom = privateRoom;
         this.status = status;
         this.reservedAtNight = reservedAtNight;
@@ -211,5 +211,9 @@ public class Stay {
 
     public Meal applyAmenities(int night, Meal initialMeal) {
         return amenities.applyAmenities(night, initialMeal);
+    }
+
+    public void moveTo(RoomNumber newRoom) {
+        roomNumber = newRoom;
     }
 }

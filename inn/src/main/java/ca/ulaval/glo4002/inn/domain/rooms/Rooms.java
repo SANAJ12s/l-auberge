@@ -8,6 +8,7 @@ import java.util.function.Predicate;
 
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
+import ca.ulaval.glo4002.inn.domain.species.Form;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingAssignment;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingSite;
@@ -141,5 +142,27 @@ public class Rooms implements HousekeepingSite {
 
     public void clean(Requirements requirements) {
         occupiedRoomsWith(requirements).forEach(Room::markCleaned);
+    }
+
+    public RoomNumber rehouse(ExistenceNumber existenceNumber, RoomNumber previousRoom, Form target) {
+        Room currentRoom = rooms.get(previousRoom);
+        if (currentRoom.isSuitableFor(target)) {
+            return previousRoom;
+        }
+
+        Room newRoom = findNewRoomFor(currentRoom, existenceNumber, target);
+        if (newRoom == null) {
+            return null;
+        }
+
+        currentRoom.moveOccupantTo(existenceNumber, newRoom);
+        return newRoom.getRoomNumber();
+    }
+
+    private Room findNewRoomFor(Room currentRoom, ExistenceNumber existenceNumber, Form target) {
+        if (currentRoom.isPrivatelyHeldBy(existenceNumber)) {
+            return findSuitablePrivateRoom(target);
+        }
+        return findSuitableRoom(target);
     }
 }
