@@ -20,8 +20,8 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
-import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
+import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingStatus;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.OccupiedAmbiance;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.PantryStatus;
@@ -47,10 +47,10 @@ class StaffTest {
     private static final String ANOTHER_EMPLOYEE_NAME = "B";
     private static final String AN_EXHAUSTED_EMPLOYEE = "Exhausted";
     private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
-    private static final NonMetamorphableSpecies PLANTAGENET = SPECIES_FACTORY.createStaffSpecies("PLANTAGENET");
-    private static final NonMetamorphableSpecies MENHIR = SPECIES_FACTORY.createStaffSpecies("MENHIR");
-    private static final NonMetamorphableSpecies A_SPECIES = PLANTAGENET;
-    private static final NonMetamorphableSpecies ANOTHER_SPECIES = MENHIR;
+    private static final StaffSpecies PLANTAGENET = SPECIES_FACTORY.createStaffSpecies("PLANTAGENET");
+    private static final StaffSpecies MENHIR = SPECIES_FACTORY.createStaffSpecies("MENHIR");
+    private static final StaffSpecies A_SPECIES = PLANTAGENET;
+    private static final StaffSpecies ANOTHER_SPECIES = MENHIR;
     private static final Requirements PLANTAGENET_REQUIREMENTS = new Requirements(
             Atmosphere.HUMID, Gravity.NORMAL, Temperature.HOT);
     private static final Requirements MENHIR_REQUIREMENTS = new Requirements(
@@ -196,11 +196,11 @@ class StaffTest {
         staff = newStaff;
     }
 
-    private Employee hire(NonMetamorphableSpecies species) {
+    private Employee hire(StaffSpecies species) {
         return hire(species.type().name(), species);
     }
 
-    private Employee hire(String staffName, NonMetamorphableSpecies species) {
+    private Employee hire(String staffName, StaffSpecies species) {
         staff.hire(staffName, species);
         return staff.getEmployees().getLast();
     }

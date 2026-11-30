@@ -14,7 +14,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
-import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
+import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
 import ca.ulaval.glo4002.inn.domain.staff.Staff;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
@@ -80,13 +80,13 @@ public class Inn {
         }
     }
 
-    // retourner compte rendu pour remonter et non creuser, inn assemble à la fin
     private LastNightSummary processConsequences(StaffingStrategy staffingStrategy) {
         FactLog factLog = new FactLog();
         travellers.checkinWaitingTravellers(currentNight, dormitory.getRooms(), factLog);
         staff.establishShift(staffingStrategy, dormitory.getRooms(), pantry, travellers, currentNight);
         pantry.stockDeliveries(currentNight);
         pantry.discardExpired(currentNight);
+        // todo: transformer et reloger metamorphes
         travellers.serveOccupants(pantry, currentNight);
         travellers.checkoutOccupants(currentNight, dormitory.getRooms(), factLog);
         travellers.billOccupants(currentNight);
@@ -209,7 +209,7 @@ public class Inn {
         dormitory.requestAStay(currentNight, traveller, roomPackage, stayDuration, privateRoom);
     }
 
-    public void hireEmployee(String staffName, NonMetamorphableSpecies species) {
+    public void hireEmployee(String staffName, StaffSpecies species) {
         staff.hire(staffName, species);
     }
 

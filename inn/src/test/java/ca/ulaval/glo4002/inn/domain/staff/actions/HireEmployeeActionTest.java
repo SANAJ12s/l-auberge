@@ -6,7 +6,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.Inn;
-import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
+import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
 
 import static org.mockito.Mockito.verify;
 
@@ -16,7 +16,7 @@ class HireEmployeeActionTest {
     private static final String A_STAFF_NAME = "Ortie";
 
     @Mock
-    private NonMetamorphableSpecies species;
+    private StaffSpecies species;
     @Mock
     private Inn inn;
 

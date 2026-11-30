@@ -2,6 +2,8 @@ package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 
 import java.util.List;
 
+import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.travellers.PresentTravellerResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.travellers.TravellerResponse;
@@ -42,6 +44,16 @@ public class TravellerMapper {
                 traveller.getTravellerName(),
                 traveller.getSpeciesType().name(),
                 traveller.getCurrentRoomNumber().roomNumber(),
-                traveller.getLastMealSatisfied());
+                traveller.getLastMealSatisfied(),
+                nameOf(traveller.getCurrentForm()),
+                valueOf(traveller.getCopiedFrom()));
+    }
+
+    private String nameOf(SpeciesType speciesType) {
+        return speciesType == null ? null : speciesType.name();
+    }
+
+    private String valueOf(ExistenceNumber existenceNumber) {
+        return existenceNumber == null ? null : existenceNumber.value();
     }
 }

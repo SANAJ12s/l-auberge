@@ -29,7 +29,7 @@ class InnResourceTest {
     private static final String AN_EXISTENCE_NUMBER = "EX-4417-Q";
     private static final String A_TRAVELLER_NAME = "Aliqua";
     private static final List<PresentTravellerResponse> PRESENT_TRAVELLER_RESPONSES = List.of(
-            new PresentTravellerResponse(AN_EXISTENCE_NUMBER, A_TRAVELLER_NAME, "QUIDAM", 1, true));
+            new PresentTravellerResponse(AN_EXISTENCE_NUMBER, A_TRAVELLER_NAME, "QUIDAM", 1, true, null, null));
 
     @Mock
     private InnService service;
