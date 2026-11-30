@@ -78,8 +78,9 @@ class MetamorphSelectionTest {
     void givenMetamorphAlreadyInAnotherForm_whenSelectingTarget_thenMetamorphCannotBeCopied() {
         Traveller metamorph = traveller(EARLIER_EXISTENCE_NUMBER, EARLIER_NAME, SpeciesType.METAMORPH, HEAVY_MASS_KG,
                 Status.ACTIVE);
-        metamorph.getSpecies().metamorphInto(speciesFactory.createSpecies(SpeciesType.MENHIR)
-                .formToCopy(new ExistenceNumber("EX-02")));
+        metamorph.getSpecies()
+                .metamorphInto(speciesFactory.createSpecies(SpeciesType.MENHIR)
+                        .formToCopy(new ExistenceNumber("EX-02")));
         Traveller lighterQuidam = traveller(OTHER_EXISTENCE_NUMBER, LATER_NAME, SpeciesType.QUIDAM, LIGHT_MASS_KG,
                 Status.ACTIVE);
         Travellers travellers = new Travellers(List.of(metamorph, lighterQuidam));

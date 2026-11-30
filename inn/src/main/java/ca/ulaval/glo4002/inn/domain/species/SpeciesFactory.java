@@ -54,7 +54,8 @@ public class SpeciesFactory {
     }
 
     public List<SpeciesType> staffSpeciesSuitedTo(Requirements requirements) {
-        return staffCookingYields.keySet().stream()
+        return staffCookingYields.keySet()
+                .stream()
                 .map(this::createStaffSpecies)
                 .filter(species -> species.isSuitedTo(requirements))
                 .map(StaffSpecies::type)

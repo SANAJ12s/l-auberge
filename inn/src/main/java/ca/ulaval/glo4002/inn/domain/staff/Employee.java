@@ -2,8 +2,8 @@ package ca.ulaval.glo4002.inn.domain.staff;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
-import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
+import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
 
 public class Employee {
 
