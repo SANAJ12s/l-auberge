@@ -40,13 +40,13 @@ public class Inn {
     }
 
     public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers, Staff staff,
-            FrontDesk frontDesk, LastNightSummary lastNightSummary) {
+               FrontDesk frontDesk, LastNightSummary lastNightSummary) {
         this(currentNight, pantry, dormitory, travellers, staff, frontDesk, lastNightSummary,
                 new RejectedAmenities());
     }
 
     public Inn(int currentNight, Pantry pantry, Dormitory dormitory, Travellers travellers, Staff staff,
-            FrontDesk frontDesk, LastNightSummary lastNightSummary, RejectedAmenities rejectedAmenities) {
+               FrontDesk frontDesk, LastNightSummary lastNightSummary, RejectedAmenities rejectedAmenities) {
         this.frontDesk = frontDesk;
         this.currentNight = currentNight;
         this.pantry = pantry;
@@ -80,17 +80,13 @@ public class Inn {
         }
     }
 
-    // retourner compte rendu pour remonter et non creuser, inn assemble à la fin
     private LastNightSummary processConsequences(StaffingStrategy staffingStrategy) {
         FactLog factLog = new FactLog();
         travellers.checkinWaitingTravellers(currentNight, dormitory.getRooms(), factLog);
         staff.establishShift(staffingStrategy, dormitory.getRooms(), pantry, travellers, currentNight);
         pantry.stockDeliveries(currentNight);
         pantry.discardExpired(currentNight);
-
-        // transformer et reloger les metamorphes
-        travellers.tranformMetamorph();
-
+        // todo: transformer et reloger metamorphes
         travellers.serveOccupants(pantry, currentNight);
         travellers.checkoutOccupants(currentNight, dormitory.getRooms(), factLog);
         travellers.billOccupants(currentNight);
@@ -204,7 +200,7 @@ public class Inn {
     }
 
     public void requestAStay(TravellerInfo travellerInfo, RoomPackage roomPackage, int stayDuration,
-            boolean privateRoom) {
+                             boolean privateRoom) {
         if (stayDuration < 1 || roomPackage == null) {
             return;
         }
