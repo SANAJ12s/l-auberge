@@ -32,6 +32,8 @@ class TravellerMapperTest {
     private static final String A_TRAVELLER_NAME = "Aliqua";
     private static final SpeciesType A_SPECIES_TYPE = SpeciesType.QUIDAM;
     private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(1);
+    private static final SpeciesType A_COPIED_FORM = SpeciesType.MENHIR;
+    private static final String A_COPIED_EXISTENCE_NUMBER = "EX-12";
 
     @Mock
     private StayMapper stayMapper;
@@ -75,5 +77,24 @@ class TravellerMapperTest {
         PresentTravellerResponse response = mapper.toPresentResponse(List.of(traveller)).getFirst();
 
         assertFalse(response.lastMealSatisfied());
+    }
+
+    @Test
+    void givenNoForm_whenToPresentResponse_thenCurrentFormAndCopiedFromAreNull() {
+        PresentTravellerResponse response = mapper.toPresentResponse(List.of(traveller)).getFirst();
+
+        assertNull(response.currentForm());
+        assertNull(response.copiedFrom());
+    }
+
+    @Test
+    void givenACopiedForm_whenToPresentResponse_thenCurrentFormAndCopiedFromAreMapped() {
+        when(species.currentForm()).thenReturn(A_COPIED_FORM);
+        when(species.copiedFrom()).thenReturn(new ExistenceNumber(A_COPIED_EXISTENCE_NUMBER));
+
+        PresentTravellerResponse response = mapper.toPresentResponse(List.of(traveller)).getFirst();
+
+        assertEquals(A_COPIED_FORM.name(), response.currentForm());
+        assertEquals(A_COPIED_EXISTENCE_NUMBER, response.copiedFrom());
     }
 }

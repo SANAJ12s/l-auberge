@@ -7,8 +7,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
+import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -28,7 +28,7 @@ class EmployeeTest {
     private static final int THREE_NIGHTS = 3;
 
     @Mock
-    private NonMetamorphableSpecies species;
+    private StaffSpecies species;
     private Employee employee;
 
     @BeforeEach

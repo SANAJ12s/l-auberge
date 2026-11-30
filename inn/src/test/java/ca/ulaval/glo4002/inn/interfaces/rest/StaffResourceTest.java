@@ -10,7 +10,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.application.StaffService;
-import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
+import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
 import ca.ulaval.glo4002.inn.domain.staff.Staff;
 import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StaffRequest;
@@ -36,7 +36,7 @@ class StaffResourceTest {
     @Mock
     private StaffMapper staffMapper;
     @Mock
-    private NonMetamorphableSpecies species;
+    private StaffSpecies species;
     @InjectMocks
     private StaffResource resource;
     private HireEmployeeAction aHireAction;

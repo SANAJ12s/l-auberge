@@ -87,7 +87,19 @@ public class Traveller {
     }
 
     public boolean isMetamorph() {
-        return getSpeciesType() == SpeciesType.METAMORPH;
+        return species.canMetamorph();
+    }
+
+    public SpeciesType getCurrentForm() {
+        return species.currentForm();
+    }
+
+    public ExistenceNumber getCopiedFrom() {
+        return species.copiedFrom();
+    }
+
+    public void metamorphInto(Traveller model) {
+        species.metamorphInto(model.species.formToCopy(model.existenceNumber));
     }
 
     public int getTravellerMassKg() {

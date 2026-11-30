@@ -22,8 +22,9 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
-import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
+import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
+import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
 import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.KitchenFirstStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
@@ -55,10 +56,12 @@ public abstract class InnRepositoryTest {
     private static final String A_SUBSCRIPTION_NAME = "Verger";
     private static final int A_PERIOD = 3;
     private static final SpeciesFactory A_SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
-    private static final NonMetamorphableSpecies A_SPECIES = A_SPECIES_FACTORY.createStaffSpecies("QUIDAM");
+    private static final Species A_SPECIES = A_SPECIES_FACTORY.createSpecies("QUIDAM");
+    private static final StaffSpecies A_STAFF_SPECIES = A_SPECIES_FACTORY.createStaffSpecies("QUIDAM");
     private static final Requirements THE_REQUIREMENTS_OF_THE_SPECIES = new Requirements(Atmosphere.STANDARD,
             Gravity.NORMAL, Temperature.TEMPERATE);
-    private static final NonMetamorphableSpecies ANOTHER_SPECIES = A_SPECIES_FACTORY.createStaffSpecies("MERFOLK");
+    private static final Species ANOTHER_SPECIES = A_SPECIES_FACTORY.createSpecies("MERFOLK");
+    private static final StaffSpecies ANOTHER_STAFF_SPECIES = A_SPECIES_FACTORY.createStaffSpecies("MERFOLK");
     private static final Requirements THE_REQUIREMENTS_OF_THE_OTHER_SPECIES = new Requirements(Atmosphere.HUMID,
             Gravity.LIGHT, Temperature.COLD);
     private static final int A_ROOM_NUMBER = 101;
@@ -157,14 +160,14 @@ public abstract class InnRepositoryTest {
         inn.subscribeAmenity(A_TRAVELLER_INFO.existenceNumber(), new HalfBoardAmenity());
         inn.hireEmployee(A_MEAT_COOK_NAME, A_SPECIES_FACTORY.createStaffSpecies("PYROPHORE"));
         inn.hireEmployee(A_PLANT_COOK_NAME, A_SPECIES_FACTORY.createStaffSpecies("PLANTAGENET"));
-        inn.hireEmployee(A_HOUSEKEEPER_NAME, A_SPECIES);
+        inn.hireEmployee(A_HOUSEKEEPER_NAME, A_STAFF_SPECIES);
         inn.executeNight(new KitchenFirstStrategy());
         inn.addFoodAction(new PlaceOrderAction(FoodType.MINERAL, A_QUANTITY, A_DELIVERY_DELAY));
         inn.addFoodAction(new CancelSubscriptionAction(A_SUBSCRIPTION_NAME));
         inn.addRoomAction(new ConfigureRoomAction(new Room(new RoomNumber(ANOTHER_ROOM_NUMBER),
                 THE_REQUIREMENTS_OF_THE_OTHER_SPECIES, A_ROOM_CAPACITY)));
         inn.addRoomAction(new RequestStayAction(ANOTHER_TRAVELLER_INFO, RoomPackage.MODEST, A_STAY_DURATION));
-        inn.addEmployeeAction(new HireEmployeeAction(ANOTHER_EMPLOYEE_NAME, ANOTHER_SPECIES));
+        inn.addEmployeeAction(new HireEmployeeAction(ANOTHER_EMPLOYEE_NAME, ANOTHER_STAFF_SPECIES));
         inn.addAmenityAction(new SubscribeAmenityAction(ANOTHER_TRAVELLER_INFO.existenceNumber(),
                 new SetMenuAmenity()));
         RejectedAmenities rejectedAmenities = inn.getRejectedAmenities();

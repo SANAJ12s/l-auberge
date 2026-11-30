@@ -15,8 +15,8 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
-import ca.ulaval.glo4002.inn.domain.species.NonMetamorphableSpecies;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
+import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingAssignment;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingDispatch;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingSite;
@@ -36,8 +36,8 @@ class HousekeepingDispatchTest {
     private static final String AN_EMPLOYEE_NAME = "A";
     private static final String ANOTHER_EMPLOYEE_NAME = "B";
     private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
-    private static final NonMetamorphableSpecies PLANTAGENET = SPECIES_FACTORY.createStaffSpecies("PLANTAGENET");
-    private static final NonMetamorphableSpecies MENHIR = SPECIES_FACTORY.createStaffSpecies("MENHIR");
+    private static final StaffSpecies PLANTAGENET = SPECIES_FACTORY.createStaffSpecies("PLANTAGENET");
+    private static final StaffSpecies MENHIR = SPECIES_FACTORY.createStaffSpecies("MENHIR");
     private static final Requirements PLANTAGENET_REQUIREMENTS = new Requirements(
             Atmosphere.HUMID, Gravity.NORMAL, Temperature.HOT);
     private static final Requirements MENHIR_REQUIREMENTS = new Requirements(
@@ -119,11 +119,11 @@ class HousekeepingDispatchTest {
         return assignmentCaptor.getValue();
     }
 
-    private Employee addAvailable(NonMetamorphableSpecies species) {
+    private Employee addAvailable(StaffSpecies species) {
         return addAvailable(species.type().name(), species);
     }
 
-    private Employee addAvailable(String staffName, NonMetamorphableSpecies species) {
+    private Employee addAvailable(String staffName, StaffSpecies species) {
         Employee employee = new Employee(staffName, species);
         available.add(employee);
         return employee;
