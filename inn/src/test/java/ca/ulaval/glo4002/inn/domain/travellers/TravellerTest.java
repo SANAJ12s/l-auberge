@@ -17,20 +17,20 @@ import ca.ulaval.glo4002.inn.domain.pantry.ServedMeal;
 import ca.ulaval.glo4002.inn.domain.pantry.ServedPortion;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.CarnivoreDiet;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 import ca.ulaval.glo4002.inn.domain.travellers.exceptions.StayNotFoundException;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.Reservation;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayBreakdown;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityType;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.AmenityRefusal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenity;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.states.ActiveState;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -61,7 +61,6 @@ class TravellerTest {
     private static final int A_RESERVATION_NIGHT = A_NIGHT - 1;
     private static final int A_STAY_DURATION = 3;
     private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(1);
-    private static final StayRefusal NO_REFUSAL_REASON = null;
     private static final AmenityType AN_AMENITY_TYPE = AmenityType.HALF_BOARD;
     private static final boolean SHARED_ROOM = false;
 
@@ -183,7 +182,7 @@ class TravellerTest {
     @Test
     void givenNotEnoughFood_whenServing_thenStayIsEndedEarly() {
         givenAnOccupantServed(AN_UNSATISFIED_MEAL);
-        when(stay.getLastNight()).thenReturn(THE_NEXT_NIGHT);
+        when(stay.isLastNight(A_NIGHT)).thenReturn(false);
 
         traveller.serveTraveller(pantry, A_NIGHT, servings);
 
@@ -202,7 +201,7 @@ class TravellerTest {
     @Test
     void givenNotEnoughFood_whenServing_thenMealIsRecordedAsUnsatisfied() {
         givenAnOccupantServed(AN_UNSATISFIED_MEAL);
-        when(stay.getLastNight()).thenReturn(THE_NEXT_NIGHT);
+        when(stay.isLastNight(A_NIGHT)).thenReturn(false);
 
         traveller.serveTraveller(pantry, A_NIGHT, servings);
 
@@ -212,7 +211,7 @@ class TravellerTest {
     @Test
     void givenStayAlreadyCompletingTonight_whenUnderfed_thenDepartureCauseStaysCompleted() {
         givenAnOccupantServed(AN_UNSATISFIED_MEAL);
-        when(stay.getLastNight()).thenReturn(A_NIGHT);
+        when(stay.isLastNight(A_NIGHT)).thenReturn(true);
         traveller.resetDeparture();
 
         traveller.serveTraveller(pantry, A_NIGHT, servings);
@@ -297,8 +296,8 @@ class TravellerTest {
 
     @Test
     void givenUnderfedTraveller_whenLeaveDisgusted_thenCauseStaysUnderfed() {
-        traveller.addStay(new Stay(Status.ACTIVE, A_RESERVATION_NIGHT, A_ROOM_PACKAGE, A_STAY_DURATION,
-                A_ROOM_NUMBER, NO_REFUSAL_REASON));
+        Reservation reservation = new Reservation(A_RESERVATION_NIGHT, A_ROOM_PACKAGE, A_STAY_DURATION, false);
+        traveller.addStay(new Stay(reservation, new ActiveState(reservation.period()), A_ROOM_NUMBER));
         traveller.finishStayEarly(A_NIGHT);
 
         traveller.leaveDisgusted(A_NIGHT);
@@ -375,6 +374,6 @@ class TravellerTest {
     private void givenAStaySpentTonightEndingAt(int lastNight) {
         traveller.addStay(stay);
         when(stay.hasSpentNight(A_NIGHT)).thenReturn(true);
-        when(stay.getLastNight()).thenReturn(lastNight);
+        when(stay.isLastNight(A_NIGHT)).thenReturn(lastNight == A_NIGHT);
     }
 }

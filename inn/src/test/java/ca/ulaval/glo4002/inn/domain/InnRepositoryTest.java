@@ -21,6 +21,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
@@ -44,7 +45,6 @@ import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.Reject
 import static ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.AmenityRefusal.STAY_NOT_ONGOING;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 public abstract class InnRepositoryTest {
@@ -142,7 +142,7 @@ public abstract class InnRepositoryTest {
         innOnDepartureNight.addRoomAction(new RequestStayAction(anotherTraveller, RoomPackage.COMFORT, ONE_NIGHT));
         innOnDepartureNight.executeNight(new KitchenFirstStrategy());
 
-        assertTrue(traveller.getStayHistory().getAll().getLast().isBooked());
+        assertEquals(Status.BOOKED, traveller.getStayHistory().getAll().getLast().getStatus());
         assertEquals(roomNumber, traveller.getCurrentRoomNumber());
     }
 
