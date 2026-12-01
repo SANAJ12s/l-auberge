@@ -1524,8 +1524,8 @@ function sendBookStay() {
   rebuildBookPage()
 }
 
-// Four-line cards: the left page only has room for one (the page curl and the arrow), the right page for two.
-const STAYS_SLOTS = [[0, 0], [1, 0], [1, 1]] // [side, row] of each card in a spread
+const STAYS_TOP_SLOTS = [[0, 0], [1, 0]] // [side, row] of each card in a spread
+const STAYS_SLOTS = [...STAYS_TOP_SLOTS, [1, 1]]
 const STAYS_BOX_STEP = 102
 const mealLine = (satisfied) => (satisfied == null ? 'No meal yet' : satisfied ? 'Well fed' : 'Still hungry')
 
@@ -1539,16 +1539,27 @@ function travellerCardLines(t) {
   ]
 }
 
+function travellerFormLines(traveller) {
+  if (traveller.currentForm == null) return []
+  const form = traveller.currentForm === METAMORPH ? 'Natural form' : `Form: ${traveller.currentForm}`
+  const lines = wrapLines(form)
+  if (traveller.copiedFrom != null) lines.push(...wrapLines(`Copied #${traveller.copiedFrom}`))
+  return lines
+}
+
 function showStaysList() {
   if (props.isPresentLoading) return addPageNote('Loading...')
   if (props.presentError) return addPageNote(props.presentError)
   if (!props.presentTravellers.length) return addPageNote('Nobody here.')
-  const perSpread = STAYS_SLOTS.length
+  const hasFormCards = props.presentTravellers.some((t) => t.currentForm != null)
+  const slots = hasFormCards ? STAYS_TOP_SLOTS : STAYS_SLOTS
+  const perSpread = slots.length
   const spreads = Math.ceil(props.presentTravellers.length / perSpread)
   recordSpread = Math.min(recordSpread, spreads - 1)
   props.presentTravellers.slice(recordSpread * perSpread, (recordSpread + 1) * perSpread).forEach((t, i) => {
-    const [side, row] = STAYS_SLOTS[i]
-    addTextBox(PANTRY_CONTENT_X[side], PANTRY_PAGE_TOP[side] + 8 + row * STAYS_BOX_STEP, travellerCardLines(t), t.species)
+    const [side, row] = slots[i]
+    const lines = [...travellerCardLines(t), ...travellerFormLines(t)]
+    addTextBox(PANTRY_CONTENT_X[side], PANTRY_PAGE_TOP[side] + 8 + row * STAYS_BOX_STEP, lines, t.species)
   })
   addSpreadArrows(recordSpread, spreads, (delta) => {
     recordSpread += delta

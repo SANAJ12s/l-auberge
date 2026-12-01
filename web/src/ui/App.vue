@@ -163,6 +163,7 @@ async function onExecuteNight(staffingPolicy) {
         refreshPantry(),
         refreshSubscriptions(),
         refreshLastNight(),
+        refreshPresent(),
         refreshInInn(),
         refreshStaff(),
         // Amenities only take effect (or are refused) when the night runs: the bill and the refusals change with it.
