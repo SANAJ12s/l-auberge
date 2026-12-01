@@ -1335,7 +1335,8 @@ function showSubscribeForm() {
 // Travellers. "Travellers" lists everyone the inn has present, three guests per spread, each with their species' headshot.
 // "Traveller" looks a traveller up by existence number and pages through their stays. "Add stay" asks for
 // a new one; like orders and subscriptions, it is queued by the inn until the night runs.
-const STAY_SPECIES = ['QUIDAM', 'PYROPHORE', 'PLANTAGENET', 'MERFOLK', 'MENHIR']
+const METAMORPH = 'METAMORPH'
+const STAY_SPECIES = ['QUIDAM', 'PYROPHORE', 'PLANTAGENET', 'MERFOLK', 'MENHIR', METAMORPH]
 const STAY_DIMENSIONS = ['SALARIA', 'BOUCANIA', 'HYLEE', 'NIMBE', 'NOCTAMBULIE', 'TESSELLE']
 const STAY_PACKAGES = ['MODEST', 'COMFORT', 'ROYAL']
 const STAY_GAP = 26 // label to stepper, tighter than usual so the whole form fits the page
