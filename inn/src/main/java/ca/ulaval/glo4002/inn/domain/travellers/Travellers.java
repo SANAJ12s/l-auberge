@@ -65,7 +65,7 @@ public class Travellers {
     }
 
     public void subscribeAmenity(ExistenceNumber existenceNumber, Amenity amenity, int night,
-                                 RejectedAmenities rejectedAmenities) {
+            RejectedAmenities rejectedAmenities) {
         Traveller traveller = travellers.get(existenceNumber);
         if (traveller == null) {
             rejectedAmenities.reject(existenceNumber, amenity.type(), night, AmenityRefusal.STAY_NOT_ONGOING);
@@ -169,7 +169,7 @@ public class Travellers {
         return travellers.values()
                 .stream()
                 .filter(Traveller::occupiesARoom)
-                .filter(traveller -> !traveller.isMetamorph()) //😭😭😭😭😭😭😭😭😭😭😭
+                .filter(traveller -> !traveller.isMetamorph()) // 😭😭😭😭😭😭😭😭😭😭😭
                 .min(Comparator.comparingInt(Traveller::getTravellerMassKg)
                         .reversed()
                         .thenComparing(BY_NAME_AND_EXISTENCE_NUMBER))

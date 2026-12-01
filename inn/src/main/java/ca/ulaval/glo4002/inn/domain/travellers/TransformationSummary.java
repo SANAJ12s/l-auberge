@@ -1,17 +1,17 @@
 package ca.ulaval.glo4002.inn.domain.travellers;
 
-import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
-import ca.ulaval.glo4002.inn.domain.species.Form;
-
 import java.util.ArrayList;
 import java.util.List;
+
+import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
+import ca.ulaval.glo4002.inn.domain.species.Form;
 
 public class TransformationSummary {
 
     private final List<Transformation> transformations = new ArrayList<>();
 
     public void record(ExistenceNumber existenceNumber, Form previousForm, Form targetForm,
-                       RoomNumber previousRoom, RoomNumber newRoom) {
+            RoomNumber previousRoom, RoomNumber newRoom) {
         transformations.add(new Transformation(
                 existenceNumber,
                 previousForm,
@@ -27,8 +27,7 @@ public class TransformationSummary {
     }
 
     private TransformationOutcome outcomeOf(
-            Form previousForm, Form targetForm, RoomNumber previousRoom, RoomNumber newRoom
-    ) {
+            Form previousForm, Form targetForm, RoomNumber previousRoom, RoomNumber newRoom) {
         if (newRoom == null) {
             return TransformationOutcome.BLOCKED;
         }
