@@ -3,17 +3,15 @@ package ca.ulaval.glo4002.inn.domain.species;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 
-public record StaffSpecies(SpeciesType type, Requirements requirements, CookingYields cookingYields) {
+public interface StaffSpecies {
 
-    public boolean isSuitedTo(Requirements roomRequirements) {
-        return requirements.equals(roomRequirements);
-    }
+    SpeciesType type();
 
-    public boolean produces(FoodType foodType) {
-        return cookingYields.produces(foodType);
-    }
+    boolean isSuitedTo(Requirements roomRequirements);
 
-    public int cookingYield(FoodType foodType) {
-        return cookingYields.yieldOf(foodType);
-    }
+    CookingYields cookingYields();
+
+    boolean produces(FoodType foodType);
+
+    int cookingYield(FoodType foodType);
 }

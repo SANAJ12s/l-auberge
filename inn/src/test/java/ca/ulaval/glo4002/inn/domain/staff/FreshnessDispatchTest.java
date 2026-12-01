@@ -14,7 +14,6 @@ import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.FreshnessDispatch;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenAssignment;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.PantryStatus;
-import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -24,7 +23,7 @@ class FreshnessDispatchTest {
     private static final String AN_EMPLOYEE_NAME = "A";
     private static final String ANOTHER_EMPLOYEE_NAME = "B";
     private static final int ONE_EMPLOYEE = 1;
-    private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
+    private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory();
     private static final StaffSpecies PLANTAGENET = SPECIES_FACTORY.createStaffSpecies("PLANTAGENET");
     private static final StaffSpecies PYROPHORE = SPECIES_FACTORY.createStaffSpecies("PYROPHORE");
     private static final StaffSpecies MENHIR = SPECIES_FACTORY.createStaffSpecies("MENHIR");

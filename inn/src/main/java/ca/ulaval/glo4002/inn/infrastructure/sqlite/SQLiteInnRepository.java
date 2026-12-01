@@ -39,7 +39,7 @@ public class SQLiteInnRepository implements InnRepository {
         new SQLiteDatabaseInitializer(connectionFactory).initialize();
         database = new SQLiteDatabase(connectionFactory);
         DietFactory dietFactory = new DietFactory();
-        SpeciesFactory speciesFactory = new SpeciesFactory(dietFactory);
+        SpeciesFactory speciesFactory = new SpeciesFactory();
         AmenityFactory amenityFactory = new AmenityFactory(dietFactory);
         pantryPersistence = new SQLitePantryPersistence(database);
         dormitoryPersistence = new SQLiteDormitoryPersistence(database);

@@ -23,7 +23,6 @@ import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingSite;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingStatus;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.OccupiedAmbiance;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.ShiftReport;
-import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.lenient;
@@ -35,7 +34,7 @@ class HousekeepingDispatchTest {
     private static final int A_NIGHT = 6;
     private static final String AN_EMPLOYEE_NAME = "A";
     private static final String ANOTHER_EMPLOYEE_NAME = "B";
-    private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
+    private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory();
     private static final StaffSpecies PLANTAGENET = SPECIES_FACTORY.createStaffSpecies("PLANTAGENET");
     private static final StaffSpecies MENHIR = SPECIES_FACTORY.createStaffSpecies("MENHIR");
     private static final Requirements PLANTAGENET_REQUIREMENTS = new Requirements(

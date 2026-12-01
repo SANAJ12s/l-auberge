@@ -28,9 +28,9 @@ class SpeciesTest {
     private static final int AN_APPETITE = 3;
     private static final ExistenceNumber A_COPIED_EXISTENCE_NUMBER = new ExistenceNumber("EX-12");
 
-    private final Species ordinary = new Species(ORDINARY_FORM, new NoMetamorphosis());
-    private final Species metamorph = new Species(METAMORPH_FORM, new Shapeshifting());
-    private final Species model = new Species(MODEL_FORM, new NoMetamorphosis());
+    private final Species ordinary = new Pyrophore();
+    private final Species metamorph = new Metamorph();
+    private final Species model = new Merfolk();
 
     @Test
     void givenItsOwnRequirements_whenIsSuitedTo_thenTrue() {

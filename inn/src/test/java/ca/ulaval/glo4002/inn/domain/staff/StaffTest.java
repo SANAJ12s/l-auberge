@@ -29,7 +29,6 @@ import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.HouseKeepingFirstStrat
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.KitchenFirstStrategy;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
-import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -46,7 +45,7 @@ class StaffTest {
     private static final String AN_EMPLOYEE_NAME = "A";
     private static final String ANOTHER_EMPLOYEE_NAME = "B";
     private static final String AN_EXHAUSTED_EMPLOYEE = "Exhausted";
-    private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
+    private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory();
     private static final StaffSpecies PLANTAGENET = SPECIES_FACTORY.createStaffSpecies("PLANTAGENET");
     private static final StaffSpecies MENHIR = SPECIES_FACTORY.createStaffSpecies("MENHIR");
     private static final StaffSpecies A_SPECIES = PLANTAGENET;

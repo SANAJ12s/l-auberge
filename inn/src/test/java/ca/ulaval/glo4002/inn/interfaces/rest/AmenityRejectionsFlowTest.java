@@ -59,7 +59,7 @@ class AmenityRejectionsFlowTest {
     private static final String STAY_NOT_ONGOING = "STAY_NOT_ONGOING";
 
     private static final String DATABASE_FILE_NAME = "inn.db";
-    private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
+    private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory();
     private static final Requirements ROOM_REQUIREMENTS = new Requirements(Atmosphere.STANDARD, Gravity.NORMAL,
             Temperature.TEMPERATE);
     private static final Species SPECIES_COMPATIBLE_WITH_THE_ROOM = SPECIES_FACTORY

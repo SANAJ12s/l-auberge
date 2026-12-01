@@ -23,11 +23,8 @@ class StaffSpeciesTest {
     private static final FoodType A_FOOD_TYPE_IT_CANNOT_COOK = FoodType.MINERAL;
     private static final int ITS_PLANT_YIELD = 2;
     private static final int NO_YIELD = 0;
-    private static final CookingYields ITS_COOKING_YIELDS = new CookingYields(ITS_PLANT_YIELD,
-            ITS_YIELD_OF_THE_FOOD_TYPE_IT_COOKS, NO_YIELD);
 
-    private final StaffSpecies species = new StaffSpecies(SpeciesType.PYROPHORE, ITS_REQUIREMENTS,
-            ITS_COOKING_YIELDS);
+    private final StaffSpecies species = new Pyrophore();
 
     @Test
     void givenItsOwnRequirements_whenIsSuitedTo_thenTrue() {

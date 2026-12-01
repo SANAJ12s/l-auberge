@@ -23,7 +23,6 @@ import ca.ulaval.glo4002.inn.domain.staff.dispatch.PantryStatus;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.ShiftReport;
 import ca.ulaval.glo4002.inn.domain.staff.policy.kitchen.KitchenPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
-import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -37,7 +36,7 @@ class KitchenDispatchTest {
     private static final int A_NIGHT = 6;
     private static final int NO_DEMAND = 0;
     private static final int PLANT_DEMAND_COVERED_BY_ONE_PLANTAGENET = 10;
-    private static final StaffSpecies PLANTAGENET = new SpeciesFactory(new DietFactory())
+    private static final StaffSpecies PLANTAGENET = new SpeciesFactory()
             .createStaffSpecies("PLANTAGENET");
 
     @Mock

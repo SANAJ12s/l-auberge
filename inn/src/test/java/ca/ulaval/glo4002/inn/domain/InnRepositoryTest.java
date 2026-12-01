@@ -33,7 +33,6 @@ import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.RequestStayAction;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.SubscribeAmenityAction;
-import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.OmnivoreDiet;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityType;
@@ -55,7 +54,7 @@ public abstract class InnRepositoryTest {
     private static final int NO_DELIVERY_DELAY = 0;
     private static final String A_SUBSCRIPTION_NAME = "Verger";
     private static final int A_PERIOD = 3;
-    private static final SpeciesFactory A_SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
+    private static final SpeciesFactory A_SPECIES_FACTORY = new SpeciesFactory();
     private static final Species A_SPECIES = A_SPECIES_FACTORY.createSpecies("QUIDAM");
     private static final StaffSpecies A_STAFF_SPECIES = A_SPECIES_FACTORY.createStaffSpecies("QUIDAM");
     private static final Requirements THE_REQUIREMENTS_OF_THE_SPECIES = new Requirements(Atmosphere.STANDARD,
