@@ -16,6 +16,7 @@ import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyFactory;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.TransformationSummary;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayBreakdown;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
@@ -91,6 +92,11 @@ public class InnService {
     public List<Traveller> getPresentTravellers() {
         Inn inn = repository.getInn();
         return inn.getPresentTravellers();
+    }
+
+    public TransformationSummary getMetamorphoses() {
+        Inn inn = repository.getInn();
+        return inn.summarizeMetamorphoses();
     }
 
     public LastNightSummary getLastNight() {

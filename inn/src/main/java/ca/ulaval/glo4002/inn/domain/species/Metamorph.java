@@ -8,6 +8,7 @@ public class Metamorph extends Species {
 
     private final Species naturalForm;
     private Species currentForm;
+    private SpeciesType currentFormType;
     private ExistenceNumber copiedFrom;
 
     public Metamorph() {
@@ -17,7 +18,7 @@ public class Metamorph extends Species {
     private Metamorph(Species naturalForm) {
         super(naturalForm);
         this.naturalForm = naturalForm;
-        this.currentForm = naturalForm;
+        revertToNaturalForm();
     }
 
     @Override
@@ -35,14 +36,24 @@ public class Metamorph extends Species {
         return currentForm.mealFor(appetite);
     }
 
-    public void imitate(Species form, ExistenceNumber copiedFrom) {
-        this.currentForm = form;
-        this.copiedFrom = copiedFrom;
+    public void imitate(Species model, ExistenceNumber modelExistenceNumber) {
+        currentForm = model;
+        currentFormType = model.type();
+        copiedFrom = modelExistenceNumber;
     }
 
-    public void returnToNaturalForm() {
-        this.currentForm = naturalForm;
-        this.copiedFrom = null;
+    public void revertToNaturalForm() {
+        currentForm = naturalForm;
+        currentFormType = type();
+        copiedFrom = null;
+    }
+
+    public Species naturalForm() {
+        return naturalForm;
+    }
+
+    public SpeciesType currentForm() {
+        return currentFormType;
     }
 
     public ExistenceNumber copiedFrom() {

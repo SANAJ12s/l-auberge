@@ -15,16 +15,16 @@ import ca.ulaval.glo4002.inn.domain.staff.dispatch.ShiftReport;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 
-public class Staff {
+public class StaffMembers {
 
     private final List<Employee> employees;
     private ShiftSummary currentShift;
 
-    public Staff() {
+    public StaffMembers() {
         this.employees = new ArrayList<>();
     }
 
-    public Staff(List<Employee> employees) {
+    public StaffMembers(List<Employee> employees) {
         this.employees = new ArrayList<>(employees);
     }
 

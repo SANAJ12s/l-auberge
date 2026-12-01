@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class StaffSpeciesTest {
+class StaffMembersSpeciesTest {
 
     private static final Requirements ITS_REQUIREMENTS = new Requirements(Atmosphere.STANDARD, Gravity.NORMAL,
             Temperature.HOT);

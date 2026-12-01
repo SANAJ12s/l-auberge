@@ -22,7 +22,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.species.Species;
-import ca.ulaval.glo4002.inn.domain.staff.Staff;
+import ca.ulaval.glo4002.inn.domain.staff.StaffMembers;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.KitchenFirstStrategy;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
@@ -104,7 +104,7 @@ class InnTest {
     @Mock
     private Traveller knownTraveller;
     @Mock
-    private Staff staff;
+    private StaffMembers staffMembers;
     @Mock
     private Amenity amenity;
     @Captor
@@ -112,7 +112,7 @@ class InnTest {
 
     @BeforeEach
     void setUp() {
-        inn = new Inn(A_NIGHT, pantry, dormitory, travellers, staff, new FrontDesk(), NO_LAST_NIGHT_SUMMARY);
+        inn = new Inn(A_NIGHT, pantry, dormitory, travellers, staffMembers, new FrontDesk(), NO_LAST_NIGHT_SUMMARY);
         aTravellerInfo = new TravellerInfo(new ExistenceNumber("EX-4417-Q"), "Aliqua", species, 100,
                 HomeDimension.SALARIA);
     }
@@ -126,7 +126,7 @@ class InnTest {
 
     @Test
     void whenExecuteNight_thenNightNumberIncrements() {
-        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, dormitory, travellers, staff, new FrontDesk(),
+        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, dormitory, travellers, staffMembers, new FrontDesk(),
                 NO_LAST_NIGHT_SUMMARY);
         givenAnEstablishedShift();
 
@@ -198,10 +198,10 @@ class InnTest {
 
         inn.executeNight(A_STAFFING_STRATEGY);
 
-        InOrder inOrder = inOrder(travellers, staff, pantry);
+        InOrder inOrder = inOrder(travellers, staffMembers, pantry);
         inOrder.verify(travellers)
                 .checkinWaitingTravellers(eq(THE_NEXT_NIGHT), eq(rooms), any(FactLog.class));
-        inOrder.verify(staff).establishShift(A_STAFFING_STRATEGY, rooms, pantry, travellers, THE_NEXT_NIGHT);
+        inOrder.verify(staffMembers).establishShift(A_STAFFING_STRATEGY, rooms, pantry, travellers, THE_NEXT_NIGHT);
         inOrder.verify(pantry).stockDeliveries(THE_NEXT_NIGHT);
         inOrder.verify(pantry).discardExpired(THE_NEXT_NIGHT);
         inOrder.verify(travellers).serveOccupants(pantry, THE_NEXT_NIGHT);
@@ -423,6 +423,6 @@ class InnTest {
     }
 
     private void givenAnEstablishedShift() {
-        when(staff.getCurrentShift()).thenReturn(A_SHIFT_SUMMARY);
+        when(staffMembers.getCurrentShift()).thenReturn(A_SHIFT_SUMMARY);
     }
 }

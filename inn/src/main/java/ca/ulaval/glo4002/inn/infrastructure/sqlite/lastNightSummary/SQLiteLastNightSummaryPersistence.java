@@ -22,6 +22,7 @@ import ca.ulaval.glo4002.inn.domain.staff.HouseKeeper;
 import ca.ulaval.glo4002.inn.domain.staff.policy.kitchen.KitchenPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.TransformationSummary;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
 
 public class SQLiteLastNightSummaryPersistence {
@@ -169,8 +170,9 @@ public class SQLiteLastNightSummaryPersistence {
                 database.query(SELECT_HOUSEKEEPERS_SQL, this::readHouseKeeper),
                 database.query(SELECT_RESTING_EMPLOYEES_SQL, this::readStaffName),
                 database.query(SELECT_EXHAUSTED_EMPLOYEES_SQL, this::readStaffName));
+        TransformationSummary transformations = new TransformationSummary();
         return new LastNightSummary(resultSet.getInt("night"), servings, departures, shiftSummary,
-                database.query(SELECT_RESERVES_SQL, this::readReserve));
+                database.query(SELECT_RESERVES_SQL, this::readReserve), transformations);
     }
 
     private Serving readServing(ResultSet resultSet) throws SQLException {

@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.inn.interfaces.rest;
 
 import java.util.List;
 
+import ca.ulaval.glo4002.inn.domain.staff.StaffMembers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -11,7 +12,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.application.StaffService;
 import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
-import ca.ulaval.glo4002.inn.domain.staff.Staff;
 import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StaffRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.StaffResponse;
@@ -23,7 +23,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class StaffResourceTest {
+class StaffMembersResourceTest {
 
     private static final String A_STAFF_NAME = "Ortie";
     private static final String A_SPECIES_NAME = "PLANTAGENET";
@@ -64,9 +64,9 @@ class StaffResourceTest {
 
     @Test
     void whenGetStaff_thenReturnsTheMappedStaff() {
-        Staff staff = new Staff();
-        when(staffService.getStaff()).thenReturn(staff);
-        when(staffMapper.toResponse(staff)).thenReturn(A_STAFF_RESPONSE);
+        StaffMembers staffMembers = new StaffMembers();
+        when(staffService.getStaff()).thenReturn(staffMembers);
+        when(staffMapper.toResponse(staffMembers)).thenReturn(A_STAFF_RESPONSE);
 
         Response response = resource.getStaff();
 

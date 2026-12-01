@@ -13,6 +13,7 @@ import ca.ulaval.glo4002.inn.application.InnService;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
+import ca.ulaval.glo4002.inn.domain.travellers.TransformationSummary;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.InnStateResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.travellers.PresentTravellerResponse;
@@ -30,6 +31,7 @@ class InnResourceTest {
     private static final String A_TRAVELLER_NAME = "Aliqua";
     private static final List<PresentTravellerResponse> PRESENT_TRAVELLER_RESPONSES = List.of(
             new PresentTravellerResponse(AN_EXISTENCE_NUMBER, A_TRAVELLER_NAME, "QUIDAM", 1, true, null, null));
+    private static final TransformationSummary METAMORPHOSES = new TransformationSummary();
 
     @Mock
     private InnService service;
@@ -66,7 +68,9 @@ class InnResourceTest {
     @Test
     void whenGetPresentTravellers_thenReturnsMappedPresentTravellers() {
         when(service.getPresentTravellers()).thenReturn(presentTravellers);
-        when(travellerMapper.toPresentResponse(presentTravellers)).thenReturn(PRESENT_TRAVELLER_RESPONSES);
+        when(service.getMetamorphoses()).thenReturn(METAMORPHOSES);
+        when(travellerMapper.toPresentResponse(presentTravellers, METAMORPHOSES))
+                .thenReturn(PRESENT_TRAVELLER_RESPONSES);
 
         Response response = resource.getPresentTravellers();
 

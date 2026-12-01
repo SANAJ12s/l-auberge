@@ -4,7 +4,7 @@ import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.staff.Employee;
-import ca.ulaval.glo4002.inn.domain.staff.Staff;
+import ca.ulaval.glo4002.inn.domain.staff.StaffMembers;
 import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StaffRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.StaffResponse;
@@ -25,8 +25,8 @@ public class StaffMapper {
                 speciesFactory.createStaffSpecies(request.species()));
     }
 
-    public List<StaffResponse> toResponse(Staff staff) {
-        return staff.getEmployees()
+    public List<StaffResponse> toResponse(StaffMembers staffMembers) {
+        return staffMembers.getEmployees()
                 .stream()
                 .map(this::toResponse)
                 .toList();

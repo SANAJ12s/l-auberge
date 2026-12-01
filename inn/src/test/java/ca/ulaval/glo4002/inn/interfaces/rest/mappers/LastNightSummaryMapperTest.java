@@ -24,6 +24,7 @@ import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.staff.HouseKeeper;
 import ca.ulaval.glo4002.inn.domain.staff.policy.kitchen.KitchenPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
+import ca.ulaval.glo4002.inn.domain.travellers.TransformationSummary;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.HousekeepingResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.ReserveResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.ShiftResponse;
@@ -57,8 +58,9 @@ class LastNightSummaryMapperTest {
             A_CAPACITY, A_FRESHNESS_KEEPER, A_STOCK_AT_SERVICE_TIME);
     private static final ShiftSummary A_SHIFT_SUMMARY = new ShiftSummary(A_STAFFING_POLICY, A_FRESHNESS_POLICY,
             List.of(A_HOUSEKEEPING_ENTRY), List.of(A_RESTING_EMPLOYEE), List.of(AN_EXHAUSTED_EMPLOYEE));
+    private static final TransformationSummary A_TRANSFORMATION_SUMMARY = new TransformationSummary();
     private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, new Servings(),
-            new Departures(), A_SHIFT_SUMMARY, List.of(A_RESERVE));
+            new Departures(), A_SHIFT_SUMMARY, List.of(A_RESERVE), A_TRANSFORMATION_SUMMARY);
 
     @Mock
     private SpeciesFactory speciesFactory;

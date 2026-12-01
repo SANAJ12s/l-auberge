@@ -73,7 +73,7 @@ const {
 } = useStays()
 
 const {
-  staff,
+  staffMembers,
   error: staffError,
   hireError,
   isLoading: isStaffLoading,
@@ -231,12 +231,12 @@ onMounted(checkHeartbeat)
         :traveller-error="travellerError"
         :is-booking="isBooking"
         :book-error="bookError"
-        :staff="staff"
-        :is-staff-loading="isStaffLoading"
-        :staff-error="staffError"
+        :staffMembers="staffMembers"
+        :is-staffMembers-loading="isStaffLoading"
+        :staffMembers-error="staffError"
         :is-hiring="isHiring"
         :hire-error="hireError"
-        @staff="refreshStaff"
+        @staffMembers="refreshStaff"
         @leave="leave('Inn')"
         @hire="hireEmployee"
         @stays="refreshPresent"

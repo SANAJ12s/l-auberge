@@ -1,14 +1,16 @@
 package ca.ulaval.glo4002.inn.domain.travellers;
 
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
-import ca.ulaval.glo4002.inn.domain.species.Form;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 
 public record Transformation(
         ExistenceNumber existenceNumber,
-        Form previousForm,
-        Form targetForm,
+        SpeciesType previousForm,
+        SpeciesType targetForm,
         ExistenceNumber copiedFrom,
         RoomNumber previousRoom,
         RoomNumber newRoom,
-        TransformationOutcome outcome) {
+        TransformationOutcome outcome,
+        SpeciesType resultingForm,
+        ExistenceNumber resultingCopiedFrom) {
 }

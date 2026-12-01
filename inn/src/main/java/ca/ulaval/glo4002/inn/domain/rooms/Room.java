@@ -79,6 +79,20 @@ public class Room {
         return species.isSuitedTo(requirements);
     }
 
+    public boolean isPrivatelyHeldBy(ExistenceNumber existenceNumber) {
+        return occupants.stream()
+                .anyMatch(occupant -> occupant.existenceNumber().equals(existenceNumber)
+                        && occupant.hasPrivateRoom());
+    }
+
+    public void moveOccupantTo(ExistenceNumber existenceNumber, Room destination) {
+        List<Occupant> moving = occupants.stream()
+                .filter(occupant -> occupant.existenceNumber().equals(existenceNumber))
+                .toList();
+        occupants.removeAll(moving);
+        moving.forEach(destination::addOccupant);
+    }
+
     public void checkIn(ExistenceNumber existenceNumber) {
         occupants.stream()
                 .filter(occupant -> occupant.existenceNumber().equals(existenceNumber))

@@ -11,7 +11,6 @@ import ca.ulaval.glo4002.inn.domain.pantry.ServedMeal;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
-import ca.ulaval.glo4002.inn.domain.species.Form;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
@@ -85,28 +84,12 @@ public class Traveller {
         return species.type();
     }
 
-    public boolean isMetamorph() {
-        return species.canMetamorph();
-    }
-
-    public Form getCurrentForm() {
-        return species.currentForm();
-    }
-
-    public ExistenceNumber getCopiedFrom() {
-        return species.copiedFrom();
-    }
-
-    public void metamorphInto(Form target, Rooms rooms, TransformationSummary transformations) {
-        Stay stay = stayHistory.findCurrent().get();
-        RoomNumber previousRoom = stay.getRoomNumber();
-
-        RoomNumber newRoom = rooms.rehouse(existenceNumber, previousRoom, target);
+    public RoomNumber moveToRoomSuitedTo(Species form, Rooms rooms) {
+        RoomNumber newRoom = rooms.rehouse(existenceNumber, getCurrentRoomNumber(), form);
         if (newRoom != null) {
-            species.metamorphInto(target);
-            stay.moveTo(newRoom);
+            findCurrentStay().ifPresent(stay -> stay.moveTo(newRoom));
         }
-        transformations.record(existenceNumber, species.currentForm(), target, previousRoom, newRoom);
+        return newRoom;
     }
 
     public int getTravellerMassKg() {
