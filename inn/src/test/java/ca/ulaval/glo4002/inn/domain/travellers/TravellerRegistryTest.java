@@ -322,8 +322,8 @@ class TravellerRegistryTest {
     }
 
     @Test
-    void givenTravellerWithRoomPackage_whenServeOccupants_thenTravellerIsServed() {
-        when(traveller.getCurrentRoomPackage()).thenReturn(A_ROOM_PACKAGE);
+    void givenAnActiveTraveller_whenServeOccupants_thenTravellerIsServed() {
+        when(traveller.occupiesARoom()).thenReturn(true);
         travellerRegistry.createTraveller(traveller);
 
         travellerRegistry.serveOccupants(pantry, A_NIGHT);
@@ -333,9 +333,11 @@ class TravellerRegistryTest {
 
     @Test
     void givenTravellersWithSameRoomPackage_whenPresentOrderByRoomPackage_thenTheyAreOrderedByName() {
+        when(traveller.occupiesARoom()).thenReturn(true);
         when(traveller.getCurrentRoomPackage()).thenReturn(A_ROOM_PACKAGE);
         when(traveller.getTravellerName()).thenReturn(A_TRAVELLER_NAME);
         when(anotherTraveller.getExistenceNumber()).thenReturn(ANOTHER_EXISTENCE_NUMBER);
+        when(anotherTraveller.occupiesARoom()).thenReturn(true);
         when(anotherTraveller.getCurrentRoomPackage()).thenReturn(A_ROOM_PACKAGE);
         when(anotherTraveller.getTravellerName()).thenReturn(A_NAME_LATER_IN_ALPHABET);
         travellerRegistry.createTraveller(anotherTraveller);
@@ -412,7 +414,7 @@ class TravellerRegistryTest {
     }
 
     private void givenAServedTraveller() {
-        when(traveller.getCurrentRoomPackage()).thenReturn(A_ROOM_PACKAGE);
+        when(traveller.occupiesARoom()).thenReturn(true);
         doAnswer(invocation -> {
             invocation.getArgument(2, ServingsSummary.class).addServing(A_SERVING);
             return null;

@@ -138,7 +138,7 @@ public class TravellerRegistry {
     public List<Traveller> presentOrderByRoomPackage() {
         return travellers.values()
                 .stream()
-                .filter(traveller -> traveller.getCurrentRoomPackage() != null)
+                .filter(Traveller::occupiesARoom)
                 .sorted(Comparator
                         .comparing(Traveller::getCurrentRoomPackage)
                         .thenComparing(BY_NAME_AND_EXISTENCE_NUMBER))
