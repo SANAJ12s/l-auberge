@@ -82,7 +82,7 @@ public abstract class InnRepositoryTest {
     private static final String ANOTHER_EMPLOYEE_NAME = "Bran";
     private static final Set<String> NIGHT_WORKING_STATE = Set.of(
             "lastNightLog", "staffMembers.currentShift", "travellerRegistry.departures",
-            "travellerRegistry.servings");
+            "travellerRegistry.servingsSummary");
     private static final ExistenceNumber AN_UNKNOWN_EXISTENCE_NUMBER = new ExistenceNumber("EX-0000-X");
     private static final AmenityType AN_AMENITY = AmenityType.HALF_BOARD;
     private static final AmenityType ANOTHER_AMENITY = AmenityType.SET_MENU;

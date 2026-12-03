@@ -2,11 +2,11 @@ package ca.ulaval.glo4002.inn.domain.travellers;
 
 import java.util.List;
 
-import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.inn.domain.nightLog.FactLog;
+import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.species.Menhir;
@@ -255,7 +255,7 @@ class NightlyMetamorphosisTest {
     }
 
     private Traveller traveller(ExistenceNumber existenceNumber, String name, Species species, int massKg,
-                                StayState state) {
+            StayState state) {
         Traveller traveller = new Traveller(existenceNumber, name, species, massKg, HomeDimension.SALARIA);
         traveller.addStay(new Stay(RESERVATION, state, ROOM_NUMBER));
         return traveller;

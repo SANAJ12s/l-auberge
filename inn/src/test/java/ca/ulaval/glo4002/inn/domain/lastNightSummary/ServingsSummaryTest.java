@@ -29,8 +29,8 @@ class ServingsSummaryTest {
         servingsSummary.record(AN_EXISTENCE_NUMBER, servedMeal);
 
         assertEquals(List.of(
-                        new Serving(AN_EXISTENCE_NUMBER, FoodType.PLANT, A_REQUIRED_QUANTITY, A_RECEIVED_QUANTITY),
-                        new Serving(AN_EXISTENCE_NUMBER, FoodType.MEAT, A_REQUIRED_QUANTITY, A_REQUIRED_QUANTITY)),
+                new Serving(AN_EXISTENCE_NUMBER, FoodType.PLANT, A_REQUIRED_QUANTITY, A_RECEIVED_QUANTITY),
+                new Serving(AN_EXISTENCE_NUMBER, FoodType.MEAT, A_REQUIRED_QUANTITY, A_REQUIRED_QUANTITY)),
                 servingsSummary.getAllServings());
     }
 }

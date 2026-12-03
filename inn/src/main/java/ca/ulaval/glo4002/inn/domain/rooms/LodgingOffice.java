@@ -70,7 +70,7 @@ public class LodgingOffice {
     }
 
     public void requestAStay(int currentNight, Traveller traveller, RoomPackage roomPackage, int stayDuration,
-                             boolean privateRoom) {
+            boolean privateRoom) {
         Room room = privateRoom
                 ? dormitory.findSuitablePrivateRoom(traveller.getSpecies())
                 : dormitory.findSuitableRoom(traveller.getSpecies());

@@ -3,7 +3,6 @@ package ca.ulaval.glo4002.inn.application;
 import java.math.BigDecimal;
 import java.util.List;
 
-import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -23,6 +22,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
+import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyFactory;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
@@ -71,7 +71,8 @@ class InnServiceTest {
     private static final Departures ANY_DEPARTURES = new Departures();
     private static final ServingsSummary ANY_SERVINGS_SUMMARY = new ServingsSummary();
     private static final TransformationSummary ANY_TRANSFORMATIONS = new TransformationSummary();
-    private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, ANY_SERVINGS_SUMMARY, ANY_DEPARTURES, null,
+    private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, ANY_SERVINGS_SUMMARY,
+            ANY_DEPARTURES, null,
             List.of(), ANY_TRANSFORMATIONS);
     private static final StaffingPolicyTypes A_POLICY = StaffingPolicyTypes.KITCHEN_FIRST;
     private static final NightLog A_NIGHT_LOG = new NightLog(A_NIGHT, new FactLog());
