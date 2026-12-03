@@ -8,8 +8,8 @@ import org.junit.jupiter.api.Test;
 import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStatus;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStation;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStatus;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.request.EntryRulesRequest;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.request.LaneItemRequest;
 

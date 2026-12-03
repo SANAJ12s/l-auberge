@@ -55,14 +55,16 @@ class PassageFileArchiveTest {
 
     @Test
     void givenNoFilesForExistenceNumber_whenGetCurrentPassageFile_thenThrowsException() {
-        Executable getCurrentPassageFile = () -> passageFileArchive.getCurrentPassageFile(EXISTENCE_NUMBER_WITH_NO_FILE);
+        Executable getCurrentPassageFile = () -> passageFileArchive
+                .getCurrentPassageFile(EXISTENCE_NUMBER_WITH_NO_FILE);
 
         assertThrows(PassageFileNotFoundException.class, getCurrentPassageFile);
     }
 
     @Test
     void givenNoFilesForExistenceNumber_whenGetVisitPassageFile_thenThrowsPassageFileNotFoundException() {
-        Executable getPassageFile = () -> passageFileArchive.getVisitPassageFile(EXISTENCE_NUMBER_WITH_NO_FILE, A_VISIT);
+        Executable getPassageFile = () -> passageFileArchive.getVisitPassageFile(EXISTENCE_NUMBER_WITH_NO_FILE,
+                A_VISIT);
 
         assertThrows(PassageFileNotFoundException.class, getPassageFile);
     }
@@ -80,7 +82,8 @@ class PassageFileArchiveTest {
     void givenInvalidVisitNumber_whenGetVisitPassageFile_thenThrowsException() {
         passageFileArchive = new PassageFileArchive(List.of(CORRESPONDING_VISIT_PASSAGE_FILE));
 
-        Executable getPassageFile = () -> passageFileArchive.getVisitPassageFile(AN_EXISTENCE_NUMBER, A_WRONG_VISIT_NUMBER);
+        Executable getPassageFile = () -> passageFileArchive.getVisitPassageFile(AN_EXISTENCE_NUMBER,
+                A_WRONG_VISIT_NUMBER);
 
         assertThrows(PassageFileNotFoundException.class, getPassageFile);
     }
@@ -90,7 +93,8 @@ class PassageFileArchiveTest {
         PassageFile newestFile = createReadyFile("EX-02", 6);
         PassageFile alphabeticallyLastFile = createReadyFile("EX-99", 5);
         PassageFile alphabeticallyFirstFile = createReadyFile("EX-100", 5);
-        passageFileArchive = new PassageFileArchive(List.of(newestFile, alphabeticallyLastFile, alphabeticallyFirstFile));
+        passageFileArchive = new PassageFileArchive(
+                List.of(newestFile, alphabeticallyLastFile, alphabeticallyFirstFile));
 
         List<PassageFile> readyFiles = passageFileArchive.getPassageFilesReadyToBoard(HomeDimension.BOUCANIA, A_LANE);
 
@@ -135,12 +139,14 @@ class PassageFileArchiveTest {
 
     @Test
     void givenFileToBoard_whenArrivalChangesSpecies_thenFileWaitsInTheLaneOfTheNewSpecies() {
-        passageFileArchive.processTravellerArrival(new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.BOUCANIA, A_MASS_KG,
-                Species.QUIDAM), FIRST_HEARING);
+        passageFileArchive.processTravellerArrival(
+                new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.BOUCANIA, A_MASS_KG, Species.QUIDAM),
+                FIRST_HEARING);
         passageFileArchive.getCurrentPassageFile(AN_EXISTENCE_NUMBER).markReadyToBoard();
 
-        passageFileArchive.processTravellerArrival(new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.BOUCANIA, A_MASS_KG,
-                Species.PLANTAGENET), SECOND_HEARING);
+        passageFileArchive.processTravellerArrival(
+                new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.BOUCANIA, A_MASS_KG, Species.PLANTAGENET),
+                SECOND_HEARING);
 
         PassageFile currentFile = passageFileArchive.getCurrentPassageFile(AN_EXISTENCE_NUMBER);
         assertAll(
@@ -193,7 +199,8 @@ class PassageFileArchiveTest {
 
         passageFileArchive.processTravellerArrival(anArrival(A_MASS_KG), SECOND_HEARING);
 
-        assertEquals(SECOND_HEARING, passageFileArchive.getCurrentPassageFile(AN_EXISTENCE_NUMBER).getOpenedAtHearing());
+        assertEquals(SECOND_HEARING,
+                passageFileArchive.getCurrentPassageFile(AN_EXISTENCE_NUMBER).getOpenedAtHearing());
     }
 
     @Test

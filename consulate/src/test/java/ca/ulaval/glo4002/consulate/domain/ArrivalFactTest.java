@@ -21,6 +21,7 @@ class ArrivalFactTest {
 
         arrivalFact.applyTo(passageFileArchive, CURRENT_HEARING);
 
-        assertEquals(CURRENT_HEARING, passageFileArchive.getCurrentPassageFile(AN_EXISTENCE_NUMBER).getOpenedAtHearing());
+        assertEquals(CURRENT_HEARING,
+                passageFileArchive.getCurrentPassageFile(AN_EXISTENCE_NUMBER).getOpenedAtHearing());
     }
 }

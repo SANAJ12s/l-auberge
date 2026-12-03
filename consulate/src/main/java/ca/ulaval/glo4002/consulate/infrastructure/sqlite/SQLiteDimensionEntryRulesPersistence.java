@@ -17,8 +17,8 @@ import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStatus;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStation;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStatus;
 
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.getMoney;
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.getNullableInteger;
@@ -83,7 +83,7 @@ class SQLiteDimensionEntryRulesPersistence {
                             loadEntryRules(resultSet),
                             resultSet.getInt("waiting_travellers"));
                     lanesByDimension.computeIfAbsent(HomeDimension.valueOf(resultSet.getString(DIMENSION)),
-                                    dimension -> new ArrayList<>())
+                            dimension -> new ArrayList<>())
                             .add(lane);
                 }
             }
@@ -110,7 +110,7 @@ class SQLiteDimensionEntryRulesPersistence {
     private Set<HomeDimension> loadPendingSubmissions() throws SQLException {
         Set<HomeDimension> dimensions = EnumSet.noneOf(HomeDimension.class);
         try (PreparedStatement statement = connection.prepareStatement(SELECT_PENDING_SUBMISSIONS_SQL);
-             ResultSet resultSet = statement.executeQuery()) {
+                ResultSet resultSet = statement.executeQuery()) {
             while (resultSet.next()) {
                 dimensions.add(HomeDimension.valueOf(resultSet.getString(DIMENSION)));
             }

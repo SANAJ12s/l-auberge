@@ -64,7 +64,7 @@ public class TravellerRegistry {
     }
 
     public void subscribeAmenity(ExistenceNumber existenceNumber, Amenity amenity, int night,
-                                 RejectedAmenities rejectedAmenities) {
+            RejectedAmenities rejectedAmenities) {
         Traveller traveller = travellers.get(existenceNumber);
         if (traveller == null) {
             rejectedAmenities.reject(existenceNumber, amenity.type(), night, AmenityRefusal.STAY_NOT_ONGOING);

@@ -47,7 +47,7 @@ class SQLitePassageFileArchivePersistence {
     PassageFileArchive load() throws SQLException {
         List<PassageFile> passageFiles = new ArrayList<>();
         try (PreparedStatement statement = connection.prepareStatement(SELECT_PASSAGE_FILES_SQL);
-             ResultSet resultSet = statement.executeQuery()) {
+                ResultSet resultSet = statement.executeQuery()) {
             while (resultSet.next()) {
                 PassageFile file = new PassageFile(
                         resultSet.getString(EXISTENCE_NUMBER),

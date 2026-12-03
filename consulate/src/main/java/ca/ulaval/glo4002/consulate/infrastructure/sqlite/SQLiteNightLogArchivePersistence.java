@@ -13,8 +13,8 @@ import java.util.Map;
 import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
 import ca.ulaval.glo4002.consulate.domain.DepartureFact;
 import ca.ulaval.glo4002.consulate.domain.Fact;
-import ca.ulaval.glo4002.consulate.domain.FactType;
 import ca.ulaval.glo4002.consulate.domain.FactArchive;
+import ca.ulaval.glo4002.consulate.domain.FactType;
 import ca.ulaval.glo4002.consulate.domain.NightLog;
 import ca.ulaval.glo4002.consulate.domain.NightLogArchive;
 import ca.ulaval.glo4002.consulate.domain.Species;
@@ -53,7 +53,7 @@ class SQLiteNightLogArchivePersistence {
         Map<Integer, FactArchive> factsByNight = loadFactsByNight();
         List<NightLog> nightLogs = new ArrayList<>();
         try (PreparedStatement statement = connection.prepareStatement(SELECT_NIGHT_LOGS_SQL);
-             ResultSet resultSet = statement.executeQuery()) {
+                ResultSet resultSet = statement.executeQuery()) {
             while (resultSet.next()) {
                 int night = resultSet.getInt(NIGHT);
                 nightLogs.add(new NightLog(night, factsByNight.getOrDefault(night, new FactArchive())));
@@ -64,7 +64,7 @@ class SQLiteNightLogArchivePersistence {
 
     void save(List<NightLog> nightLogs) throws SQLException {
         try (PreparedStatement logStatement = connection.prepareStatement(INSERT_NIGHT_LOG_SQL);
-             PreparedStatement factStatement = connection.prepareStatement(INSERT_NIGHT_FACT_SQL)) {
+                PreparedStatement factStatement = connection.prepareStatement(INSERT_NIGHT_FACT_SQL)) {
             for (int position = 0; position < nightLogs.size(); position++) {
                 NightLog nightLog = nightLogs.get(position);
                 logStatement.setInt(1, position);
@@ -87,7 +87,7 @@ class SQLiteNightLogArchivePersistence {
     private Map<Integer, FactArchive> loadFactsByNight() throws SQLException {
         Map<Integer, FactArchive> factsByNight = new HashMap<>();
         try (PreparedStatement statement = connection.prepareStatement(SELECT_NIGHT_FACTS_SQL);
-             ResultSet resultSet = statement.executeQuery()) {
+                ResultSet resultSet = statement.executeQuery()) {
             while (resultSet.next()) {
                 factsByNight.computeIfAbsent(resultSet.getInt(NIGHT), night -> new FactArchive())
                         .addFact(toFact(resultSet));

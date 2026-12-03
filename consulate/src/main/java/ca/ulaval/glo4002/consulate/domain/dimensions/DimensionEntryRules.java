@@ -17,7 +17,8 @@ public class DimensionEntryRules {
         setupDefaultEffectiveRules();
     }
 
-    public DimensionEntryRules(Map<HomeDimension, LaneStation> effectiveRules, Map<HomeDimension, LaneStation> pendingRules) {
+    public DimensionEntryRules(Map<HomeDimension, LaneStation> effectiveRules,
+            Map<HomeDimension, LaneStation> pendingRules) {
         setupDefaultEffectiveRules();
         this.effectiveRules.putAll(effectiveRules);
         this.pendingRules.putAll(pendingRules);

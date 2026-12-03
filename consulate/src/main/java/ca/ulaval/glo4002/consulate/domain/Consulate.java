@@ -35,8 +35,8 @@ public class Consulate {
         this.lastHearingReport = null;
     }
 
-    public Consulate(NightLogArchive nightLogArchive, PassageFileArchive passageFileArchive, DimensionEntryRules dimensionEntryRules,
-                     ConsulateStatus status, HearingReport lastHearingReport) {
+    public Consulate(NightLogArchive nightLogArchive, PassageFileArchive passageFileArchive,
+            DimensionEntryRules dimensionEntryRules, ConsulateStatus status, HearingReport lastHearingReport) {
         this.nightLogArchive = nightLogArchive;
         this.passageFileArchive = passageFileArchive;
         this.dimensionEntryRules = dimensionEntryRules;
