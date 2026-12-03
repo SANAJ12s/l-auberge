@@ -7,6 +7,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.DeparturesSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.KitchenSummary;
@@ -28,6 +31,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Transformation;
 import ca.ulaval.glo4002.inn.domain.travellers.TransformationOutcome;
 import ca.ulaval.glo4002.inn.domain.travellers.TransformationSummary;
+import ca.ulaval.glo4002.inn.interfaces.configuration.CustomJsonProvider;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.HousekeepingResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.ReserveResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.ShiftResponse;
@@ -70,8 +74,20 @@ class LastNightSummaryMapperTest {
             TransformationOutcome.MOVED, A_REQUIRED_SPECIES, new ExistenceNumber(A_COPIED_EXISTENCE_NUMBER));
     private static final TransformationSummary A_TRANSFORMATION_SUMMARY = new TransformationSummary(
             List.of(A_TRANSFORMATION));
-    private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, new ServingsSummary(),
-            new DeparturesSummary(), A_SHIFT_SUMMARY, List.of(A_RESERVE), A_TRANSFORMATION_SUMMARY);
+    private static final LastNightSummary A_SUMMARY = summaryWith(A_TRANSFORMATION_SUMMARY);
+    private static final Transformation AN_UNCHANGED_TRANSFORMATION = new Transformation(new ExistenceNumber("EX-05"),
+            SpeciesType.MERFOLK, SpeciesType.MERFOLK, new ExistenceNumber("EX-08"), new RoomNumber(2),
+            new RoomNumber(2), TransformationOutcome.UNCHANGED, SpeciesType.MERFOLK, new ExistenceNumber("EX-08"));
+    private static final Transformation A_STAYED_TRANSFORMATION_TO_NATURAL_FORM = new Transformation(
+            new ExistenceNumber("EX-41"), SpeciesType.QUIDAM, SpeciesType.METAMORPH, null, new RoomNumber(3),
+            new RoomNumber(3), TransformationOutcome.STAYED, SpeciesType.METAMORPH, null);
+    private static final ExistenceNumber THE_TARGETED_MODEL = new ExistenceNumber("EX-15");
+    private static final ExistenceNumber THE_KEPT_MODEL = new ExistenceNumber("EX-20");
+    private static final Transformation A_BLOCKED_TRANSFORMATION = new Transformation(new ExistenceNumber("EX-17"),
+            SpeciesType.PYROPHORE, SpeciesType.PLANTAGENET, THE_TARGETED_MODEL, new RoomNumber(5), new RoomNumber(5),
+            TransformationOutcome.BLOCKED, SpeciesType.PYROPHORE, THE_KEPT_MODEL);
+
+    private final ObjectMapper jsonMapper = new CustomJsonProvider().getContext(Object.class);
 
     @Mock
     private SpeciesFactory speciesFactory;
@@ -133,7 +149,46 @@ class LastNightSummaryMapperTest {
                 A_COPIED_EXISTENCE_NUMBER, 1, A_ROOM_NUMBER, "MOVED"), transformation);
     }
 
+    @Test
+    void givenNoTransformation_whenToResponse_thenTransformationsIsAnEmptyJsonArray() throws JsonProcessingException {
+        LastNightSummary summary = summaryWith(new TransformationSummary());
+
+        JsonNode transformations = transformationsJsonOf(summary);
+
+        assertEquals(jsonMapper.readTree("[]"), transformations);
+    }
+
+    @Test
+    void givenTransformationsOfEachOutcome_whenToResponse_thenTransformationsMatchExactPayloadInDomainOrder()
+            throws JsonProcessingException {
+        LastNightSummary summary = summaryWith(new TransformationSummary(List.of(A_TRANSFORMATION,
+                AN_UNCHANGED_TRANSFORMATION, A_STAYED_TRANSFORMATION_TO_NATURAL_FORM, A_BLOCKED_TRANSFORMATION)));
+
+        JsonNode transformations = transformationsJsonOf(summary);
+
+        String expectedPayload = """
+                [{"existenceNumber":"EX-30","previousForm":"METAMORPH","targetForm":"MENHIR","copiedFrom":"EX-12",\
+                "previousRoom":1,"newRoom":4,"outcome":"MOVED"},\
+                {"existenceNumber":"EX-05","previousForm":"MERFOLK","targetForm":"MERFOLK","copiedFrom":"EX-08",\
+                "previousRoom":2,"newRoom":2,"outcome":"UNCHANGED"},\
+                {"existenceNumber":"EX-41","previousForm":"QUIDAM","targetForm":"METAMORPH","copiedFrom":null,\
+                "previousRoom":3,"newRoom":3,"outcome":"STAYED"},\
+                {"existenceNumber":"EX-17","previousForm":"PYROPHORE","targetForm":"PLANTAGENET","copiedFrom":"EX-15",\
+                "previousRoom":5,"newRoom":5,"outcome":"BLOCKED"}]""";
+        assertEquals(jsonMapper.readTree(expectedPayload), transformations);
+    }
+
     private ShiftResponse toShiftResponse() {
         return mapper.toResponse(A_SUMMARY).shift;
+    }
+
+    private JsonNode transformationsJsonOf(LastNightSummary summary) throws JsonProcessingException {
+        String response = jsonMapper.writeValueAsString(mapper.toResponse(summary));
+        return jsonMapper.readTree(response).get("transformations");
+    }
+
+    private static LastNightSummary summaryWith(TransformationSummary transformations) {
+        return new LastNightSummary(A_NIGHT, new ServingsSummary(), new DeparturesSummary(), A_SHIFT_SUMMARY,
+                List.of(A_RESERVE), transformations);
     }
 }
