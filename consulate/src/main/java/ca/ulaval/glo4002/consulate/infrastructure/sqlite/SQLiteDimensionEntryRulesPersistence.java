@@ -17,15 +17,15 @@ import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStation;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStatus;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.getMoney;
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.getNullableInteger;
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.setMoney;
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.setNullableInteger;
 
-class SQLiteEntryRulesPersistence {
+class SQLiteDimensionEntryRulesPersistence {
 
     private static final String EFFECTIVE_RULES = "EFFECTIVE";
     private static final String PENDING_RULES = "PENDING";
@@ -47,7 +47,7 @@ class SQLiteEntryRulesPersistence {
 
     private final Connection connection;
 
-    SQLiteEntryRulesPersistence(Connection connection) {
+    SQLiteDimensionEntryRulesPersistence(Connection connection) {
         this.connection = connection;
     }
 
@@ -55,7 +55,7 @@ class SQLiteEntryRulesPersistence {
         return new DimensionEntryRules(loadLaneRules(EFFECTIVE_RULES), loadPendingRules());
     }
 
-    void save(Map<HomeDimension, Lanes> effectiveRules, Map<HomeDimension, Lanes> pendingRules)
+    void save(Map<HomeDimension, LaneStation> effectiveRules, Map<HomeDimension, LaneStation> pendingRules)
             throws SQLException {
         saveLaneRules(EFFECTIVE_RULES, effectiveRules);
         saveLaneRules(PENDING_RULES, pendingRules);
@@ -69,7 +69,7 @@ class SQLiteEntryRulesPersistence {
         }
     }
 
-    private Map<HomeDimension, Lanes> loadLaneRules(String kind) throws SQLException {
+    private Map<HomeDimension, LaneStation> loadLaneRules(String kind) throws SQLException {
         Map<HomeDimension, List<Lane>> lanesByDimension = new EnumMap<>(HomeDimension.class);
         try (PreparedStatement statement = connection.prepareStatement(SELECT_LANE_RULES_SQL)) {
             statement.setString(1, kind);
@@ -88,8 +88,8 @@ class SQLiteEntryRulesPersistence {
                 }
             }
         }
-        Map<HomeDimension, Lanes> rules = new EnumMap<>(HomeDimension.class);
-        lanesByDimension.forEach((dimension, lanes) -> rules.put(dimension, new Lanes(lanes)));
+        Map<HomeDimension, LaneStation> rules = new EnumMap<>(HomeDimension.class);
+        lanesByDimension.forEach((dimension, lanes) -> rules.put(dimension, new LaneStation(lanes)));
         return rules;
     }
 
@@ -97,13 +97,13 @@ class SQLiteEntryRulesPersistence {
         return new EntryRules(getNullableInteger(resultSet, "entry_quota"), getMoney(resultSet, "crossing_fee"));
     }
 
-    private Map<HomeDimension, Lanes> loadPendingRules() throws SQLException {
-        Map<HomeDimension, Lanes> rules = loadLaneRules(PENDING_RULES);
+    private Map<HomeDimension, LaneStation> loadPendingRules() throws SQLException {
+        Map<HomeDimension, LaneStation> rules = loadLaneRules(PENDING_RULES);
         Set<HomeDimension> submittedDimensions = loadPendingSubmissions();
         rules.replaceAll((dimension, lanes) -> submittedDimensions.contains(dimension)
                 ? lanes
-                : new Lanes(lanes.getOpenLanes()));
-        submittedDimensions.forEach(dimension -> rules.putIfAbsent(dimension, new Lanes(List.of())));
+                : new LaneStation(lanes.getOpenLanes()));
+        submittedDimensions.forEach(dimension -> rules.putIfAbsent(dimension, new LaneStation(List.of())));
         return rules;
     }
 
@@ -118,9 +118,9 @@ class SQLiteEntryRulesPersistence {
         return dimensions;
     }
 
-    private void saveLaneRules(String kind, Map<HomeDimension, Lanes> rules) throws SQLException {
+    private void saveLaneRules(String kind, Map<HomeDimension, LaneStation> rules) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(INSERT_LANE_RULE_SQL)) {
-            for (Map.Entry<HomeDimension, Lanes> dimensionRules : rules.entrySet()) {
+            for (Map.Entry<HomeDimension, LaneStation> dimensionRules : rules.entrySet()) {
                 for (Lane lane : dimensionRules.getValue().getLanes()) {
                     statement.setString(1, kind);
                     statement.setString(2, dimensionRules.getKey().name());

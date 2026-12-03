@@ -11,7 +11,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class ServingsTest {
+class ServingsSummaryTest {
 
     private static final ExistenceNumber AN_EXISTENCE_NUMBER = new ExistenceNumber("EX-01");
     private static final int A_REQUIRED_QUANTITY = 2;
@@ -23,14 +23,14 @@ class ServingsTest {
 
     @Test
     void whenRecordingAServedMeal_thenOneServingIsAddedPerServedPortion() {
-        Servings servings = new Servings();
+        ServingsSummary servingsSummary = new ServingsSummary();
         ServedMeal servedMeal = new ServedMeal(List.of(A_SERVED_PLANT_PORTION, A_SERVED_MEAT_PORTION));
 
-        servings.record(AN_EXISTENCE_NUMBER, servedMeal);
+        servingsSummary.record(AN_EXISTENCE_NUMBER, servedMeal);
 
         assertEquals(List.of(
                 new Serving(AN_EXISTENCE_NUMBER, FoodType.PLANT, A_REQUIRED_QUANTITY, A_RECEIVED_QUANTITY),
                 new Serving(AN_EXISTENCE_NUMBER, FoodType.MEAT, A_REQUIRED_QUANTITY, A_REQUIRED_QUANTITY)),
-                servings.getAllServings());
+                servingsSummary.getAllServings());
     }
 }

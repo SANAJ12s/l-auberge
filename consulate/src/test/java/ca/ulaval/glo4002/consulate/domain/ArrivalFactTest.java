@@ -3,7 +3,7 @@ package ca.ulaval.glo4002.consulate.domain;
 import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
-import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
+import ca.ulaval.glo4002.consulate.domain.files.PassageFileArchive;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -15,12 +15,13 @@ class ArrivalFactTest {
 
     @Test
     void givenNewTraveller_whenApplyingArrival_thenOpensPassageFileAtCurrentHearing() {
-        PassageFiles passageFiles = new PassageFiles();
+        PassageFileArchive passageFileArchive = new PassageFileArchive();
         ArrivalFact arrivalFact = new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.SALARIA, A_MASS_KG,
                 Species.QUIDAM);
 
-        arrivalFact.applyTo(passageFiles, CURRENT_HEARING);
+        arrivalFact.applyTo(passageFileArchive, CURRENT_HEARING);
 
-        assertEquals(CURRENT_HEARING, passageFiles.getCurrentPassageFile(AN_EXISTENCE_NUMBER).getOpenedAtHearing());
+        assertEquals(CURRENT_HEARING,
+                passageFileArchive.getCurrentPassageFile(AN_EXISTENCE_NUMBER).getOpenedAtHearing());
     }
 }

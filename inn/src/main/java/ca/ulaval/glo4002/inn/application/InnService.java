@@ -10,7 +10,7 @@ import ca.ulaval.glo4002.inn.domain.nightLog.ConsulateGateway;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
-import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
+import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyFactory;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
@@ -63,9 +63,9 @@ public class InnService {
         return repository.getInn().getSubscriptions();
     }
 
-    public Rooms getRooms() {
+    public Dormitory getDormitory() {
         Inn inn = repository.getInn();
-        return inn.getRooms();
+        return inn.getDormitory();
     }
 
     public RejectedRooms getRejectedRooms() {

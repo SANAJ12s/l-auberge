@@ -23,7 +23,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class StaffMembersResourceTest {
+class StaffResourceTest {
 
     private static final String A_STAFF_NAME = "Ortie";
     private static final String A_SPECIES_NAME = "PLANTAGENET";
@@ -65,7 +65,7 @@ class StaffMembersResourceTest {
     @Test
     void whenGetStaff_thenReturnsTheMappedStaff() {
         StaffMembers staffMembers = new StaffMembers();
-        when(staffService.getStaff()).thenReturn(staffMembers);
+        when(staffService.getStaffMembers()).thenReturn(staffMembers);
         when(staffMapper.toResponse(staffMembers)).thenReturn(A_STAFF_RESPONSE);
 
         Response response = resource.getStaff();

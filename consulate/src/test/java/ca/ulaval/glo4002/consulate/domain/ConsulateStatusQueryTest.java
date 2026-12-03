@@ -21,8 +21,8 @@ class ConsulateStatusQueryTest {
 
     @Test
     void givenNightLogs_whenGettingStatus_thenLastReceivedNightIsTheHighestNight() {
-        consulate.addNightLog(new NightLog(AN_EARLIER_NIGHT, new Facts()));
-        consulate.addNightLog(new NightLog(LAST_RECEIVED_NIGHT, new Facts()));
+        consulate.addNightLog(new NightLog(AN_EARLIER_NIGHT, new FactArchive()));
+        consulate.addNightLog(new NightLog(LAST_RECEIVED_NIGHT, new FactArchive()));
 
         ConsulateStatus status = consulate.getStatus();
 

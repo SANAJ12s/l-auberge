@@ -2,15 +2,24 @@ package ca.ulaval.glo4002.consulate.domain;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.FeeUnit;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStation;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStatus;
+import ca.ulaval.glo4002.consulate.domain.files.FileStatus;
+import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
+import ca.ulaval.glo4002.consulate.domain.files.PassageFileArchive;
+import ca.ulaval.glo4002.consulate.domain.hearing.CrossingReport;
+import ca.ulaval.glo4002.consulate.domain.hearing.HearingReport;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -18,15 +27,13 @@ public abstract class ConsulateRepositoryTest {
 
     private static final int A_NIGHT = 1;
     private static final int A_LATER_NIGHT = 2;
+    private static final int A_HEARING = 1;
     private static final HomeDimension A_DIMENSION = HomeDimension.SALARIA;
     private static final int AN_ENTRY_QUOTA = 2;
     private static final Piece A_CROSSING_FEE = new Piece(new BigDecimal("12.50"));
-    private static final int ANOTHER_ENTRY_QUOTA = 5;
-    private static final Piece ANOTHER_CROSSING_FEE = new Piece(new BigDecimal("7.20"));
     private static final int A_MASS_KG = 70;
     private static final String A_TRAVELLER = "EX-4417-Q";
     private static final String ANOTHER_TRAVELLER = "EX-1234-A";
-    private static final String A_LATE_TRAVELLER = "EX-9999-Z";
     private static final int AN_UNSAVED_NIGHT = 9;
 
     private ConsulateRepository repository;
@@ -47,7 +54,9 @@ public abstract class ConsulateRepositoryTest {
 
         Consulate restoredConsulate = reopenConsulateRepository().getConsulate();
 
-        assertThat(restoredConsulate).usingRecursiveComparison().isEqualTo(savedConsulate);
+        assertThat(restoredConsulate).usingRecursiveComparison()
+                .withStrictTypeChecking()
+                .isEqualTo(savedConsulate);
     }
 
     @Test
@@ -55,34 +64,56 @@ public abstract class ConsulateRepositoryTest {
         repository.save(aLoadedConsulate());
         Consulate obtainedConsulate = repository.getConsulate();
 
-        obtainedConsulate.addNightLog(new NightLog(AN_UNSAVED_NIGHT, new Facts()));
+        obtainedConsulate.addNightLog(new NightLog(AN_UNSAVED_NIGHT, new FactArchive()));
 
         assertThat(repository.getConsulate().getStatus().lastReceivedNight()).isEqualTo(A_LATER_NIGHT);
     }
 
     private Consulate aLoadedConsulate() {
-        Consulate consulate = new Consulate();
-        consulate.submitRules(A_DIMENSION, lanesWith(AN_ENTRY_QUOTA, A_CROSSING_FEE));
-        consulate.addNightLog(new NightLog(A_NIGHT, factsOf(
-                new ArrivalFact(A_TRAVELLER, A_DIMENSION, A_MASS_KG, Species.QUIDAM),
-                new ArrivalFact(ANOTHER_TRAVELLER, A_DIMENSION, A_MASS_KG, Species.MENHIR))));
-        consulate.executeHearing();
-        consulate.addNightLog(new NightLog(A_LATER_NIGHT, factsOf(
-                new ArrivalFact(A_LATE_TRAVELLER, A_DIMENSION, A_MASS_KG, Species.MERFOLK),
-                new DepartureFact(ANOTHER_TRAVELLER))));
-        consulate.submitRules(A_DIMENSION, lanesWith(ANOTHER_ENTRY_QUOTA, ANOTHER_CROSSING_FEE));
-        return consulate;
+        return new Consulate(aNightLogArchive(), aPassageFileArchive(), someDimensionEntryRules(),
+                new ConsulateStatus(A_HEARING, A_LATER_NIGHT, A_NIGHT), aHearingReport());
     }
 
-    private Lanes lanesWith(int entryQuota, Piece crossingFee) {
-        return new Lanes(List.of(new Lane(LaneEntryType.PORTAL, new EntryRules(entryQuota, crossingFee))));
+    private NightLogArchive aNightLogArchive() {
+        return new NightLogArchive(List.of(
+                new NightLog(A_NIGHT, factsOf(
+                        new ArrivalFact(A_TRAVELLER, A_DIMENSION, A_MASS_KG, Species.QUIDAM),
+                        new ArrivalFact(ANOTHER_TRAVELLER, A_DIMENSION, A_MASS_KG, Species.MENHIR))),
+                new NightLog(A_LATER_NIGHT, factsOf(
+                        new ArrivalFact("EX-9999-Z", HomeDimension.NIMBE, A_MASS_KG, Species.MERFOLK),
+                        new DepartureFact(ANOTHER_TRAVELLER)))));
     }
 
-    private Facts factsOf(Fact... facts) {
-        Facts nightFacts = new Facts();
+    private PassageFileArchive aPassageFileArchive() {
+        return new PassageFileArchive(List.of(
+                new PassageFile(A_TRAVELLER, 1, A_DIMENSION, A_MASS_KG, Species.QUIDAM, A_HEARING,
+                        FileStatus.CLOSED, A_HEARING, A_CROSSING_FEE),
+                new PassageFile(A_TRAVELLER, 2, A_DIMENSION, A_MASS_KG, Species.QUIDAM, A_HEARING),
+                new PassageFile(ANOTHER_TRAVELLER, 1, A_DIMENSION, A_MASS_KG, Species.MENHIR, A_HEARING,
+                        FileStatus.TO_BOARD, null, null)));
+    }
+
+    private DimensionEntryRules someDimensionEntryRules() {
+        return new DimensionEntryRules(
+                Map.of(A_DIMENSION, new LaneStation(List.of(
+                        new Lane(LaneEntryType.PORTAL, LaneStatus.SERVED,
+                                new EntryRules(AN_ENTRY_QUOTA, A_CROSSING_FEE), 1),
+                        new Lane(LaneEntryType.CONVOY, LaneStatus.CLOSED, EntryRules.closed(), 0)))),
+                Map.of(HomeDimension.BOUCANIA, new LaneStation(List.of(
+                        new Lane(LaneEntryType.CURRENT, new EntryRules(5, new Piece(new BigDecimal("7.20"))))))));
+    }
+
+    private HearingReport aHearingReport() {
+        return new HearingReport(A_HEARING, List.of(A_NIGHT), List.of(
+                new CrossingReport(A_DIMENSION, LaneEntryType.PORTAL, AN_ENTRY_QUOTA, 1, 1, List.of(A_TRAVELLER),
+                        A_CROSSING_FEE, FeeUnit.PER_TRAVELLER, A_CROSSING_FEE, A_CROSSING_FEE)));
+    }
+
+    private FactArchive factsOf(Fact... facts) {
+        FactArchive factArchive = new FactArchive();
         for (Fact fact : facts) {
-            nightFacts.addFact(fact);
+            factArchive.addFact(fact);
         }
-        return nightFacts;
+        return factArchive;
     }
 }

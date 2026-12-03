@@ -4,20 +4,21 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
-import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStation;
+import ca.ulaval.glo4002.consulate.domain.files.PassageFileArchive;
 
 public class DimensionEntryRules {
 
-    private final Map<HomeDimension, Lanes> pendingRules = new EnumMap<>(HomeDimension.class);
+    private final Map<HomeDimension, LaneStation> pendingRules = new EnumMap<>(HomeDimension.class);
 
-    private final Map<HomeDimension, Lanes> effectiveRules = new EnumMap<>(HomeDimension.class);
+    private final Map<HomeDimension, LaneStation> effectiveRules = new EnumMap<>(HomeDimension.class);
 
     public DimensionEntryRules() {
         setupDefaultEffectiveRules();
     }
 
-    public DimensionEntryRules(Map<HomeDimension, Lanes> effectiveRules, Map<HomeDimension, Lanes> pendingRules) {
+    public DimensionEntryRules(Map<HomeDimension, LaneStation> effectiveRules,
+            Map<HomeDimension, LaneStation> pendingRules) {
         setupDefaultEffectiveRules();
         this.effectiveRules.putAll(effectiveRules);
         this.pendingRules.putAll(pendingRules);
@@ -25,29 +26,29 @@ public class DimensionEntryRules {
 
     private void setupDefaultEffectiveRules() {
         for (HomeDimension dimension : HomeDimension.values()) {
-            effectiveRules.put(dimension, new Lanes());
+            effectiveRules.put(dimension, new LaneStation());
         }
     }
 
-    public void submitRules(HomeDimension dimension, Lanes lanes) {
-        pendingRules.put(dimension, lanes.copy());
+    public void submitRules(HomeDimension dimension, LaneStation laneStation) {
+        pendingRules.put(dimension, laneStation.copy());
     }
 
     public DimensionEntryRules copy() {
         return new DimensionEntryRules(copyOf(effectiveRules), copyOf(pendingRules));
     }
 
-    public Map<HomeDimension, Lanes> getEffectiveRules() {
+    public Map<HomeDimension, LaneStation> getEffectiveRules() {
         return copyOf(effectiveRules);
     }
 
-    public Map<HomeDimension, Lanes> getPendingRules() {
+    public Map<HomeDimension, LaneStation> getPendingRules() {
         return copyOf(pendingRules);
     }
 
-    public Lanes findEffectiveRulesByDimension(HomeDimension dimension) {
-        Lanes lanes = effectiveRules.get(dimension);
-        return lanes == null ? null : lanes.copy();
+    public LaneStation findEffectiveRulesByDimension(HomeDimension dimension) {
+        LaneStation laneStation = effectiveRules.get(dimension);
+        return laneStation == null ? null : laneStation.copy();
     }
 
     public void applyPendingRules() {
@@ -57,12 +58,12 @@ public class DimensionEntryRules {
         pendingRules.clear();
     }
 
-    public void updateWaitingTravellers(PassageFiles passageFiles) {
-        effectiveRules.forEach((dimension, lanes) -> lanes.updateWaitingTravellers(dimension, passageFiles));
+    public void updateWaitingTravellers(PassageFileArchive passageFileArchive) {
+        effectiveRules.forEach((dimension, lanes) -> lanes.updateWaitingTravellers(dimension, passageFileArchive));
     }
 
-    private Map<HomeDimension, Lanes> copyOf(Map<HomeDimension, Lanes> rules) {
-        Map<HomeDimension, Lanes> copy = new EnumMap<>(HomeDimension.class);
+    private Map<HomeDimension, LaneStation> copyOf(Map<HomeDimension, LaneStation> rules) {
+        Map<HomeDimension, LaneStation> copy = new EnumMap<>(HomeDimension.class);
         rules.forEach((dimension, lanes) -> copy.put(dimension, lanes.copy()));
         return Collections.unmodifiableMap(copy);
     }

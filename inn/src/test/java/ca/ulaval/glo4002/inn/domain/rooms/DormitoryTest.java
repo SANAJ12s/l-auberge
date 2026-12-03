@@ -24,7 +24,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class RoomsTest {
+class DormitoryTest {
 
     private static final int A_SMALLER_NUMBER = 1;
     private static final int A_BIGGER_NUMBER = 2;
@@ -52,17 +52,17 @@ class RoomsTest {
     @Mock
     private RoomNumber roomNumber;
 
-    private Rooms rooms;
+    private Dormitory dormitory;
 
     @BeforeEach
     void setUp() {
-        rooms = new Rooms();
+        dormitory = new Dormitory();
         when(room.getRoomNumber()).thenReturn(roomNumber);
     }
 
     @Test
     void givenNonExistingRoom_whenGettingRejectionReason_thenReturnRoomNotFound() {
-        RoomRefusal reason = rooms.rejectionReason(room);
+        RoomRefusal reason = dormitory.rejectionReason(room);
 
         assertEquals(RoomRefusal.ROOM_NOT_FOUND, reason);
     }
@@ -70,9 +70,9 @@ class RoomsTest {
     @Test
     void givenOccupiedRoom_whenGettingRejectionReason_thenReturnRoomNotEmpty() {
         when(room.isEmpty()).thenReturn(false);
-        rooms.configure(room);
+        dormitory.configure(room);
 
-        RoomRefusal reason = rooms.rejectionReason(aRoomNumbered(roomNumber));
+        RoomRefusal reason = dormitory.rejectionReason(aRoomNumbered(roomNumber));
 
         assertEquals(RoomRefusal.ROOM_NOT_EMPTY, reason);
     }
@@ -80,9 +80,9 @@ class RoomsTest {
     @Test
     void givenEmptyExistingRoom_whenGettingRejectionReasonForNewSettings_thenNoReason() {
         when(room.isEmpty()).thenReturn(true);
-        rooms.configure(room);
+        dormitory.configure(room);
 
-        RoomRefusal reason = rooms.rejectionReason(aRoomNumbered(roomNumber));
+        RoomRefusal reason = dormitory.rejectionReason(aRoomNumbered(roomNumber));
 
         assertNull(reason);
     }
@@ -90,9 +90,9 @@ class RoomsTest {
     @Test
     void givenEmptyExistingRoom_whenCheckingReconfigurationWithNewSettings_thenIsNotRejectable() {
         when(room.isEmpty()).thenReturn(true);
-        rooms.configure(room);
+        dormitory.configure(room);
 
-        boolean isRejectable = rooms.reconfigIsRejectable(aRoomNumbered(roomNumber));
+        boolean isRejectable = dormitory.reconfigIsRejectable(aRoomNumbered(roomNumber));
 
         assertFalse(isRejectable);
     }
@@ -100,32 +100,32 @@ class RoomsTest {
     @Test
     void givenOccupiedRoom_whenCheckingReconfiguration_thenIsRejectable() {
         when(room.isEmpty()).thenReturn(false);
-        rooms.configure(room);
+        dormitory.configure(room);
 
-        boolean isRejectable = rooms.reconfigIsRejectable(aRoomNumbered(roomNumber));
+        boolean isRejectable = dormitory.reconfigIsRejectable(aRoomNumbered(roomNumber));
 
         assertTrue(isRejectable);
     }
 
     @Test
     void givenNonExistingRoom_whenCheckingReconfiguration_thenIsRejectable() {
-        boolean isRejectable = rooms.reconfigIsRejectable(room);
+        boolean isRejectable = dormitory.reconfigIsRejectable(room);
 
         assertTrue(isRejectable);
     }
 
     @Test
     void givenUnusedRoomNumber_whenCheckingConfiguration_thenIsNotRejectable() {
-        boolean isRejectable = rooms.configIsRejectable(room);
+        boolean isRejectable = dormitory.configIsRejectable(room);
 
         assertFalse(isRejectable);
     }
 
     @Test
     void givenExistingRoomNumber_whenCheckingConfiguration_thenIsRejectable() {
-        rooms.configure(room);
+        dormitory.configure(room);
 
-        boolean isRejectable = rooms.configIsRejectable(room);
+        boolean isRejectable = dormitory.configIsRejectable(room);
 
         assertTrue(isRejectable);
     }
@@ -135,10 +135,10 @@ class RoomsTest {
         Room newRoom = mock(Room.class);
         when(newRoom.getRoomNumber()).thenReturn(roomNumber);
 
-        rooms.configure(room);
-        rooms.reconfigure(newRoom);
+        dormitory.configure(room);
+        dormitory.reconfigure(newRoom);
 
-        assertEquals(List.of(newRoom), rooms.getAll());
+        assertEquals(List.of(newRoom), dormitory.getAll());
     }
 
     @Test
@@ -147,7 +147,7 @@ class RoomsTest {
         when(anotherRoom.getRoomNumber()).thenReturn(A_SMALLER_ROOM_NUMBER);
         givenSuitableRoom(anotherRoom, ONE_FREE_PLACE);
 
-        Room chosenRoom = rooms.findSuitableRoom(species);
+        Room chosenRoom = dormitory.findSuitableRoom(species);
 
         assertSame(anotherRoom, chosenRoom);
     }
@@ -159,7 +159,7 @@ class RoomsTest {
         when(anotherRoom.getRoomNumber()).thenReturn(A_SMALLER_ROOM_NUMBER);
         givenSuitableRoom(anotherRoom, ONE_FREE_PLACE);
 
-        Room chosenRoom = rooms.findSuitableRoom(species);
+        Room chosenRoom = dormitory.findSuitableRoom(species);
 
         assertSame(anotherRoom, chosenRoom);
     }
@@ -168,9 +168,9 @@ class RoomsTest {
     void givenOnlyFullSuitableRoom_whenFindingSuitableRoom_thenNoRoomIsFound() {
         when(room.isSuitableFor(species)).thenReturn(true);
         when(room.hasFreePlace()).thenReturn(false);
-        rooms.configure(room);
+        dormitory.configure(room);
 
-        Room chosenRoom = rooms.findSuitableRoom(species);
+        Room chosenRoom = dormitory.findSuitableRoom(species);
 
         assertNull(chosenRoom);
     }
@@ -178,9 +178,9 @@ class RoomsTest {
     @Test
     void givenNoSuitableRoom_whenFindingSuitableRoom_thenNoRoomIsFound() {
         when(room.isSuitableFor(species)).thenReturn(false);
-        rooms.configure(room);
+        dormitory.configure(room);
 
-        Room chosenRoom = rooms.findSuitableRoom(species);
+        Room chosenRoom = dormitory.findSuitableRoom(species);
 
         assertNull(chosenRoom);
     }
@@ -190,10 +190,10 @@ class RoomsTest {
         Room bookedRoom = new Room(A_SMALLER_ROOM_NUMBER, AN_REQUIREMENTS, CAPACITY_FOR_TWO_OCCUPANTS);
         bookedRoom.addOccupant(new Occupant(AN_EXISTENCE_NUMBER, A_TRAVELLER_NAME));
         when(species.isSuitedTo(AN_REQUIREMENTS)).thenReturn(true);
-        rooms.configure(bookedRoom);
-        rooms.configure(room);
+        dormitory.configure(bookedRoom);
+        dormitory.configure(room);
 
-        Room chosenRoom = rooms.findSuitablePrivateRoom(species);
+        Room chosenRoom = dormitory.findSuitablePrivateRoom(species);
 
         assertNull(chosenRoom);
     }
@@ -204,9 +204,9 @@ class RoomsTest {
         when(anotherRoom.getRoomNumber()).thenReturn(A_SMALLER_ROOM_NUMBER);
         givenSuitableEmptyRoom(room, TWO_FREE_PLACES);
         givenSuitableEmptyRoom(anotherRoom, THREE_FREE_PLACES);
-        rooms.configure(new Room(AN_INCOMPATIBLE_ROOM_NUMBER, ANOTHER_REQUIREMENTS, CAPACITY_FOR_ONE_OCCUPANT));
+        dormitory.configure(new Room(AN_INCOMPATIBLE_ROOM_NUMBER, ANOTHER_REQUIREMENTS, CAPACITY_FOR_ONE_OCCUPANT));
 
-        Room chosenRoom = rooms.findSuitablePrivateRoom(species);
+        Room chosenRoom = dormitory.findSuitablePrivateRoom(species);
 
         assertSame(room, chosenRoom);
     }
@@ -217,7 +217,7 @@ class RoomsTest {
         givenSuitableEmptyRoom(room, TWO_FREE_PLACES);
         givenSuitableEmptyRoom(anotherRoom, TWO_FREE_PLACES);
 
-        Room chosenRoom = rooms.findSuitablePrivateRoom(species);
+        Room chosenRoom = dormitory.findSuitablePrivateRoom(species);
 
         assertSame(anotherRoom, chosenRoom);
     }
@@ -228,7 +228,7 @@ class RoomsTest {
         givenOccupiedRoom(room, AN_REQUIREMENTS);
         givenOccupiedRoom(anotherRoom, ANOTHER_REQUIREMENTS);
 
-        List<Requirements> requirements = rooms.occupiedAmbiancesByLowestRoomNumber();
+        List<Requirements> requirements = dormitory.occupiedAmbiancesByLowestRoomNumber();
 
         assertEquals(List.of(ANOTHER_REQUIREMENTS, AN_REQUIREMENTS), requirements);
     }
@@ -239,7 +239,7 @@ class RoomsTest {
         givenOccupiedRoom(room, AN_REQUIREMENTS);
         givenOccupiedRoom(anotherRoom, AN_REQUIREMENTS);
 
-        List<Requirements> requirements = rooms.occupiedAmbiancesByLowestRoomNumber();
+        List<Requirements> requirements = dormitory.occupiedAmbiancesByLowestRoomNumber();
 
         assertEquals(List.of(AN_REQUIREMENTS), requirements);
     }
@@ -247,9 +247,9 @@ class RoomsTest {
     @Test
     void givenRoomWithoutPresentOccupant_whenListingOccupiedAmbiances_thenItsAmbianceIsLeftOut() {
         when(room.hasPresentOccupant()).thenReturn(false);
-        rooms.configure(room);
+        dormitory.configure(room);
 
-        List<Requirements> requirements = rooms.occupiedAmbiancesByLowestRoomNumber();
+        List<Requirements> requirements = dormitory.occupiedAmbiancesByLowestRoomNumber();
 
         assertEquals(List.of(), requirements);
     }
@@ -258,7 +258,7 @@ class RoomsTest {
     void givenOccupiedRoomOfTheAmbiance_whenClean_thenRoomIsCleaned() {
         givenOccupiedRoom(room, AN_REQUIREMENTS);
 
-        rooms.clean(AN_REQUIREMENTS);
+        dormitory.clean(AN_REQUIREMENTS);
 
         verify(room).markCleaned();
     }
@@ -266,9 +266,9 @@ class RoomsTest {
     @Test
     void givenRoomWithoutPresentOccupant_whenClean_thenRoomIsNotCleaned() {
         when(room.hasPresentOccupant()).thenReturn(false);
-        rooms.configure(room);
+        dormitory.configure(room);
 
-        rooms.clean(AN_REQUIREMENTS);
+        dormitory.clean(AN_REQUIREMENTS);
 
         verify(room, never()).markCleaned();
     }
@@ -281,14 +281,14 @@ class RoomsTest {
     private void givenOccupiedRoom(Room occupiedRoom, Requirements requirements) {
         when(occupiedRoom.hasPresentOccupant()).thenReturn(true);
         when(occupiedRoom.getAmbiance()).thenReturn(requirements);
-        rooms.configure(occupiedRoom);
+        dormitory.configure(occupiedRoom);
     }
 
     private void givenSuitableRoom(Room suitableRoom, int freePlaces) {
         when(suitableRoom.isSuitableFor(species)).thenReturn(true);
         when(suitableRoom.hasFreePlace()).thenReturn(true);
         when(suitableRoom.getRoomFreeSpaces()).thenReturn(freePlaces);
-        rooms.configure(suitableRoom);
+        dormitory.configure(suitableRoom);
     }
 
     private void givenSuitableEmptyRoom(Room suitableRoom, int freePlaces) {

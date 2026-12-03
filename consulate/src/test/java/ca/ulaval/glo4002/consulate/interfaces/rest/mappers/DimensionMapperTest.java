@@ -10,7 +10,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStation;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.DimensionResponse;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -20,13 +20,13 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class DimensionMapperTest {
 
-    private static final Map<HomeDimension, Lanes> MAP_WITH_NO_DIMENSIONS = Map.of();
+    private static final Map<HomeDimension, LaneStation> MAP_WITH_NO_DIMENSIONS = Map.of();
     private static final HomeDimension A_DIMENSION = HomeDimension.SALARIA;
     private static final HomeDimension ANOTHER_DIMENSION = HomeDimension.NIMBE;
-    private static final Lanes ANY_LANES = new Lanes();
-    private static final Map<HomeDimension, Lanes> A_MAP_WITH_DIMENSIONS = Map.of(
-            A_DIMENSION, ANY_LANES,
-            ANOTHER_DIMENSION, ANY_LANES);
+    private static final LaneStation ANY_LANE_STATION = new LaneStation();
+    private static final Map<HomeDimension, LaneStation> A_MAP_WITH_DIMENSIONS = Map.of(
+            A_DIMENSION, ANY_LANE_STATION,
+            ANOTHER_DIMENSION, ANY_LANE_STATION);
 
     @Mock
     private EntryRulesMapper entryRulesMapper;

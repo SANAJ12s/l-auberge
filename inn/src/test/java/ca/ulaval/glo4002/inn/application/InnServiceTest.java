@@ -12,9 +12,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.*;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.DeparturesSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ServingsSummary;
 import ca.ulaval.glo4002.inn.domain.nightLog.ConsulateGateway;
 import ca.ulaval.glo4002.inn.domain.nightLog.FactLog;
 import ca.ulaval.glo4002.inn.domain.nightLog.NightLog;
@@ -22,7 +22,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
-import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
+import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyFactory;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
@@ -58,7 +58,7 @@ class InnServiceTest {
     private static final List<Subscription> A_SUBSCRIPTION_LIST = List.of(A_SUBSCRIPTION);
 
     private static final Pantry A_PANTRY = new Pantry();
-    private static final Rooms ROOMS = new Rooms();
+    private static final Dormitory DORMITORY = new Dormitory();
     private static final RejectedAmenities REJECTED_AMENITIES = new RejectedAmenities();
 
     private static final String AN_EXISTANCE_STRING_NUMBER = "EX-4417-Q";
@@ -68,10 +68,11 @@ class InnServiceTest {
     private static final HomeDimension A_HOME_DIMENSION = HomeDimension.BOUCANIA;
     private static final boolean SHARED_ROOM = false;
 
-    private static final Departures ANY_DEPARTURES = new Departures();
-    private static final Servings ANY_SERVINGS = new Servings();
+    private static final DeparturesSummary ANY_DEPARTURES_SUMMARY = new DeparturesSummary();
+    private static final ServingsSummary ANY_SERVINGS_SUMMARY = new ServingsSummary();
     private static final TransformationSummary ANY_TRANSFORMATIONS = new TransformationSummary();
-    private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, ANY_SERVINGS, ANY_DEPARTURES, null,
+    private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, ANY_SERVINGS_SUMMARY,
+            ANY_DEPARTURES_SUMMARY, null,
             List.of(), ANY_TRANSFORMATIONS);
     private static final StaffingPolicyTypes A_POLICY = StaffingPolicyTypes.KITCHEN_FIRST;
     private static final NightLog A_NIGHT_LOG = new NightLog(A_NIGHT, new FactLog());
@@ -177,12 +178,12 @@ class InnServiceTest {
     }
 
     @Test
-    void whenGetRooms_thenReturnRooms() {
-        when(inn.getRooms()).thenReturn(ROOMS);
+    void whenGetDormitory_thenReturnDormitory() {
+        when(inn.getDormitory()).thenReturn(DORMITORY);
 
-        Rooms rooms = service.getRooms();
+        Dormitory dormitory = service.getDormitory();
 
-        assertEquals(ROOMS, rooms);
+        assertEquals(DORMITORY, dormitory);
     }
 
     @Test

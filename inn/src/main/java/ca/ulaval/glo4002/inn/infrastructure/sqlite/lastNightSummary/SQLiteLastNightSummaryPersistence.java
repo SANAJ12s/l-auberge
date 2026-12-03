@@ -6,11 +6,11 @@ import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.DeparturesSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.KitchenSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ServingsSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
@@ -18,10 +18,13 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.staff.HouseKeeper;
 import ca.ulaval.glo4002.inn.domain.staff.policy.kitchen.KitchenPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.Transformation;
+import ca.ulaval.glo4002.inn.domain.travellers.TransformationOutcome;
 import ca.ulaval.glo4002.inn.domain.travellers.TransformationSummary;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
 
@@ -73,6 +76,12 @@ public class SQLiteLastNightSummaryPersistence {
             FROM last_night_exhausted_employees
             ORDER BY id
             """;
+    private static final String SELECT_TRANSFORMATIONS_SQL = """
+            SELECT existence_number, previous_form, target_form, copied_from, previous_room, new_room, outcome,
+                   resulting_form, resulting_copied_from
+            FROM last_night_transformations
+            ORDER BY position
+            """;
     private static final String DELETE_SUMMARY_SQL = "DELETE FROM last_night_summary";
     private static final String DELETE_SERVINGS_SQL = "DELETE FROM last_night_servings";
     private static final String DELETE_DEPARTURES_SQL = "DELETE FROM last_night_departures";
@@ -82,6 +91,7 @@ public class SQLiteLastNightSummaryPersistence {
     private static final String DELETE_RESERVE_COOKS_SQL = "DELETE FROM last_night_reserve_cooks";
     private static final String DELETE_RESTING_EMPLOYEES_SQL = "DELETE FROM last_night_resting_employees";
     private static final String DELETE_EXHAUSTED_EMPLOYEES_SQL = "DELETE FROM last_night_exhausted_employees";
+    private static final String DELETE_TRANSFORMATIONS_SQL = "DELETE FROM last_night_transformations";
     private static final String INSERT_SUMMARY_SQL = """
             INSERT INTO last_night_summary (night, staffing_policy, freshness_policy)
             VALUES (?, ?, ?)
@@ -119,6 +129,12 @@ public class SQLiteLastNightSummaryPersistence {
             INSERT INTO last_night_exhausted_employees (staff_name)
             VALUES (?)
             """;
+    private static final String INSERT_TRANSFORMATION_SQL = """
+            INSERT INTO last_night_transformations (position, existence_number, previous_form, target_form,
+                                                    copied_from, previous_room, new_room, outcome, resulting_form,
+                                                    resulting_copied_from)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """;
 
     private final SQLiteDatabase database;
 
@@ -139,15 +155,17 @@ public class SQLiteLastNightSummaryPersistence {
         ShiftSummary shiftSummary = summary.shiftSummary();
         database.update(INSERT_SUMMARY_SQL, summary.night(), shiftSummary.staffingPolicy(),
                 shiftSummary.freshnessPolicy());
-        summary.servings().getAllServings().forEach(this::saveServing);
-        summary.departures().getAllDepartures().forEach(this::saveDeparture);
+        summary.servingsSummary().getAllServings().forEach(this::saveServing);
+        summary.departuresSummary().getAllDepartures().forEach(this::saveDeparture);
         saveHouseKeepers(shiftSummary.houseKeeping());
         saveReserves(summary.reserves());
         shiftSummary.resting().forEach(staffName -> database.update(INSERT_RESTING_EMPLOYEE_SQL, staffName));
         shiftSummary.exhausted().forEach(staffName -> database.update(INSERT_EXHAUSTED_EMPLOYEE_SQL, staffName));
+        saveTransformations(summary.transformations().getAll());
     }
 
     private void deleteAll() {
+        database.update(DELETE_TRANSFORMATIONS_SQL);
         database.update(DELETE_HOUSEKEEPER_ROOMS_SQL);
         database.update(DELETE_HOUSEKEEPERS_SQL);
         database.update(DELETE_RESERVE_COOKS_SQL);
@@ -160,18 +178,19 @@ public class SQLiteLastNightSummaryPersistence {
     }
 
     private LastNightSummary readSummary(ResultSet resultSet) throws SQLException {
-        Servings servings = new Servings();
-        database.query(SELECT_SERVINGS_SQL, this::readServing).forEach(servings::addServing);
-        Departures departures = new Departures();
-        database.query(SELECT_DEPARTURES_SQL, this::readDeparture).forEach(departures::addDeparture);
+        ServingsSummary servingsSummary = new ServingsSummary();
+        database.query(SELECT_SERVINGS_SQL, this::readServing).forEach(servingsSummary::addServing);
+        DeparturesSummary departuresSummary = new DeparturesSummary();
+        database.query(SELECT_DEPARTURES_SQL, this::readDeparture).forEach(departuresSummary::addDeparture);
         ShiftSummary shiftSummary = new ShiftSummary(
                 SQLiteDatabase.nullableEnum(resultSet, "staffing_policy", StaffingPolicyTypes.class),
                 SQLiteDatabase.nullableEnum(resultSet, "freshness_policy", KitchenPolicyTypes.class),
                 database.query(SELECT_HOUSEKEEPERS_SQL, this::readHouseKeeper),
                 database.query(SELECT_RESTING_EMPLOYEES_SQL, this::readStaffName),
                 database.query(SELECT_EXHAUSTED_EMPLOYEES_SQL, this::readStaffName));
-        TransformationSummary transformations = new TransformationSummary();
-        return new LastNightSummary(resultSet.getInt("night"), servings, departures, shiftSummary,
+        TransformationSummary transformations = new TransformationSummary(
+                database.query(SELECT_TRANSFORMATIONS_SQL, this::readTransformation));
+        return new LastNightSummary(resultSet.getInt("night"), servingsSummary, departuresSummary, shiftSummary,
                 database.query(SELECT_RESERVES_SQL, this::readReserve), transformations);
     }
 
@@ -220,6 +239,29 @@ public class SQLiteLastNightSummaryPersistence {
         return resultSet.getString("staff_name");
     }
 
+    private Transformation readTransformation(ResultSet resultSet) throws SQLException {
+        return new Transformation(
+                new ExistenceNumber(resultSet.getString("existence_number")),
+                SpeciesType.valueOf(resultSet.getString("previous_form")),
+                SpeciesType.valueOf(resultSet.getString("target_form")),
+                nullableExistenceNumber(resultSet, "copied_from"),
+                nullableRoomNumber(resultSet, "previous_room"),
+                nullableRoomNumber(resultSet, "new_room"),
+                TransformationOutcome.valueOf(resultSet.getString("outcome")),
+                SpeciesType.valueOf(resultSet.getString("resulting_form")),
+                nullableExistenceNumber(resultSet, "resulting_copied_from"));
+    }
+
+    private ExistenceNumber nullableExistenceNumber(ResultSet resultSet, String column) throws SQLException {
+        String value = resultSet.getString(column);
+        return value == null ? null : new ExistenceNumber(value);
+    }
+
+    private RoomNumber nullableRoomNumber(ResultSet resultSet, String column) throws SQLException {
+        Integer value = SQLiteDatabase.nullableInt(resultSet, column);
+        return value == null ? null : new RoomNumber(value);
+    }
+
     private void saveServing(Serving serving) {
         database.update(INSERT_SERVING_SQL, serving.existenceNumber().value(), serving.foodType(), serving.required(),
                 serving.received());
@@ -250,5 +292,24 @@ public class SQLiteLastNightSummaryPersistence {
                 database.update(INSERT_RESERVE_COOK_SQL, position, cookName);
             }
         }
+    }
+
+    private void saveTransformations(List<Transformation> transformations) {
+        for (int position = 0; position < transformations.size(); position++) {
+            Transformation transformation = transformations.get(position);
+            database.update(INSERT_TRANSFORMATION_SQL, position, transformation.existenceNumber().value(),
+                    transformation.previousForm(), transformation.targetForm(),
+                    valueOf(transformation.copiedFrom()), numberOf(transformation.previousRoom()),
+                    numberOf(transformation.newRoom()), transformation.outcome(), transformation.resultingForm(),
+                    valueOf(transformation.resultingCopiedFrom()));
+        }
+    }
+
+    private String valueOf(ExistenceNumber existenceNumber) {
+        return existenceNumber == null ? null : existenceNumber.value();
+    }
+
+    private Integer numberOf(RoomNumber roomNumber) {
+        return roomNumber == null ? null : roomNumber.roomNumber();
     }
 }

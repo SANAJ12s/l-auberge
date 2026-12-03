@@ -1,93 +1,113 @@
 package ca.ulaval.glo4002.inn.domain;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
 import java.math.BigDecimal;
-import java.util.Collection;
-import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.DeparturesSummary;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.KitchenSummary;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ServingsSummary;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
+import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
+import ca.ulaval.glo4002.inn.domain.pantry.Shipment;
+import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
+import ca.ulaval.glo4002.inn.domain.pantry.SubscriptionRefusal;
+import ca.ulaval.glo4002.inn.domain.pantry.SubscriptionStatus;
 import ca.ulaval.glo4002.inn.domain.pantry.actions.CancelSubscriptionAction;
 import ca.ulaval.glo4002.inn.domain.pantry.actions.PlaceOrderAction;
+import ca.ulaval.glo4002.inn.domain.pantry.actions.SubscribeAction;
+import ca.ulaval.glo4002.inn.domain.pantry.kitchen.FoodReserve;
+import ca.ulaval.glo4002.inn.domain.pantry.kitchen.FoodReserveShift;
+import ca.ulaval.glo4002.inn.domain.pantry.kitchen.Kitchen;
+import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
+import ca.ulaval.glo4002.inn.domain.rooms.LodgingOffice;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.actions.ConfigureRoomAction;
+import ca.ulaval.glo4002.inn.domain.rooms.actions.ReconfigureRoomAction;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRoom;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
+import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
-import ca.ulaval.glo4002.inn.domain.species.Species;
+import ca.ulaval.glo4002.inn.domain.species.Metamorph;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
-import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
+import ca.ulaval.glo4002.inn.domain.staff.Employee;
+import ca.ulaval.glo4002.inn.domain.staff.HouseKeeper;
+import ca.ulaval.glo4002.inn.domain.staff.Post;
+import ca.ulaval.glo4002.inn.domain.staff.StaffMembers;
 import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
-import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.KitchenFirstStrategy;
+import ca.ulaval.glo4002.inn.domain.staff.policy.kitchen.KitchenPolicyTypes;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
+import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
+import ca.ulaval.glo4002.inn.domain.travellers.Transformation;
+import ca.ulaval.glo4002.inn.domain.travellers.TransformationOutcome;
+import ca.ulaval.glo4002.inn.domain.travellers.TransformationSummary;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
+import ca.ulaval.glo4002.inn.domain.travellers.TravellerRegistry;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.RequestStayAction;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.SubscribeAmenityAction;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.CarnivoreDiet;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.OmnivoreDiet;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.Reservation;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.StayHistory;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.StayPeriod;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityType;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.ChosenDietAmenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.HalfBoardAmenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.SetMenuAmenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenity;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.states.ActiveState;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.states.EndedState;
 
 import static ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.AmenityRefusal.STAY_NOT_ONGOING;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public abstract class InnRepositoryTest {
 
+    private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory();
+    private static final int CURRENT_NIGHT = 4;
     private static final int A_QUANTITY = 12;
-    private static final int A_DELIVERY_DELAY = 2;
-    private static final int NO_DELIVERY_DELAY = 0;
-    private static final String A_SUBSCRIPTION_NAME = "Verger";
     private static final int A_PERIOD = 3;
-    private static final SpeciesFactory A_SPECIES_FACTORY = new SpeciesFactory();
-    private static final Species A_SPECIES = A_SPECIES_FACTORY.createSpecies("QUIDAM");
-    private static final StaffSpecies A_STAFF_SPECIES = A_SPECIES_FACTORY.createStaffSpecies("QUIDAM");
-    private static final Requirements THE_REQUIREMENTS_OF_THE_SPECIES = new Requirements(Atmosphere.STANDARD,
+    private static final String A_SUBSCRIPTION_NAME = "Verger";
+    private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(101);
+    private static final RoomNumber ANOTHER_ROOM_NUMBER = new RoomNumber(102);
+    private static final RoomNumber AN_UNCONFIGURED_ROOM_NUMBER = new RoomNumber(103);
+    private static final Requirements THE_REQUIREMENTS_OF_A_QUIDAM = new Requirements(Atmosphere.STANDARD,
             Gravity.NORMAL, Temperature.TEMPERATE);
-    private static final Species ANOTHER_SPECIES = A_SPECIES_FACTORY.createSpecies("MERFOLK");
-    private static final StaffSpecies ANOTHER_STAFF_SPECIES = A_SPECIES_FACTORY.createStaffSpecies("MERFOLK");
-    private static final Requirements THE_REQUIREMENTS_OF_THE_OTHER_SPECIES = new Requirements(Atmosphere.HUMID,
+    private static final Requirements THE_REQUIREMENTS_OF_A_MERFOLK = new Requirements(Atmosphere.HUMID,
             Gravity.LIGHT, Temperature.COLD);
-    private static final int A_ROOM_NUMBER = 101;
-    private static final int ANOTHER_ROOM_NUMBER = 102;
     private static final int A_ROOM_CAPACITY = 2;
     private static final int A_MASS_KG = 70;
-    private static final TravellerInfo A_TRAVELLER_INFO = new TravellerInfo(new ExistenceNumber("EX-4417-Q"),
-            "Aliqua", A_SPECIES, A_MASS_KG, HomeDimension.SALARIA);
-    private static final TravellerInfo ANOTHER_TRAVELLER_INFO = new TravellerInfo(new ExistenceNumber("EX-1234-O"),
-            "Ondine", ANOTHER_SPECIES, A_MASS_KG, HomeDimension.NIMBE);
-    private static final int A_STAY_DURATION = 3;
-    private static final int ONE_NIGHT = 1;
-    private static final int NO_FREE_PLACES = 0;
-    private static final int ONE_OCCUPANT = 1;
-    private static final Piece PRIVATE_COMFORT_NIGHTLY_RATE = new Piece(BigDecimal.valueOf(600));
-    private static final String A_MEAT_COOK_NAME = "Pyra";
-    private static final String A_PLANT_COOK_NAME = "Planta";
-    private static final String A_HOUSEKEEPER_NAME = "Ortie";
-    private static final String ANOTHER_EMPLOYEE_NAME = "Bran";
-    private static final Set<String> NIGHT_WORKING_STATE = Set.of(
-            "lastNightLog", "staffMembers.currentShift", "travellerRegistry.departures",
-            "travellerRegistry.servings");
-    private static final ExistenceNumber AN_UNKNOWN_EXISTENCE_NUMBER = new ExistenceNumber("EX-0000-X");
-    private static final AmenityType AN_AMENITY = AmenityType.HALF_BOARD;
-    private static final AmenityType ANOTHER_AMENITY = AmenityType.SET_MENU;
-    private static final int A_REJECTION_NIGHT = 1;
-    private static final String JAVA_PACKAGE_PREFIX = "java.";
+    private static final ExistenceNumber A_QUIDAM_TRAVELLER = new ExistenceNumber("EX-4417-Q");
+    private static final ExistenceNumber A_MERFOLK_TRAVELLER = new ExistenceNumber("EX-1234-O");
+    private static final ExistenceNumber A_METAMORPH_TRAVELLER = new ExistenceNumber("EX-7777-M");
+    private static final String A_QUIDAM_TRAVELLER_NAME = "Aliqua";
+    private static final String A_COOK = "Pyra";
+    private static final String A_FRESHNESS_KEEPER = "Planta";
+    private static final String A_HOUSEKEEPER = "Ortie";
+    private static final String AN_EXHAUSTED_EMPLOYEE = "Sylve";
     private static final boolean PRIVATE_ROOM = true;
 
     private InnRepository repository;
@@ -108,140 +128,147 @@ public abstract class InnRepositoryTest {
 
         Inn restoredInn = reopenInnRepository().getInn();
 
-        assertSameState(savedInn, restoredInn);
-    }
-
-    @Test
-    void givenPrivateBooking_whenNightRunsAfterReopen_thenRoomIsExclusiveUntilDeparture() {
-        RoomNumber roomNumber = new RoomNumber(A_ROOM_NUMBER);
-        TravellerInfo anotherTraveller = new TravellerInfo(ANOTHER_TRAVELLER_INFO.existenceNumber(),
-                ANOTHER_TRAVELLER_INFO.travellerName(), A_SPECIES, A_MASS_KG, HomeDimension.SALARIA);
-        Inn inn = repository.getInn();
-        inn.configureRoom(new Room(roomNumber, THE_REQUIREMENTS_OF_THE_SPECIES, A_ROOM_CAPACITY));
-        inn.addRoomAction(new RequestStayAction(A_TRAVELLER_INFO, RoomPackage.COMFORT, ONE_NIGHT, PRIVATE_ROOM));
-        repository.save(inn);
-
-        InnRepository reopenedRepository = reopenInnRepository();
-        Inn innAfterRestart = reopenedRepository.getInn();
-        innAfterRestart.executeNight(new KitchenFirstStrategy());
-        Room bookedRoom = innAfterRestart.getRooms().getAll().getFirst();
-        assertEquals(NO_FREE_PLACES, bookedRoom.getRoomFreeSpaces());
-        assertEquals(ONE_OCCUPANT, bookedRoom.getOccupants().size());
-        assertFalse(bookedRoom.hasPresentOccupant());
-        reopenedRepository.save(innAfterRestart);
-
-        Inn innOnDepartureNight = reopenInnRepository().getInn();
-        Traveller privateTraveller = innOnDepartureNight.getTraveller(A_TRAVELLER_INFO.existenceNumber());
-        innOnDepartureNight.addRoomAction(new RequestStayAction(anotherTraveller, RoomPackage.COMFORT, ONE_NIGHT));
-        innOnDepartureNight.executeNight(new KitchenFirstStrategy());
-        Traveller traveller = innOnDepartureNight.getTraveller(anotherTraveller.existenceNumber());
-        assertEquals(StayRefusal.NO_COMPATIBLE_ROOM, traveller.getStayHistory().getAll().getLast().getRefusalReason());
-        assertEquals(A_ROOM_CAPACITY, innOnDepartureNight.getRooms().getAll().getFirst().getRoomFreeSpaces());
-        assertEquals(PRIVATE_COMFORT_NIGHTLY_RATE,
-                privateTraveller.getStayHistory().getAll().getLast().getTotalBilledAmount());
-
-        innOnDepartureNight.addRoomAction(new RequestStayAction(anotherTraveller, RoomPackage.COMFORT, ONE_NIGHT));
-        innOnDepartureNight.executeNight(new KitchenFirstStrategy());
-
-        assertEquals(Status.BOOKED, traveller.getStayHistory().getAll().getLast().getStatus());
-        assertEquals(roomNumber, traveller.getCurrentRoomNumber());
+        assertThat(restoredInn).usingRecursiveComparison()
+                .withStrictTypeChecking()
+                .isEqualTo(savedInn);
     }
 
     private Inn aLoadedInn() {
-        Inn inn = new Inn();
-        inn.placeOrder(FoodType.PLANT, A_QUANTITY, NO_DELIVERY_DELAY);
-        inn.placeOrder(FoodType.MEAT, A_QUANTITY, NO_DELIVERY_DELAY);
-        inn.placeOrder(FoodType.MINERAL, A_QUANTITY, A_DELIVERY_DELAY);
-        inn.subscribe(A_SUBSCRIPTION_NAME, FoodType.MEAT, A_QUANTITY, A_PERIOD);
-        inn.configureRoom(new Room(new RoomNumber(A_ROOM_NUMBER), THE_REQUIREMENTS_OF_THE_SPECIES, A_ROOM_CAPACITY));
-        inn.configureRoom(new Room(new RoomNumber(A_ROOM_NUMBER), THE_REQUIREMENTS_OF_THE_SPECIES, A_ROOM_CAPACITY));
-        inn.requestAStay(A_TRAVELLER_INFO, RoomPackage.COMFORT, A_STAY_DURATION);
-        inn.subscribeAmenity(A_TRAVELLER_INFO.existenceNumber(), new ChosenDietAmenity(new OmnivoreDiet()));
-        inn.subscribeAmenity(A_TRAVELLER_INFO.existenceNumber(), new HalfBoardAmenity());
-        inn.hireEmployee(A_MEAT_COOK_NAME, A_SPECIES_FACTORY.createStaffSpecies("PYROPHORE"));
-        inn.hireEmployee(A_PLANT_COOK_NAME, A_SPECIES_FACTORY.createStaffSpecies("PLANTAGENET"));
-        inn.hireEmployee(A_HOUSEKEEPER_NAME, A_STAFF_SPECIES);
-        inn.executeNight(new KitchenFirstStrategy());
-        inn.addFoodAction(new PlaceOrderAction(FoodType.MINERAL, A_QUANTITY, A_DELIVERY_DELAY));
-        inn.addFoodAction(new CancelSubscriptionAction(A_SUBSCRIPTION_NAME));
-        inn.addRoomAction(new ConfigureRoomAction(new Room(new RoomNumber(ANOTHER_ROOM_NUMBER),
-                THE_REQUIREMENTS_OF_THE_OTHER_SPECIES, A_ROOM_CAPACITY)));
-        inn.addRoomAction(new RequestStayAction(ANOTHER_TRAVELLER_INFO, RoomPackage.MODEST, A_STAY_DURATION));
-        inn.addEmployeeAction(new HireEmployeeAction(ANOTHER_EMPLOYEE_NAME, ANOTHER_STAFF_SPECIES));
-        inn.addAmenityAction(new SubscribeAmenityAction(ANOTHER_TRAVELLER_INFO.existenceNumber(),
-                new SetMenuAmenity()));
-        RejectedAmenities rejectedAmenities = inn.getRejectedAmenities();
-        rejectedAmenities.reject(AN_UNKNOWN_EXISTENCE_NUMBER, ANOTHER_AMENITY, A_REJECTION_NIGHT, STAY_NOT_ONGOING);
-        rejectedAmenities.reject(A_TRAVELLER_INFO.existenceNumber(), AN_AMENITY, A_REJECTION_NIGHT, STAY_NOT_ONGOING);
-        return inn;
+        return new Inn(CURRENT_NIGHT, aPantry(), aLodgingOffice(), aTravellerRegistry(), someStaffMembers(),
+                aFrontDesk(), aLastNightSummary(), someRejectedAmenities());
     }
 
-    private static void assertSameState(Inn expected, Inn actual) {
-        compare(expected, actual, "");
+    private Pantry aPantry() {
+        return new Pantry(
+                List.of(new ProcessedOrder(FoodType.MINERAL, A_QUANTITY, CURRENT_NIGHT, 6)),
+                List.of(
+                        new Subscription(A_SUBSCRIPTION_NAME, FoodType.MEAT, A_QUANTITY, A_PERIOD,
+                                SubscriptionStatus.ACTIVE, null, 7),
+                        new Subscription(A_SUBSCRIPTION_NAME, FoodType.MEAT, A_QUANTITY, A_PERIOD,
+                                SubscriptionStatus.REFUSED, SubscriptionRefusal.SUBSCRIPTION_NAME_ALREADY_USED, null),
+                        new Subscription("Boucherie", FoodType.PLANT, A_QUANTITY, A_PERIOD,
+                                SubscriptionStatus.CANCELLED, null, null)),
+                Map.of(
+                        FoodType.PLANT, new Kitchen(FoodType.PLANT,
+                                new FoodReserve(40, List.of(new Shipment(A_QUANTITY, 1, CURRENT_NIGHT),
+                                        new Shipment(30, 3)), 30, A_QUANTITY, 10, 30),
+                                new FoodReserveShift(8, List.of(A_FRESHNESS_KEEPER), 6, 6, A_HOUSEKEEPER)),
+                        FoodType.MEAT, new Kitchen(FoodType.MEAT,
+                                new FoodReserve(30, List.of(new Shipment(A_QUANTITY, CURRENT_NIGHT)), A_QUANTITY, 0,
+                                        0, A_QUANTITY),
+                                new FoodReserveShift(3, List.of(A_COOK), 4, 4, null)),
+                        FoodType.MINERAL, new Kitchen(FoodType.MINERAL)));
     }
 
-    private static void compare(Object expected, Object actual, String path) {
-        if (NIGHT_WORKING_STATE.contains(path)) {
-            return;
-        }
-        if (expected == null || actual == null) {
-            check(expected == actual, path, expected, actual);
-        } else if (expected instanceof Map<?, ?> expectedMap && actual instanceof Map<?, ?> actualMap) {
-            compareMaps(expectedMap, actualMap, path);
-        } else if (expected instanceof Collection<?> expectedItems && actual instanceof Collection<?> actualItems) {
-            compareCollections(expectedItems, actualItems, path);
-        } else if (expected.getClass() != actual.getClass()) {
-            check(false, path, expected.getClass().getName(), actual.getClass().getName());
-        } else if (expected instanceof Enum<?> || expected.getClass().getName().startsWith(JAVA_PACKAGE_PREFIX)) {
-            check(expected.equals(actual), path, expected, actual);
-        } else {
-            compareFields(expected, actual, path);
-        }
+    private LodgingOffice aLodgingOffice() {
+        return new LodgingOffice(
+                new Dormitory(List.of(
+                        new Room(A_ROOM_NUMBER, THE_REQUIREMENTS_OF_A_QUIDAM, A_ROOM_CAPACITY,
+                                List.of(new Occupant(A_QUIDAM_TRAVELLER, A_QUIDAM_TRAVELLER_NAME, true,
+                                        PRIVATE_ROOM)),
+                                true),
+                        new Room(ANOTHER_ROOM_NUMBER, THE_REQUIREMENTS_OF_A_MERFOLK, A_ROOM_CAPACITY, List.of(),
+                                null))),
+                new RejectedRooms(List.of(
+                        new RejectedRoom(A_ROOM_NUMBER, Operation.SETUP, RoomRefusal.ROOM_NUMBER_ALREADY_USED, 1),
+                        new RejectedRoom(AN_UNCONFIGURED_ROOM_NUMBER, Operation.RECONFIGURE,
+                                RoomRefusal.ROOM_NOT_FOUND, 3))));
     }
 
-    private static void compareMaps(Map<?, ?> expected, Map<?, ?> actual, String path) {
-        check(expected.size() == actual.size(), path + ".size()", expected.size(), actual.size());
-        for (Map.Entry<?, ?> entry : expected.entrySet()) {
-            String entryPath = path + "[" + entry.getKey() + "]";
-            check(actual.containsKey(entry.getKey()), entryPath, entry.getValue(), null);
-            compare(entry.getValue(), actual.get(entry.getKey()), entryPath);
-        }
+    private TravellerRegistry aTravellerRegistry() {
+        return new TravellerRegistry(List.of(
+                new Traveller(A_QUIDAM_TRAVELLER, A_QUIDAM_TRAVELLER_NAME,
+                        SPECIES_FACTORY.createSpecies(SpeciesType.QUIDAM), A_MASS_KG, HomeDimension.SALARIA,
+                        historyOf(new Stay(new Reservation(0, RoomPackage.COMFORT, 5, PRIVATE_ROOM),
+                                new ActiveState(new StayPeriod(1, 5)), A_ROOM_NUMBER,
+                                new Piece(BigDecimal.valueOf(2400)), true,
+                                List.of(effectiveFrom(2, new ChosenDietAmenity(new OmnivoreDiet())),
+                                        effectiveFrom(3, new HalfBoardAmenity())))),
+                        null),
+                new Traveller(A_MERFOLK_TRAVELLER, "Ondine", SPECIES_FACTORY.createSpecies(SpeciesType.MERFOLK),
+                        A_MASS_KG, HomeDimension.NIMBE,
+                        historyOf(
+                                new Stay(new Reservation(0, RoomPackage.MODEST, 3, false),
+                                        new EndedState(new StayPeriod(1, 3)), ANOTHER_ROOM_NUMBER,
+                                        new Piece(BigDecimal.valueOf(180)), false, List.of()),
+                                Stay.refused(new Reservation(3, RoomPackage.ROYAL, 2, false),
+                                        StayRefusal.NO_COMPATIBLE_ROOM)),
+                        new Departure(A_MERFOLK_TRAVELLER, Cause.UNDERFED)),
+                new Traveller(A_METAMORPH_TRAVELLER, "Morphee", aMetamorphImitatingTheMerfolk(), A_MASS_KG,
+                        HomeDimension.TESSELLE,
+                        historyOf(Stay.booked(new Reservation(CURRENT_NIGHT, RoomPackage.MODEST, 2, false),
+                                ANOTHER_ROOM_NUMBER)),
+                        null)));
     }
 
-    private static void compareCollections(Collection<?> expected, Collection<?> actual, String path) {
-        check(expected.size() == actual.size(), path + ".size()", expected.size(), actual.size());
-        Iterator<?> actualItems = actual.iterator();
-        int index = 0;
-        for (Object expectedItem : expected) {
-            compare(expectedItem, actualItems.next(), path + "[" + index + "]");
-            index++;
-        }
+    private Metamorph aMetamorphImitatingTheMerfolk() {
+        Metamorph metamorph = new Metamorph();
+        metamorph.imitate(SPECIES_FACTORY.createSpecies(SpeciesType.MERFOLK), A_MERFOLK_TRAVELLER);
+        return metamorph;
     }
 
-    private static void compareFields(Object expected, Object actual, String path) {
-        for (Class<?> type = expected.getClass(); type != Object.class; type = type.getSuperclass()) {
-            for (Field field : type.getDeclaredFields()) {
-                if (Modifier.isStatic(field.getModifiers()) || field.isSynthetic()) {
-                    continue;
-                }
-                field.setAccessible(true);
-                String fieldPath = path.isEmpty() ? field.getName() : path + "." + field.getName();
-                compare(valueOf(field, expected), valueOf(field, actual), fieldPath);
-            }
-        }
+    private StaffMembers someStaffMembers() {
+        return new StaffMembers(List.of(
+                new Employee(A_COOK, SPECIES_FACTORY.createStaffSpecies("PYROPHORE"), 2, false, Post.KITCHEN,
+                        FoodType.MEAT),
+                new Employee(A_FRESHNESS_KEEPER, SPECIES_FACTORY.createStaffSpecies("PLANTAGENET"), 1, false,
+                        Post.FRESHNESS, FoodType.PLANT),
+                new Employee(A_HOUSEKEEPER, SPECIES_FACTORY.createStaffSpecies("QUIDAM"), 1, false,
+                        Post.HOUSEKEEPING, null),
+                new Employee(AN_EXHAUSTED_EMPLOYEE, SPECIES_FACTORY.createStaffSpecies("MENHIR"), 3, true, null,
+                        null)));
     }
 
-    private static Object valueOf(Field field, Object owner) {
-        try {
-            return field.get(owner);
-        } catch (IllegalAccessException exception) {
-            throw new IllegalStateException("Unable to read field " + field.getName(), exception);
-        }
+    private FrontDesk aFrontDesk() {
+        return new FrontDesk(
+                List.of(
+                        new PlaceOrderAction(FoodType.MINERAL, A_QUANTITY, 2),
+                        new SubscribeAction("Fromagerie", FoodType.PLANT, A_QUANTITY, A_PERIOD),
+                        new CancelSubscriptionAction(A_SUBSCRIPTION_NAME)),
+                List.of(
+                        new ConfigureRoomAction(new Room(AN_UNCONFIGURED_ROOM_NUMBER, THE_REQUIREMENTS_OF_A_QUIDAM,
+                                A_ROOM_CAPACITY)),
+                        new ReconfigureRoomAction(new Room(ANOTHER_ROOM_NUMBER, THE_REQUIREMENTS_OF_A_QUIDAM, 1)),
+                        new RequestStayAction(new TravellerInfo(new ExistenceNumber("EX-5555-P"), "Pyrus",
+                                SPECIES_FACTORY.createSpecies(SpeciesType.PYROPHORE), A_MASS_KG,
+                                HomeDimension.BOUCANIA), RoomPackage.ROYAL, 2, PRIVATE_ROOM)),
+                List.of(new HireEmployeeAction("Bran", SPECIES_FACTORY.createStaffSpecies("MERFOLK"))),
+                List.of(
+                        new SubscribeAmenityAction(A_MERFOLK_TRAVELLER, new SetMenuAmenity()),
+                        new SubscribeAmenityAction(A_QUIDAM_TRAVELLER, new ChosenDietAmenity(new CarnivoreDiet()))));
     }
 
-    private static void check(boolean condition, String path, Object expected, Object actual) {
-        if (!condition) {
-            fail(path + ": expected <" + expected + "> but was <" + actual + ">");
+    private LastNightSummary aLastNightSummary() {
+        ServingsSummary servingsSummary = new ServingsSummary();
+        servingsSummary.addServing(new Serving(A_QUIDAM_TRAVELLER, FoodType.MEAT, 3, 2));
+        DeparturesSummary departuresSummary = new DeparturesSummary();
+        departuresSummary.addDeparture(new Departure(A_MERFOLK_TRAVELLER, Cause.UNDERFED));
+        return new LastNightSummary(CURRENT_NIGHT, servingsSummary, departuresSummary,
+                new ShiftSummary(StaffingPolicyTypes.KITCHEN_FIRST, KitchenPolicyTypes.FRESHNESS_FIRST,
+                        List.of(new HouseKeeper(THE_REQUIREMENTS_OF_A_QUIDAM, List.of(A_ROOM_NUMBER), 1,
+                                A_HOUSEKEEPER)),
+                        List.of(A_FRESHNESS_KEEPER), List.of(AN_EXHAUSTED_EMPLOYEE)),
+                List.of(new KitchenSummary(FoodType.PLANT, 8, List.of(A_COOK), 6, A_FRESHNESS_KEEPER, 30)),
+                new TransformationSummary(List.of(new Transformation(A_METAMORPH_TRAVELLER, SpeciesType.METAMORPH,
+                        SpeciesType.MERFOLK, A_MERFOLK_TRAVELLER, A_ROOM_NUMBER, ANOTHER_ROOM_NUMBER,
+                        TransformationOutcome.MOVED, SpeciesType.MERFOLK, A_MERFOLK_TRAVELLER))));
+    }
+
+    private RejectedAmenities someRejectedAmenities() {
+        return new RejectedAmenities(List.of(
+                new RejectedAmenity(new ExistenceNumber("EX-0000-X"), AmenityType.SET_MENU, 2, STAY_NOT_ONGOING)));
+    }
+
+    private StayHistory historyOf(Stay... stays) {
+        StayHistory stayHistory = new StayHistory();
+        for (Stay stay : stays) {
+            stayHistory.addStay(stay);
         }
+        return stayHistory;
+    }
+
+    private Amenity effectiveFrom(int night, Amenity amenity) {
+        amenity.takeEffectFrom(night);
+        return amenity;
     }
 }

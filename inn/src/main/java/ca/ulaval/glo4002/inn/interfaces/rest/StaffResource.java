@@ -35,7 +35,7 @@ public class StaffResource {
 
     @GET
     public Response getStaff() {
-        StaffMembers staffMembers = staffService.getStaff();
+        StaffMembers staffMembers = staffService.getStaffMembers();
         return Response.ok(staffMapper.toResponse(staffMembers)).build();
     }
 }

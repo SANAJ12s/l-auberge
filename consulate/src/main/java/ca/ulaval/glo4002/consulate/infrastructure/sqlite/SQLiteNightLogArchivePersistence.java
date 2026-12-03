@@ -13,16 +13,16 @@ import java.util.Map;
 import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
 import ca.ulaval.glo4002.consulate.domain.DepartureFact;
 import ca.ulaval.glo4002.consulate.domain.Fact;
+import ca.ulaval.glo4002.consulate.domain.FactArchive;
 import ca.ulaval.glo4002.consulate.domain.FactType;
-import ca.ulaval.glo4002.consulate.domain.Facts;
 import ca.ulaval.glo4002.consulate.domain.NightLog;
-import ca.ulaval.glo4002.consulate.domain.NightLogs;
+import ca.ulaval.glo4002.consulate.domain.NightLogArchive;
 import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.setNullableInteger;
 
-class SQLiteNightLogsPersistence {
+class SQLiteNightLogArchivePersistence {
 
     private static final String NIGHT = "night";
     private static final String EXISTENCE_NUMBER = "existence_number";
@@ -45,21 +45,21 @@ class SQLiteNightLogsPersistence {
 
     private final Connection connection;
 
-    SQLiteNightLogsPersistence(Connection connection) {
+    SQLiteNightLogArchivePersistence(Connection connection) {
         this.connection = connection;
     }
 
-    NightLogs load() throws SQLException {
-        Map<Integer, Facts> factsByNight = loadFactsByNight();
+    NightLogArchive load() throws SQLException {
+        Map<Integer, FactArchive> factsByNight = loadFactsByNight();
         List<NightLog> nightLogs = new ArrayList<>();
         try (PreparedStatement statement = connection.prepareStatement(SELECT_NIGHT_LOGS_SQL);
                 ResultSet resultSet = statement.executeQuery()) {
             while (resultSet.next()) {
                 int night = resultSet.getInt(NIGHT);
-                nightLogs.add(new NightLog(night, factsByNight.getOrDefault(night, new Facts())));
+                nightLogs.add(new NightLog(night, factsByNight.getOrDefault(night, new FactArchive())));
             }
         }
-        return new NightLogs(nightLogs);
+        return new NightLogArchive(nightLogs);
     }
 
     void save(List<NightLog> nightLogs) throws SQLException {
@@ -84,12 +84,12 @@ class SQLiteNightLogsPersistence {
         }
     }
 
-    private Map<Integer, Facts> loadFactsByNight() throws SQLException {
-        Map<Integer, Facts> factsByNight = new HashMap<>();
+    private Map<Integer, FactArchive> loadFactsByNight() throws SQLException {
+        Map<Integer, FactArchive> factsByNight = new HashMap<>();
         try (PreparedStatement statement = connection.prepareStatement(SELECT_NIGHT_FACTS_SQL);
                 ResultSet resultSet = statement.executeQuery()) {
             while (resultSet.next()) {
-                factsByNight.computeIfAbsent(resultSet.getInt(NIGHT), night -> new Facts())
+                factsByNight.computeIfAbsent(resultSet.getInt(NIGHT), night -> new FactArchive())
                         .addFact(toFact(resultSet));
             }
         }

@@ -10,7 +10,7 @@ import ca.ulaval.glo4002.consulate.domain.Piece;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class LanesTest {
+class LaneStationTest {
 
     private static final LaneEntryType PORTAL = LaneEntryType.PORTAL;
     private static final LaneEntryType CURRENT = LaneEntryType.CURRENT;
@@ -23,7 +23,7 @@ class LanesTest {
     private Lane laneCurrent;
     private Lane laneConvoy;
 
-    private Lanes lanes;
+    private LaneStation laneStation;
 
     @BeforeEach
     void setUp() {
@@ -31,41 +31,41 @@ class LanesTest {
         laneCurrent = new Lane(CURRENT, new EntryRules(A_QUOTA, A_CROSSING_FEE));
         laneConvoy = new Lane(CONVOY, new EntryRules(A_QUOTA, A_CROSSING_FEE));
 
-        lanes = new Lanes();
+        laneStation = new LaneStation();
     }
 
     @Test
     void givenNoLanes_whenInitializing_thenAllLaneEntryTypesPresentInDeclarationOrder() {
-        Lanes newLanes = new Lanes();
+        LaneStation newLaneStation = new LaneStation();
 
-        assertEquals(List.of(PORTAL, CURRENT, CONVOY), laneEntryTypesOf(newLanes));
+        assertEquals(List.of(PORTAL, CURRENT, CONVOY), laneEntryTypesOf(newLaneStation));
     }
 
     @Test
     void givenNoLanes_whenInitializing_thenNoLaneIsOpen() {
-        Lanes newLanes = new Lanes();
+        LaneStation newLaneStation = new LaneStation();
 
-        assertEquals(List.of(), newLanes.getOpenLanes());
+        assertEquals(List.of(), newLaneStation.getOpenLanes());
     }
 
     @Test
     void givenUnorderedLanes_whenCreatingLanes_thenContainsThemInDeclarationOrder() {
-        Lanes givenLanes = new Lanes(List.of(laneConvoy, lanePortal, laneCurrent));
+        LaneStation givenLaneStation = new LaneStation(List.of(laneConvoy, lanePortal, laneCurrent));
 
-        assertEquals(List.of(PORTAL, CURRENT, CONVOY), laneEntryTypesOf(givenLanes));
+        assertEquals(List.of(PORTAL, CURRENT, CONVOY), laneEntryTypesOf(givenLaneStation));
     }
 
     @Test
     void givenOpenAndClosedLanes_whenGettingOpenLanes_thenReturnsOnlyOpenLanes() {
         laneCurrent.closeLane();
-        Lanes givenLanes = new Lanes(List.of(lanePortal, laneCurrent, laneConvoy));
+        LaneStation givenLaneStation = new LaneStation(List.of(lanePortal, laneCurrent, laneConvoy));
 
-        assertEquals(List.of(PORTAL, CONVOY), laneEntryTypesOf(givenLanes.getOpenLanes()));
+        assertEquals(List.of(PORTAL, CONVOY), laneEntryTypesOf(givenLaneStation.getOpenLanes()));
     }
 
     @Test
     void whenGettingLanes_thenReturnedListCannotBeModified() {
-        List<Lane> returnedLanes = lanes.getLanes();
+        List<Lane> returnedLanes = laneStation.getLanes();
 
         assertThrows(UnsupportedOperationException.class, () -> returnedLanes.add(lanePortal));
     }
@@ -74,16 +74,16 @@ class LanesTest {
     void givenOmittedLanes_whenUpdatingLaneRules_thenClosesUnsetLanes() {
         List<Lane> newLanes = List.of(lanePortal);
 
-        lanes.updateLaneRules(newLanes);
+        laneStation.updateLaneRules(newLanes);
 
-        assertEquals(List.of(PORTAL), laneEntryTypesOf(lanes.getOpenLanes()));
+        assertEquals(List.of(PORTAL), laneEntryTypesOf(laneStation.getOpenLanes()));
     }
 
     @Test
     void whenCopyingLanes_thenCopyHasIndependentLanes() {
-        Lanes givenLanes = new Lanes(List.of(lanePortal));
+        LaneStation givenLaneStation = new LaneStation(List.of(lanePortal));
 
-        Lanes copy = givenLanes.copy();
+        LaneStation copy = givenLaneStation.copy();
         lanePortal.closeLane();
 
         assertEquals(List.of(PORTAL), laneEntryTypesOf(copy.getOpenLanes()));
@@ -91,24 +91,24 @@ class LanesTest {
 
     @Test
     void whenClosingALaneReturnedByGetLanes_thenTheLaneOfLanesStaysOpen() {
-        Lanes givenLanes = new Lanes(List.of(lanePortal));
+        LaneStation givenLaneStation = new LaneStation(List.of(lanePortal));
 
-        givenLanes.getLanes().getFirst().closeLane();
+        givenLaneStation.getLanes().getFirst().closeLane();
 
-        assertEquals(List.of(PORTAL), laneEntryTypesOf(givenLanes.getOpenLanes()));
+        assertEquals(List.of(PORTAL), laneEntryTypesOf(givenLaneStation.getOpenLanes()));
     }
 
     @Test
     void whenClosingALaneReturnedByGetOpenLanes_thenTheLaneOfLanesStaysOpen() {
-        Lanes givenLanes = new Lanes(List.of(lanePortal));
+        LaneStation givenLaneStation = new LaneStation(List.of(lanePortal));
 
-        givenLanes.getOpenLanes().getFirst().closeLane();
+        givenLaneStation.getOpenLanes().getFirst().closeLane();
 
-        assertEquals(List.of(PORTAL), laneEntryTypesOf(givenLanes.getOpenLanes()));
+        assertEquals(List.of(PORTAL), laneEntryTypesOf(givenLaneStation.getOpenLanes()));
     }
 
-    private List<LaneEntryType> laneEntryTypesOf(Lanes lanesToRead) {
-        return laneEntryTypesOf(lanesToRead.getLanes());
+    private List<LaneEntryType> laneEntryTypesOf(LaneStation laneStationToRead) {
+        return laneEntryTypesOf(laneStationToRead.getLanes());
     }
 
     private List<LaneEntryType> laneEntryTypesOf(List<Lane> lanesToRead) {

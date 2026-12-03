@@ -6,7 +6,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.ServedMeal;
 import ca.ulaval.glo4002.inn.domain.pantry.ServedPortion;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 
-public class Servings {
+public class ServingsSummary {
 
     private ArrayList<Serving> servings = new ArrayList<>();
 
@@ -25,7 +25,7 @@ public class Servings {
         servings.clear();
     }
 
-    public void addAllFrom(Servings other) {
+    public void addAllFrom(ServingsSummary other) {
         servings.addAll(other.servings);
     }
 
