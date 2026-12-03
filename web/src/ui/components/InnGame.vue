@@ -985,7 +985,7 @@ function showRoomPlan() {
       // The room plan only names its occupants: the rest of their card comes from the inn's list of present travellers.
       occupants.forEach((o, i) => {
         const card = { ...o, ...props.presentTravellers.find((t) => t.existenceNumber === o.existenceNumber) }
-        addTextBox(x, top + 36 + i * STAYS_BOX_STEP, travellerCardLines(card), card.species)
+        addTextBox(x, top + 36 + i * STAYS_BOX_STEP, travellerCardLines(card), travellerFace(card))
       })
     },
   )
@@ -1335,7 +1335,7 @@ function showSubscribeForm() {
 // Travellers. "Travellers" lists everyone the inn has present, three guests per spread, each with their species' headshot.
 // "Traveller" looks a traveller up by existence number and pages through their stays. "Add stay" asks for
 // a new one; like orders and subscriptions, it is queued by the inn until the night runs.
-const STAY_SPECIES = ['QUIDAM', 'PYROPHORE', 'PLANTAGENET', 'MERFOLK', 'MENHIR']
+const STAY_SPECIES = ['QUIDAM', 'PYROPHORE', 'PLANTAGENET', 'MERFOLK', 'MENHIR', 'METAMORPH']
 const STAY_DIMENSIONS = ['SALARIA', 'BOUCANIA', 'HYLEE', 'NIMBE', 'NOCTAMBULIE', 'TESSELLE']
 const STAY_PACKAGES = ['MODEST', 'COMFORT', 'ROYAL']
 const STAY_GAP = 26 // label to stepper, tighter than usual so the whole form fits the page
@@ -1389,7 +1389,10 @@ function showTravellerPage() {
   const stayPages = stays.length
     ? stays.map((stay, i) => ({ title: `Stay ${i + 1}/${stays.length}`, boxes: [[...stayLines(stay), homeDimension]] }))
     : [{ title: 'Stays', boxes: [['No stays yet']] }]
-  const pages = [...(props.breakdown ? billPages(props.breakdown) : []), ...stayPages]
+  // The traveller look-up doesn't carry forms: a metamorph's comes from the inn's list of present travellers.
+  const present = props.presentTravellers.find((t) => t.existenceNumber === props.traveller.existenceNumber)
+  const formPages = present && isMetamorph(present) ? [formPage(present)] : []
+  const pages = [...formPages, ...(props.breakdown ? billPages(props.breakdown) : []), ...stayPages]
   recordSpread = Math.min(recordSpread, pages.length - 1)
   const x = PANTRY_CONTENT_X[1]
   const top = PANTRY_PAGE_TOP[1]
@@ -1528,14 +1531,32 @@ const STAYS_SLOTS = [[0, 0], [1, 0], [1, 1]] // [side, row] of each card in a sp
 const STAYS_BOX_STEP = 102
 const mealLine = (satisfied) => (satisfied == null ? 'No meal yet' : satisfied ? 'Well fed' : 'Still hungry')
 
-// Name, species, existence number and room, and the last meal: everything the inn says about a traveller.
+// Only metamorphs have a current form. Their card has no headshot (they have no face of their own), which leaves
+// the full box width for "as PLANTAGENET".
+const isMetamorph = (t) => t.currentForm != null
+const travellerFace = (t) => (isMetamorph(t) ? null : t.species)
+const formLine = (t) => (isMetamorph(t) && t.currentForm !== t.species ? `as ${t.currentForm}` : String(t.species ?? ''))
+
+// Name, species (or a metamorph's current form), existence number and room, and the last meal.
 function travellerCardLines(t) {
+  const chars = isMetamorph(t) ? BOX_CHARS : FACE_BOX_CHARS
   return [
-    String(t.travellerName ?? '').slice(0, FACE_BOX_CHARS),
-    String(t.species ?? '').slice(0, FACE_BOX_CHARS),
-    `#${t.existenceNumber} R${t.roomNumber ?? '-'}`.slice(0, FACE_BOX_CHARS),
+    String(t.travellerName ?? '').slice(0, chars),
+    formLine(t).slice(0, chars),
+    `#${t.existenceNumber} R${t.roomNumber ?? '-'}`.slice(0, chars),
     mealLine(t.lastMealSatisfied),
   ]
+}
+
+// A metamorph's form since last night and whose form it is: what staff need to explain why it changed rooms.
+function formPage({ currentForm, copiedFrom }) {
+  return {
+    title: 'Form',
+    boxes: [
+      ['Current form', ` ${currentForm}`],
+      ['Copied from', copiedFrom ? ` #${copiedFrom}` : ' Nobody'],
+    ],
+  }
 }
 
 function showStaysList() {
@@ -1547,7 +1568,7 @@ function showStaysList() {
   recordSpread = Math.min(recordSpread, spreads - 1)
   props.presentTravellers.slice(recordSpread * perSpread, (recordSpread + 1) * perSpread).forEach((t, i) => {
     const [side, row] = STAYS_SLOTS[i]
-    addTextBox(PANTRY_CONTENT_X[side], PANTRY_PAGE_TOP[side] + 8 + row * STAYS_BOX_STEP, travellerCardLines(t), t.species)
+    addTextBox(PANTRY_CONTENT_X[side], PANTRY_PAGE_TOP[side] + 8 + row * STAYS_BOX_STEP, travellerCardLines(t), travellerFace(t))
   })
   addSpreadArrows(recordSpread, spreads, (delta) => {
     recordSpread += delta
@@ -2492,7 +2513,10 @@ watch(
   },
 )
 watch(() => [props.lastNight, props.isLastNightLoading, props.lastNightError], () => refreshPageOf('last-night'))
-watch(() => [props.traveller, props.breakdown, props.hasLookedUp, props.isTravellerLoading, props.travellerError], () => refreshPageOf('traveller'))
+watch(
+  () => [props.traveller, props.breakdown, props.hasLookedUp, props.isTravellerLoading, props.travellerError, props.presentTravellers],
+  () => refreshPageOf('traveller'),
+)
 watch(() => [props.rejectedAmenities, props.isRejectedAmenitiesLoading, props.rejectedAmenitiesError], () => refreshPageOf('rejected-amenities'))
 watch(
   () => props.isAmenitySubmitting,

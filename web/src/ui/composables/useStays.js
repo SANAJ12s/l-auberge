@@ -35,6 +35,7 @@ export function useStays() {
   }
 
   // The breakdown is only extra detail: if it fails, the traveller is still shown, without it.
+  // The present list is refreshed too: a metamorph's current form is only found there.
   async function lookUp(existenceNumber) {
     travellerError.value = null
     isTravellerLoading.value = true
@@ -42,6 +43,7 @@ export function useStays() {
       const [found, bill] = await Promise.all([
         stayService.getTraveller(existenceNumber),
         amenityService.getStayBreakdown(existenceNumber).catch(() => null),
+        refreshPresent(),
       ])
       traveller.value = found
       breakdown.value = found ? bill : null

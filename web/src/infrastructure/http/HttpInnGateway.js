@@ -194,7 +194,16 @@ export class HttpInnGateway extends InnGateway {
     }
     const body = await response.json()
     return body.map(
-      (t) => new PresentTraveller(t.existenceNumber, t.travellerName, t.species, t.roomNumber, t.lastMealSatisfied),
+      (t) =>
+        new PresentTraveller(
+          t.existenceNumber,
+          t.travellerName,
+          t.species,
+          t.roomNumber,
+          t.lastMealSatisfied,
+          t.currentForm ?? null,
+          t.copiedFrom ?? null,
+        ),
     )
   }
 

@@ -37,12 +37,16 @@ async function loadImages() {
   return { background, fire, props: Object.fromEntries(layout.props.map((p, i) => [p.name, propImgs[i]])), sheets }
 }
 
+// A metamorph has no look of its own: it walks as the form it copied, or as a Quidam (its natural form).
+const lookOf = (t) => (t.currentForm == null ? t.species : t.currentForm === 'METAMORPH' ? 'QUIDAM' : t.currentForm)
+
 // Keeps one walker per present traveller: guests who left disappear, new guests appear, the rest keep walking.
+// A metamorph that changed form gets a new walker, since its look changed.
 function syncCharacters() {
   if (!grid) return
   const guests = new Map(
     props.travellers
-      .map((t) => [t.existenceNumber, t.species?.toLowerCase()])
+      .map((t) => [t.existenceNumber, lookOf(t)?.toLowerCase()])
       .filter(([, species]) => species in SPEEDS),
   )
   characters = characters.filter((c) => guests.get(c.id) === c.species)
