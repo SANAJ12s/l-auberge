@@ -60,3 +60,16 @@ CREATE TABLE IF NOT EXISTS last_night_exhausted_employees (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     staff_name TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS last_night_transformations (
+    position INTEGER PRIMARY KEY,
+    existence_number TEXT NOT NULL,
+    previous_form TEXT NOT NULL,
+    target_form TEXT NOT NULL,
+    copied_from TEXT,
+    previous_room INTEGER,
+    new_room INTEGER,
+    outcome TEXT NOT NULL,
+    resulting_form TEXT NOT NULL,
+    resulting_copied_from TEXT
+);

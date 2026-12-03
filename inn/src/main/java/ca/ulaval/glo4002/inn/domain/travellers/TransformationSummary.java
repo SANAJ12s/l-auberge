@@ -9,7 +9,15 @@ import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 
 public class TransformationSummary {
 
-    private final List<Transformation> transformations = new ArrayList<>();
+    private final List<Transformation> transformations;
+
+    public TransformationSummary() {
+        this(List.of());
+    }
+
+    public TransformationSummary(List<Transformation> transformations) {
+        this.transformations = new ArrayList<>(transformations);
+    }
 
     public void record(ExistenceNumber existenceNumber, SpeciesType previousForm, SpeciesType targetForm,
             ExistenceNumber copiedFrom, RoomNumber previousRoom, RoomNumber newRoom, Metamorph result) {

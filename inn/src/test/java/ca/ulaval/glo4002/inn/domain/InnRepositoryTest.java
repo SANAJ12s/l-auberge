@@ -43,6 +43,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
+import ca.ulaval.glo4002.inn.domain.species.Metamorph;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.staff.Employee;
@@ -55,6 +56,8 @@ import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
 import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
+import ca.ulaval.glo4002.inn.domain.travellers.Transformation;
+import ca.ulaval.glo4002.inn.domain.travellers.TransformationOutcome;
 import ca.ulaval.glo4002.inn.domain.travellers.TransformationSummary;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
@@ -99,6 +102,7 @@ public abstract class InnRepositoryTest {
     private static final int A_MASS_KG = 70;
     private static final ExistenceNumber A_QUIDAM_TRAVELLER = new ExistenceNumber("EX-4417-Q");
     private static final ExistenceNumber A_MERFOLK_TRAVELLER = new ExistenceNumber("EX-1234-O");
+    private static final ExistenceNumber A_METAMORPH_TRAVELLER = new ExistenceNumber("EX-7777-M");
     private static final String A_QUIDAM_TRAVELLER_NAME = "Aliqua";
     private static final String A_COOK = "Pyra";
     private static final String A_FRESHNESS_KEEPER = "Planta";
@@ -190,11 +194,17 @@ public abstract class InnRepositoryTest {
                                 Stay.refused(new Reservation(3, RoomPackage.ROYAL, 2, false),
                                         StayRefusal.NO_COMPATIBLE_ROOM)),
                         new Departure(A_MERFOLK_TRAVELLER, Cause.UNDERFED)),
-                new Traveller(new ExistenceNumber("EX-7777-M"), "Morphee",
-                        SPECIES_FACTORY.createSpecies(SpeciesType.METAMORPH), A_MASS_KG, HomeDimension.TESSELLE,
+                new Traveller(A_METAMORPH_TRAVELLER, "Morphee", aMetamorphImitatingTheMerfolk(), A_MASS_KG,
+                        HomeDimension.TESSELLE,
                         historyOf(Stay.booked(new Reservation(CURRENT_NIGHT, RoomPackage.MODEST, 2, false),
                                 ANOTHER_ROOM_NUMBER)),
                         null)));
+    }
+
+    private Metamorph aMetamorphImitatingTheMerfolk() {
+        Metamorph metamorph = new Metamorph();
+        metamorph.imitate(SPECIES_FACTORY.createSpecies(SpeciesType.MERFOLK), A_MERFOLK_TRAVELLER);
+        return metamorph;
     }
 
     private StaffMembers someStaffMembers() {
@@ -239,7 +249,9 @@ public abstract class InnRepositoryTest {
                                 A_HOUSEKEEPER)),
                         List.of(A_FRESHNESS_KEEPER), List.of(AN_EXHAUSTED_EMPLOYEE)),
                 List.of(new KitchenSummary(FoodType.PLANT, 8, List.of(A_COOK), 6, A_FRESHNESS_KEEPER, 30)),
-                new TransformationSummary());
+                new TransformationSummary(List.of(new Transformation(A_METAMORPH_TRAVELLER, SpeciesType.METAMORPH,
+                        SpeciesType.MERFOLK, A_MERFOLK_TRAVELLER, A_ROOM_NUMBER, ANOTHER_ROOM_NUMBER,
+                        TransformationOutcome.MOVED, SpeciesType.MERFOLK, A_MERFOLK_TRAVELLER))));
     }
 
     private RejectedAmenities someRejectedAmenities() {
