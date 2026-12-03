@@ -23,7 +23,6 @@ import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
-import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
 
@@ -35,7 +34,7 @@ class DormitoryTest {
     private static final int A_NIGHT = 3;
     private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(1);
     private static final RoomNumber AN_UNKNOWN_ROOM_NUMBER = new RoomNumber(9);
-    private static final Species A_SPECIES = new SpeciesFactory(new DietFactory())
+    private static final Species A_SPECIES = new SpeciesFactory()
             .createSpecies(SpeciesType.QUIDAM);
     private static final Requirements AN_REQUIREMENTS_FOR_THE_SPECIES = new Requirements(Atmosphere.STANDARD,
             Gravity.NORMAL, Temperature.TEMPERATE);

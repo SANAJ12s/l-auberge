@@ -12,7 +12,7 @@ import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
 import ca.ulaval.glo4002.inn.domain.staff.Post;
-import ca.ulaval.glo4002.inn.domain.staff.Staff;
+import ca.ulaval.glo4002.inn.domain.staff.StaffMembers;
 import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StaffRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.StaffResponse;
@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class StaffMapperTest {
+class StaffMembersMapperTest {
 
     private static final String A_STAFF_NAME = "Ortie";
     private static final SpeciesType A_SPECIES_TYPE = SpeciesType.PLANTAGENET;
@@ -37,12 +37,12 @@ class StaffMapperTest {
     private StaffSpecies species;
     @InjectMocks
     private StaffMapper mapper;
-    private Staff staff;
+    private StaffMembers staffMembers;
 
     @BeforeEach
     void setUp() {
-        staff = new Staff();
-        staff.hire(A_STAFF_NAME, species);
+        staffMembers = new StaffMembers();
+        staffMembers.hire(A_STAFF_NAME, species);
     }
 
     @Test
@@ -58,10 +58,10 @@ class StaffMapperTest {
     @Test
     void whenToResponse_thenEmployeeIsMappedToResponse() {
         when(species.type()).thenReturn(A_SPECIES_TYPE);
-        staff.getEmployees().getFirst().assignPost(A_POST, A_FOOD_TYPE);
-        staff.getEmployees().getFirst().endNight();
+        staffMembers.getEmployees().getFirst().assignPost(A_POST, A_FOOD_TYPE);
+        staffMembers.getEmployees().getFirst().endNight();
 
-        StaffResponse response = mapper.toResponse(staff).getFirst();
+        StaffResponse response = mapper.toResponse(staffMembers).getFirst();
 
         assertEquals(A_STAFF_NAME, response.staffName);
         assertEquals(A_SPECIES_TYPE.name(), response.species);
@@ -75,7 +75,7 @@ class StaffMapperTest {
     void givenAnEmployeeAtRest_whenToResponse_thenPostAndFoodTypeAreNull() {
         when(species.type()).thenReturn(A_SPECIES_TYPE);
 
-        StaffResponse response = mapper.toResponse(staff).getFirst();
+        StaffResponse response = mapper.toResponse(staffMembers).getFirst();
 
         assertNull(response.currentPost);
         assertNull(response.currentFoodType);

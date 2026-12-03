@@ -11,14 +11,13 @@ import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
-import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundException;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.AmenityRefusal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 
-public class Travellers {
+public class TravellerRegistry {
 
     private static final Comparator<Traveller> BY_NAME_AND_EXISTENCE_NUMBER = Comparator
             .comparing(Traveller::getTravellerName)
@@ -28,10 +27,10 @@ public class Travellers {
     private Departures departures = new Departures();
     private Servings servings = new Servings();
 
-    public Travellers() {
+    public TravellerRegistry() {
     }
 
-    public Travellers(List<Traveller> knownTravellers) {
+    public TravellerRegistry(List<Traveller> knownTravellers) {
         knownTravellers.forEach(this::createTraveller);
     }
 
@@ -146,25 +145,12 @@ public class Travellers {
                 .toList();
     }
 
-    public List<Traveller> presentMetamorphsInOrder() {
+    public List<Traveller> presentInOrder() {
         return travellers.values()
                 .stream()
                 .filter(Traveller::occupiesARoom)
-                .filter(Traveller::isMetamorph)
                 .sorted(BY_NAME_AND_EXISTENCE_NUMBER)
                 .toList();
-    }
-
-    public MetamorphTarget selectMetamorphTarget() {
-        return travellers.values()
-                .stream()
-                .filter(Traveller::occupiesARoom)
-                .filter(traveller -> !traveller.isMetamorph())
-                .min(Comparator.comparingInt(Traveller::getTravellerMassKg)
-                        .reversed()
-                        .thenComparing(BY_NAME_AND_EXISTENCE_NUMBER))
-                .map(model -> new MetamorphTarget(model.getSpeciesType(), model.getExistenceNumber()))
-                .orElseGet(() -> new MetamorphTarget(SpeciesType.METAMORPH, null));
     }
 
     public int demandFor(FoodType foodType, int night) {

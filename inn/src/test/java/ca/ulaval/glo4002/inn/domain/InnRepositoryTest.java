@@ -21,6 +21,7 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
@@ -33,7 +34,6 @@ import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.RequestStayAction;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.SubscribeAmenityAction;
-import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.OmnivoreDiet;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityType;
@@ -45,7 +45,6 @@ import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.Reject
 import static ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.AmenityRefusal.STAY_NOT_ONGOING;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 public abstract class InnRepositoryTest {
@@ -55,7 +54,7 @@ public abstract class InnRepositoryTest {
     private static final int NO_DELIVERY_DELAY = 0;
     private static final String A_SUBSCRIPTION_NAME = "Verger";
     private static final int A_PERIOD = 3;
-    private static final SpeciesFactory A_SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
+    private static final SpeciesFactory A_SPECIES_FACTORY = new SpeciesFactory();
     private static final Species A_SPECIES = A_SPECIES_FACTORY.createSpecies("QUIDAM");
     private static final StaffSpecies A_STAFF_SPECIES = A_SPECIES_FACTORY.createStaffSpecies("QUIDAM");
     private static final Requirements THE_REQUIREMENTS_OF_THE_SPECIES = new Requirements(Atmosphere.STANDARD,
@@ -82,7 +81,8 @@ public abstract class InnRepositoryTest {
     private static final String A_HOUSEKEEPER_NAME = "Ortie";
     private static final String ANOTHER_EMPLOYEE_NAME = "Bran";
     private static final Set<String> NIGHT_WORKING_STATE = Set.of(
-            "lastNightLog", "staff.currentShift", "travellers.departures", "travellers.servings");
+            "lastNightLog", "staffMembers.currentShift", "travellerRegistry.departures",
+            "travellerRegistry.servings");
     private static final ExistenceNumber AN_UNKNOWN_EXISTENCE_NUMBER = new ExistenceNumber("EX-0000-X");
     private static final AmenityType AN_AMENITY = AmenityType.HALF_BOARD;
     private static final AmenityType ANOTHER_AMENITY = AmenityType.SET_MENU;
@@ -143,7 +143,7 @@ public abstract class InnRepositoryTest {
         innOnDepartureNight.addRoomAction(new RequestStayAction(anotherTraveller, RoomPackage.COMFORT, ONE_NIGHT));
         innOnDepartureNight.executeNight(new KitchenFirstStrategy());
 
-        assertTrue(traveller.getStayHistory().getAll().getLast().isBooked());
+        assertEquals(Status.BOOKED, traveller.getStayHistory().getAll().getLast().getStatus());
         assertEquals(roomNumber, traveller.getCurrentRoomNumber());
     }
 

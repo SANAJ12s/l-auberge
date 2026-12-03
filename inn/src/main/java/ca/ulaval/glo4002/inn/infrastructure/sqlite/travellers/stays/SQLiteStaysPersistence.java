@@ -3,15 +3,24 @@ package ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers.stays;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Map;
+import java.util.function.BiFunction;
 
 import ca.ulaval.glo4002.inn.domain.Piece;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.Reservation;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayHistory;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.StayPeriod;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityFactory;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.states.ActiveState;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.states.BookedState;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.states.EndedState;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.states.RefusedState;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.states.StayState;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
 
 public class SQLiteStaysPersistence {
@@ -31,6 +40,12 @@ public class SQLiteStaysPersistence {
                                last_meal_satisfied, private_room)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
+
+    private static final Map<Status, BiFunction<StayPeriod, StayRefusal, StayState>> STATES = Map.of(
+            Status.BOOKED, (period, refusalReason) -> new BookedState(period),
+            Status.ACTIVE, (period, refusalReason) -> new ActiveState(period),
+            Status.ENDED, (period, refusalReason) -> new EndedState(period),
+            Status.REFUSED, (period, refusalReason) -> new RefusedState(refusalReason));
 
     private final SQLiteDatabase database;
     private final SQLiteStayAmenitiesPersistence stayAmenitiesPersistence;
@@ -65,17 +80,23 @@ public class SQLiteStaysPersistence {
 
     private Stay readStay(ResultSet resultSet) throws SQLException {
         Integer roomNumber = SQLiteDatabase.nullableInt(resultSet, "room_number");
-        return new Stay(Status.valueOf(resultSet.getString("status")), resultSet.getInt("reserved_at_night"),
+        Reservation reservation = new Reservation(resultSet.getInt("reserved_at_night"),
                 RoomPackage.valueOf(resultSet.getString("room_package")), resultSet.getInt("stay_duration"),
+                resultSet.getBoolean("private_room"));
+        return new Stay(reservation, readState(resultSet),
                 roomNumber == null ? null : new RoomNumber(roomNumber),
-                SQLiteDatabase.nullableInt(resultSet, "first_night"),
-                SQLiteDatabase.nullableInt(resultSet, "last_night"),
-                SQLiteDatabase.nullableEnum(resultSet, "refusal_reason", StayRefusal.class),
                 new Piece(resultSet.getBigDecimal("total_billed_amount")),
                 SQLiteDatabase.nullableBoolean(resultSet, "last_meal_satisfied"),
                 stayAmenitiesPersistence.load(resultSet.getString("traveller_existence_number"),
-                        resultSet.getInt("stay_position")),
-                resultSet.getBoolean("private_room"));
+                        resultSet.getInt("stay_position")));
+    }
+
+    private StayState readState(ResultSet resultSet) throws SQLException {
+        Integer firstNight = SQLiteDatabase.nullableInt(resultSet, "first_night");
+        Integer lastNight = SQLiteDatabase.nullableInt(resultSet, "last_night");
+        StayPeriod period = firstNight == null ? null : new StayPeriod(firstNight, lastNight);
+        StayRefusal refusalReason = SQLiteDatabase.nullableEnum(resultSet, "refusal_reason", StayRefusal.class);
+        return STATES.get(Status.valueOf(resultSet.getString("status"))).apply(period, refusalReason);
     }
 
     private Integer roomNumberOf(Stay stay) {

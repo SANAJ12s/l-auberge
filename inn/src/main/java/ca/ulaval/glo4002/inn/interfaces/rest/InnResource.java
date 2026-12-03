@@ -3,6 +3,7 @@ package ca.ulaval.glo4002.inn.interfaces.rest;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.application.InnService;
+import ca.ulaval.glo4002.inn.domain.travellers.TransformationSummary;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.InnStateResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.TravellerMapper;
@@ -36,6 +37,7 @@ public class InnResource {
     @Path("/travellers")
     public Response getPresentTravellers() {
         List<Traveller> presentTravellers = innService.getPresentTravellers();
-        return Response.ok(travellerMapper.toPresentResponse(presentTravellers)).build();
+        TransformationSummary metamorphoses = innService.getMetamorphoses();
+        return Response.ok(travellerMapper.toPresentResponse(presentTravellers, metamorphoses)).build();
     }
 }

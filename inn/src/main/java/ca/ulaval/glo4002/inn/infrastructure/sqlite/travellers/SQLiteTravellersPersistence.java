@@ -6,10 +6,7 @@ import java.sql.SQLException;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
-import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
-import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
-import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
-import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
+import ca.ulaval.glo4002.inn.domain.travellers.*;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityFactory;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers.stays.SQLiteStaysPersistence;
@@ -18,11 +15,11 @@ public class SQLiteTravellersPersistence {
 
     private static final String SELECT_TRAVELLERS_SQL = """
             SELECT existence_number, traveller_name, species, mass_kg, home_dimension, departure_cause
-            FROM travellers
+            FROM travellerRegistry
             """;
-    private static final String DELETE_TRAVELLERS_SQL = "DELETE FROM travellers";
+    private static final String DELETE_TRAVELLERS_SQL = "DELETE FROM travellerRegistry";
     private static final String INSERT_TRAVELLER_SQL = """
-            INSERT INTO travellers (existence_number, traveller_name, species, mass_kg, home_dimension, departure_cause)
+            INSERT INTO travellerRegistry (existence_number, traveller_name, species, mass_kg, home_dimension, departure_cause)
             VALUES (?, ?, ?, ?, ?, ?)
             """;
 
@@ -37,14 +34,14 @@ public class SQLiteTravellersPersistence {
         this.speciesFactory = speciesFactory;
     }
 
-    public Travellers load() {
-        return new Travellers(database.query(SELECT_TRAVELLERS_SQL, this::readTraveller));
+    public TravellerRegistry load() {
+        return new TravellerRegistry(database.query(SELECT_TRAVELLERS_SQL, this::readTraveller));
     }
 
-    public void save(Travellers travellers) {
+    public void save(TravellerRegistry travellerRegistry) {
         staysPersistence.deleteAll();
         database.update(DELETE_TRAVELLERS_SQL);
-        travellers.getAll().forEach(this::saveTraveller);
+        travellerRegistry.getAll().forEach(this::saveTraveller);
     }
 
     private Traveller readTraveller(ResultSet resultSet) throws SQLException {

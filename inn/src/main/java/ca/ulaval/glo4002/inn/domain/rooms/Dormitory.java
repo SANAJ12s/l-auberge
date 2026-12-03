@@ -4,9 +4,9 @@ import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.Reservation;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
 
@@ -75,29 +75,16 @@ public class Dormitory {
                 ? rooms.findSuitablePrivateRoom(traveller.getSpecies())
                 : rooms.findSuitableRoom(traveller.getSpecies());
 
-        RoomNumber roomNumber = null;
-        StayRefusal refusalReason = null;
-        Status status = Status.BOOKED;
+        Reservation reservation = new Reservation(currentNight, roomPackage, stayDuration, privateRoom);
 
         if (room == null) {
-            refusalReason = StayRefusal.NO_COMPATIBLE_ROOM;
-            status = Status.REFUSED;
+            traveller.addStay(Stay.refused(reservation, StayRefusal.NO_COMPATIBLE_ROOM));
         } else if (traveller.hasAlreadyBookedAStay()) {
-            refusalReason = StayRefusal.ALREADY_STAYING;
-            status = Status.REFUSED;
+            traveller.addStay(Stay.refused(reservation, StayRefusal.ALREADY_STAYING));
         } else {
-            roomNumber = room.getRoomNumber();
             room.addOccupant(new Occupant(traveller.getExistenceNumber(), traveller.getTravellerName(), false,
                     privateRoom));
+            traveller.addStay(Stay.booked(reservation, room.getRoomNumber()));
         }
-
-        traveller.addStay(new Stay(
-                status,
-                currentNight,
-                roomPackage,
-                stayDuration,
-                roomNumber,
-                refusalReason,
-                privateRoom));
     }
 }

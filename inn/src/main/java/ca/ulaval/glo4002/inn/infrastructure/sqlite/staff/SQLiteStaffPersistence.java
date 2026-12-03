@@ -7,7 +7,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.staff.Employee;
 import ca.ulaval.glo4002.inn.domain.staff.Post;
-import ca.ulaval.glo4002.inn.domain.staff.Staff;
+import ca.ulaval.glo4002.inn.domain.staff.StaffMembers;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
 
 public class SQLiteStaffPersistence {
@@ -31,13 +31,13 @@ public class SQLiteStaffPersistence {
         this.speciesFactory = speciesFactory;
     }
 
-    public Staff load() {
-        return new Staff(database.query(SELECT_EMPLOYEES_SQL, this::readEmployee));
+    public StaffMembers load() {
+        return new StaffMembers(database.query(SELECT_EMPLOYEES_SQL, this::readEmployee));
     }
 
-    public void save(Staff staff) {
+    public void save(StaffMembers staffMembers) {
         database.update(DELETE_EMPLOYEES_SQL);
-        for (Employee employee : staff.getEmployees()) {
+        for (Employee employee : staffMembers.getEmployees()) {
             database.update(INSERT_EMPLOYEE_SQL, employee.getName(), employee.getSpeciesType(),
                     employee.getConsecutiveNights(), employee.isExhausted(), employee.getCurrentPost(),
                     employee.getCurrentFoodType());

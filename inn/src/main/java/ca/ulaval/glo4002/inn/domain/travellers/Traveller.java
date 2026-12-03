@@ -9,6 +9,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ServedMeal;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
+import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
@@ -83,20 +84,12 @@ public class Traveller {
         return species.type();
     }
 
-    public boolean isMetamorph() {
-        return species.canMetamorph();
-    }
-
-    public SpeciesType getCurrentForm() {
-        return species.currentForm();
-    }
-
-    public ExistenceNumber getCopiedFrom() {
-        return species.copiedFrom();
-    }
-
-    public void metamorphInto(Traveller model) {
-        species.metamorphInto(model.species.formToCopy(model.existenceNumber));
+    public RoomNumber moveToRoomSuitedTo(Species form, Rooms rooms) {
+        RoomNumber newRoom = rooms.rehouse(existenceNumber, getCurrentRoomNumber(), form);
+        if (newRoom != null) {
+            findCurrentStay().ifPresent(stay -> stay.moveTo(newRoom));
+        }
+        return newRoom;
     }
 
     public int getTravellerMassKg() {
@@ -206,7 +199,7 @@ public class Traveller {
     public void finishStayEarly(int night) {
         Stay stay = findStaySpentAt(night);
         if (stay != null) {
-            boolean stayWasAlreadyCompletingTonight = stay.getLastNight() == night;
+            boolean stayWasAlreadyCompletingTonight = stay.isLastNight(night);
             stay.endStayEarly(night);
             if (!stayWasAlreadyCompletingTonight) {
                 departure = new Departure(existenceNumber, Cause.UNDERFED);
@@ -220,20 +213,11 @@ public class Traveller {
 
     public void leaveDisgusted(int night) {
         Stay stay = findStaySpentAt(night);
-        if (stay == null || stay.getLastNight() == night) {
+        if (stay == null || stay.isLastNight(night)) {
             return;
         }
         stay.endStayEarly(night);
         departure = new Departure(existenceNumber, Cause.DISGUSTED);
     }
 
-    // vérifier si ok ou pas avec TDA vvv 🔽 🤔
-
-    public boolean hasActiveStay() {
-        return stayHistory.hasActive();
-    }
-
-    public boolean isAMetamorph() {
-        return species.type() == SpeciesType.METAMORPH;
-    }
 }

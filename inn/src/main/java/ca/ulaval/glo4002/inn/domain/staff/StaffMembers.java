@@ -13,18 +13,18 @@ import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenDispatch;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenSupply;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.ShiftReport;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
-import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
+import ca.ulaval.glo4002.inn.domain.travellers.TravellerRegistry;
 
-public class Staff {
+public class StaffMembers {
 
     private final List<Employee> employees;
     private ShiftSummary currentShift;
 
-    public Staff() {
+    public StaffMembers() {
         this.employees = new ArrayList<>();
     }
 
-    public Staff(List<Employee> employees) {
+    public StaffMembers(List<Employee> employees) {
         this.employees = new ArrayList<>(employees);
     }
 
@@ -35,12 +35,12 @@ public class Staff {
     }
 
     public void establishShift(StaffingStrategy staffingStrategy, HousekeepingSite housekeepingSite,
-            KitchenSupply kitchenSupply, Travellers travellers, int night) {
+            KitchenSupply kitchenSupply, TravellerRegistry travellerRegistry, int night) {
         List<String> exhausted = startNight();
         List<Employee> available = availableByName();
 
         HousekeepingDispatch housekeepingDispatch = new HousekeepingDispatch(housekeepingSite, night);
-        KitchenDispatch kitchenDispatch = new KitchenDispatch(kitchenSupply, travellers, night);
+        KitchenDispatch kitchenDispatch = new KitchenDispatch(kitchenSupply, travellerRegistry, night);
         staffingStrategy.assignStaff(housekeepingDispatch, kitchenDispatch, available);
 
         ShiftReport report = collectReports(housekeepingDispatch, kitchenDispatch);

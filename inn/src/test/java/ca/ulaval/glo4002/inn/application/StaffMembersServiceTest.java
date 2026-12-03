@@ -10,7 +10,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.InnRepository;
 import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
-import ca.ulaval.glo4002.inn.domain.staff.Staff;
+import ca.ulaval.glo4002.inn.domain.staff.StaffMembers;
 import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -18,7 +18,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class StaffServiceTest {
+class StaffMembersServiceTest {
 
     @Mock
     private InnRepository repository;
@@ -52,11 +52,11 @@ class StaffServiceTest {
 
     @Test
     void whenGetStaff_thenStaffOfTheInnIsReturned() {
-        Staff staff = new Staff();
-        when(inn.getStaff()).thenReturn(staff);
+        StaffMembers staffMembers = new StaffMembers();
+        when(inn.getStaff()).thenReturn(staffMembers);
 
-        Staff returnedStaff = service.getStaff();
+        StaffMembers returnedStaffMembers = service.getStaff();
 
-        assertSame(staff, returnedStaff);
+        assertSame(staffMembers, returnedStaffMembers);
     }
 }

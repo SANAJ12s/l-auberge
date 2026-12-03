@@ -28,8 +28,7 @@ import ca.ulaval.glo4002.inn.domain.staff.dispatch.PantryStatus;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.HouseKeepingFirstStrategy;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.KitchenFirstStrategy;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
-import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
-import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
+import ca.ulaval.glo4002.inn.domain.travellers.TravellerRegistry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -39,14 +38,14 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class StaffTest {
+class StaffMembersTest {
 
     private static final int A_NIGHT = 6;
     private static final String A_NAME = "Ortie";
     private static final String AN_EMPLOYEE_NAME = "A";
     private static final String ANOTHER_EMPLOYEE_NAME = "B";
     private static final String AN_EXHAUSTED_EMPLOYEE = "Exhausted";
-    private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
+    private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory();
     private static final StaffSpecies PLANTAGENET = SPECIES_FACTORY.createStaffSpecies("PLANTAGENET");
     private static final StaffSpecies MENHIR = SPECIES_FACTORY.createStaffSpecies("MENHIR");
     private static final StaffSpecies A_SPECIES = PLANTAGENET;
@@ -69,27 +68,27 @@ class StaffTest {
     @Mock
     private Pantry pantry;
     @Mock
-    private Travellers travellers;
+    private TravellerRegistry travellerRegistry;
     @Mock
     private Employee exhaustedEmployee;
 
     private final List<OccupiedAmbiance> occupiedAmbiances = new ArrayList<>();
     private final Map<FoodType, Integer> demands = new EnumMap<>(FoodType.class);
 
-    private Staff staff;
+    private StaffMembers staffMembers;
 
     @BeforeEach
     void setUp() {
-        givenStaff(new Staff());
+        givenStaff(new StaffMembers());
     }
 
     @Test
     void givenANameAlreadyUsed_whenHire_thenTheSecondHireIsIgnored() {
-        staff.hire(A_NAME, A_SPECIES);
+        staffMembers.hire(A_NAME, A_SPECIES);
 
-        staff.hire(A_NAME, ANOTHER_SPECIES);
+        staffMembers.hire(A_NAME, ANOTHER_SPECIES);
 
-        assertEquals(ONE_EMPLOYEE, staff.getEmployees().size());
+        assertEquals(ONE_EMPLOYEE, staffMembers.getEmployees().size());
     }
 
     @Test
@@ -160,7 +159,7 @@ class StaffTest {
 
         establishShift(KITCHEN_FIRST);
 
-        ShiftSummary shiftSummary = staff.getCurrentShift();
+        ShiftSummary shiftSummary = staffMembers.getCurrentShift();
         assertEquals(List.of(AN_EMPLOYEE_NAME, ANOTHER_EMPLOYEE_NAME), shiftSummary.resting());
     }
 
@@ -170,7 +169,7 @@ class StaffTest {
 
         establishShift(KITCHEN_FIRST);
 
-        ShiftSummary shiftSummary = staff.getCurrentShift();
+        ShiftSummary shiftSummary = staffMembers.getCurrentShift();
         assertEquals(List.of(AN_EXHAUSTED_EMPLOYEE), shiftSummary.exhausted());
     }
 
@@ -187,13 +186,13 @@ class StaffTest {
     private void establishShift(StaffingStrategy strategy) {
         when(rooms.statusAt(A_NIGHT)).thenReturn(new HousekeepingStatus(occupiedAmbiances));
         when(pantry.statusAt(A_NIGHT)).thenReturn(NOTHING_EXPIRES);
-        when(travellers.demandFor(any(), eq(A_NIGHT)))
+        when(travellerRegistry.demandFor(any(), eq(A_NIGHT)))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
-        staff.establishShift(strategy, rooms, pantry, travellers, A_NIGHT);
+        staffMembers.establishShift(strategy, rooms, pantry, travellerRegistry, A_NIGHT);
     }
 
-    private void givenStaff(Staff newStaff) {
-        staff = newStaff;
+    private void givenStaff(StaffMembers newStaffMembers) {
+        staffMembers = newStaffMembers;
     }
 
     private Employee hire(StaffSpecies species) {
@@ -201,14 +200,14 @@ class StaffTest {
     }
 
     private Employee hire(String staffName, StaffSpecies species) {
-        staff.hire(staffName, species);
-        return staff.getEmployees().getLast();
+        staffMembers.hire(staffName, species);
+        return staffMembers.getEmployees().getLast();
     }
 
     private void hireExhausted() {
         when(exhaustedEmployee.isExhausted()).thenReturn(true);
         when(exhaustedEmployee.getName()).thenReturn(AN_EXHAUSTED_EMPLOYEE);
-        givenStaff(new Staff(List.of(exhaustedEmployee)));
+        givenStaff(new StaffMembers(List.of(exhaustedEmployee)));
     }
 
     private void givenOccupiedAmbiances(Requirements... requirements) {

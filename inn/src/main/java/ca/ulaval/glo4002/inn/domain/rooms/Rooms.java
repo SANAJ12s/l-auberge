@@ -142,4 +142,26 @@ public class Rooms implements HousekeepingSite {
     public void clean(Requirements requirements) {
         occupiedRoomsWith(requirements).forEach(Room::markCleaned);
     }
+
+    public RoomNumber rehouse(ExistenceNumber existenceNumber, RoomNumber previousRoom, Species target) {
+        Room currentRoom = rooms.get(previousRoom);
+        if (currentRoom.isSuitableFor(target)) {
+            return previousRoom;
+        }
+
+        Room newRoom = findNewRoomFor(currentRoom, existenceNumber, target);
+        if (newRoom == null) {
+            return null;
+        }
+
+        currentRoom.moveOccupantTo(existenceNumber, newRoom);
+        return newRoom.getRoomNumber();
+    }
+
+    private Room findNewRoomFor(Room currentRoom, ExistenceNumber existenceNumber, Species target) {
+        if (currentRoom.isPrivatelyHeldBy(existenceNumber)) {
+            return findSuitablePrivateRoom(target);
+        }
+        return findSuitableRoom(target);
+    }
 }

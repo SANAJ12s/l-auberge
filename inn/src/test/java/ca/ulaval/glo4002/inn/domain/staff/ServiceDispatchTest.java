@@ -16,8 +16,7 @@ import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenAssignment;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.ServiceDispatch;
-import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
-import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
+import ca.ulaval.glo4002.inn.domain.travellers.TravellerRegistry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -31,7 +30,7 @@ class ServiceDispatchTest {
     private static final int A_NIGHT = 6;
     private static final String AN_EMPLOYEE_NAME = "A";
     private static final String ANOTHER_EMPLOYEE_NAME = "B";
-    private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory(new DietFactory());
+    private static final SpeciesFactory SPECIES_FACTORY = new SpeciesFactory();
     private static final StaffSpecies QUIDAM = SPECIES_FACTORY.createStaffSpecies("QUIDAM");
     private static final StaffSpecies PYROPHORE = SPECIES_FACTORY.createStaffSpecies("PYROPHORE");
     private static final StaffSpecies PLANTAGENET = SPECIES_FACTORY.createStaffSpecies("PLANTAGENET");
@@ -46,7 +45,7 @@ class ServiceDispatchTest {
     private static final int ONE_EMPLOYEE = 1;
 
     @Mock
-    private Travellers travellers;
+    private TravellerRegistry travellerRegistry;
 
     private final Map<FoodType, Integer> demands = new EnumMap<>(FoodType.class);
     private final List<Employee> available = new ArrayList<>();
@@ -55,8 +54,8 @@ class ServiceDispatchTest {
 
     @BeforeEach
     void setUp() {
-        serviceDispatch = new ServiceDispatch(travellers, new KitchenAssignment(), A_NIGHT);
-        when(travellers.demandFor(any(), eq(A_NIGHT)))
+        serviceDispatch = new ServiceDispatch(travellerRegistry, new KitchenAssignment(), A_NIGHT);
+        when(travellerRegistry.demandFor(any(), eq(A_NIGHT)))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
     }
 

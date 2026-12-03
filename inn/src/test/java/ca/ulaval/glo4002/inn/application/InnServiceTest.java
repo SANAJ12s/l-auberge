@@ -70,8 +70,9 @@ class InnServiceTest {
 
     private static final Departures ANY_DEPARTURES = new Departures();
     private static final Servings ANY_SERVINGS = new Servings();
+    private static final TransformationSummary ANY_TRANSFORMATIONS = new TransformationSummary();
     private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, ANY_SERVINGS, ANY_DEPARTURES, null,
-            List.of());
+            List.of(), ANY_TRANSFORMATIONS);
     private static final StaffingPolicyTypes A_POLICY = StaffingPolicyTypes.KITCHEN_FIRST;
     private static final NightLog A_NIGHT_LOG = new NightLog(A_NIGHT, new FactLog());
 

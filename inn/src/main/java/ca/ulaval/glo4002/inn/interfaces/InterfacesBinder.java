@@ -20,7 +20,7 @@ public class InterfacesBinder extends AbstractBinder {
 
     private void bindFactories() {
         DietFactory dietFactory = new DietFactory();
-        bind(new SpeciesFactory(dietFactory)).to(SpeciesFactory.class);
+        bind(new SpeciesFactory()).to(SpeciesFactory.class);
         bind(new AmenityFactory(dietFactory)).to(AmenityFactory.class);
         bind(new StaffingPolicyFactory()).to(StaffingPolicyFactory.class);
     }
