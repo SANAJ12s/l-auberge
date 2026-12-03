@@ -35,7 +35,7 @@ public class StaffMembers {
     }
 
     public void establishShift(StaffingStrategy staffingStrategy, HousekeepingSite housekeepingSite,
-                               KitchenSupply kitchenSupply, TravellerRegistery travellerRegistery, int night) {
+            KitchenSupply kitchenSupply, TravellerRegistery travellerRegistery, int night) {
         List<String> exhausted = startNight();
         List<Employee> available = availableByName();
 

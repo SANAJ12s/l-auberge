@@ -2,7 +2,6 @@ package ca.ulaval.glo4002.inn.interfaces.rest;
 
 import java.util.List;
 
-import ca.ulaval.glo4002.inn.domain.staff.StaffMembers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,6 +11,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.application.StaffService;
 import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
+import ca.ulaval.glo4002.inn.domain.staff.StaffMembers;
 import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StaffRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.StaffResponse;

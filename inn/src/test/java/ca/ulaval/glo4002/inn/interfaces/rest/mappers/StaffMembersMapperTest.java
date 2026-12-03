@@ -1,6 +1,5 @@
 package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 
-import ca.ulaval.glo4002.inn.domain.staff.StaffMembers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,6 +12,7 @@ import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
 import ca.ulaval.glo4002.inn.domain.staff.Post;
+import ca.ulaval.glo4002.inn.domain.staff.StaffMembers;
 import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StaffRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.StaffResponse;

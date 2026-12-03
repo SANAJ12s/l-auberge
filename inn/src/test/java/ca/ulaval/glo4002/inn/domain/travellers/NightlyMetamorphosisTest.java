@@ -102,7 +102,8 @@ class NightlyMetamorphosisTest {
         Traveller ended = traveller(LATER_EXISTENCE_NUMBER, EARLIER_NAME, new Quidam(), HEAVY_MASS_KG, ENDED);
         Traveller refused = traveller(OTHER_EXISTENCE_NUMBER, LATER_NAME, new Pyrophore(), HEAVY_MASS_KG, REFUSED);
 
-        nightlyMetamorphosis.perform(new TravellerRegistery(List.of(metamorphTraveller, booked, ended, refused)), rooms);
+        nightlyMetamorphosis.perform(new TravellerRegistery(List.of(metamorphTraveller, booked, ended, refused)),
+                rooms);
 
         assertEquals(SpeciesType.METAMORPH, metamorphosisOf(metamorphTraveller).targetForm());
     }

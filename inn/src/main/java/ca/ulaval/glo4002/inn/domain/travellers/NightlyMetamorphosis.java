@@ -33,7 +33,8 @@ public class NightlyMetamorphosis {
     }
 
     private Traveller selectModel(List<Traveller> present) {
-        return metamorphFinder.excludeMetamorphs(present).stream()
+        return metamorphFinder.excludeMetamorphs(present)
+                .stream()
                 .min(HEAVIEST_FIRST)
                 .orElse(null);
     }

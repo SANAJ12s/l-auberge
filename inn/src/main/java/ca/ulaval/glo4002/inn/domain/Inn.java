@@ -40,14 +40,16 @@ public class Inn {
         this(0, new Pantry(), new Dormitory(), new TravellerRegistery(), new StaffMembers(), new FrontDesk(), null);
     }
 
-    public Inn(int currentNight, Pantry pantry, Dormitory dormitory, TravellerRegistery travellerRegistery, StaffMembers staffMembers,
-               FrontDesk frontDesk, LastNightSummary lastNightSummary) {
+    public Inn(int currentNight, Pantry pantry, Dormitory dormitory, TravellerRegistery travellerRegistery,
+            StaffMembers staffMembers,
+            FrontDesk frontDesk, LastNightSummary lastNightSummary) {
         this(currentNight, pantry, dormitory, travellerRegistery, staffMembers, frontDesk, lastNightSummary,
                 new RejectedAmenities());
     }
 
-    public Inn(int currentNight, Pantry pantry, Dormitory dormitory, TravellerRegistery travellerRegistery, StaffMembers staffMembers,
-               FrontDesk frontDesk, LastNightSummary lastNightSummary, RejectedAmenities rejectedAmenities) {
+    public Inn(int currentNight, Pantry pantry, Dormitory dormitory, TravellerRegistery travellerRegistery,
+            StaffMembers staffMembers,
+            FrontDesk frontDesk, LastNightSummary lastNightSummary, RejectedAmenities rejectedAmenities) {
         this.frontDesk = frontDesk;
         this.currentNight = currentNight;
         this.pantry = pantry;
@@ -168,6 +170,7 @@ public class Inn {
     public LastNightSummary getLastNightSummary() {
         return lastNightSummary;
     }
+
     public StaffMembers getStaff() {
         return staffMembers;
     }

@@ -6,8 +6,8 @@ import java.sql.SQLException;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
-import ca.ulaval.glo4002.inn.domain.travellers.*;
 import ca.ulaval.glo4002.inn.domain.travellerRegistery.stays.amenities.AmenityFactory;
+import ca.ulaval.glo4002.inn.domain.travellers.*;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.travellerRegistery.stays.SQLiteStaysPersistence;
 

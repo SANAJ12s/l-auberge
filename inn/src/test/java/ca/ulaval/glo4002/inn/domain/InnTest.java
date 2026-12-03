@@ -2,7 +2,6 @@ package ca.ulaval.glo4002.inn.domain;
 
 import java.util.List;
 
-import ca.ulaval.glo4002.inn.domain.travellers.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,6 +26,7 @@ import ca.ulaval.glo4002.inn.domain.staff.StaffMembers;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.KitchenFirstStrategy;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
+import ca.ulaval.glo4002.inn.domain.travellers.*;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayBreakdown;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 
@@ -108,7 +108,8 @@ class InnTest {
 
     @BeforeEach
     void setUp() {
-        inn = new Inn(A_NIGHT, pantry, dormitory, travellerRegistery, staffMembers, new FrontDesk(), NO_LAST_NIGHT_SUMMARY);
+        inn = new Inn(A_NIGHT, pantry, dormitory, travellerRegistery, staffMembers, new FrontDesk(),
+                NO_LAST_NIGHT_SUMMARY);
         aTravellerInfo = new TravellerInfo(new ExistenceNumber("EX-4417-Q"), "Aliqua", species, 100,
                 HomeDimension.SALARIA);
     }
@@ -197,7 +198,8 @@ class InnTest {
         InOrder inOrder = inOrder(travellerRegistery, staffMembers, pantry);
         inOrder.verify(travellerRegistery)
                 .checkinWaitingTravellers(eq(THE_NEXT_NIGHT), eq(rooms), any(FactLog.class));
-        inOrder.verify(staffMembers).establishShift(A_STAFFING_STRATEGY, rooms, pantry, travellerRegistery, THE_NEXT_NIGHT);
+        inOrder.verify(staffMembers)
+                .establishShift(A_STAFFING_STRATEGY, rooms, pantry, travellerRegistery, THE_NEXT_NIGHT);
         inOrder.verify(pantry).stockDeliveries(THE_NEXT_NIGHT);
         inOrder.verify(pantry).discardExpired(THE_NEXT_NIGHT);
         inOrder.verify(travellerRegistery).serveOccupants(pantry, THE_NEXT_NIGHT);
