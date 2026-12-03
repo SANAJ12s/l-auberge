@@ -8,6 +8,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.DeparturesSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.KitchenSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ServingsSummary;
@@ -32,6 +33,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
@@ -419,6 +421,25 @@ class InnTest {
         StayBreakdown breakdown = inn.breakdownStay(anExistenceNumber);
 
         assertSame(theStayBreakdown, breakdown);
+    }
+
+    @Test
+    void givenNoNightExecuted_whenSummarizeMetamorphoses_thenThereIsNoTransformation() {
+        TransformationSummary metamorphoses = inn.summarizeMetamorphoses();
+
+        assertTrue(metamorphoses.getAll().isEmpty());
+    }
+
+    @Test
+    void whenSummarizeMetamorphoses_thenReturnsTheTransformationsOfTheLastNight() {
+        TransformationSummary lastNightTransformations = new TransformationSummary();
+        Inn innAfterANight = new Inn(A_NIGHT, pantry, lodgingOffice, travellerRegistry, staffMembers,
+                new FrontDesk(), new LastNightSummary(A_NIGHT, new ServingsSummary(), new DeparturesSummary(),
+                        A_SHIFT_SUMMARY, List.of(), lastNightTransformations));
+
+        TransformationSummary metamorphoses = innAfterANight.summarizeMetamorphoses();
+
+        assertSame(lastNightTransformations, metamorphoses);
     }
 
     private void givenAnEstablishedShift() {

@@ -165,7 +165,10 @@ public class Inn {
     }
 
     public TransformationSummary summarizeMetamorphoses() {
-        return nightlyMetamorphosis.summarizeMetamorphoses();
+        if (lastNightSummary == null) {
+            return new TransformationSummary();
+        }
+        return lastNightSummary.transformations();
     }
 
     public LastNightSummary getLastNightSummary() {

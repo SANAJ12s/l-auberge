@@ -4,7 +4,9 @@ CREATE TABLE IF NOT EXISTS travellerRegistry (
     species TEXT NOT NULL,
     mass_kg INTEGER NOT NULL,
     home_dimension TEXT NOT NULL,
-    departure_cause TEXT
+    departure_cause TEXT,
+    current_form TEXT,
+    copied_from TEXT
 );
 
 CREATE TABLE IF NOT EXISTS stays (
