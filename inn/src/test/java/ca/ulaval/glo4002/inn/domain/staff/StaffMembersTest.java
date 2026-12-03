@@ -28,7 +28,7 @@ import ca.ulaval.glo4002.inn.domain.staff.dispatch.PantryStatus;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.HouseKeepingFirstStrategy;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.KitchenFirstStrategy;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
-import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
+import ca.ulaval.glo4002.inn.domain.travellers.TravellerRegistery;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -68,7 +68,7 @@ class StaffMembersTest {
     @Mock
     private Pantry pantry;
     @Mock
-    private Travellers travellers;
+    private TravellerRegistery travellerRegistery;
     @Mock
     private Employee exhaustedEmployee;
 
@@ -186,9 +186,9 @@ class StaffMembersTest {
     private void establishShift(StaffingStrategy strategy) {
         when(rooms.statusAt(A_NIGHT)).thenReturn(new HousekeepingStatus(occupiedAmbiances));
         when(pantry.statusAt(A_NIGHT)).thenReturn(NOTHING_EXPIRES);
-        when(travellers.demandFor(any(), eq(A_NIGHT)))
+        when(travellerRegistery.demandFor(any(), eq(A_NIGHT)))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
-        staffMembers.establishShift(strategy, rooms, pantry, travellers, A_NIGHT);
+        staffMembers.establishShift(strategy, rooms, pantry, travellerRegistery, A_NIGHT);
     }
 
     private void givenStaff(StaffMembers newStaffMembers) {

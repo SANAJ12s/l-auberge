@@ -71,7 +71,7 @@ class NightlyMetamorphosisTest {
         Traveller lighter = traveller(EARLIER_EXISTENCE_NUMBER, EARLIER_NAME, new Quidam(), LIGHT_MASS_KG, ACTIVE);
         Traveller heavier = traveller(LATER_EXISTENCE_NUMBER, LATER_NAME, new Menhir(), HEAVY_MASS_KG, ACTIVE);
 
-        nightlyMetamorphosis.perform(new Travellers(List.of(metamorphTraveller, lighter, heavier)), rooms);
+        nightlyMetamorphosis.perform(new TravellerRegistery(List.of(metamorphTraveller, lighter, heavier)), rooms);
 
         assertEquals(heavier.getExistenceNumber(), metamorphosisOf(metamorphTraveller).copiedFrom());
     }
@@ -81,7 +81,7 @@ class NightlyMetamorphosisTest {
         Traveller earlier = traveller(LATER_EXISTENCE_NUMBER, EARLIER_NAME, new Menhir(), HEAVY_MASS_KG, ACTIVE);
         Traveller later = traveller(OTHER_EXISTENCE_NUMBER, LATER_NAME, new Pyrophore(), HEAVY_MASS_KG, ACTIVE);
 
-        nightlyMetamorphosis.perform(new Travellers(List.of(metamorphTraveller, later, earlier)), rooms);
+        nightlyMetamorphosis.perform(new TravellerRegistery(List.of(metamorphTraveller, later, earlier)), rooms);
 
         assertEquals(earlier.getExistenceNumber(), metamorphosisOf(metamorphTraveller).copiedFrom());
     }
@@ -91,7 +91,7 @@ class NightlyMetamorphosisTest {
         Traveller smaller = traveller(EARLIER_EXISTENCE_NUMBER, EARLIER_NAME, new Menhir(), HEAVY_MASS_KG, ACTIVE);
         Traveller bigger = traveller(LATER_EXISTENCE_NUMBER, EARLIER_NAME, new Quidam(), HEAVY_MASS_KG, ACTIVE);
 
-        nightlyMetamorphosis.perform(new Travellers(List.of(metamorphTraveller, bigger, smaller)), rooms);
+        nightlyMetamorphosis.perform(new TravellerRegistery(List.of(metamorphTraveller, bigger, smaller)), rooms);
 
         assertEquals(smaller.getExistenceNumber(), metamorphosisOf(metamorphTraveller).copiedFrom());
     }
@@ -102,14 +102,14 @@ class NightlyMetamorphosisTest {
         Traveller ended = traveller(LATER_EXISTENCE_NUMBER, EARLIER_NAME, new Quidam(), HEAVY_MASS_KG, ENDED);
         Traveller refused = traveller(OTHER_EXISTENCE_NUMBER, LATER_NAME, new Pyrophore(), HEAVY_MASS_KG, REFUSED);
 
-        nightlyMetamorphosis.perform(new Travellers(List.of(metamorphTraveller, booked, ended, refused)), rooms);
+        nightlyMetamorphosis.perform(new TravellerRegistery(List.of(metamorphTraveller, booked, ended, refused)), rooms);
 
         assertEquals(SpeciesType.METAMORPH, metamorphosisOf(metamorphTraveller).targetForm());
     }
 
     @Test
     void givenNoPresentModel_whenPerform_thenNobodyIsCopied() {
-        nightlyMetamorphosis.perform(new Travellers(List.of(metamorphTraveller)), rooms);
+        nightlyMetamorphosis.perform(new TravellerRegistery(List.of(metamorphTraveller)), rooms);
 
         assertNull(metamorphosisOf(metamorphTraveller).copiedFrom());
     }
@@ -122,7 +122,7 @@ class NightlyMetamorphosisTest {
                 ACTIVE);
         Traveller quidam = traveller(LATER_EXISTENCE_NUMBER, LATER_NAME, new Quidam(), LIGHT_MASS_KG, ACTIVE);
 
-        nightlyMetamorphosis.perform(new Travellers(List.of(metamorphTraveller, heavy, quidam)), rooms);
+        nightlyMetamorphosis.perform(new TravellerRegistery(List.of(metamorphTraveller, heavy, quidam)), rooms);
 
         assertEquals(quidam.getExistenceNumber(), metamorphosisOf(metamorphTraveller).copiedFrom());
     }
@@ -130,10 +130,10 @@ class NightlyMetamorphosisTest {
     @Test
     void givenATravellerArrivingTonight_whenPerformAfterCheckin_thenTravellerIsTheModel() {
         Traveller arrival = traveller(EARLIER_EXISTENCE_NUMBER, EARLIER_NAME, new Menhir(), HEAVY_MASS_KG, BOOKED);
-        Travellers travellers = new Travellers(List.of(metamorphTraveller, arrival));
-        travellers.checkinWaitingTravellers(ARRIVAL_NIGHT, rooms, new FactLog());
+        TravellerRegistery travellerRegistery = new TravellerRegistery(List.of(metamorphTraveller, arrival));
+        travellerRegistery.checkinWaitingTravellers(ARRIVAL_NIGHT, rooms, new FactLog());
 
-        nightlyMetamorphosis.perform(travellers, rooms);
+        nightlyMetamorphosis.perform(travellerRegistery, rooms);
 
         assertEquals(arrival.getExistenceNumber(), metamorphosisOf(metamorphTraveller).copiedFrom());
     }
@@ -143,7 +143,7 @@ class NightlyMetamorphosisTest {
         Traveller quidam = traveller(EARLIER_EXISTENCE_NUMBER, EARLIER_NAME, new Quidam(), HEAVY_MASS_KG, ACTIVE);
         Traveller menhir = traveller(LATER_EXISTENCE_NUMBER, LATER_NAME, new Menhir(), HEAVY_MASS_KG, ACTIVE);
 
-        nightlyMetamorphosis.perform(new Travellers(List.of(metamorphTraveller, quidam, menhir)), rooms);
+        nightlyMetamorphosis.perform(new TravellerRegistery(List.of(metamorphTraveller, quidam, menhir)), rooms);
 
         assertEquals(List.of(METAMORPH_EXISTENCE_NUMBER), recordedExistenceNumbers());
     }
@@ -155,7 +155,7 @@ class NightlyMetamorphosisTest {
         Traveller earlier = traveller(METAMORPH_EXISTENCE_NUMBER, EARLIER_NAME, new Metamorph(), LIGHT_MASS_KG,
                 ACTIVE);
 
-        nightlyMetamorphosis.perform(new Travellers(List.of(later, earlier)), rooms);
+        nightlyMetamorphosis.perform(new TravellerRegistery(List.of(later, earlier)), rooms);
 
         assertEquals(List.of(METAMORPH_EXISTENCE_NUMBER, OTHER_METAMORPH_EXISTENCE_NUMBER),
                 recordedExistenceNumbers());
@@ -166,7 +166,7 @@ class NightlyMetamorphosisTest {
         givenRehousingSucceeds();
         Traveller menhir = traveller(EARLIER_EXISTENCE_NUMBER, EARLIER_NAME, new Menhir(), HEAVY_MASS_KG, ACTIVE);
 
-        nightlyMetamorphosis.perform(new Travellers(List.of(metamorphTraveller, menhir)), rooms);
+        nightlyMetamorphosis.perform(new TravellerRegistery(List.of(metamorphTraveller, menhir)), rooms);
 
         assertEquals(SpeciesType.MENHIR, metamorph.currentForm());
     }
@@ -176,7 +176,7 @@ class NightlyMetamorphosisTest {
         givenRehousingSucceeds();
         Traveller menhir = traveller(EARLIER_EXISTENCE_NUMBER, EARLIER_NAME, new Menhir(), HEAVY_MASS_KG, ACTIVE);
 
-        nightlyMetamorphosis.perform(new Travellers(List.of(metamorphTraveller, menhir)), rooms);
+        nightlyMetamorphosis.perform(new TravellerRegistery(List.of(metamorphTraveller, menhir)), rooms);
 
         assertEquals(OTHER_ROOM_NUMBER, metamorphTraveller.getCurrentRoomNumber());
     }
@@ -186,7 +186,7 @@ class NightlyMetamorphosisTest {
         givenRehousingSucceeds();
         Traveller menhir = traveller(EARLIER_EXISTENCE_NUMBER, EARLIER_NAME, new Menhir(), HEAVY_MASS_KG, ACTIVE);
 
-        nightlyMetamorphosis.perform(new Travellers(List.of(metamorphTraveller, menhir)), rooms);
+        nightlyMetamorphosis.perform(new TravellerRegistery(List.of(metamorphTraveller, menhir)), rooms);
 
         assertEquals(TransformationOutcome.MOVED, metamorphosisOf(metamorphTraveller).outcome());
     }
@@ -195,7 +195,7 @@ class NightlyMetamorphosisTest {
     void givenNoSuitableRoom_whenPerform_thenMetamorphKeepsItsForm() {
         Traveller menhir = traveller(EARLIER_EXISTENCE_NUMBER, EARLIER_NAME, new Menhir(), HEAVY_MASS_KG, ACTIVE);
 
-        nightlyMetamorphosis.perform(new Travellers(List.of(metamorphTraveller, menhir)), rooms);
+        nightlyMetamorphosis.perform(new TravellerRegistery(List.of(metamorphTraveller, menhir)), rooms);
 
         assertEquals(SpeciesType.METAMORPH, metamorph.currentForm());
     }
@@ -204,7 +204,7 @@ class NightlyMetamorphosisTest {
     void givenNoSuitableRoom_whenPerform_thenMetamorphStaysInItsRoom() {
         Traveller menhir = traveller(EARLIER_EXISTENCE_NUMBER, EARLIER_NAME, new Menhir(), HEAVY_MASS_KG, ACTIVE);
 
-        nightlyMetamorphosis.perform(new Travellers(List.of(metamorphTraveller, menhir)), rooms);
+        nightlyMetamorphosis.perform(new TravellerRegistery(List.of(metamorphTraveller, menhir)), rooms);
 
         assertEquals(ROOM_NUMBER, metamorphTraveller.getCurrentRoomNumber());
     }
@@ -213,7 +213,7 @@ class NightlyMetamorphosisTest {
     void givenNoSuitableRoom_whenPerform_thenTransformationIsBlocked() {
         Traveller menhir = traveller(EARLIER_EXISTENCE_NUMBER, EARLIER_NAME, new Menhir(), HEAVY_MASS_KG, ACTIVE);
 
-        nightlyMetamorphosis.perform(new Travellers(List.of(metamorphTraveller, menhir)), rooms);
+        nightlyMetamorphosis.perform(new TravellerRegistery(List.of(metamorphTraveller, menhir)), rooms);
 
         assertEquals(TransformationOutcome.BLOCKED, metamorphosisOf(metamorphTraveller).outcome());
     }
@@ -223,16 +223,16 @@ class NightlyMetamorphosisTest {
         givenRehousingSucceeds();
         metamorph.imitate(new Menhir(), OTHER_EXISTENCE_NUMBER);
 
-        nightlyMetamorphosis.perform(new Travellers(List.of(metamorphTraveller)), rooms);
+        nightlyMetamorphosis.perform(new TravellerRegistery(List.of(metamorphTraveller)), rooms);
 
         assertEquals(SpeciesType.METAMORPH, metamorph.currentForm());
     }
 
     @Test
     void givenAPreviousNight_whenPerform_thenOnlyTonightIsSummarized() {
-        nightlyMetamorphosis.perform(new Travellers(List.of(metamorphTraveller)), rooms);
+        nightlyMetamorphosis.perform(new TravellerRegistery(List.of(metamorphTraveller)), rooms);
 
-        nightlyMetamorphosis.perform(new Travellers(List.of(metamorphTraveller)), rooms);
+        nightlyMetamorphosis.perform(new TravellerRegistery(List.of(metamorphTraveller)), rooms);
 
         assertEquals(List.of(METAMORPH_EXISTENCE_NUMBER), recordedExistenceNumbers());
     }

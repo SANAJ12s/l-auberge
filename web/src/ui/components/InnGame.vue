@@ -970,7 +970,7 @@ function showRoomPlan() {
       addBookText(x + 14, top + 14, pages > 1 ? `Occupants ${page + 1}/${pages}` : 'Occupants', 17, TITLE_GOLD, FONT.rpgTitle)
       if (!occupants.length) return addTextBox(x, top + 36, ['Nobody'])
       // Every attribute of the occupant, on a card with their species' headshot.
-      // The room plan only names its occupants: the rest of their card comes from the inn's list of present travellers.
+      // The room plan only names its occupants: the rest of their card comes from the inn's list of present travellerRegistery.
       occupants.forEach((o, i) => {
         const card = { ...o, ...props.presentTravellers.find((t) => t.existenceNumber === o.existenceNumber) }
         addTextBox(x, top + 36 + i * STAYS_BOX_STEP, travellerCardLines(card), card.species)
@@ -2437,7 +2437,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="container" class="inn-game">
-    <InnScene :travellers="travellersInInn" />
+    <InnScene :travellerRegistery="travellersInInn" />
   </div>
 </template>
 

@@ -16,18 +16,16 @@ public class NightlyMetamorphosis {
             .thenComparing(Traveller::getTravellerName)
             .thenComparing(traveller -> traveller.getExistenceNumber().value());
 
+    private final MetamorphFinder metamorphFinder = new MetamorphFinder();
     private TransformationSummary summary = new TransformationSummary();
 
-    public void perform(Travellers travellers, Rooms rooms) {
+    public void perform(TravellerRegistery travellerRegistery, Rooms rooms) {
         summary = new TransformationSummary();
-        List<Traveller> present = travellers.presentInOrder();
+        List<Traveller> present = travellerRegistery.presentInOrder();
         Traveller model = selectModel(present);
 
-        for (Traveller traveller : present) {
-            if (traveller.getSpecies() instanceof Metamorph metamorph) {
-                transform(traveller, metamorph, model, rooms);
-            }
-        }
+        metamorphFinder.findMetamorphs(present)
+                .forEach((traveller, metamorph) -> transform(traveller, metamorph, model, rooms));
     }
 
     public TransformationSummary summarizeMetamorphoses() {
@@ -35,8 +33,7 @@ public class NightlyMetamorphosis {
     }
 
     private Traveller selectModel(List<Traveller> present) {
-        return present.stream()
-                .filter(traveller -> !(traveller.getSpecies() instanceof Metamorph)) // 😭😭😭😭😭😭😭😭😭😭😭
+        return metamorphFinder.excludeMetamorphs(present).stream()
                 .min(HEAVIEST_FIRST)
                 .orElse(null);
     }

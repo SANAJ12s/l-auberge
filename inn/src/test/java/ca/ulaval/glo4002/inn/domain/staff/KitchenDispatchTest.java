@@ -22,7 +22,7 @@ import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenSupply;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.PantryStatus;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.ShiftReport;
 import ca.ulaval.glo4002.inn.domain.staff.policy.kitchen.KitchenPolicyTypes;
-import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
+import ca.ulaval.glo4002.inn.domain.travellers.TravellerRegistery;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -42,7 +42,7 @@ class KitchenDispatchTest {
     @Mock
     private KitchenSupply pantry;
     @Mock
-    private Travellers travellers;
+    private TravellerRegistery travellerRegistery;
 
     private final Map<FoodType, Integer> demands = new EnumMap<>(FoodType.class);
     private final Set<FoodType> expiringFoodTypes = EnumSet.noneOf(FoodType.class);
@@ -53,8 +53,8 @@ class KitchenDispatchTest {
 
     @BeforeEach
     void setUp() {
-        kitchenDispatch = new KitchenDispatch(pantry, travellers, A_NIGHT);
-        lenient().when(travellers.demandFor(any(), eq(A_NIGHT)))
+        kitchenDispatch = new KitchenDispatch(pantry, travellerRegistery, A_NIGHT);
+        lenient().when(travellerRegistery.demandFor(any(), eq(A_NIGHT)))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
         lenient().when(pantry.statusAt(A_NIGHT))
                 .thenAnswer(invocation -> new PantryStatus(halfOrMoreExpires, expiringFoodTypes));

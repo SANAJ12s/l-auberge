@@ -5,6 +5,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+import ca.ulaval.glo4002.inn.domain.travellers.TravellerRegistery;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,7 +17,6 @@ import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenAssignment;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.ServiceDispatch;
-import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -45,7 +45,7 @@ class ServiceDispatchTest {
     private static final int ONE_EMPLOYEE = 1;
 
     @Mock
-    private Travellers travellers;
+    private TravellerRegistery travellerRegistery;
 
     private final Map<FoodType, Integer> demands = new EnumMap<>(FoodType.class);
     private final List<Employee> available = new ArrayList<>();
@@ -54,8 +54,8 @@ class ServiceDispatchTest {
 
     @BeforeEach
     void setUp() {
-        serviceDispatch = new ServiceDispatch(travellers, new KitchenAssignment(), A_NIGHT);
-        when(travellers.demandFor(any(), eq(A_NIGHT)))
+        serviceDispatch = new ServiceDispatch(travellerRegistery, new KitchenAssignment(), A_NIGHT);
+        when(travellerRegistery.demandFor(any(), eq(A_NIGHT)))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
     }
 

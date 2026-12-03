@@ -6,23 +6,23 @@ import java.util.List;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.staff.Employee;
 import ca.ulaval.glo4002.inn.domain.staff.Post;
-import ca.ulaval.glo4002.inn.domain.travellers.Travellers;
+import ca.ulaval.glo4002.inn.domain.travellers.TravellerRegistery;
 
 public class ServiceDispatch {
 
-    private final Travellers travellers;
+    private final TravellerRegistery travellerRegistery;
     private final KitchenAssignment kitchenAssignment;
     private final int night;
 
-    public ServiceDispatch(Travellers travellers, KitchenAssignment kitchenAssignment, int night) {
-        this.travellers = travellers;
+    public ServiceDispatch(TravellerRegistery travellerRegistery, KitchenAssignment kitchenAssignment, int night) {
+        this.travellerRegistery = travellerRegistery;
         this.kitchenAssignment = kitchenAssignment;
         this.night = night;
     }
 
     public void assign(List<Employee> available) {
         for (FoodType foodType : FoodType.inKitchenOrder()) {
-            int demand = travellers.demandFor(foodType, night);
+            int demand = travellerRegistery.demandFor(foodType, night);
             kitchenAssignment.setDemand(foodType, demand);
             int capacity = 0;
 
