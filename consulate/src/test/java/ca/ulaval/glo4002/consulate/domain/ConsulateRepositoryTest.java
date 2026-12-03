@@ -20,6 +20,7 @@ import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFileArchive;
 import ca.ulaval.glo4002.consulate.domain.hearing.CrossingReport;
 import ca.ulaval.glo4002.consulate.domain.hearing.HearingReport;
+import ca.ulaval.glo4002.consulate.domain.species.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -77,19 +78,24 @@ public abstract class ConsulateRepositoryTest {
     private NightLogArchive aNightLogArchive() {
         return new NightLogArchive(List.of(
                 new NightLog(A_NIGHT, factsOf(
-                        new ArrivalFact(A_TRAVELLER, A_DIMENSION, A_MASS_KG, Species.QUIDAM),
-                        new ArrivalFact(ANOTHER_TRAVELLER, A_DIMENSION, A_MASS_KG, Species.MENHIR))),
+                        new ArrivalFact(A_TRAVELLER, A_DIMENSION, A_MASS_KG, new Quidam()),
+                        new ArrivalFact(ANOTHER_TRAVELLER, A_DIMENSION, A_MASS_KG, new Menhir()))),
                 new NightLog(A_LATER_NIGHT, factsOf(
-                        new ArrivalFact("EX-9999-Z", HomeDimension.NIMBE, A_MASS_KG, Species.MERFOLK),
+                        new ArrivalFact("EX-9999-Z", HomeDimension.NIMBE, A_MASS_KG, new Merfolk()),
                         new DepartureFact(ANOTHER_TRAVELLER)))));
     }
 
     private PassageFileArchive aPassageFileArchive() {
         return new PassageFileArchive(List.of(
-                new PassageFile(A_TRAVELLER, 1, A_DIMENSION, A_MASS_KG, Species.QUIDAM, A_HEARING,
+                new PassageFile(A_TRAVELLER, 1, A_DIMENSION, A_MASS_KG,
+                        new Quidam(), A_HEARING,
                         FileStatus.CLOSED, A_HEARING, A_CROSSING_FEE),
-                new PassageFile(A_TRAVELLER, 2, A_DIMENSION, A_MASS_KG, Species.QUIDAM, A_HEARING),
-                new PassageFile(ANOTHER_TRAVELLER, 1, A_DIMENSION, A_MASS_KG, Species.MENHIR, A_HEARING,
+
+                new PassageFile(A_TRAVELLER, 2, A_DIMENSION, A_MASS_KG,
+                        new Quidam(), A_HEARING),
+
+                new PassageFile(ANOTHER_TRAVELLER, 1, A_DIMENSION, A_MASS_KG,
+                        new Menhir(), A_HEARING,
                         FileStatus.TO_BOARD, null, null)));
     }
 

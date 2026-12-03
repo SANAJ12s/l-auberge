@@ -12,6 +12,7 @@ import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStation;
 import ca.ulaval.glo4002.consulate.domain.files.FileStatus;
+import ca.ulaval.glo4002.consulate.domain.species.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,21 +25,21 @@ class ConsulateTest {
     private static final NightLog A_RECEIVED_NIGHT_LOG = new NightLog(A_RECEIVED_NIGHT, new FactArchive());
     private static final NightLog ANOTHER_LOG_OF_THE_RECEIVED_NIGHT = new NightLog(A_RECEIVED_NIGHT, new FactArchive());
     private static final NightLog AN_EARLIER_NIGHT_LOG = new NightLog(AN_EARLIER_NIGHT, new FactArchive());
-    private static final Passage A_HEAVY_HYLEE_PASSAGE = new Passage("T1", HomeDimension.HYLEE, 120, Species.MERFOLK);
+    private static final Passage A_HEAVY_HYLEE_PASSAGE = new Passage("T1", HomeDimension.HYLEE, 120, new Merfolk());
     private static final Passage A_MEDIUM_HYLEE_PASSAGE = new Passage("T2", HomeDimension.HYLEE, 90,
-            Species.PLANTAGENET);
-    private static final Passage A_LIGHT_HYLEE_PASSAGE = new Passage("T3", HomeDimension.HYLEE, 60, Species.MERFOLK);
+            new Plantagenet());
+    private static final Passage A_LIGHT_HYLEE_PASSAGE = new Passage("T3", HomeDimension.HYLEE, 60, new Merfolk());
     private static final Passage A_FIRST_TESSELLE_PASSAGE = new Passage("M1", HomeDimension.TESSELLE, 500,
-            Species.MENHIR);
+            new Menhir());
     private static final Passage A_SECOND_TESSELLE_PASSAGE = new Passage("M2", HomeDimension.TESSELLE, 500,
-            Species.MENHIR);
+            new Menhir());
     private static final Passage A_THIRD_TESSELLE_PASSAGE = new Passage("M3", HomeDimension.TESSELLE, 500,
-            Species.MENHIR);
-    private static final Passage A_FIRST_SALARIA_PASSAGE = new Passage("Q1", HomeDimension.SALARIA, 70, Species.QUIDAM);
+            new Menhir());
+    private static final Passage A_FIRST_SALARIA_PASSAGE = new Passage("Q1", HomeDimension.SALARIA, 70, new Quidam());
     private static final Passage A_SECOND_SALARIA_PASSAGE = new Passage("Q2", HomeDimension.SALARIA, 80,
-            Species.QUIDAM);
-    private static final Passage A_FIRST_NIMBE_PASSAGE = new Passage("Q1", HomeDimension.NIMBE, 70, Species.QUIDAM);
-    private static final Passage A_SECOND_NIMBE_PASSAGE = new Passage("Q2", HomeDimension.NIMBE, 80, Species.QUIDAM);
+            new Quidam());
+    private static final Passage A_FIRST_NIMBE_PASSAGE = new Passage("Q1", HomeDimension.NIMBE, 70, new Quidam());
+    private static final Passage A_SECOND_NIMBE_PASSAGE = new Passage("Q2", HomeDimension.NIMBE, 80, new Quidam());
 
     private Consulate consulate;
 

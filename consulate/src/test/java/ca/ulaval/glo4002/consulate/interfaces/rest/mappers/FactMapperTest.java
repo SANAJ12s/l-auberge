@@ -4,8 +4,9 @@ import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
 import ca.ulaval.glo4002.consulate.domain.DepartureFact;
-import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.species.Merfolk;
+import ca.ulaval.glo4002.consulate.domain.species.Species;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.request.FactItemRequest;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -17,6 +18,7 @@ class FactMapperTest {
     private static final String AN_EXISTENCE_NUMBER = "EX-4417-Q";
     private static final int A_MASS_KG = 100;
     private static final String AN_UNKNOWN_FACT_TYPE = "TRAVELLER_TELEPORTED";
+    private static final Species MERFOLK = new Merfolk();
 
     private final FactMapper factMapper = new FactMapper();
 
@@ -30,7 +32,7 @@ class FactMapperTest {
         assertAll(
                 () -> assertEquals(AN_EXISTENCE_NUMBER, arrivalFact.getExistenceNumber()),
                 () -> assertEquals(HomeDimension.SALARIA, arrivalFact.getHomeDimension()),
-                () -> assertEquals(Species.MERFOLK, arrivalFact.getSpecies()),
+                () -> assertEquals(MERFOLK, arrivalFact.getSpecies()),
                 () -> assertEquals(A_MASS_KG, arrivalFact.getMassKg()));
     }
 

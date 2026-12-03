@@ -17,8 +17,8 @@ import ca.ulaval.glo4002.consulate.domain.FactArchive;
 import ca.ulaval.glo4002.consulate.domain.FactType;
 import ca.ulaval.glo4002.consulate.domain.NightLog;
 import ca.ulaval.glo4002.consulate.domain.NightLogArchive;
-import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.species.SpeciesFactory;
 
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.setNullableInteger;
 
@@ -29,6 +29,7 @@ class SQLiteNightLogArchivePersistence {
     private static final String DIMENSION = "dimension";
     private static final String MASS_KG = "mass_kg";
     private static final String SPECIES = "species";
+    private static final SpeciesFactory speciesFactory = new SpeciesFactory();
 
     private static final String SELECT_NIGHT_LOGS_SQL = "SELECT night FROM night_log ORDER BY position";
     private static final String SELECT_NIGHT_FACTS_SQL = """
@@ -103,7 +104,7 @@ class SQLiteNightLogArchivePersistence {
                     existenceNumber,
                     HomeDimension.valueOf(resultSet.getString(DIMENSION)),
                     resultSet.getInt(MASS_KG),
-                    Species.valueOf(resultSet.getString(SPECIES)));
+                    speciesFactory.createSpecies(resultSet.getString(SPECIES)));
             case TRAVELLER_LEFT -> new DepartureFact(existenceNumber);
         };
     }
@@ -120,7 +121,7 @@ class SQLiteNightLogArchivePersistence {
                     statement.setString(4, arrivalFact.getExistenceNumber());
                     statement.setString(5, arrivalFact.getHomeDimension().name());
                     statement.setInt(6, arrivalFact.getMassKg());
-                    statement.setString(7, arrivalFact.getSpecies().name());
+                    statement.setString(7, arrivalFact.getSpecies().type().name());
                 }
                 case DepartureFact departureFact -> {
                     statement.setString(4, departureFact.getExistenceNumber());

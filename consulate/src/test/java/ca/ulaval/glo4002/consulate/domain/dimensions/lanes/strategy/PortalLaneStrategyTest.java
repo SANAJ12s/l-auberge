@@ -6,11 +6,12 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.consulate.domain.Piece;
-import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.FeeUnit;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
+import ca.ulaval.glo4002.consulate.domain.species.Quidam;
+import ca.ulaval.glo4002.consulate.domain.species.Species;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -20,6 +21,7 @@ class PortalLaneStrategyTest {
     private static final Piece A_FEE_PER_UNIT = new Piece(new BigDecimal("5.56"));
     private static final int A_MASS_KG = 120;
     private static final int A_PORTAL_QUOTA = 2;
+    private static final Species A_SPECIES = new Quidam();
 
     private final PortalLaneStrategy strategy = new PortalLaneStrategy();
     private final PassageFile firstFile = createFile("EX-01");
@@ -50,6 +52,6 @@ class PortalLaneStrategyTest {
     }
 
     private PassageFile createFile(String existenceNumber) {
-        return new PassageFile(existenceNumber, 1, HomeDimension.SALARIA, A_MASS_KG, Species.QUIDAM, 1);
+        return new PassageFile(existenceNumber, 1, HomeDimension.SALARIA, A_MASS_KG, A_SPECIES, 1);
     }
 }
