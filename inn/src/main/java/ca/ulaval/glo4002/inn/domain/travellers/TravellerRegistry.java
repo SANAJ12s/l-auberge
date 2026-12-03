@@ -3,14 +3,14 @@ package ca.ulaval.glo4002.inn.domain.travellers;
 import java.util.*;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ServingsSummary;
 import ca.ulaval.glo4002.inn.domain.nightLog.ArrivalFact;
 import ca.ulaval.glo4002.inn.domain.nightLog.DepartureFact;
 import ca.ulaval.glo4002.inn.domain.nightLog.FactLog;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
-import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
+import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
 import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundException;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
@@ -25,7 +25,7 @@ public class TravellerRegistry {
 
     private final Map<ExistenceNumber, Traveller> travellers = new HashMap<>();
     private Departures departures = new Departures();
-    private Servings servings = new Servings();
+    private ServingsSummary servingsSummary = new ServingsSummary();
 
     public TravellerRegistry() {
     }
@@ -64,7 +64,7 @@ public class TravellerRegistry {
     }
 
     public void subscribeAmenity(ExistenceNumber existenceNumber, Amenity amenity, int night,
-            RejectedAmenities rejectedAmenities) {
+                                 RejectedAmenities rejectedAmenities) {
         Traveller traveller = travellers.get(existenceNumber);
         if (traveller == null) {
             rejectedAmenities.reject(existenceNumber, amenity.type(), night, AmenityRefusal.STAY_NOT_ONGOING);
@@ -84,34 +84,34 @@ public class TravellerRegistry {
         return snapshot;
     }
 
-    public Servings getServings() {
-        Servings snapshot = new Servings();
-        snapshot.addAllFrom(servings);
+    public ServingsSummary getServings() {
+        ServingsSummary snapshot = new ServingsSummary();
+        snapshot.addAllFrom(servingsSummary);
         return snapshot;
     }
 
-    public void checkinWaitingTravellers(int night, Rooms rooms, FactLog factLog) {
+    public void checkinWaitingTravellers(int night, Dormitory dormitory, FactLog factLog) {
         for (Traveller traveller : travellers.values()) {
             traveller.resetDeparture();
             Stay stay = traveller.findStayStartingAt(night);
             if (stay != null) {
                 stay.activate();
-                rooms.checkIn(stay.getRoomNumber(), traveller.getExistenceNumber());
+                dormitory.checkIn(stay.getRoomNumber(), traveller.getExistenceNumber());
                 factLog.addFact(new ArrivalFact(traveller.getExistenceNumber(), traveller.getHomeDimension(),
                         traveller.getTravellerMassKg(), traveller.getSpeciesType()));
             }
         }
     }
 
-    public void checkoutOccupants(int night, Rooms rooms, FactLog factLog) {
+    public void checkoutOccupants(int night, Dormitory dormitory, FactLog factLog) {
         departures = new Departures();
-        disgustOccupantsOfDirtyRooms(rooms, night);
+        disgustOccupantsOfDirtyRooms(dormitory, night);
         for (Traveller traveller : travellers.values()) {
             Stay stay = traveller.findStayEndingAt(night);
             if (stay != null) {
                 departures.addDeparture(traveller.getDeparture());
                 stay.end();
-                rooms.releasePlace(stay.getRoomNumber(), traveller.getExistenceNumber());
+                dormitory.releasePlace(stay.getRoomNumber(), traveller.getExistenceNumber());
                 factLog.addFact(new DepartureFact(traveller.getExistenceNumber()));
             }
         }
@@ -128,10 +128,10 @@ public class TravellerRegistry {
 
     public void serveOccupants(Pantry pantry, int night) {
         List<Traveller> orderedTravellers = presentOrderByRoomPackage();
-        servings = new Servings();
+        servingsSummary = new ServingsSummary();
         pantry.recordStockAtServiceTime();
         for (Traveller traveller : orderedTravellers) {
-            traveller.serveTraveller(pantry, night, servings);
+            traveller.serveTraveller(pantry, night, servingsSummary);
         }
     }
 
@@ -164,8 +164,8 @@ public class TravellerRegistry {
         return demand;
     }
 
-    private void disgustOccupantsOfDirtyRooms(Rooms rooms, int night) {
-        for (Room room : rooms.getAll()) {
+    private void disgustOccupantsOfDirtyRooms(Dormitory dormitory, int night) {
+        for (Room room : dormitory.getAll()) {
             if (room.isDirty()) {
                 room.getOccupants()
                         .forEach(occupant -> travellers.get(occupant.existenceNumber()).leaveDisgusted(night));

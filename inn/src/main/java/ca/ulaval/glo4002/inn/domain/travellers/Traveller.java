@@ -4,12 +4,12 @@ import java.util.Optional;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ServingsSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ServedMeal;
+import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
-import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
@@ -84,8 +84,8 @@ public class Traveller {
         return species.type();
     }
 
-    public RoomNumber moveToRoomSuitedTo(Species form, Rooms rooms) {
-        RoomNumber newRoom = rooms.rehouse(existenceNumber, getCurrentRoomNumber(), form);
+    public RoomNumber moveToRoomSuitedTo(Species form, Dormitory dormitory) {
+        RoomNumber newRoom = dormitory.rehouse(existenceNumber, getCurrentRoomNumber(), form);
         if (newRoom != null) {
             findCurrentStay().ifPresent(stay -> stay.moveTo(newRoom));
         }
@@ -166,13 +166,13 @@ public class Traveller {
         return mealAt(night).demandFor(foodType);
     }
 
-    public void serveTraveller(Pantry pantry, int night, Servings servings) {
+    public void serveTraveller(Pantry pantry, int night, ServingsSummary servingsSummary) {
         if (!occupiesARoom()) {
             return;
         }
 
         ServedMeal servedMeal = pantry.serveMeal(mealAt(night).portions());
-        servings.record(existenceNumber, servedMeal);
+        servingsSummary.record(existenceNumber, servedMeal);
         findStaySpentAt(night).recordMeal(servedMeal.isSatisfied());
 
         if (!servedMeal.isSatisfied()) {

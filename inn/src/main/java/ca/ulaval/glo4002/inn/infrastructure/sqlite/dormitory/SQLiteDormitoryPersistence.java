@@ -5,9 +5,9 @@ import java.sql.SQLException;
 import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
+import ca.ulaval.glo4002.inn.domain.rooms.LodgingOffice;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
-import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRoom;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
@@ -24,7 +24,7 @@ public class SQLiteDormitoryPersistence {
 
     private static final String SELECT_ROOMS_SQL = """
             SELECT room_number, atmosphere, gravity, temperature, room_capacity, cleaned_last_night
-            FROM rooms
+            FROM dormitory
             """;
     private static final String SELECT_OCCUPANTS_SQL = """
             SELECT existence_number, traveller_name, present, private_room
@@ -38,10 +38,10 @@ public class SQLiteDormitoryPersistence {
             ORDER BY id
             """;
     private static final String DELETE_OCCUPANTS_SQL = "DELETE FROM occupants";
-    private static final String DELETE_ROOMS_SQL = "DELETE FROM rooms";
+    private static final String DELETE_ROOMS_SQL = "DELETE FROM dormitory";
     private static final String DELETE_REJECTED_ROOMS_SQL = "DELETE FROM rejected_rooms";
     private static final String INSERT_ROOM_SQL = """
-            INSERT INTO rooms (room_number, atmosphere, gravity, temperature, room_capacity, cleaned_last_night)
+            INSERT INTO dormitory (room_number, atmosphere, gravity, temperature, room_capacity, cleaned_last_night)
             VALUES (?, ?, ?, ?, ?, ?)
             """;
     private static final String INSERT_OCCUPANT_SQL = """
@@ -59,19 +59,19 @@ public class SQLiteDormitoryPersistence {
         this.database = database;
     }
 
-    public Dormitory load() {
-        Rooms rooms = new Rooms(database.query(SELECT_ROOMS_SQL, this::readRoom));
+    public LodgingOffice load() {
+        Dormitory dormitory = new Dormitory(database.query(SELECT_ROOMS_SQL, this::readRoom));
         RejectedRooms rejectedRooms = new RejectedRooms(
                 database.query(SELECT_REJECTED_ROOMS_SQL, this::readRejectedRoom));
-        return new Dormitory(rooms, rejectedRooms);
+        return new LodgingOffice(dormitory, rejectedRooms);
     }
 
-    public void save(Dormitory dormitory) {
+    public void save(LodgingOffice lodgingOffice) {
         database.update(DELETE_OCCUPANTS_SQL);
         database.update(DELETE_ROOMS_SQL);
         database.update(DELETE_REJECTED_ROOMS_SQL);
-        dormitory.getRooms().getAll().forEach(this::saveRoom);
-        dormitory.getRejectedRooms().getAll().forEach(this::saveRejectedRoom);
+        lodgingOffice.getRooms().getAll().forEach(this::saveRoom);
+        lodgingOffice.getRejectedRooms().getAll().forEach(this::saveRejectedRoom);
     }
 
     private Room readRoom(ResultSet resultSet) throws SQLException {

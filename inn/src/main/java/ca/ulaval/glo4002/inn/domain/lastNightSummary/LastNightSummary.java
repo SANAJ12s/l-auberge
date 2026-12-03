@@ -6,7 +6,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.TransformationSummary;
 
 public record LastNightSummary(
         int night,
-        Servings servings,
+        ServingsSummary servingsSummary,
         Departures departures,
         ShiftSummary shiftSummary,
         List<KitchenSummary> reserves,

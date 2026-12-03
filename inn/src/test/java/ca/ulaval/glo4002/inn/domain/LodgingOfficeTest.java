@@ -5,7 +5,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
+import ca.ulaval.glo4002.inn.domain.rooms.LodgingOffice;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
@@ -29,7 +29,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class DormitoryTest {
+class LodgingOfficeTest {
 
     private static final int A_NIGHT = 3;
     private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(1);
@@ -45,13 +45,13 @@ class DormitoryTest {
     private static final RoomPackage A_ROOM_PACKAGE = RoomPackage.COMFORT;
     private static final int A_NUMBER_OF_NIGHTS = 3;
 
-    private Dormitory dormitory;
+    private LodgingOffice lodgingOffice;
     private Room room;
     private Traveller traveller;
 
     @BeforeEach
     void setUp() {
-        dormitory = new Dormitory();
+        lodgingOffice = new LodgingOffice();
         room = new Room(A_ROOM_NUMBER, AN_REQUIREMENTS_FOR_THE_SPECIES, A_CAPACITY);
         traveller = new Traveller(new ExistenceNumber("EX-4417-Q"), "Aliqua", A_SPECIES, 100, HomeDimension.SALARIA);
     }
@@ -60,100 +60,100 @@ class DormitoryTest {
     void givenInvalidRoom_whenConfiguringARoom_thenRoomIsNeitherKeptNorRejected() {
         Room invalidRoom = new Room(A_ROOM_NUMBER, AN_REQUIREMENTS_FOR_THE_SPECIES, AN_INVALID_CAPACITY);
 
-        dormitory.configureARoom(A_NIGHT, invalidRoom);
+        lodgingOffice.configureARoom(A_NIGHT, invalidRoom);
 
-        assertTrue(dormitory.getRooms().getAll().isEmpty());
-        assertTrue(dormitory.getRejectedRooms().getAll().isEmpty());
+        assertTrue(lodgingOffice.getRooms().getAll().isEmpty());
+        assertTrue(lodgingOffice.getRejectedRooms().getAll().isEmpty());
     }
 
     @Test
     void whenConfiguringARoom_thenRoomIsAvailable() {
-        dormitory.configureARoom(A_NIGHT, room);
+        lodgingOffice.configureARoom(A_NIGHT, room);
 
-        assertEquals(List.of(room), dormitory.getRooms().getAll());
+        assertEquals(List.of(room), lodgingOffice.getRooms().getAll());
     }
 
     @Test
     void givenRoomNumberAlreadyUsed_whenConfiguringARoom_thenSetupIsRejected() {
-        dormitory.configureARoom(A_NIGHT, room);
+        lodgingOffice.configureARoom(A_NIGHT, room);
         Room roomWithSameNumber = new Room(A_ROOM_NUMBER, ANOTHER_REQUIREMENTS, A_CAPACITY);
 
-        dormitory.configureARoom(A_NIGHT, roomWithSameNumber);
+        lodgingOffice.configureARoom(A_NIGHT, roomWithSameNumber);
 
         RejectedRoom expectedRejection = new RejectedRoom(A_ROOM_NUMBER, Operation.SETUP,
                 RoomRefusal.ROOM_NUMBER_ALREADY_USED, A_NIGHT);
-        assertEquals(List.of(expectedRejection), dormitory.getRejectedRooms().getAll());
+        assertEquals(List.of(expectedRejection), lodgingOffice.getRejectedRooms().getAll());
     }
 
     @Test
     void givenRoomNumberAlreadyUsed_whenConfiguringARoom_thenExistingRoomIsKept() {
-        dormitory.configureARoom(A_NIGHT, room);
+        lodgingOffice.configureARoom(A_NIGHT, room);
         Room roomWithSameNumber = new Room(A_ROOM_NUMBER, ANOTHER_REQUIREMENTS, A_CAPACITY);
 
-        dormitory.configureARoom(A_NIGHT, roomWithSameNumber);
+        lodgingOffice.configureARoom(A_NIGHT, roomWithSameNumber);
 
-        assertEquals(List.of(room), dormitory.getRooms().getAll());
+        assertEquals(List.of(room), lodgingOffice.getRooms().getAll());
     }
 
     @Test
     void givenInvalidSettings_whenReconfiguringARoom_thenRoomIsNeitherChangedNorRejected() {
-        dormitory.configureARoom(A_NIGHT, room);
+        lodgingOffice.configureARoom(A_NIGHT, room);
         Room invalidSettings = new Room(A_ROOM_NUMBER, ANOTHER_REQUIREMENTS, AN_INVALID_CAPACITY);
 
-        dormitory.reconfigureARoom(A_NIGHT, invalidSettings);
+        lodgingOffice.reconfigureARoom(A_NIGHT, invalidSettings);
 
-        assertEquals(List.of(room), dormitory.getRooms().getAll());
-        assertTrue(dormitory.getRejectedRooms().getAll().isEmpty());
+        assertEquals(List.of(room), lodgingOffice.getRooms().getAll());
+        assertTrue(lodgingOffice.getRejectedRooms().getAll().isEmpty());
     }
 
     @Test
     void givenEmptyRoom_whenReconfiguringARoom_thenRoomTakesTheNewSettings() {
-        dormitory.configureARoom(A_NIGHT, room);
+        lodgingOffice.configureARoom(A_NIGHT, room);
         Room newSettings = new Room(A_ROOM_NUMBER, ANOTHER_REQUIREMENTS, A_CAPACITY);
 
-        dormitory.reconfigureARoom(A_NIGHT, newSettings);
+        lodgingOffice.reconfigureARoom(A_NIGHT, newSettings);
 
-        assertEquals(List.of(newSettings), dormitory.getRooms().getAll());
+        assertEquals(List.of(newSettings), lodgingOffice.getRooms().getAll());
     }
 
     @Test
     void givenUnknownRoom_whenReconfiguringARoom_thenRejectedForRoomNotFound() {
         Room unknownRoom = new Room(AN_UNKNOWN_ROOM_NUMBER, ANOTHER_REQUIREMENTS, A_CAPACITY);
 
-        dormitory.reconfigureARoom(A_NIGHT, unknownRoom);
+        lodgingOffice.reconfigureARoom(A_NIGHT, unknownRoom);
 
         RejectedRoom expectedRejection = new RejectedRoom(AN_UNKNOWN_ROOM_NUMBER, Operation.RECONFIGURE,
                 RoomRefusal.ROOM_NOT_FOUND, A_NIGHT);
-        assertEquals(List.of(expectedRejection), dormitory.getRejectedRooms().getAll());
+        assertEquals(List.of(expectedRejection), lodgingOffice.getRejectedRooms().getAll());
     }
 
     @Test
     void givenOccupiedRoom_whenReconfiguringARoom_thenRejectedForRoomNotEmpty() {
-        dormitory.configureARoom(A_NIGHT, room);
-        dormitory.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+        lodgingOffice.configureARoom(A_NIGHT, room);
+        lodgingOffice.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
         Room newSettings = new Room(A_ROOM_NUMBER, ANOTHER_REQUIREMENTS, A_CAPACITY);
 
-        dormitory.reconfigureARoom(A_NIGHT, newSettings);
+        lodgingOffice.reconfigureARoom(A_NIGHT, newSettings);
 
         RejectedRoom expectedRejection = new RejectedRoom(A_ROOM_NUMBER, Operation.RECONFIGURE,
                 RoomRefusal.ROOM_NOT_EMPTY, A_NIGHT);
-        assertEquals(List.of(expectedRejection), dormitory.getRejectedRooms().getAll());
+        assertEquals(List.of(expectedRejection), lodgingOffice.getRejectedRooms().getAll());
     }
 
     @Test
     void whenRequestingAStay_thenStayIsReservedAtTheCurrentNight() {
-        dormitory.configureARoom(A_NIGHT, room);
+        lodgingOffice.configureARoom(A_NIGHT, room);
 
-        dormitory.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+        lodgingOffice.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
         assertEquals(A_NIGHT, theStay().getReservedAtNight());
     }
 
     @Test
     void givenSuitableRoom_whenRequestingAStay_thenStayIsBookedInThatRoom() {
-        dormitory.configureARoom(A_NIGHT, room);
+        lodgingOffice.configureARoom(A_NIGHT, room);
 
-        dormitory.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+        lodgingOffice.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
         assertEquals(Status.BOOKED, theStay().getStatus());
         assertEquals(A_ROOM_NUMBER, theStay().getRoomNumber());
@@ -161,26 +161,26 @@ class DormitoryTest {
 
     @Test
     void givenSuitableRoom_whenRequestingAStay_thenPlaceIsRetainedInTheRoom() {
-        dormitory.configureARoom(A_NIGHT, room);
+        lodgingOffice.configureARoom(A_NIGHT, room);
 
-        dormitory.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+        lodgingOffice.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
         assertEquals(A_CAPACITY - 1, room.getRoomFreeSpaces());
     }
 
     @Test
     void givenNoSuitableRoom_whenRequestingAStay_thenStayIsRefusedForNoCompatibleRoom() {
-        dormitory.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+        lodgingOffice.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
         assertEquals(StayRefusal.NO_COMPATIBLE_ROOM, theStay().getRefusalReason());
     }
 
     @Test
     void givenTravellerAlreadyStaying_whenRequestingAStay_thenStayIsRefusedForAlreadyStaying() {
-        dormitory.configureARoom(A_NIGHT, room);
-        dormitory.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+        lodgingOffice.configureARoom(A_NIGHT, room);
+        lodgingOffice.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
-        dormitory.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+        lodgingOffice.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
         assertEquals(StayRefusal.ALREADY_STAYING,
                 traveller.getStayHistory().getAll().getLast().getRefusalReason());
@@ -188,10 +188,10 @@ class DormitoryTest {
 
     @Test
     void givenTravellerAlreadyStaying_whenRequestingAStay_thenNoOtherPlaceIsRetained() {
-        dormitory.configureARoom(A_NIGHT, room);
-        dormitory.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+        lodgingOffice.configureARoom(A_NIGHT, room);
+        lodgingOffice.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
-        dormitory.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+        lodgingOffice.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
         assertEquals(A_CAPACITY - 1, room.getRoomFreeSpaces());
     }

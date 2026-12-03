@@ -10,7 +10,7 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.KitchenSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ServingsSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
@@ -139,7 +139,7 @@ public class SQLiteLastNightSummaryPersistence {
         ShiftSummary shiftSummary = summary.shiftSummary();
         database.update(INSERT_SUMMARY_SQL, summary.night(), shiftSummary.staffingPolicy(),
                 shiftSummary.freshnessPolicy());
-        summary.servings().getAllServings().forEach(this::saveServing);
+        summary.servingsSummary().getAllServings().forEach(this::saveServing);
         summary.departures().getAllDepartures().forEach(this::saveDeparture);
         saveHouseKeepers(shiftSummary.houseKeeping());
         saveReserves(summary.reserves());
@@ -160,8 +160,8 @@ public class SQLiteLastNightSummaryPersistence {
     }
 
     private LastNightSummary readSummary(ResultSet resultSet) throws SQLException {
-        Servings servings = new Servings();
-        database.query(SELECT_SERVINGS_SQL, this::readServing).forEach(servings::addServing);
+        ServingsSummary servingsSummary = new ServingsSummary();
+        database.query(SELECT_SERVINGS_SQL, this::readServing).forEach(servingsSummary::addServing);
         Departures departures = new Departures();
         database.query(SELECT_DEPARTURES_SQL, this::readDeparture).forEach(departures::addDeparture);
         ShiftSummary shiftSummary = new ShiftSummary(
@@ -171,7 +171,7 @@ public class SQLiteLastNightSummaryPersistence {
                 database.query(SELECT_RESTING_EMPLOYEES_SQL, this::readStaffName),
                 database.query(SELECT_EXHAUSTED_EMPLOYEES_SQL, this::readStaffName));
         TransformationSummary transformations = new TransformationSummary();
-        return new LastNightSummary(resultSet.getInt("night"), servings, departures, shiftSummary,
+        return new LastNightSummary(resultSet.getInt("night"), servingsSummary, departures, shiftSummary,
                 database.query(SELECT_RESERVES_SQL, this::readReserve), transformations);
     }
 

@@ -1,90 +1,167 @@
 package ca.ulaval.glo4002.inn.domain.rooms;
 
-import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
-import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Predicate;
+
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
-import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
-import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.Reservation;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
+import ca.ulaval.glo4002.inn.domain.species.Species;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingAssignment;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingSite;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingStatus;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.OccupiedAmbiance;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 
-public class Dormitory {
+public class Dormitory implements HousekeepingSite {
 
-    private final Rooms rooms;
-    private final RejectedRooms rejectedRooms;
+    private final Map<RoomNumber, Room> rooms = new HashMap<>();
 
     public Dormitory() {
-        this.rooms = new Rooms();
-        this.rejectedRooms = new RejectedRooms();
     }
 
-    public Dormitory(Rooms rooms, RejectedRooms rejectedRooms) {
-        this.rooms = rooms;
-        this.rejectedRooms = rejectedRooms;
+    public Dormitory(List<Room> rooms) {
+        rooms.forEach(this::configure);
     }
 
-    public Rooms getRooms() {
-        return rooms;
+    public void configure(Room room) {
+        rooms.put(room.getRoomNumber(), room);
     }
 
-    public RejectedRooms getRejectedRooms() {
-        return rejectedRooms;
+    public void reconfigure(Room room) {
+        rooms.replace(room.getRoomNumber(), room);
     }
 
-    public void configureARoom(int currentNight, Room room) {
-        if (!room.isValidRoom()) {
-            return;
+    public boolean exists(Room room) {
+        return rooms.containsKey(room.getRoomNumber());
+    }
+
+    public RoomRefusal rejectionReason(Room room) {
+        if (!exists(room)) {
+            return RoomRefusal.ROOM_NOT_FOUND;
+        }
+        if (!existingRoom(room).isEmpty()) {
+            return RoomRefusal.ROOM_NOT_EMPTY;
+        }
+        return null;
+    }
+
+    public boolean configIsRejectable(Room room) {
+        return exists(room);
+    }
+
+    public boolean reconfigIsRejectable(Room room) {
+        return !exists(room) || !existingRoom(room).isEmpty();
+    }
+
+    public Room findSuitableRoom(Species species) {
+        return findSuitableRoom(species, Room::hasFreePlace);
+    }
+
+    public Room findSuitablePrivateRoom(Species species) {
+        return findSuitableRoom(species, room -> room.isEmpty() && room.hasFreePlace());
+    }
+
+    private Room findSuitableRoom(Species species, Predicate<Room> isAvailable) {
+        return rooms.values()
+                .stream()
+                .filter(room -> room.isSuitableFor(species))
+                .filter(isAvailable)
+                .min(Comparator.comparingInt(Room::getRoomFreeSpaces)
+                        .thenComparingInt(room -> room.getRoomNumber().roomNumber()))
+                .orElse(null);
+    }
+
+    public void checkIn(RoomNumber roomNumber, ExistenceNumber existenceNumber) {
+        rooms.get(roomNumber).checkIn(existenceNumber);
+    }
+
+    public void releasePlace(RoomNumber roomNumber, ExistenceNumber existenceNumber) {
+        rooms.get(roomNumber).releasePlace(existenceNumber);
+    }
+
+    public List<Room> getAll() {
+        return List.copyOf(rooms.values());
+    }
+
+    private Room existingRoom(Room room) {
+        return rooms.get(room.getRoomNumber());
+    }
+
+    public List<Requirements> occupiedAmbiancesByLowestRoomNumber() {
+        return occupiedRoomsByNumber()
+                .stream()
+                .map(Room::getAmbiance)
+                .distinct()
+                .toList();
+    }
+
+    public List<Room> occupiedRoomsWith(Requirements requirements) {
+        return occupiedRoomsByNumber()
+                .stream()
+                .filter(room -> room.getAmbiance().equals(requirements))
+                .toList();
+    }
+
+    private List<Room> occupiedRoomsByNumber() {
+        return rooms.values()
+                .stream()
+                .filter(Room::hasPresentOccupant)
+                .sorted(Comparator.comparingInt(room -> room.getRoomNumber().roomNumber()))
+                .toList();
+    }
+
+    @Override
+    public HousekeepingStatus statusAt(int night) {
+        List<OccupiedAmbiance> ambiances = occupiedAmbiancesByLowestRoomNumber()
+                .stream()
+                .map(this::occupiedAmbiance)
+                .toList();
+        return new HousekeepingStatus(ambiances);
+    }
+
+    @Override
+    public void prepare(HousekeepingAssignment assignment) {
+        resetCleaning();
+        assignment.cleanedAmbiances().forEach(this::clean);
+    }
+
+    private OccupiedAmbiance occupiedAmbiance(Requirements requirements) {
+        List<Room> occupiedRooms = occupiedRoomsWith(requirements);
+        List<RoomNumber> roomNumbers = occupiedRooms.stream().map(Room::getRoomNumber).toList();
+        int presentOccupants = occupiedRooms.stream().mapToInt(Room::countPresentOccupants).sum();
+        return new OccupiedAmbiance(requirements, roomNumbers, presentOccupants);
+    }
+
+    public void resetCleaning() {
+        rooms.values().forEach(Room::markUncleaned);
+    }
+
+    public void clean(Requirements requirements) {
+        occupiedRoomsWith(requirements).forEach(Room::markCleaned);
+    }
+
+    public RoomNumber rehouse(ExistenceNumber existenceNumber, RoomNumber previousRoom, Species target) {
+        Room currentRoom = rooms.get(previousRoom);
+        if (currentRoom.isSuitableFor(target)) {
+            return previousRoom;
         }
 
-        if (rooms.configIsRejectable(room)) {
-            rejectedRooms.reject(
-                    room,
-                    currentNight,
-                    Operation.SETUP,
-                    RoomRefusal.ROOM_NUMBER_ALREADY_USED);
-        } else {
-            rooms.configure(room);
+        Room newRoom = findNewRoomFor(currentRoom, existenceNumber, target);
+        if (newRoom == null) {
+            return null;
         }
+
+        currentRoom.moveOccupantTo(existenceNumber, newRoom);
+        return newRoom.getRoomNumber();
     }
 
-    public void reconfigureARoom(int currentNight, Room room) {
-        if (!room.isValidRoom()) {
-            return;
+    private Room findNewRoomFor(Room currentRoom, ExistenceNumber existenceNumber, Species target) {
+        if (currentRoom.isPrivatelyHeldBy(existenceNumber)) {
+            return findSuitablePrivateRoom(target);
         }
-
-        if (rooms.reconfigIsRejectable(room)) {
-            rejectedRooms.reject(
-                    room,
-                    currentNight,
-                    Operation.RECONFIGURE,
-                    rooms.rejectionReason(room));
-        } else {
-            rooms.reconfigure(room);
-        }
-    }
-
-    public void requestAStay(int currentNight, Traveller traveller, RoomPackage roomPackage, int stayDuration) {
-        requestAStay(currentNight, traveller, roomPackage, stayDuration, false);
-    }
-
-    public void requestAStay(int currentNight, Traveller traveller, RoomPackage roomPackage, int stayDuration,
-            boolean privateRoom) {
-        Room room = privateRoom
-                ? rooms.findSuitablePrivateRoom(traveller.getSpecies())
-                : rooms.findSuitableRoom(traveller.getSpecies());
-
-        Reservation reservation = new Reservation(currentNight, roomPackage, stayDuration, privateRoom);
-
-        if (room == null) {
-            traveller.addStay(Stay.refused(reservation, StayRefusal.NO_COMPATIBLE_ROOM));
-        } else if (traveller.hasAlreadyBookedAStay()) {
-            traveller.addStay(Stay.refused(reservation, StayRefusal.ALREADY_STAYING));
-        } else {
-            room.addOccupant(new Occupant(traveller.getExistenceNumber(), traveller.getTravellerName(), false,
-                    privateRoom));
-            traveller.addStay(Stay.booked(reservation, room.getRoomNumber()));
-        }
+        return findSuitableRoom(target);
     }
 }

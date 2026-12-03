@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS rooms (
+CREATE TABLE IF NOT EXISTS dormitory (
     room_number INTEGER PRIMARY KEY,
     atmosphere TEXT NOT NULL,
     gravity TEXT NOT NULL,
@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS occupants (
     traveller_name TEXT NOT NULL,
     present INTEGER NOT NULL,
     private_room INTEGER NOT NULL DEFAULT 0,
-    FOREIGN KEY (room_number) REFERENCES rooms (room_number)
+    FOREIGN KEY (room_number) REFERENCES dormitory (room_number)
 );
 
 CREATE TABLE IF NOT EXISTS rejected_rooms (

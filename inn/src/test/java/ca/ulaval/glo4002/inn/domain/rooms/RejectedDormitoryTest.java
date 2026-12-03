@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class RejectedRoomsTest {
+class RejectedDormitoryTest {
 
     private static final int A_NIGHT = 3;
 
