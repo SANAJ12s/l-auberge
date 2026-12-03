@@ -1,7 +1,7 @@
 package ca.ulaval.glo4002.consulate.domain;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
-import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
+import ca.ulaval.glo4002.consulate.domain.files.PassageFileArchive;
 
 public final class ArrivalFact extends Fact {
 
@@ -17,8 +17,8 @@ public final class ArrivalFact extends Fact {
     }
 
     @Override
-    public void applyTo(PassageFiles passageFiles, int currentHearing) {
-        passageFiles.processTravellerArrival(this, currentHearing);
+    public void applyTo(PassageFileArchive passageFileArchive, int currentHearing) {
+        passageFileArchive.processTravellerArrival(this, currentHearing);
     }
 
     public HomeDimension getHomeDimension() {

@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStation;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.DimensionResponse;
 import jakarta.inject.Inject;
 
@@ -17,7 +17,7 @@ public class DimensionMapper {
         this.entryRulesMapper = entryRulesMapper;
     }
 
-    public List<DimensionResponse> toResponse(Map<HomeDimension, Lanes> dimensions) {
+    public List<DimensionResponse> toResponse(Map<HomeDimension, LaneStation> dimensions) {
         return dimensions.entrySet()
                 .stream()
                 .map(entry -> new DimensionResponse(

@@ -12,7 +12,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.*;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.DeparturesSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ServingsSummary;
 import ca.ulaval.glo4002.inn.domain.nightLog.ConsulateGateway;
@@ -68,11 +68,11 @@ class InnServiceTest {
     private static final HomeDimension A_HOME_DIMENSION = HomeDimension.BOUCANIA;
     private static final boolean SHARED_ROOM = false;
 
-    private static final Departures ANY_DEPARTURES = new Departures();
+    private static final DeparturesSummary ANY_DEPARTURES_SUMMARY = new DeparturesSummary();
     private static final ServingsSummary ANY_SERVINGS_SUMMARY = new ServingsSummary();
     private static final TransformationSummary ANY_TRANSFORMATIONS = new TransformationSummary();
     private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, ANY_SERVINGS_SUMMARY,
-            ANY_DEPARTURES, null,
+            ANY_DEPARTURES_SUMMARY, null,
             List.of(), ANY_TRANSFORMATIONS);
     private static final StaffingPolicyTypes A_POLICY = StaffingPolicyTypes.KITCHEN_FIRST;
     private static final NightLog A_NIGHT_LOG = new NightLog(A_NIGHT, new FactLog());

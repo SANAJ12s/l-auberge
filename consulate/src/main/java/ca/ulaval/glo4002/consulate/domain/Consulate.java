@@ -8,9 +8,9 @@ import java.util.Optional;
 import ca.ulaval.glo4002.consulate.domain.dimensions.DimensionEntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStation;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
-import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
+import ca.ulaval.glo4002.consulate.domain.files.PassageFileArchive;
 import ca.ulaval.glo4002.consulate.domain.hearing.CrossingReport;
 import ca.ulaval.glo4002.consulate.domain.hearing.DimensionCrossing;
 import ca.ulaval.glo4002.consulate.domain.hearing.HearingReport;
@@ -18,16 +18,16 @@ import ca.ulaval.glo4002.consulate.domain.hearing.NoHearingHeldException;
 
 public class Consulate {
 
-    private final NightLogs nightLogs;
-    private final PassageFiles passageFiles;
+    private final NightLogArchive nightLogArchive;
+    private final PassageFileArchive passageFileArchive;
     private final DimensionEntryRules dimensionEntryRules;
     private int currentHearing;
     private int lastReadNight;
     private HearingReport lastHearingReport;
 
     public Consulate() {
-        this.nightLogs = new NightLogs();
-        this.passageFiles = new PassageFiles();
+        this.nightLogArchive = new NightLogArchive();
+        this.passageFileArchive = new PassageFileArchive();
         this.dimensionEntryRules = new DimensionEntryRules();
 
         this.currentHearing = 0;
@@ -35,10 +35,10 @@ public class Consulate {
         this.lastHearingReport = null;
     }
 
-    public Consulate(NightLogs nightLogs, PassageFiles passageFiles, DimensionEntryRules dimensionEntryRules,
-            ConsulateStatus status, HearingReport lastHearingReport) {
-        this.nightLogs = nightLogs;
-        this.passageFiles = passageFiles;
+    public Consulate(NightLogArchive nightLogArchive, PassageFileArchive passageFileArchive, DimensionEntryRules dimensionEntryRules,
+                     ConsulateStatus status, HearingReport lastHearingReport) {
+        this.nightLogArchive = nightLogArchive;
+        this.passageFileArchive = passageFileArchive;
         this.dimensionEntryRules = dimensionEntryRules;
         this.currentHearing = status.currentHearing();
         this.lastReadNight = status.lastReadNight();
@@ -46,12 +46,12 @@ public class Consulate {
     }
 
     public Consulate copy() {
-        return new Consulate(nightLogs.copy(), passageFiles.copy(), dimensionEntryRules.copy(), getStatus(),
+        return new Consulate(nightLogArchive.copy(), passageFileArchive.copy(), dimensionEntryRules.copy(), getStatus(),
                 lastHearingReport);
     }
 
     public void addNightLog(NightLog nightLog) {
-        nightLogs.receive(nightLog);
+        nightLogArchive.receive(nightLog);
     }
 
     public int executeHearing() {
@@ -60,7 +60,7 @@ public class Consulate {
 
         List<Integer> nightsRead = processUnreadNightLogs();
         List<CrossingReport> crossings = executeDimensionCrossings();
-        dimensionEntryRules.updateWaitingTravellers(passageFiles);
+        dimensionEntryRules.updateWaitingTravellers(passageFileArchive);
 
         lastHearingReport = new HearingReport(currentHearing, nightsRead, crossings);
 
@@ -71,13 +71,13 @@ public class Consulate {
         List<CrossingReport> crossings = new ArrayList<>();
 
         for (HomeDimension dimension : HomeDimension.values()) {
-            Lanes lanes = dimensionEntryRules.findEffectiveRulesByDimension(dimension);
+            LaneStation laneStation = dimensionEntryRules.findEffectiveRulesByDimension(dimension);
 
-            if (lanes == null) {
+            if (laneStation == null) {
                 continue;
             }
 
-            for (Lane lane : lanes.getOpenLanes()) {
+            for (Lane lane : laneStation.getOpenLanes()) {
                 crossings.add(executeDimensionCrossing(dimension, lane));
             }
         }
@@ -87,14 +87,14 @@ public class Consulate {
 
     private CrossingReport executeDimensionCrossing(HomeDimension dimension, Lane lane) {
         return new DimensionCrossing(dimension, lane).execute(
-                passageFiles.getPassageFilesReadyToBoard(dimension, lane.getLaneEntryType()),
+                passageFileArchive.getPassageFilesReadyToBoard(dimension, lane.getLaneEntryType()),
                 currentHearing);
     }
 
     private List<Integer> processUnreadNightLogs() {
         List<Integer> nightsRead = new ArrayList<>();
 
-        for (NightLog nightLog : nightLogs.getUnreadAfter(lastReadNight)) {
+        for (NightLog nightLog : nightLogArchive.getUnreadAfter(lastReadNight)) {
             processNightLog(nightLog);
             nightsRead.add(nightLog.getNight());
         }
@@ -104,30 +104,30 @@ public class Consulate {
 
     private void processNightLog(NightLog nightLog) {
         for (Fact fact : nightLog.getFacts()) {
-            fact.applyTo(passageFiles, currentHearing);
+            fact.applyTo(passageFileArchive, currentHearing);
         }
 
         lastReadNight = nightLog.getNight();
     }
 
     public PassageFile getVisitPassageFile(String existenceNumber, int visit) {
-        return passageFiles.getVisitPassageFile(existenceNumber, visit);
+        return passageFileArchive.getVisitPassageFile(existenceNumber, visit);
     }
 
     public PassageFile getCurrentPassageFile(String existenceNumber) {
-        return passageFiles.getCurrentPassageFile(existenceNumber);
+        return passageFileArchive.getCurrentPassageFile(existenceNumber);
     }
 
-    public void submitRules(HomeDimension dimension, Lanes lanes) {
-        dimensionEntryRules.submitRules(dimension, lanes);
+    public void submitRules(HomeDimension dimension, LaneStation laneStation) {
+        dimensionEntryRules.submitRules(dimension, laneStation);
     }
 
-    public Map<HomeDimension, Lanes> getEffectiveRules() {
+    public Map<HomeDimension, LaneStation> getEffectiveRules() {
         return dimensionEntryRules.getEffectiveRules();
     }
 
     public ConsulateStatus getStatus() {
-        return new ConsulateStatus(currentHearing, nightLogs.getLastReceivedNight(), lastReadNight);
+        return new ConsulateStatus(currentHearing, nightLogArchive.getLastReceivedNight(), lastReadNight);
     }
 
     public HearingReport getLastHearingReport() {
@@ -143,14 +143,14 @@ public class Consulate {
     }
 
     public List<NightLog> getNightLogs() {
-        return nightLogs.toList();
+        return nightLogArchive.toList();
     }
 
     public List<PassageFile> getPassageFiles() {
-        return passageFiles.getAllPassageFiles();
+        return passageFileArchive.getAllPassageFiles();
     }
 
-    public Map<HomeDimension, Lanes> getPendingRules() {
+    public Map<HomeDimension, LaneStation> getPendingRules() {
         return dimensionEntryRules.getPendingRules();
     }
 }

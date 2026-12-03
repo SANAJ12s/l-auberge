@@ -2,7 +2,7 @@ package ca.ulaval.glo4002.inn.domain.lastNightSummary;
 
 import java.util.ArrayList;
 
-public class Departures {
+public class DeparturesSummary {
 
     private ArrayList<Departure> departures = new ArrayList<>();
 
@@ -10,7 +10,7 @@ public class Departures {
         departures.add(departure);
     }
 
-    public void addAllFrom(Departures other) {
+    public void addAllFrom(DeparturesSummary other) {
         departures.addAll(other.departures);
     }
 

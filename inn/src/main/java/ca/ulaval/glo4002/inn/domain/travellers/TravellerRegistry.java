@@ -2,7 +2,7 @@ package ca.ulaval.glo4002.inn.domain.travellers;
 
 import java.util.*;
 
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.DeparturesSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ServingsSummary;
 import ca.ulaval.glo4002.inn.domain.nightLog.ArrivalFact;
 import ca.ulaval.glo4002.inn.domain.nightLog.DepartureFact;
@@ -24,7 +24,7 @@ public class TravellerRegistry {
             .thenComparing(traveller -> traveller.getExistenceNumber().value());
 
     private final Map<ExistenceNumber, Traveller> travellers = new HashMap<>();
-    private Departures departures = new Departures();
+    private DeparturesSummary departuresSummary = new DeparturesSummary();
     private ServingsSummary servingsSummary = new ServingsSummary();
 
     public TravellerRegistry() {
@@ -64,7 +64,7 @@ public class TravellerRegistry {
     }
 
     public void subscribeAmenity(ExistenceNumber existenceNumber, Amenity amenity, int night,
-            RejectedAmenities rejectedAmenities) {
+                                 RejectedAmenities rejectedAmenities) {
         Traveller traveller = travellers.get(existenceNumber);
         if (traveller == null) {
             rejectedAmenities.reject(existenceNumber, amenity.type(), night, AmenityRefusal.STAY_NOT_ONGOING);
@@ -78,9 +78,9 @@ public class TravellerRegistry {
         return List.copyOf(travellers.values());
     }
 
-    public Departures getDepartures() {
-        Departures snapshot = new Departures();
-        snapshot.addAllFrom(departures);
+    public DeparturesSummary getDepartures() {
+        DeparturesSummary snapshot = new DeparturesSummary();
+        snapshot.addAllFrom(departuresSummary);
         return snapshot;
     }
 
@@ -104,12 +104,12 @@ public class TravellerRegistry {
     }
 
     public void checkoutOccupants(int night, Dormitory dormitory, FactLog factLog) {
-        departures = new Departures();
+        departuresSummary = new DeparturesSummary();
         disgustOccupantsOfDirtyRooms(dormitory, night);
         for (Traveller traveller : travellers.values()) {
             Stay stay = traveller.findStayEndingAt(night);
             if (stay != null) {
-                departures.addDeparture(traveller.getDeparture());
+                departuresSummary.addDeparture(traveller.getDeparture());
                 stay.end();
                 dormitory.releasePlace(stay.getRoomNumber(), traveller.getExistenceNumber());
                 factLog.addFact(new DepartureFact(traveller.getExistenceNumber()));

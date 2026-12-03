@@ -20,7 +20,7 @@ import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStation;
 import ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteConsulateRepository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -72,8 +72,8 @@ class ConsulateServiceConcurrencyTest {
         assertEquals(VALID_DIMENSIONS.size(), repository.getConsulate().getPendingRules().size());
     }
 
-    private Lanes portalRules(int quota) {
-        return new Lanes(
+    private LaneStation portalRules(int quota) {
+        return new LaneStation(
                 List.of(new Lane(LaneEntryType.PORTAL, new EntryRules(quota, new Piece(new BigDecimal("10.00"))))));
     }
 

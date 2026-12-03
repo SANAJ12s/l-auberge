@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class PassageFilesResourceTest {
+class PassageFileArchiveResourceTest {
 
     private static final String AN_EXISTENCE_NUMBER = "EX-01";
     private static final int A_VISIT = 5;

@@ -12,11 +12,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateRepository;
-import ca.ulaval.glo4002.consulate.domain.Facts;
+import ca.ulaval.glo4002.consulate.domain.FactArchive;
 import ca.ulaval.glo4002.consulate.domain.NightLog;
 import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStation;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 import ca.ulaval.glo4002.consulate.domain.hearing.HearingReport;
 
@@ -31,11 +31,11 @@ class ConsulateServiceTest {
     private static final PassageFile CORRESPONDING_PASSAGE_FILE = new PassageFile(AN_EXISTENCE_NUMBER, A_VISIT,
             HomeDimension.BOUCANIA, 100, Species.QUIDAM, 2);
     private static final HomeDimension A_DIMENSION = HomeDimension.BOUCANIA;
-    private static final Lanes SOME_RULES = new Lanes();
+    private static final LaneStation SOME_RULES = new LaneStation();
     private static final int A_HEARING_NUMBER = 1;
     private static final HearingReport A_HEARING_REPORT = new HearingReport(A_HEARING_NUMBER, List.of(), List.of());
     private static final int A_NIGHT = 3;
-    private static final NightLog A_NIGHT_LOG = new NightLog(A_NIGHT, new Facts());
+    private static final NightLog A_NIGHT_LOG = new NightLog(A_NIGHT, new FactArchive());
 
     @Mock
     private ConsulateRepository repository;

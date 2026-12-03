@@ -9,7 +9,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.consulate.application.ConsulateService;
-import ca.ulaval.glo4002.consulate.domain.Facts;
+import ca.ulaval.glo4002.consulate.domain.FactArchive;
 import ca.ulaval.glo4002.consulate.domain.NightLog;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.request.NightLogsRequest;
 import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.NightLogsMapper;
@@ -20,11 +20,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class NightLogsResourceTest {
+class NightLogArchiveResourceTest {
 
     private static final int ANY_NIGHT = 333;
     private static final NightLogsRequest A_NIGHT_LOG_REQUEST = new NightLogsRequest(ANY_NIGHT, List.of());
-    private static final NightLog CORRESPONDING_NIGHT_LOG = new NightLog(ANY_NIGHT, new Facts());
+    private static final NightLog CORRESPONDING_NIGHT_LOG = new NightLog(ANY_NIGHT, new FactArchive());
 
     @Mock
     private ConsulateService service;

@@ -30,7 +30,7 @@ public class LastNightSummaryMapper {
         return new LastNightResponse(
                 nightSummary.night(),
                 nightSummary.servingsSummary().getAllServings().stream().map(this::toServingResponse).toList(),
-                nightSummary.departures().getAllDepartures().stream().map(this::toDepartureResponse).toList(),
+                nightSummary.departuresSummary().getAllDepartures().stream().map(this::toDepartureResponse).toList(),
                 toShiftResponse(nightSummary.shiftSummary(), nightSummary.reserves()));
     }
 

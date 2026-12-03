@@ -8,7 +8,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.DeparturesSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.KitchenSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ServingsSummary;
@@ -60,7 +60,7 @@ class LastNightSummaryMapperTest {
             List.of(A_HOUSEKEEPING_ENTRY), List.of(A_RESTING_EMPLOYEE), List.of(AN_EXHAUSTED_EMPLOYEE));
     private static final TransformationSummary A_TRANSFORMATION_SUMMARY = new TransformationSummary();
     private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, new ServingsSummary(),
-            new Departures(), A_SHIFT_SUMMARY, List.of(A_RESERVE), A_TRANSFORMATION_SUMMARY);
+            new DeparturesSummary(), A_SHIFT_SUMMARY, List.of(A_RESERVE), A_TRANSFORMATION_SUMMARY);
 
     @Mock
     private SpeciesFactory speciesFactory;

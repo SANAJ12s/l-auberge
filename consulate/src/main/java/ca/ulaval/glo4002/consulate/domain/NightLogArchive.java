@@ -4,17 +4,17 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-public class NightLogs {
+public class NightLogArchive {
 
     private static final int NO_NIGHT_RECEIVED = 0;
 
     private final List<NightLog> nightLogs;
 
-    public NightLogs() {
+    public NightLogArchive() {
         this.nightLogs = new ArrayList<>();
     }
 
-    public NightLogs(List<NightLog> nightLogs) {
+    public NightLogArchive(List<NightLog> nightLogs) {
         this.nightLogs = new ArrayList<>(nightLogs);
     }
 
@@ -41,8 +41,8 @@ public class NightLogs {
                 .toList();
     }
 
-    public NightLogs copy() {
-        return new NightLogs(nightLogs);
+    public NightLogArchive copy() {
+        return new NightLogArchive(nightLogs);
     }
 
     public List<NightLog> toList() {

@@ -11,7 +11,7 @@ import ca.ulaval.glo4002.consulate.interfaces.rest.dto.request.NightLogsRequest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class NightLogsMapperTest {
+class NightLogArchiveMapperTest {
 
     private static final int A_NIGHT = 7;
     private static final String A_TRAVELLER = "EX-02";

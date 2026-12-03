@@ -14,11 +14,11 @@ class NightLogTest {
 
     @Test
     void givenFactsAddedAfterConstruction_whenGettingFacts_thenNightLogKeepsItsOriginalFacts() {
-        Facts facts = new Facts();
-        facts.addFact(A_FACT);
-        NightLog nightLog = new NightLog(A_NIGHT, facts);
+        FactArchive factArchive = new FactArchive();
+        factArchive.addFact(A_FACT);
+        NightLog nightLog = new NightLog(A_NIGHT, factArchive);
 
-        facts.addFact(A_LATE_FACT);
+        factArchive.addFact(A_LATE_FACT);
 
         assertEquals(List.of(A_FACT), nightLog.getFacts());
     }

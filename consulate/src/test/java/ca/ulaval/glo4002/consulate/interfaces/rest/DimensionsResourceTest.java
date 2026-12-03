@@ -11,7 +11,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.consulate.application.ConsulateService;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStation;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.DimensionResponse;
 import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.DimensionMapper;
 import jakarta.ws.rs.core.Response;
@@ -23,8 +23,8 @@ import static org.mockito.Mockito.when;
 class DimensionsResourceTest {
 
     private static final HomeDimension ANY_DIMENSION = HomeDimension.SALARIA;
-    private static final Lanes SOME_LANES = new Lanes();
-    private static final Map<HomeDimension, Lanes> SOME_EFFECTIVE_RULES = Map.of(ANY_DIMENSION, SOME_LANES);
+    private static final LaneStation SOME_LANES_STATION = new LaneStation();
+    private static final Map<HomeDimension, LaneStation> SOME_EFFECTIVE_RULES = Map.of(ANY_DIMENSION, SOME_LANES_STATION);
     private static final List<DimensionResponse> A_RESPONSE = List
             .of(new DimensionResponse(ANY_DIMENSION.name(), List.of()));
 

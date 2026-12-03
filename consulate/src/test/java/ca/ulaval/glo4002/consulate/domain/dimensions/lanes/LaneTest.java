@@ -10,7 +10,7 @@ import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
-import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
+import ca.ulaval.glo4002.consulate.domain.files.PassageFileArchive;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -159,12 +159,12 @@ class LaneTest {
 
     @Test
     void givenFilesOfSeveralDimensionsAndLanes_whenUpdatingWaitingTravellers_thenCountsOnlyItsOwnReadyFiles() {
-        PassageFiles passageFiles = passageFilesOf(
+        PassageFileArchive passageFileArchive = passageFilesOf(
                 readyFile("EX-01", A_DIMENSION, Species.QUIDAM),
                 readyFile("EX-02", ANOTHER_DIMENSION, Species.QUIDAM),
                 readyFile("EX-03", A_DIMENSION, Species.MERFOLK));
 
-        lane.updateWaitingTravellers(A_DIMENSION, passageFiles);
+        lane.updateWaitingTravellers(A_DIMENSION, passageFileArchive);
 
         assertEquals(1, lane.getWaitingTravellers());
     }
@@ -180,8 +180,8 @@ class LaneTest {
         assertEquals(1, closedConvoyLane.getWaitingTravellers());
     }
 
-    private PassageFiles passageFilesOf(PassageFile... files) {
-        return new PassageFiles(List.of(files));
+    private PassageFileArchive passageFilesOf(PassageFile... files) {
+        return new PassageFileArchive(List.of(files));
     }
 
     private PassageFile readyFile(String existenceNumber, HomeDimension dimension, Species species) {

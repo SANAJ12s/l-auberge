@@ -10,7 +10,7 @@ import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStation;
 import ca.ulaval.glo4002.consulate.domain.files.FileStatus;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -21,9 +21,9 @@ class ConsulateTest {
 
     private static final int A_RECEIVED_NIGHT = 7;
     private static final int AN_EARLIER_NIGHT = 4;
-    private static final NightLog A_RECEIVED_NIGHT_LOG = new NightLog(A_RECEIVED_NIGHT, new Facts());
-    private static final NightLog ANOTHER_LOG_OF_THE_RECEIVED_NIGHT = new NightLog(A_RECEIVED_NIGHT, new Facts());
-    private static final NightLog AN_EARLIER_NIGHT_LOG = new NightLog(AN_EARLIER_NIGHT, new Facts());
+    private static final NightLog A_RECEIVED_NIGHT_LOG = new NightLog(A_RECEIVED_NIGHT, new FactArchive());
+    private static final NightLog ANOTHER_LOG_OF_THE_RECEIVED_NIGHT = new NightLog(A_RECEIVED_NIGHT, new FactArchive());
+    private static final NightLog AN_EARLIER_NIGHT_LOG = new NightLog(AN_EARLIER_NIGHT, new FactArchive());
     private static final Passage A_HEAVY_HYLEE_PASSAGE = new Passage("T1", HomeDimension.HYLEE, 120, Species.MERFOLK);
     private static final Passage A_MEDIUM_HYLEE_PASSAGE = new Passage("T2", HomeDimension.HYLEE, 90,
             Species.PLANTAGENET);
@@ -135,20 +135,20 @@ class ConsulateTest {
 
     private void openLane(HomeDimension dimension, LaneEntryType laneType, int quota) {
         Lane lane = new Lane(laneType, new EntryRules(quota, new Piece(new BigDecimal("1000.00"))));
-        consulate.submitRules(dimension, new Lanes(List.of(lane)));
+        consulate.submitRules(dimension, new LaneStation(List.of(lane)));
     }
 
     private record Passage(String existenceNumber, HomeDimension dimension, int massKg, Species species) {
     }
 
     private void receivePassages(Passage... passages) {
-        Facts facts = new Facts();
+        FactArchive factArchive = new FactArchive();
         for (Passage passage : passages) {
-            facts.addFact(new ArrivalFact(passage.existenceNumber(), passage.dimension(), passage.massKg(),
+            factArchive.addFact(new ArrivalFact(passage.existenceNumber(), passage.dimension(), passage.massKg(),
                     passage.species()));
-            facts.addFact(new DepartureFact(passage.existenceNumber()));
+            factArchive.addFact(new DepartureFact(passage.existenceNumber()));
         }
-        consulate.addNightLog(new NightLog(1, facts));
+        consulate.addNightLog(new NightLog(1, factArchive));
     }
 
     private int waitingTravellers(HomeDimension dimension, LaneEntryType laneType) {

@@ -1,6 +1,6 @@
 package ca.ulaval.glo4002.consulate.domain;
 
-import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
+import ca.ulaval.glo4002.consulate.domain.files.PassageFileArchive;
 
 public abstract class Fact {
 
@@ -20,5 +20,5 @@ public abstract class Fact {
         return existenceNumber;
     }
 
-    public abstract void applyTo(PassageFiles passageFiles, int currentHearing);
+    public abstract void applyTo(PassageFileArchive passageFileArchive, int currentHearing);
 }

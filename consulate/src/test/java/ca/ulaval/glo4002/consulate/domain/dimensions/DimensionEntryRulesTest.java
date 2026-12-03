@@ -12,7 +12,7 @@ import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStatus;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStation;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -37,7 +37,7 @@ class DimensionEntryRulesTest {
     void givenNoSubmissions_whenApplyingPendingRules_thenDefaultRulesStayClosed() {
         dimensionEntryRules.applyPendingRules();
 
-        Lanes effectiveRules = dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION);
+        LaneStation effectiveRules = dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION);
 
         assertNotNull(effectiveRules);
         assertTrue(effectiveRules.getLanes()
@@ -49,7 +49,7 @@ class DimensionEntryRulesTest {
     void givenSubmittedRules_whenGettingEffectiveRulesBeforeApplying_thenDefaultRulesRemainClosed() {
         dimensionEntryRules.submitRules(A_DIMENSION, createRules(A_QUOTA, A_FEE));
 
-        Lanes effectiveRules = dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION);
+        LaneStation effectiveRules = dimensionEntryRules.findEffectiveRulesByDimension(A_DIMENSION);
 
         assertTrue(effectiveRules.getLanes()
                 .stream()
@@ -186,7 +186,7 @@ class DimensionEntryRulesTest {
     void givenSubmittedRules_whenModifyingOriginalObject_thenPendingRulesAreUnchanged() {
         Lane submittedPortal = new Lane(LaneEntryType.PORTAL,
                 new EntryRules(A_QUOTA, new Piece(new BigDecimal(A_FEE))));
-        dimensionEntryRules.submitRules(A_DIMENSION, new Lanes(List.of(submittedPortal)));
+        dimensionEntryRules.submitRules(A_DIMENSION, new LaneStation(List.of(submittedPortal)));
 
         submittedPortal.closeLane();
 
@@ -218,7 +218,7 @@ class DimensionEntryRulesTest {
 
     @Test
     void whenGettingEffectiveRules_thenReturnedMapCannotBeModified() {
-        Map<HomeDimension, Lanes> effectiveRules = dimensionEntryRules.getEffectiveRules();
+        Map<HomeDimension, LaneStation> effectiveRules = dimensionEntryRules.getEffectiveRules();
 
         assertThrows(UnsupportedOperationException.class, () -> effectiveRules.remove(A_DIMENSION));
     }
@@ -239,15 +239,15 @@ class DimensionEntryRulesTest {
                 .getEntryRules();
     }
 
-    private static Lanes createRules(int quota, String fee) {
+    private static LaneStation createRules(int quota, String fee) {
         EntryRules entryRules = new EntryRules(quota, new Piece(new BigDecimal(fee)));
         Lane lane = new Lane(LaneEntryType.PORTAL, entryRules);
 
-        return new Lanes(List.of(lane));
+        return new LaneStation(List.of(lane));
     }
 
-    private static Lane laneOf(Lanes lanes, LaneEntryType laneEntryType) {
-        return lanes.getLanes()
+    private static Lane laneOf(LaneStation laneStation, LaneEntryType laneEntryType) {
+        return laneStation.getLanes()
                 .stream()
                 .filter(lane -> lane.getLaneEntryType() == laneEntryType)
                 .findFirst()

@@ -11,16 +11,16 @@ import ca.ulaval.glo4002.consulate.domain.DepartureFact;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 
-public class PassageFiles {
+public class PassageFileArchive {
 
     private static final int FIRST_VISIT = 1;
 
     private final Map<String, List<PassageFile>> filesByExistenceNumber = new HashMap<>();
 
-    public PassageFiles() {
+    public PassageFileArchive() {
     }
 
-    public PassageFiles(List<PassageFile> passageFiles) {
+    public PassageFileArchive(List<PassageFile> passageFiles) {
         for (PassageFile passageFile : passageFiles) {
             filesByExistenceNumber
                     .computeIfAbsent(passageFile.getExistenceNumber(), existenceNumber -> new ArrayList<>())
@@ -89,8 +89,8 @@ public class PassageFiles {
         return files.getLast().getVisit() + 1;
     }
 
-    public PassageFiles copy() {
-        return new PassageFiles(getAllPassageFiles().stream().map(PassageFile::copy).toList());
+    public PassageFileArchive copy() {
+        return new PassageFileArchive(getAllPassageFiles().stream().map(PassageFile::copy).toList());
     }
 
     public List<PassageFile> getAllPassageFiles() {

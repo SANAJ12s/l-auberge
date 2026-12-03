@@ -10,7 +10,7 @@ import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -55,7 +55,7 @@ public abstract class ConsulateRepositoryTest {
         repository.save(aLoadedConsulate());
         Consulate obtainedConsulate = repository.getConsulate();
 
-        obtainedConsulate.addNightLog(new NightLog(AN_UNSAVED_NIGHT, new Facts()));
+        obtainedConsulate.addNightLog(new NightLog(AN_UNSAVED_NIGHT, new FactArchive()));
 
         assertThat(repository.getConsulate().getStatus().lastReceivedNight()).isEqualTo(A_LATER_NIGHT);
     }
@@ -74,15 +74,15 @@ public abstract class ConsulateRepositoryTest {
         return consulate;
     }
 
-    private Lanes lanesWith(int entryQuota, Piece crossingFee) {
-        return new Lanes(List.of(new Lane(LaneEntryType.PORTAL, new EntryRules(entryQuota, crossingFee))));
+    private LaneStation lanesWith(int entryQuota, Piece crossingFee) {
+        return new LaneStation(List.of(new Lane(LaneEntryType.PORTAL, new EntryRules(entryQuota, crossingFee))));
     }
 
-    private Facts factsOf(Fact... facts) {
-        Facts nightFacts = new Facts();
+    private FactArchive factsOf(Fact... facts) {
+        FactArchive nightFactArchive = new FactArchive();
         for (Fact fact : facts) {
-            nightFacts.addFact(fact);
+            nightFactArchive.addFact(fact);
         }
-        return nightFacts;
+        return nightFactArchive;
     }
 }
