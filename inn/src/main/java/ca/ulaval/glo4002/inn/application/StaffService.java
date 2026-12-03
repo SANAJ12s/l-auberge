@@ -21,8 +21,8 @@ public class StaffService {
         repository.save(inn);
     }
 
-    public StaffMembers getStaff() {
+    public StaffMembers getStaffMembers() {
         Inn inn = repository.getInn();
-        return inn.getStaff();
+        return inn.getStaffMembers();
     }
 }

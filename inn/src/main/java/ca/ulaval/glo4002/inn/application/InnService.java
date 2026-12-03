@@ -63,9 +63,9 @@ public class InnService {
         return repository.getInn().getSubscriptions();
     }
 
-    public Dormitory getRooms() {
+    public Dormitory getDormitory() {
         Inn inn = repository.getInn();
-        return inn.getRooms();
+        return inn.getDormitory();
     }
 
     public RejectedRooms getRejectedRooms() {

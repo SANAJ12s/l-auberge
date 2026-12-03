@@ -25,7 +25,7 @@ public class LodgingOffice {
         this.rejectedRooms = rejectedRooms;
     }
 
-    public Dormitory getRooms() {
+    public Dormitory getDormitory() {
         return dormitory;
     }
 

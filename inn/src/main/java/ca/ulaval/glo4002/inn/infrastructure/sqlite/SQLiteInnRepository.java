@@ -60,9 +60,9 @@ public class SQLiteInnRepository implements InnRepository {
     public void save(Inn inn) {
         database.inTransaction(() -> {
             pantryPersistence.save(inn.getPantry());
-            dormitoryPersistence.save(inn.getDormitory());
-            travellersPersistence.save(inn.getTravellers());
-            staffPersistence.save(inn.getStaff());
+            dormitoryPersistence.save(inn.getLodgingOffice());
+            travellersPersistence.save(inn.getTravellerRegistry());
+            staffPersistence.save(inn.getStaffMembers());
             frontDeskPersistence.save(inn.getFrontDesk());
             lastNightSummaryPersistence.save(inn.getLastNightSummary());
             rejectedAmenitiesPersistence.save(inn.getRejectedAmenities());

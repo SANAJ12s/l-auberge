@@ -178,10 +178,10 @@ class InnServiceTest {
     }
 
     @Test
-    void whenGetRooms_thenReturnRooms() {
-        when(inn.getRooms()).thenReturn(DORMITORY);
+    void whenGetDormitory_thenReturnDormitory() {
+        when(inn.getDormitory()).thenReturn(DORMITORY);
 
-        Dormitory dormitory = service.getRooms();
+        Dormitory dormitory = service.getDormitory();
 
         assertEquals(DORMITORY, dormitory);
     }

@@ -124,7 +124,7 @@ public abstract class InnRepositoryTest {
         InnRepository reopenedRepository = reopenInnRepository();
         Inn innAfterRestart = reopenedRepository.getInn();
         innAfterRestart.executeNight(new KitchenFirstStrategy());
-        Room bookedRoom = innAfterRestart.getRooms().getAll().getFirst();
+        Room bookedRoom = innAfterRestart.getDormitory().getAll().getFirst();
         assertEquals(NO_FREE_PLACES, bookedRoom.getRoomFreeSpaces());
         assertEquals(ONE_OCCUPANT, bookedRoom.getOccupants().size());
         assertFalse(bookedRoom.hasPresentOccupant());
@@ -136,7 +136,7 @@ public abstract class InnRepositoryTest {
         innOnDepartureNight.executeNight(new KitchenFirstStrategy());
         Traveller traveller = innOnDepartureNight.getTraveller(anotherTraveller.existenceNumber());
         assertEquals(StayRefusal.NO_COMPATIBLE_ROOM, traveller.getStayHistory().getAll().getLast().getRefusalReason());
-        assertEquals(A_ROOM_CAPACITY, innOnDepartureNight.getRooms().getAll().getFirst().getRoomFreeSpaces());
+        assertEquals(A_ROOM_CAPACITY, innOnDepartureNight.getDormitory().getAll().getFirst().getRoomFreeSpaces());
         assertEquals(PRIVATE_COMFORT_NIGHTLY_RATE,
                 privateTraveller.getStayHistory().getAll().getLast().getTotalBilledAmount());
 

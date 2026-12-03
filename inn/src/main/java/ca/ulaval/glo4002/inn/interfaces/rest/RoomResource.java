@@ -48,7 +48,7 @@ public class RoomResource {
 
     @GET
     public Response showRooms() {
-        Dormitory dormitory = innService.getRooms();
+        Dormitory dormitory = innService.getDormitory();
         return Response.ok(mapper.toResponse(dormitory)).build();
     }
 

@@ -70,7 +70,7 @@ public class SQLiteDormitoryPersistence {
         database.update(DELETE_OCCUPANTS_SQL);
         database.update(DELETE_ROOMS_SQL);
         database.update(DELETE_REJECTED_ROOMS_SQL);
-        lodgingOffice.getRooms().getAll().forEach(this::saveRoom);
+        lodgingOffice.getDormitory().getAll().forEach(this::saveRoom);
         lodgingOffice.getRejectedRooms().getAll().forEach(this::saveRejectedRoom);
     }
 

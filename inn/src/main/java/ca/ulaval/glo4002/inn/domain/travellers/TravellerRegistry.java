@@ -78,13 +78,13 @@ public class TravellerRegistry {
         return List.copyOf(travellers.values());
     }
 
-    public DeparturesSummary getDepartures() {
+    public DeparturesSummary getDeparturesSummary() {
         DeparturesSummary snapshot = new DeparturesSummary();
         snapshot.addAllFrom(departuresSummary);
         return snapshot;
     }
 
-    public ServingsSummary getServings() {
+    public ServingsSummary getServingsSummary() {
         ServingsSummary snapshot = new ServingsSummary();
         snapshot.addAllFrom(servingsSummary);
         return snapshot;

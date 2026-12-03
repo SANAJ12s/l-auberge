@@ -59,7 +59,7 @@ class LodgingOfficeTest {
 
         lodgingOffice.configureARoom(A_NIGHT, invalidRoom);
 
-        assertTrue(lodgingOffice.getRooms().getAll().isEmpty());
+        assertTrue(lodgingOffice.getDormitory().getAll().isEmpty());
         assertTrue(lodgingOffice.getRejectedRooms().getAll().isEmpty());
     }
 
@@ -67,7 +67,7 @@ class LodgingOfficeTest {
     void whenConfiguringARoom_thenRoomIsAvailable() {
         lodgingOffice.configureARoom(A_NIGHT, room);
 
-        assertEquals(List.of(room), lodgingOffice.getRooms().getAll());
+        assertEquals(List.of(room), lodgingOffice.getDormitory().getAll());
     }
 
     @Test
@@ -89,7 +89,7 @@ class LodgingOfficeTest {
 
         lodgingOffice.configureARoom(A_NIGHT, roomWithSameNumber);
 
-        assertEquals(List.of(room), lodgingOffice.getRooms().getAll());
+        assertEquals(List.of(room), lodgingOffice.getDormitory().getAll());
     }
 
     @Test
@@ -99,7 +99,7 @@ class LodgingOfficeTest {
 
         lodgingOffice.reconfigureARoom(A_NIGHT, invalidSettings);
 
-        assertEquals(List.of(room), lodgingOffice.getRooms().getAll());
+        assertEquals(List.of(room), lodgingOffice.getDormitory().getAll());
         assertTrue(lodgingOffice.getRejectedRooms().getAll().isEmpty());
     }
 
@@ -110,7 +110,7 @@ class LodgingOfficeTest {
 
         lodgingOffice.reconfigureARoom(A_NIGHT, newSettings);
 
-        assertEquals(List.of(newSettings), lodgingOffice.getRooms().getAll());
+        assertEquals(List.of(newSettings), lodgingOffice.getDormitory().getAll());
     }
 
     @Test

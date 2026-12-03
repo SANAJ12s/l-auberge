@@ -85,22 +85,22 @@ public class Inn {
 
     private LastNightSummary processConsequences(StaffingStrategy staffingStrategy) {
         FactLog factLog = new FactLog();
-        travellerRegistry.checkinWaitingTravellers(currentNight, lodgingOffice.getRooms(), factLog);
-        staffMembers.establishShift(staffingStrategy, lodgingOffice.getRooms(), pantry, travellerRegistry,
+        travellerRegistry.checkinWaitingTravellers(currentNight, lodgingOffice.getDormitory(), factLog);
+        staffMembers.establishShift(staffingStrategy, lodgingOffice.getDormitory(), pantry, travellerRegistry,
                 currentNight);
         pantry.stockDeliveries(currentNight);
         pantry.discardExpired(currentNight);
-        nightlyMetamorphosis.perform(travellerRegistry, lodgingOffice.getRooms());
+        nightlyMetamorphosis.perform(travellerRegistry, lodgingOffice.getDormitory());
         travellerRegistry.serveOccupants(pantry, currentNight);
-        travellerRegistry.checkoutOccupants(currentNight, lodgingOffice.getRooms(), factLog);
+        travellerRegistry.checkoutOccupants(currentNight, lodgingOffice.getDormitory(), factLog);
         travellerRegistry.billOccupants(currentNight);
         lastNightLog = new NightLog(currentNight, factLog);
         return snapshotLastNightSummary();
     }
 
     private LastNightSummary snapshotLastNightSummary() {
-        return new LastNightSummary(currentNight, travellerRegistry.getServings(), travellerRegistry.getDepartures(),
-                staffMembers.getCurrentShift(), pantry.summarizeKitchens(),
+        return new LastNightSummary(currentNight, travellerRegistry.getServingsSummary(),
+                travellerRegistry.getDeparturesSummary(), staffMembers.getCurrentShift(), pantry.summarizeKitchens(),
                 nightlyMetamorphosis.summarizeMetamorphoses());
     }
 
@@ -132,12 +132,12 @@ public class Inn {
         return pantry.getSubscriptions();
     }
 
-    public LodgingOffice getDormitory() {
+    public LodgingOffice getLodgingOffice() {
         return lodgingOffice;
     }
 
-    public Dormitory getRooms() {
-        return lodgingOffice.getRooms();
+    public Dormitory getDormitory() {
+        return lodgingOffice.getDormitory();
     }
 
     public RejectedRooms getRejectedRooms() {
@@ -148,7 +148,7 @@ public class Inn {
         return rejectedAmenities;
     }
 
-    public TravellerRegistry getTravellers() {
+    public TravellerRegistry getTravellerRegistry() {
         return travellerRegistry;
     }
 
@@ -172,7 +172,7 @@ public class Inn {
         return lastNightSummary;
     }
 
-    public StaffMembers getStaff() {
+    public StaffMembers getStaffMembers() {
         return staffMembers;
     }
 

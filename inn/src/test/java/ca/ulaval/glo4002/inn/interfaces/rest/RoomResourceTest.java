@@ -112,7 +112,7 @@ public class RoomResourceTest {
     void whenShowRooms_thenDelegateToRoomService() {
         resource.showRooms();
 
-        verify(service).getRooms();
+        verify(service).getDormitory();
     }
 
     @Test

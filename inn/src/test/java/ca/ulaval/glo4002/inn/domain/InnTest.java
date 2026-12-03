@@ -191,7 +191,7 @@ class InnTest {
 
     @Test
     void whenExecuteNight_thenConsequencesAreProcessedInOrder() {
-        when(lodgingOffice.getRooms()).thenReturn(dormitory);
+        when(lodgingOffice.getDormitory()).thenReturn(dormitory);
         givenAnEstablishedShift();
 
         inn.executeNight(A_STAFFING_STRATEGY);
@@ -240,7 +240,7 @@ class InnTest {
     @Test
     void whenExecuteNight_thenLastNightSummaryHoldsTheTravellersServings() {
         givenAnEstablishedShift();
-        when(travellerRegistry.getServings()).thenReturn(THE_TRAVELLERS_SERVINGS_SUMMARY);
+        when(travellerRegistry.getServingsSummary()).thenReturn(THE_TRAVELLERS_SERVINGS_SUMMARY);
 
         inn.executeNight(A_STAFFING_STRATEGY);
 
@@ -268,7 +268,7 @@ class InnTest {
 
     @Test
     void whenExecuteNight_thenLastNightLogHoldsFactsRecordedByTravellers() {
-        when(lodgingOffice.getRooms()).thenReturn(dormitory);
+        when(lodgingOffice.getDormitory()).thenReturn(dormitory);
         givenAnEstablishedShift();
 
         inn.executeNight(A_STAFFING_STRATEGY);

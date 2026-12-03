@@ -65,7 +65,7 @@ class StaffResourceTest {
     @Test
     void whenGetStaff_thenReturnsTheMappedStaff() {
         StaffMembers staffMembers = new StaffMembers();
-        when(staffService.getStaff()).thenReturn(staffMembers);
+        when(staffService.getStaffMembers()).thenReturn(staffMembers);
         when(staffMapper.toResponse(staffMembers)).thenReturn(A_STAFF_RESPONSE);
 
         Response response = resource.getStaff();
