@@ -9,9 +9,9 @@ import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityFactory;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
-import ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers.stays.SQLiteStaysPersistence;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers.stays.SQLiteStayHistoryPersistence;
 
-public class SQLiteTravellersPersistence {
+public class SQLiteTravellerRegistryPersistence {
 
     private static final String SELECT_TRAVELLERS_SQL = """
             SELECT existence_number, traveller_name, species, mass_kg, home_dimension, departure_cause
@@ -24,13 +24,13 @@ public class SQLiteTravellersPersistence {
             """;
 
     private final SQLiteDatabase database;
-    private final SQLiteStaysPersistence staysPersistence;
+    private final SQLiteStayHistoryPersistence stayHistoryPersistence;
     private final SpeciesFactory speciesFactory;
 
-    public SQLiteTravellersPersistence(SQLiteDatabase database, SpeciesFactory speciesFactory,
+    public SQLiteTravellerRegistryPersistence(SQLiteDatabase database, SpeciesFactory speciesFactory,
             AmenityFactory amenityFactory) {
         this.database = database;
-        this.staysPersistence = new SQLiteStaysPersistence(database, amenityFactory);
+        this.stayHistoryPersistence = new SQLiteStayHistoryPersistence(database, amenityFactory);
         this.speciesFactory = speciesFactory;
     }
 
@@ -39,7 +39,7 @@ public class SQLiteTravellersPersistence {
     }
 
     public void save(TravellerRegistry travellerRegistry) {
-        staysPersistence.deleteAll();
+        stayHistoryPersistence.deleteAll();
         database.update(DELETE_TRAVELLERS_SQL);
         travellerRegistry.getAll().forEach(this::saveTraveller);
     }
@@ -50,7 +50,7 @@ public class SQLiteTravellersPersistence {
         return new Traveller(existenceNumber, resultSet.getString("traveller_name"),
                 speciesFactory.createSpecies(resultSet.getString("species")), resultSet.getInt("mass_kg"),
                 HomeDimension.valueOf(resultSet.getString("home_dimension")),
-                staysPersistence.load(existenceNumber.value()),
+                stayHistoryPersistence.load(existenceNumber.value()),
                 departureCause == null ? null : new Departure(existenceNumber, departureCause));
     }
 
@@ -59,7 +59,7 @@ public class SQLiteTravellersPersistence {
         database.update(INSERT_TRAVELLER_SQL, existenceNumber, traveller.getTravellerName(),
                 traveller.getSpeciesType(), traveller.getTravellerMassKg(), traveller.getHomeDimension(),
                 departureCauseOf(traveller));
-        staysPersistence.save(existenceNumber, traveller.getStayHistory());
+        stayHistoryPersistence.save(existenceNumber, traveller.getStayHistory());
     }
 
     private Cause departureCauseOf(Traveller traveller) {

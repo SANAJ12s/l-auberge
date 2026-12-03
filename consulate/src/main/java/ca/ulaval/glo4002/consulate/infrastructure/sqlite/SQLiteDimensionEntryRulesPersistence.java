@@ -25,7 +25,7 @@ import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.ge
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.setMoney;
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.setNullableInteger;
 
-class SQLiteEntryRulesPersistence {
+class SQLiteDimensionEntryRulesPersistence {
 
     private static final String EFFECTIVE_RULES = "EFFECTIVE";
     private static final String PENDING_RULES = "PENDING";
@@ -47,7 +47,7 @@ class SQLiteEntryRulesPersistence {
 
     private final Connection connection;
 
-    SQLiteEntryRulesPersistence(Connection connection) {
+    SQLiteDimensionEntryRulesPersistence(Connection connection) {
         this.connection = connection;
     }
 

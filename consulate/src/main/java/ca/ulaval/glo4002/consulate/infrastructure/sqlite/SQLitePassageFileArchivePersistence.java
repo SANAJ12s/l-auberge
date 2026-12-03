@@ -19,7 +19,7 @@ import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.ge
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.setMoney;
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.setNullableInteger;
 
-class SQLitePassageFilesPersistence {
+class SQLitePassageFileArchivePersistence {
 
     private static final String EXISTENCE_NUMBER = "existence_number";
     private static final String DIMENSION = "dimension";
@@ -40,7 +40,7 @@ class SQLitePassageFilesPersistence {
 
     private final Connection connection;
 
-    SQLitePassageFilesPersistence(Connection connection) {
+    SQLitePassageFileArchivePersistence(Connection connection) {
         this.connection = connection;
     }
 

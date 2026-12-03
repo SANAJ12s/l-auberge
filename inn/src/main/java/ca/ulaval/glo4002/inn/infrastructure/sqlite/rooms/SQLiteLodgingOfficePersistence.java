@@ -1,4 +1,4 @@
-package ca.ulaval.glo4002.inn.infrastructure.sqlite.dormitory;
+package ca.ulaval.glo4002.inn.infrastructure.sqlite.rooms;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -20,7 +20,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
 
-public class SQLiteDormitoryPersistence {
+public class SQLiteLodgingOfficePersistence {
 
     private static final String SELECT_ROOMS_SQL = """
             SELECT room_number, atmosphere, gravity, temperature, room_capacity, cleaned_last_night
@@ -55,7 +55,7 @@ public class SQLiteDormitoryPersistence {
 
     private final SQLiteDatabase database;
 
-    public SQLiteDormitoryPersistence(SQLiteDatabase database) {
+    public SQLiteLodgingOfficePersistence(SQLiteDatabase database) {
         this.database = database;
     }
 

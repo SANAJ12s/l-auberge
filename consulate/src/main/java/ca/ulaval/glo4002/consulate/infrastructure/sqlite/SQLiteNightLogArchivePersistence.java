@@ -22,7 +22,7 @@ import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.setNullableInteger;
 
-class SQLiteNightLogsPersistence {
+class SQLiteNightLogArchivePersistence {
 
     private static final String NIGHT = "night";
     private static final String EXISTENCE_NUMBER = "existence_number";
@@ -45,7 +45,7 @@ class SQLiteNightLogsPersistence {
 
     private final Connection connection;
 
-    SQLiteNightLogsPersistence(Connection connection) {
+    SQLiteNightLogArchivePersistence(Connection connection) {
         this.connection = connection;
     }
 
