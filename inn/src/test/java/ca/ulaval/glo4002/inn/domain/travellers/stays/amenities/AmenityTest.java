@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ca.ulaval.glo4002.inn.domain.Piece;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.HerbivoreDiet;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 
@@ -16,7 +17,7 @@ class AmenityTest {
     private static final int THE_NIGHT_IT_TAKES_EFFECT = 6;
     private static final int THE_NIGHT_BEFORE = THE_NIGHT_IT_TAKES_EFFECT - 1;
     private static final Meal A_MEAL = new Meal(3, new HerbivoreDiet());
-    private static final BigDecimal A_RATE = BigDecimal.valueOf(150);
+    private static final NightlyRate A_RATE = new NightlyRate(new Piece(BigDecimal.valueOf(150)));
 
     private Amenity amenity;
 
@@ -42,15 +43,14 @@ class AmenityTest {
 
     @Test
     void givenANightItIsEffective_whenCalculateAmenityPricing_thenRateIsPriced() {
-        BigDecimal rate = amenity.calculateAmenityPricing(THE_NIGHT_IT_TAKES_EFFECT, A_RATE);
+        NightlyRate rate = amenity.calculateAmenityPricing(THE_NIGHT_IT_TAKES_EFFECT, A_RATE);
 
-        BigDecimal theRateWithTheSetMenuFee = A_RATE.add(BigDecimal.valueOf(40));
-        assertEquals(theRateWithTheSetMenuFee, rate);
+        assertEquals(new NightlyRate(new Piece(BigDecimal.valueOf(190))), rate);
     }
 
     @Test
     void givenANightBeforeItTakesEffect_whenCalculateAmenityPricing_thenRateIsUnchanged() {
-        BigDecimal rate = amenity.calculateAmenityPricing(THE_NIGHT_BEFORE, A_RATE);
+        NightlyRate rate = amenity.calculateAmenityPricing(THE_NIGHT_BEFORE, A_RATE);
 
         assertSame(A_RATE, rate);
     }

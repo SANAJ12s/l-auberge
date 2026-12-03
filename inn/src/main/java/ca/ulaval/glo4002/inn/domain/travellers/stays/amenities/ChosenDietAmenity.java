@@ -29,8 +29,8 @@ public class ChosenDietAmenity extends Amenity {
     }
 
     @Override
-    protected BigDecimal price(BigDecimal preAmenityRate) {
-        BigDecimal chosenDietFee = preAmenityRate.multiply(BigDecimal.valueOf(0.25));
+    protected NightlyRate price(NightlyRate preAmenityRate) {
+        NightlyRate chosenDietFee = preAmenityRate.multiply(BigDecimal.valueOf(0.25));
         return preAmenityRate.add(chosenDietFee);
     }
 }

@@ -1,7 +1,5 @@
 package ca.ulaval.glo4002.inn.domain.travellers.stays.amenities;
 
-import java.math.BigDecimal;
-
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 
 public abstract class Amenity {
@@ -25,7 +23,7 @@ public abstract class Amenity {
         return transform(meal);
     }
 
-    public BigDecimal calculateAmenityPricing(int night, BigDecimal preAmenityRate) {
+    public NightlyRate calculateAmenityPricing(int night, NightlyRate preAmenityRate) {
         if (!isEffectiveAt(night)) {
             return preAmenityRate;
         }
@@ -34,7 +32,7 @@ public abstract class Amenity {
 
     protected abstract Meal transform(Meal meal);
 
-    protected abstract BigDecimal price(BigDecimal preAmenityRate);
+    protected abstract NightlyRate price(NightlyRate preAmenityRate);
 
     private boolean isEffectiveAt(int night) {
         return night >= effectiveFromNight;

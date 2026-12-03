@@ -2,9 +2,12 @@ package ca.ulaval.glo4002.inn.domain.travellers.stays.amenities;
 
 import java.math.BigDecimal;
 
+import ca.ulaval.glo4002.inn.domain.Piece;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 
 public class SetMenuAmenity extends Amenity {
+
+    private static final NightlyRate SET_MENU_FEE = new NightlyRate(new Piece(BigDecimal.valueOf(40)));
 
     @Override
     public AmenityType type() {
@@ -17,8 +20,7 @@ public class SetMenuAmenity extends Amenity {
     }
 
     @Override
-    protected BigDecimal price(BigDecimal preAmenityRate) {
-        BigDecimal setMenuFee = BigDecimal.valueOf(40);
-        return preAmenityRate.add(setMenuFee);
+    protected NightlyRate price(NightlyRate preAmenityRate) {
+        return preAmenityRate.add(SET_MENU_FEE);
     }
 }

@@ -17,8 +17,8 @@ public class HalfBoardAmenity extends Amenity {
     }
 
     @Override
-    protected BigDecimal price(BigDecimal preAmenityRate) {
-        BigDecimal halfBoardBenefit = preAmenityRate.multiply(BigDecimal.valueOf(0.20));
+    protected NightlyRate price(NightlyRate preAmenityRate) {
+        NightlyRate halfBoardBenefit = preAmenityRate.multiply(BigDecimal.valueOf(0.20));
         return preAmenityRate.subtract(halfBoardBenefit);
     }
 }
