@@ -103,6 +103,8 @@ public abstract class InnRepositoryTest {
     private static final ExistenceNumber A_QUIDAM_TRAVELLER = new ExistenceNumber("EX-4417-Q");
     private static final ExistenceNumber A_MERFOLK_TRAVELLER = new ExistenceNumber("EX-1234-O");
     private static final ExistenceNumber A_METAMORPH_TRAVELLER = new ExistenceNumber("EX-7777-M");
+    private static final ExistenceNumber A_BLOCKED_METAMORPH_TRAVELLER = new ExistenceNumber("EX-9999-B");
+    private static final ExistenceNumber A_FORMER_MERFOLK_MODEL = new ExistenceNumber("EX-1111-F");
     private static final String A_QUIDAM_TRAVELLER_NAME = "Aliqua";
     private static final String A_COOK = "Pyra";
     private static final String A_FRESHNESS_KEEPER = "Planta";
@@ -167,8 +169,8 @@ public abstract class InnRepositoryTest {
                                 List.of(new Occupant(A_QUIDAM_TRAVELLER, A_QUIDAM_TRAVELLER_NAME, true,
                                         PRIVATE_ROOM)),
                                 true),
-                        new Room(ANOTHER_ROOM_NUMBER, THE_REQUIREMENTS_OF_A_MERFOLK, A_ROOM_CAPACITY, List.of(),
-                                null))),
+                        new Room(ANOTHER_ROOM_NUMBER, THE_REQUIREMENTS_OF_A_MERFOLK, A_ROOM_CAPACITY,
+                                List.of(new Occupant(A_BLOCKED_METAMORPH_TRAVELLER, "Blocus", true)), null))),
                 new RejectedRooms(List.of(
                         new RejectedRoom(A_ROOM_NUMBER, Operation.SETUP, RoomRefusal.ROOM_NUMBER_ALREADY_USED, 1),
                         new RejectedRoom(AN_UNCONFIGURED_ROOM_NUMBER, Operation.RECONFIGURE,
@@ -198,7 +200,19 @@ public abstract class InnRepositoryTest {
                         HomeDimension.TESSELLE,
                         historyOf(Stay.booked(new Reservation(CURRENT_NIGHT, RoomPackage.MODEST, 2, false),
                                 ANOTHER_ROOM_NUMBER)),
+                        null),
+                new Traveller(A_BLOCKED_METAMORPH_TRAVELLER, "Blocus", aMetamorphStillImitatingAFormerMerfolk(),
+                        A_MASS_KG, HomeDimension.TESSELLE,
+                        historyOf(new Stay(new Reservation(2, RoomPackage.MODEST, 4, false),
+                                new ActiveState(new StayPeriod(3, 6)), ANOTHER_ROOM_NUMBER,
+                                new Piece(BigDecimal.valueOf(120)), true, List.of())),
                         null)));
+    }
+
+    private Metamorph aMetamorphStillImitatingAFormerMerfolk() {
+        Metamorph metamorph = new Metamorph();
+        metamorph.imitate(SPECIES_FACTORY.createSpecies(SpeciesType.MERFOLK), A_FORMER_MERFOLK_MODEL);
+        return metamorph;
     }
 
     private Metamorph aMetamorphImitatingTheMerfolk() {
@@ -249,9 +263,13 @@ public abstract class InnRepositoryTest {
                                 A_HOUSEKEEPER)),
                         List.of(A_FRESHNESS_KEEPER), List.of(AN_EXHAUSTED_EMPLOYEE)),
                 List.of(new KitchenSummary(FoodType.PLANT, 8, List.of(A_COOK), 6, A_FRESHNESS_KEEPER, 30)),
-                new TransformationSummary(List.of(new Transformation(A_METAMORPH_TRAVELLER, SpeciesType.METAMORPH,
-                        SpeciesType.MERFOLK, A_MERFOLK_TRAVELLER, A_ROOM_NUMBER, ANOTHER_ROOM_NUMBER,
-                        TransformationOutcome.MOVED, SpeciesType.MERFOLK, A_MERFOLK_TRAVELLER))));
+                new TransformationSummary(List.of(
+                        new Transformation(A_BLOCKED_METAMORPH_TRAVELLER, SpeciesType.MERFOLK, SpeciesType.METAMORPH,
+                                null, ANOTHER_ROOM_NUMBER, ANOTHER_ROOM_NUMBER, TransformationOutcome.BLOCKED,
+                                SpeciesType.MERFOLK, A_FORMER_MERFOLK_MODEL),
+                        new Transformation(A_METAMORPH_TRAVELLER, SpeciesType.METAMORPH, SpeciesType.MERFOLK,
+                                A_MERFOLK_TRAVELLER, A_ROOM_NUMBER, ANOTHER_ROOM_NUMBER,
+                                TransformationOutcome.MOVED, SpeciesType.MERFOLK, A_MERFOLK_TRAVELLER))));
     }
 
     private RejectedAmenities someRejectedAmenities() {
