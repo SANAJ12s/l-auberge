@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { stayService } from '../../infrastructure/container.js'
+import { stayService, amenityService } from '../../infrastructure/container.js'
 
 export function useStays() {
   const presentTravellers = ref([])
@@ -7,6 +7,7 @@ export function useStays() {
   const presentError = ref(null)
   const isPresentLoading = ref(false)
   const traveller = ref(null) // the traveller last looked up, null when unknown
+  const breakdown = ref(null) // the ongoing stay's bill of the traveller last looked up, null when none
   const hasLookedUp = ref(false)
   const travellerError = ref(null)
   const isTravellerLoading = ref(false)
@@ -33,11 +34,17 @@ export function useStays() {
     }
   }
 
+  // The breakdown is only extra detail: if it fails, the traveller is still shown, without it.
   async function lookUp(existenceNumber) {
     travellerError.value = null
     isTravellerLoading.value = true
     try {
-      traveller.value = await stayService.getTraveller(existenceNumber)
+      const [found, bill] = await Promise.all([
+        stayService.getTraveller(existenceNumber),
+        amenityService.getStayBreakdown(existenceNumber).catch(() => null),
+      ])
+      traveller.value = found
+      breakdown.value = found ? bill : null
       hasLookedUp.value = true
     } catch (e) {
       travellerError.value = e.message
@@ -66,6 +73,7 @@ export function useStays() {
     presentError,
     isPresentLoading,
     traveller,
+    breakdown,
     hasLookedUp,
     travellerError,
     isTravellerLoading,

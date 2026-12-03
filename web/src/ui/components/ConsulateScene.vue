@@ -40,7 +40,7 @@ const LANE_SLOTS = [162, 171, 180, 189, 198, 207].map((y) => [192, y])
 const BENCH_SLOTS = [[60, 190], [78, 190], [96, 190], [284, 190], [302, 190], [320, 190]]
 const SLOTS = [...LANE_SLOTS, ...BENCH_SLOTS]
 // Who queues for which lane: the consulate deduces the lane from the species.
-const LANE_SPECIES = { PORTAL: ['quidam', 'pyrophore'], CURRENT: ['plantagenet', 'ondin'], CONVOY: ['menhir'] }
+const LANE_SPECIES = { PORTAL: ['quidam', 'pyrophore'], CURRENT: ['plantagenet', 'merfolk'], CONVOY: ['menhir'] }
 const SPAWN = [192, 210] // travellers arrive from the bottom of the lane
 const BOARD_FADE_SECONDS = 1.4
 const BOARD_DELAY_SECONDS = 1.8 // after a hearing, the line has this long to form before the first boarder goes

@@ -75,4 +75,16 @@ export class InnGateway {
   async executeNight(_staffingPolicy) {
     throw new Error('not implemented')
   }
+
+  async subscribeAmenity(_existenceNumber, _amenity) {
+    throw new Error('not implemented')
+  }
+
+  async getRejectedAmenities() {
+    throw new Error('not implemented')
+  }
+
+  async getStayBreakdown(_existenceNumber) {
+    throw new Error('not implemented')
+  }
 }

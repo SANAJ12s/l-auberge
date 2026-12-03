@@ -314,7 +314,7 @@ const SPECIES_HEADS = {
   quidam: { head: [7, 2], span: [2, 16] },
   pyrophore: { head: [9, 0], span: [2, 14] },
   plantagenet: { head: [7, 1], span: [1, 16] },
-  ondin: { head: [8, 2], span: [1, 16] },
+  merfolk: { head: [8, 2], span: [1, 16] },
   menhir: { head: [10, 1], span: [0, 13] },
 }
 const SPECIES_SHEET = [192, 64]
