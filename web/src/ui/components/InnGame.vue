@@ -1105,7 +1105,7 @@ const reserveLines = (r) => [
 // A metamorph's night: who it is, what happened, which form it left for which, whose form that is and where it slept.
 // BLOCKED ones are listed too: staff need them to explain why a guest kept its form and room.
 const transformationLines = (t) => [
-  `#${t.existenceNumber.slice(0, BOX_CHARS - 1)}`,
+  ...wrapLines(`#${t.existenceNumber}`),
   titleCase(t.outcome),
   ...wrapLines(`${titleCase(t.previousForm)} > ${titleCase(t.targetForm)}`),
   ...wrapLines(t.copiedFrom ? `Copied #${t.copiedFrom}` : 'Natural form'),
@@ -1350,7 +1350,8 @@ function showSubscribeForm() {
 // Travellers. "Travellers" lists everyone the inn has present, three guests per spread, each with their species' headshot.
 // "Traveller" looks a traveller up by existence number and pages through their stays. "Add stay" asks for
 // a new one; like orders and subscriptions, it is queued by the inn until the night runs.
-const STAY_SPECIES = ['QUIDAM', 'PYROPHORE', 'PLANTAGENET', 'MERFOLK', 'MENHIR', 'METAMORPH']
+const METAMORPH = 'METAMORPH'
+const STAY_SPECIES = ['QUIDAM', 'PYROPHORE', 'PLANTAGENET', 'MERFOLK', 'MENHIR', METAMORPH]
 const STAY_DIMENSIONS = ['SALARIA', 'BOUCANIA', 'HYLEE', 'NIMBE', 'NOCTAMBULIE', 'TESSELLE']
 const STAY_PACKAGES = ['MODEST', 'COMFORT', 'ROYAL']
 const STAY_GAP = 26 // label to stepper, tighter than usual so the whole form fits the page
@@ -1568,7 +1569,7 @@ const mealLine = (satisfied) => (satisfied == null ? 'No meal yet' : satisfied ?
 // scene, it wears the headshot of the form it copied, or a Quidam's in its natural form (also before its first night).
 function travellerFace(t) {
   const look = t.currentForm ?? t.species
-  return look === 'METAMORPH' ? 'QUIDAM' : look
+  return look === METAMORPH ? 'QUIDAM' : look
 }
 
 // Name, species, existence number and room, and the last meal. The headshot shows a metamorph's current form.
@@ -1583,10 +1584,11 @@ function travellerCardLines(t) {
 
 // A metamorph's form since last night and whose form it is: what staff need to explain why it changed rooms.
 function formPage({ currentForm, copiedFrom }) {
+  const formLabel = currentForm === METAMORPH ? 'Natural form' : currentForm ?? 'None'
   return {
     title: 'Form',
     boxes: [
-      ['Current form', currentForm ? ` ${currentForm}` : ' None'],
+      ['Current form', ` ${formLabel}`],
       ['Copied from', copiedFrom ? ` #${copiedFrom}` : ' Nobody'],
     ],
   }

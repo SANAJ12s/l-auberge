@@ -172,7 +172,7 @@ async function onExecuteNight(staffingPolicy) {
         refreshStaff(),
         // Amenities only take effect (or are refused) when the night runs: the bill and the refusals change with it.
         refreshRejectedAmenities(),
-        traveller.value ? lookUp(traveller.value.existenceNumber) : null,
+        traveller.value ? lookUp(traveller.value.existenceNumber) : refreshPresent(),
         wait(NIGHT_TRANSITION_MIN_DURATION_MS),
       ])
     }
