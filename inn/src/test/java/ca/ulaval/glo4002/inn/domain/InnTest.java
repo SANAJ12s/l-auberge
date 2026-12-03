@@ -409,6 +409,13 @@ class InnTest {
     }
 
     @Test
+    void givenNoSpecies_whenHireEmployee_thenNobodyIsHired() {
+        inn.hireEmployee("Mimic", null);
+
+        verify(staffMembers, never()).hire(any(), any());
+    }
+
+    @Test
     void whenBreakdownStay_thenTravellerBreaksDownAtCurrentNight() {
         ExistenceNumber anExistenceNumber = aTravellerInfo.existenceNumber();
         int anAppetite = 3;
