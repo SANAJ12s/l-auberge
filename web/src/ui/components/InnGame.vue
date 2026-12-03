@@ -1102,12 +1102,23 @@ const reserveLines = (r) => [
   ...wrapLines(`Fresh: ${r.freshnessKeeper ?? 'none'}`),
 ]
 
-function summarySections({ servings, departures, shift }) {
+// A metamorph's night: who it is, what happened, which form it left for which, whose form that is and where it slept.
+// BLOCKED ones are listed too: staff need them to explain why a guest kept its form and room.
+const transformationLines = (t) => [
+  `#${t.existenceNumber.slice(0, BOX_CHARS - 1)}`,
+  titleCase(t.outcome),
+  ...wrapLines(`${titleCase(t.previousForm)} > ${titleCase(t.targetForm)}`),
+  ...wrapLines(t.copiedFrom ? `Copied #${t.copiedFrom}` : 'Natural form'),
+  t.newRoom === t.previousRoom ? `Room ${t.newRoom}` : `Room ${t.previousRoom} > ${t.newRoom}`,
+]
+
+function summarySections({ servings, departures, shift, transformations }) {
   const none = [['None']]
   const orNone = (boxes) => (boxes.length ? boxes : none)
   return [
     { title: 'Servings', boxes: orNone(servings.map(SUMMARY_SERVING_LINES)) },
     { title: 'Departures', boxes: orNone(departures.map(SUMMARY_DEPARTURE_LINES)) },
+    { title: 'Transformations', boxes: orNone(transformations.map(transformationLines)) },
     {
       title: 'Shift',
       boxes: [
@@ -1150,7 +1161,11 @@ function showLastNight() {
   if (props.lastNightError) return addPageNote(props.lastNightError)
   if (!props.lastNight) return addPageNote('No night yet.')
 
-  const pages = summaryPages({ ...props.lastNight, shift: props.lastNight.shift ?? EMPTY_SHIFT })
+  const pages = summaryPages({
+    ...props.lastNight,
+    shift: props.lastNight.shift ?? EMPTY_SHIFT,
+    transformations: props.lastNight.transformations ?? [],
+  })
   const spreads = Math.ceil(pages.length / 2)
   recordSpread = Math.min(recordSpread, spreads - 1)
   ;[0, 1].forEach((side) => {
@@ -1375,35 +1390,53 @@ function stayLines(stay) {
   return lines
 }
 
-function showTravellerPage() {
+function addLookUpControls() {
   addTextField(224, 'ID', lookupForm, 'existenceNumber')
   addBookButton(BOOK_PAGES_X[0] + TEXT_FIELD.width / 2, 300, 'Look up', sendLookUp, () => props.isTravellerLoading)
+}
+
+function showTravellerPage() {
   const note = props.isTravellerLoading ? 'Looking up...' : props.travellerError ?? (props.hasLookedUp && !props.traveller ? 'Not found.' : null)
   if (!props.traveller || props.isTravellerLoading || props.travellerError) {
+    addLookUpControls()
     if (note) addStatusText(BOOK_PAGES_X[0], 336, { text: note, error: Boolean(props.travellerError) })
     return
   }
   const { travellerName, species, massKg, homeDimension, stays } = props.traveller
-  addTextBox(BOOK_PAGES_X[0], 336, [travellerName.slice(0, FACE_BOX_CHARS), species, `${massKg} kg`], species)
+  // The traveller look-up doesn't carry forms: a metamorph's comes from the inn's list of present travellers.
+  const present = props.presentTravellers.find((t) => t.existenceNumber === props.traveller.existenceNumber)
   // The right page flips through the ongoing stay's bill first (when there is one), then every stay.
   const stayPages = stays.length
     ? stays.map((stay, i) => ({ title: `Stay ${i + 1}/${stays.length}`, boxes: [[...stayLines(stay), homeDimension]] }))
     : [{ title: 'Stays', boxes: [['No stays yet']] }]
-  // The traveller look-up doesn't carry forms: a metamorph's comes from the inn's list of present travellers.
-  const present = props.presentTravellers.find((t) => t.existenceNumber === props.traveller.existenceNumber)
-  const formPages = present && isMetamorph(present) ? [formPage(present)] : []
-  const pages = [...formPages, ...(props.breakdown ? billPages(props.breakdown) : []), ...stayPages]
-  recordSpread = Math.min(recordSpread, pages.length - 1)
-  const x = PANTRY_CONTENT_X[1]
-  const top = PANTRY_PAGE_TOP[1]
-  const page = pages[recordSpread]
-  addBookText(x + 14, top + 14, page.title, 17, TITLE_GOLD, FONT.rpgTitle)
-  let boxTop = top + 36
-  page.boxes.forEach((lines) => {
-    addTextBox(x, boxTop, lines)
-    boxTop += textBoxHeight(lines) + SUMMARY_BOX_GAP
+  // Shows what the inn gives: currentForm is null for an ordinary traveller (and for anyone not present).
+  const form = formPage({ currentForm: present?.currentForm ?? null, copiedFrom: present?.copiedFrom ?? null })
+  const pages = [form, ...(props.breakdown ? billPages(props.breakdown) : []), ...stayPages]
+  // The first spread is the look-up and the traveller's card on the left, the first record on the right; after
+  // that, records fill both pages, like the last-night book. A null slot stands for the look-up page.
+  const slots = [null, ...pages]
+  const spreads = Math.ceil(slots.length / 2)
+  recordSpread = Math.min(recordSpread, spreads - 1)
+  ;[0, 1].forEach((side) => {
+    const slot = recordSpread * 2 + side
+    if (slot >= slots.length) return
+    if (slots[slot] === null) {
+      addLookUpControls()
+      const face = travellerFace({ species, currentForm: present?.currentForm ?? null })
+      addTextBox(BOOK_PAGES_X[0], 336, [travellerName.slice(0, FACE_BOX_CHARS), species, `${massKg} kg`], face)
+      return
+    }
+    const page = slots[slot]
+    const x = PANTRY_CONTENT_X[side]
+    const top = PANTRY_PAGE_TOP[side]
+    addBookText(x + 14, top + 14, page.title, 17, TITLE_GOLD, FONT.rpgTitle)
+    let boxTop = top + 36
+    page.boxes.forEach((lines) => {
+      addTextBox(x, boxTop, lines)
+      boxTop += textBoxHeight(lines) + SUMMARY_BOX_GAP
+    })
   })
-  addSpreadArrows(recordSpread, pages.length, (delta) => {
+  addSpreadArrows(recordSpread, spreads, (delta) => {
     recordSpread += delta
     rebuildBookPage(turnDirection(delta))
   })
@@ -1531,19 +1564,19 @@ const STAYS_SLOTS = [[0, 0], [1, 0], [1, 1]] // [side, row] of each card in a sp
 const STAYS_BOX_STEP = 102
 const mealLine = (satisfied) => (satisfied == null ? 'No meal yet' : satisfied ? 'Well fed' : 'Still hungry')
 
-// Only metamorphs have a current form. Their card has no headshot (they have no face of their own), which leaves
-// the full box width for "as PLANTAGENET".
-const isMetamorph = (t) => t.currentForm != null
-const travellerFace = (t) => (isMetamorph(t) ? null : t.species)
-const formLine = (t) => (isMetamorph(t) && t.currentForm !== t.species ? `as ${t.currentForm}` : String(t.species ?? ''))
+// The inn only gives metamorphs a current form. A metamorph has no face of its own: like its walker in the inn
+// scene, it wears the headshot of the form it copied, or a Quidam's in its natural form (also before its first night).
+function travellerFace(t) {
+  const look = t.currentForm ?? t.species
+  return look === 'METAMORPH' ? 'QUIDAM' : look
+}
 
-// Name, species (or a metamorph's current form), existence number and room, and the last meal.
+// Name, species, existence number and room, and the last meal. The headshot shows a metamorph's current form.
 function travellerCardLines(t) {
-  const chars = isMetamorph(t) ? BOX_CHARS : FACE_BOX_CHARS
   return [
-    String(t.travellerName ?? '').slice(0, chars),
-    formLine(t).slice(0, chars),
-    `#${t.existenceNumber} R${t.roomNumber ?? '-'}`.slice(0, chars),
+    String(t.travellerName ?? '').slice(0, FACE_BOX_CHARS),
+    String(t.species ?? '').slice(0, FACE_BOX_CHARS),
+    `#${t.existenceNumber} R${t.roomNumber ?? '-'}`.slice(0, FACE_BOX_CHARS),
     mealLine(t.lastMealSatisfied),
   ]
 }
@@ -1553,7 +1586,7 @@ function formPage({ currentForm, copiedFrom }) {
   return {
     title: 'Form',
     boxes: [
-      ['Current form', ` ${currentForm}`],
+      ['Current form', currentForm ? ` ${currentForm}` : ' None'],
       ['Copied from', copiedFrom ? ` #${copiedFrom}` : ' Nobody'],
     ],
   }

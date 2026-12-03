@@ -262,7 +262,7 @@ export class HttpInnGateway extends InnGateway {
       throw new Error('Failed to fetch last night')
     }
     const body = await response.json()
-    return new LastNightSummary(body.night, body.servings, body.departures, body.shift)
+    return new LastNightSummary(body.night, body.servings, body.departures, body.shift, body.transformations ?? [])
   }
 
   async getStaff() {
