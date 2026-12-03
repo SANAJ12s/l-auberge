@@ -12,11 +12,11 @@ import ca.ulaval.glo4002.inn.domain.species.Species;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-class MetamorphDetectorTest {
+class MetamorphFinderTest {
 
     private static final int MASS_KG = 80;
 
-    private final MetamorphFinder metamorphDetector = new MetamorphFinder();
+    private final MetamorphFinder metamorphFinder = new MetamorphFinder();
 
     private final Metamorph metamorph = new Metamorph();
     private final Traveller metamorphTraveller = traveller("EX-1", "Mo", metamorph);
@@ -26,14 +26,14 @@ class MetamorphDetectorTest {
     @Test
     void givenMixedTravellers_whenDetectMetamorphs_thenOnlyMetamorphsAreKept() {
         List<Traveller> detected = List.copyOf(
-                metamorphDetector.findMetamorphs(List.of(quidam, metamorphTraveller, menhir)).keySet());
+                metamorphFinder.findMetamorphs(List.of(quidam, metamorphTraveller, menhir)).keySet());
 
         assertEquals(List.of(metamorphTraveller), detected);
     }
 
     @Test
     void givenAMetamorphTraveller_whenDetectMetamorphs_thenItsMetamorphIsProvided() {
-        Metamorph detected = metamorphDetector.findMetamorphs(List.of(metamorphTraveller)).get(metamorphTraveller);
+        Metamorph detected = metamorphFinder.findMetamorphs(List.of(metamorphTraveller)).get(metamorphTraveller);
 
         assertSame(metamorph, detected);
     }
@@ -43,14 +43,14 @@ class MetamorphDetectorTest {
         Traveller otherMetamorph = traveller("EX-4", "Bo", new Metamorph());
 
         List<Traveller> detected = List.copyOf(
-                metamorphDetector.findMetamorphs(List.of(otherMetamorph, metamorphTraveller)).keySet());
+                metamorphFinder.findMetamorphs(List.of(otherMetamorph, metamorphTraveller)).keySet());
 
         assertEquals(List.of(otherMetamorph, metamorphTraveller), detected);
     }
 
     @Test
     void givenMixedTravellers_whenExcludeMetamorphs_thenOnlyOtherTravellersRemain() {
-        List<Traveller> remaining = metamorphDetector.excludeMetamorphs(List.of(quidam, metamorphTraveller, menhir));
+        List<Traveller> remaining = metamorphFinder.excludeMetamorphs(List.of(quidam, metamorphTraveller, menhir));
 
         assertEquals(List.of(quidam, menhir), remaining);
     }

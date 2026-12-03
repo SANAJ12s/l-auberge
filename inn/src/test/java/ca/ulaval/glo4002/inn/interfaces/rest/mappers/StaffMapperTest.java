@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class StaffMembersMapperTest {
+class StaffMapperTest {
 
     private static final String A_STAFF_NAME = "Ortie";
     private static final SpeciesType A_SPECIES_TYPE = SpeciesType.PLANTAGENET;

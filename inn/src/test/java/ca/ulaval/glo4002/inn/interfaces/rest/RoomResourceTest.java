@@ -30,7 +30,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class RoomRessourceTest {
+public class RoomResourceTest {
 
     private static final int A_ROOM_NUMBER = 42;
     private static final String AN_ATMOSPHERE = Atmosphere.HUMID.toString();

@@ -23,7 +23,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class StaffMembersResourceTest {
+class StaffResourceTest {
 
     private static final String A_STAFF_NAME = "Ortie";
     private static final String A_SPECIES_NAME = "PLANTAGENET";
