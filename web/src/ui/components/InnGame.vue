@@ -1425,9 +1425,7 @@ function billPages(breakdown) {
   const pages = []
 
   const roomLine = privateRoom ? 'Private room' : 'Shared room'
-  if (!privateRoom) {
-    pages.push({ title: 'Amenities', boxes: [[roomLine, ...wrapLines('No amenities without a private room')]] })
-  } else if (!amenities.length) {
+  if (!amenities.length) {
     pages.push({ title: 'Amenities', boxes: [[roomLine, 'No amenities']] })
   } else {
     const stack = amenities.map((amenity, i) => `${i + 1}. ${amenity.replaceAll('_', ' ')}`.slice(0, BOX_CHARS))
