@@ -27,7 +27,7 @@ class DimensionEntryRulesResourceTest {
 
     private static final EntryRulesRequest AN_ENTRY_RULES_REQUEST = new EntryRulesRequest(List.of());
 
-    private static final LaneStation SUBMITTED_LANES_STATION = new LaneStation();
+    private static final LaneStation A_LANE_STATION = new LaneStation();
 
     @Mock
     private ConsulateService service;
@@ -41,16 +41,16 @@ class DimensionEntryRulesResourceTest {
     @Test
     void whenSubmittingRules_thenSubmitsMappedLanesToService() {
         when(mapper.toDomain(AN_ENTRY_RULES_REQUEST))
-                .thenReturn(SUBMITTED_LANES_STATION);
+                .thenReturn(A_LANE_STATION);
 
         resource.submitRules(ANY_DIMENSION, AN_ENTRY_RULES_REQUEST);
 
-        verify(service).submitRules(ANY_DIMENSION, SUBMITTED_LANES_STATION);
+        verify(service).submitRules(ANY_DIMENSION, A_LANE_STATION);
     }
 
     @Test
     void whenSubmitRules_thenDoesNotStartFromEffectiveRules() {
-        when(mapper.toDomain(AN_ENTRY_RULES_REQUEST)).thenReturn(SUBMITTED_LANES_STATION);
+        when(mapper.toDomain(AN_ENTRY_RULES_REQUEST)).thenReturn(A_LANE_STATION);
 
         resource.submitRules(ANY_DIMENSION, AN_ENTRY_RULES_REQUEST);
 
@@ -60,7 +60,7 @@ class DimensionEntryRulesResourceTest {
     @Test
     void whenSubmitRules_thenReturnsAcceptedStatus() {
         when(mapper.toDomain(AN_ENTRY_RULES_REQUEST))
-                .thenReturn(SUBMITTED_LANES_STATION);
+                .thenReturn(A_LANE_STATION);
 
         Response response = resource.submitRules(ANY_DIMENSION, AN_ENTRY_RULES_REQUEST);
 

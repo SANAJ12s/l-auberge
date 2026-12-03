@@ -23,8 +23,8 @@ import static org.mockito.Mockito.when;
 class DimensionsResourceTest {
 
     private static final HomeDimension ANY_DIMENSION = HomeDimension.SALARIA;
-    private static final LaneStation SOME_LANES_STATION = new LaneStation();
-    private static final Map<HomeDimension, LaneStation> SOME_EFFECTIVE_RULES = Map.of(ANY_DIMENSION, SOME_LANES_STATION);
+    private static final LaneStation SOME_LANE_STATION = new LaneStation();
+    private static final Map<HomeDimension, LaneStation> SOME_EFFECTIVE_RULES = Map.of(ANY_DIMENSION, SOME_LANE_STATION);
     private static final List<DimensionResponse> A_RESPONSE = List
             .of(new DimensionResponse(ANY_DIMENSION.name(), List.of()));
 

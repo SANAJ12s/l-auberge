@@ -23,10 +23,10 @@ class DimensionMapperTest {
     private static final Map<HomeDimension, LaneStation> MAP_WITH_NO_DIMENSIONS = Map.of();
     private static final HomeDimension A_DIMENSION = HomeDimension.SALARIA;
     private static final HomeDimension ANOTHER_DIMENSION = HomeDimension.NIMBE;
-    private static final LaneStation ANY_LANES_STATION = new LaneStation();
+    private static final LaneStation ANY_LANE_STATION = new LaneStation();
     private static final Map<HomeDimension, LaneStation> A_MAP_WITH_DIMENSIONS = Map.of(
-            A_DIMENSION, ANY_LANES_STATION,
-            ANOTHER_DIMENSION, ANY_LANES_STATION);
+            A_DIMENSION, ANY_LANE_STATION,
+            ANOTHER_DIMENSION, ANY_LANE_STATION);
 
     @Mock
     private EntryRulesMapper entryRulesMapper;
