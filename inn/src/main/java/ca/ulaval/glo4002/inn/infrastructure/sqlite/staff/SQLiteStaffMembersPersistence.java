@@ -10,7 +10,7 @@ import ca.ulaval.glo4002.inn.domain.staff.Post;
 import ca.ulaval.glo4002.inn.domain.staff.StaffMembers;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
 
-public class SQLiteStaffPersistence {
+public class SQLiteStaffMembersPersistence {
 
     private static final String SELECT_EMPLOYEES_SQL = """
             SELECT staff_name, species, consecutive_nights, exhausted, current_post, current_food_type
@@ -26,7 +26,7 @@ public class SQLiteStaffPersistence {
     private final SQLiteDatabase database;
     private final SpeciesFactory speciesFactory;
 
-    public SQLiteStaffPersistence(SQLiteDatabase database, SpeciesFactory speciesFactory) {
+    public SQLiteStaffMembersPersistence(SQLiteDatabase database, SpeciesFactory speciesFactory) {
         this.database = database;
         this.speciesFactory = speciesFactory;
     }

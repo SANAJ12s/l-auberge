@@ -7,9 +7,9 @@ public class NightLog {
     private final int night;
     private final List<Fact> facts;
 
-    public NightLog(int night, Facts facts) {
+    public NightLog(int night, FactArchive factArchive) {
         this.night = night;
-        this.facts = facts.toList();
+        this.facts = factArchive.toList();
     }
 
     public int getNight() {

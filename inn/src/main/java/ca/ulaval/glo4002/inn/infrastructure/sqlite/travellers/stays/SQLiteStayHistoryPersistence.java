@@ -23,7 +23,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.stays.states.RefusedState;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.states.StayState;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteDatabase;
 
-public class SQLiteStaysPersistence {
+public class SQLiteStayHistoryPersistence {
 
     private static final String SELECT_STAYS_SQL = """
             SELECT traveller_existence_number, status, reserved_at_night, room_package, stay_duration, room_number,
@@ -50,7 +50,7 @@ public class SQLiteStaysPersistence {
     private final SQLiteDatabase database;
     private final SQLiteStayAmenitiesPersistence stayAmenitiesPersistence;
 
-    public SQLiteStaysPersistence(SQLiteDatabase database, AmenityFactory amenityFactory) {
+    public SQLiteStayHistoryPersistence(SQLiteDatabase database, AmenityFactory amenityFactory) {
         this.database = database;
         this.stayAmenitiesPersistence = new SQLiteStayAmenitiesPersistence(database, amenityFactory);
     }

@@ -10,7 +10,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ServingsSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ServedMeal;
@@ -73,12 +73,12 @@ class TravellerTest {
     @Mock
     private Amenity amenity;
     private Traveller traveller;
-    private Servings servings;
+    private ServingsSummary servingsSummary;
 
     @BeforeEach
     void setUp() {
         traveller = new Traveller(AN_EXISTANCE_NUMBER, A_NAME, species, A_MASS, A_HOME_DIMENSION);
-        servings = new Servings();
+        servingsSummary = new ServingsSummary();
     }
 
     @Test
@@ -174,7 +174,7 @@ class TravellerTest {
 
     @Test
     void givenTravellerNotInARoom_whenServing_thenPantryIsNotUsed() {
-        traveller.serveTraveller(pantry, A_NIGHT, servings);
+        traveller.serveTraveller(pantry, A_NIGHT, servingsSummary);
 
         verifyNoInteractions(pantry);
     }
@@ -184,7 +184,7 @@ class TravellerTest {
         givenAnOccupantServed(AN_UNSATISFIED_MEAL);
         when(stay.isLastNight(A_NIGHT)).thenReturn(false);
 
-        traveller.serveTraveller(pantry, A_NIGHT, servings);
+        traveller.serveTraveller(pantry, A_NIGHT, servingsSummary);
 
         verify(stay).endStayEarly(A_NIGHT);
     }
@@ -193,7 +193,7 @@ class TravellerTest {
     void givenEnoughFood_whenServing_thenMealIsRecordedAsSatisfied() {
         givenAnOccupantServed(A_SATISFIED_MEAL);
 
-        traveller.serveTraveller(pantry, A_NIGHT, servings);
+        traveller.serveTraveller(pantry, A_NIGHT, servingsSummary);
 
         verify(stay).recordMeal(true);
     }
@@ -203,7 +203,7 @@ class TravellerTest {
         givenAnOccupantServed(AN_UNSATISFIED_MEAL);
         when(stay.isLastNight(A_NIGHT)).thenReturn(false);
 
-        traveller.serveTraveller(pantry, A_NIGHT, servings);
+        traveller.serveTraveller(pantry, A_NIGHT, servingsSummary);
 
         verify(stay).recordMeal(false);
     }
@@ -214,7 +214,7 @@ class TravellerTest {
         when(stay.isLastNight(A_NIGHT)).thenReturn(true);
         traveller.resetDeparture();
 
-        traveller.serveTraveller(pantry, A_NIGHT, servings);
+        traveller.serveTraveller(pantry, A_NIGHT, servingsSummary);
 
         assertEquals(Cause.STAY_COMPLETED, traveller.getDeparture().cause());
     }
@@ -223,7 +223,7 @@ class TravellerTest {
     void whenServing_thenPantryServesThePortionsOfItsMeal() {
         givenAnOccupantServed(A_SATISFIED_MEAL);
 
-        traveller.serveTraveller(pantry, A_NIGHT, servings);
+        traveller.serveTraveller(pantry, A_NIGHT, servingsSummary);
 
         verify(pantry).serveMeal(THE_MEAL.portions());
     }
@@ -234,7 +234,7 @@ class TravellerTest {
         when(stay.isActive()).thenReturn(true);
         when(pantry.serveMeal(THE_MEAL_AFTER_AMENITIES.portions())).thenReturn(A_SATISFIED_MEAL);
 
-        traveller.serveTraveller(pantry, A_NIGHT, servings);
+        traveller.serveTraveller(pantry, A_NIGHT, servingsSummary);
 
         verify(pantry).serveMeal(THE_MEAL_AFTER_AMENITIES.portions());
     }
@@ -243,10 +243,10 @@ class TravellerTest {
     void whenServing_thenTheServedMealIsRecordedInTheServings() {
         givenAnOccupantServed(A_SATISFIED_MEAL);
 
-        traveller.serveTraveller(pantry, A_NIGHT, servings);
+        traveller.serveTraveller(pantry, A_NIGHT, servingsSummary);
 
         assertEquals(List.of(new Serving(AN_EXISTANCE_NUMBER, A_FOOD_TYPE_IN_THE_MEAL, THE_APPETITE_FOR_THAT_MASS,
-                THE_APPETITE_FOR_THAT_MASS)), servings.getAllServings());
+                THE_APPETITE_FOR_THAT_MASS)), servingsSummary.getAllServings());
     }
 
     @Test

@@ -81,8 +81,8 @@ public abstract class InnRepositoryTest {
     private static final String A_HOUSEKEEPER_NAME = "Ortie";
     private static final String ANOTHER_EMPLOYEE_NAME = "Bran";
     private static final Set<String> NIGHT_WORKING_STATE = Set.of(
-            "lastNightLog", "staffMembers.currentShift", "travellerRegistry.departures",
-            "travellerRegistry.servings");
+            "lastNightLog", "staffMembers.currentShift", "travellerRegistry.departuresSummary",
+            "travellerRegistry.servingsSummary");
     private static final ExistenceNumber AN_UNKNOWN_EXISTENCE_NUMBER = new ExistenceNumber("EX-0000-X");
     private static final AmenityType AN_AMENITY = AmenityType.HALF_BOARD;
     private static final AmenityType ANOTHER_AMENITY = AmenityType.SET_MENU;
@@ -124,7 +124,7 @@ public abstract class InnRepositoryTest {
         InnRepository reopenedRepository = reopenInnRepository();
         Inn innAfterRestart = reopenedRepository.getInn();
         innAfterRestart.executeNight(new KitchenFirstStrategy());
-        Room bookedRoom = innAfterRestart.getRooms().getAll().getFirst();
+        Room bookedRoom = innAfterRestart.getDormitory().getAll().getFirst();
         assertEquals(NO_FREE_PLACES, bookedRoom.getRoomFreeSpaces());
         assertEquals(ONE_OCCUPANT, bookedRoom.getOccupants().size());
         assertFalse(bookedRoom.hasPresentOccupant());
@@ -136,7 +136,7 @@ public abstract class InnRepositoryTest {
         innOnDepartureNight.executeNight(new KitchenFirstStrategy());
         Traveller traveller = innOnDepartureNight.getTraveller(anotherTraveller.existenceNumber());
         assertEquals(StayRefusal.NO_COMPATIBLE_ROOM, traveller.getStayHistory().getAll().getLast().getRefusalReason());
-        assertEquals(A_ROOM_CAPACITY, innOnDepartureNight.getRooms().getAll().getFirst().getRoomFreeSpaces());
+        assertEquals(A_ROOM_CAPACITY, innOnDepartureNight.getDormitory().getAll().getFirst().getRoomFreeSpaces());
         assertEquals(PRIVATE_COMFORT_NIGHTLY_RATE,
                 privateTraveller.getStayHistory().getAll().getLast().getTotalBilledAmount());
 

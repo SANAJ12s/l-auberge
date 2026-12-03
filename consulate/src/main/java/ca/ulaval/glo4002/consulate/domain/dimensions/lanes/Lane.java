@@ -3,7 +3,7 @@ package ca.ulaval.glo4002.consulate.domain.dimensions.lanes;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.departure.DepartureRule;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.departure.DepartureRuleFactory;
-import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
+import ca.ulaval.glo4002.consulate.domain.files.PassageFileArchive;
 
 public class Lane {
 
@@ -35,8 +35,8 @@ public class Lane {
         this.entryRules = EntryRules.closed();
     }
 
-    public void updateWaitingTravellers(HomeDimension dimension, PassageFiles passageFiles) {
-        this.waitingTravellers = passageFiles.getPassageFilesReadyToBoard(dimension, laneEntryType).size();
+    public void updateWaitingTravellers(HomeDimension dimension, PassageFileArchive passageFileArchive) {
+        this.waitingTravellers = passageFileArchive.getPassageFilesReadyToBoard(dimension, laneEntryType).size();
     }
 
     public Lane copy() {

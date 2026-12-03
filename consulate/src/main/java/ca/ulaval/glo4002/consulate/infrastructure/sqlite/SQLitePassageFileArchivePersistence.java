@@ -12,14 +12,14 @@ import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.files.FileStatus;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
-import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
+import ca.ulaval.glo4002.consulate.domain.files.PassageFileArchive;
 
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.getMoney;
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.getNullableInteger;
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.setMoney;
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.setNullableInteger;
 
-class SQLitePassageFilesPersistence {
+class SQLitePassageFileArchivePersistence {
 
     private static final String EXISTENCE_NUMBER = "existence_number";
     private static final String DIMENSION = "dimension";
@@ -40,11 +40,11 @@ class SQLitePassageFilesPersistence {
 
     private final Connection connection;
 
-    SQLitePassageFilesPersistence(Connection connection) {
+    SQLitePassageFileArchivePersistence(Connection connection) {
         this.connection = connection;
     }
 
-    PassageFiles load() throws SQLException {
+    PassageFileArchive load() throws SQLException {
         List<PassageFile> passageFiles = new ArrayList<>();
         try (PreparedStatement statement = connection.prepareStatement(SELECT_PASSAGE_FILES_SQL);
                 ResultSet resultSet = statement.executeQuery()) {
@@ -62,7 +62,7 @@ class SQLitePassageFilesPersistence {
                 passageFiles.add(file);
             }
         }
-        return new PassageFiles(passageFiles);
+        return new PassageFileArchive(passageFiles);
     }
 
     void save(List<PassageFile> passageFiles) throws SQLException {

@@ -15,7 +15,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
-import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
+import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
@@ -64,7 +64,7 @@ class StaffMembersTest {
     private static final StaffingStrategy KITCHEN_FIRST = new KitchenFirstStrategy();
 
     @Mock
-    private Rooms rooms;
+    private Dormitory dormitory;
     @Mock
     private Pantry pantry;
     @Mock
@@ -184,11 +184,11 @@ class StaffMembersTest {
     }
 
     private void establishShift(StaffingStrategy strategy) {
-        when(rooms.statusAt(A_NIGHT)).thenReturn(new HousekeepingStatus(occupiedAmbiances));
+        when(dormitory.statusAt(A_NIGHT)).thenReturn(new HousekeepingStatus(occupiedAmbiances));
         when(pantry.statusAt(A_NIGHT)).thenReturn(NOTHING_EXPIRES);
         when(travellerRegistry.demandFor(any(), eq(A_NIGHT)))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
-        staffMembers.establishShift(strategy, rooms, pantry, travellerRegistry, A_NIGHT);
+        staffMembers.establishShift(strategy, dormitory, pantry, travellerRegistry, A_NIGHT);
     }
 
     private void givenStaff(StaffMembers newStaffMembers) {

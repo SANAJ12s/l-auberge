@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.DepartureFact;
-import ca.ulaval.glo4002.consulate.domain.Facts;
+import ca.ulaval.glo4002.consulate.domain.FactArchive;
 import ca.ulaval.glo4002.consulate.domain.NightLog;
 import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.Species;
@@ -16,7 +16,7 @@ import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStation;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -56,8 +56,8 @@ class HearingReportQueryTest {
 
     @Test
     void givenUnreadNightLogs_whenExecutingHearing_thenReportContainsReadNights() {
-        consulate.addNightLog(new NightLog(FIRST_NIGHT, new Facts()));
-        consulate.addNightLog(new NightLog(SECOND_NIGHT, new Facts()));
+        consulate.addNightLog(new NightLog(FIRST_NIGHT, new FactArchive()));
+        consulate.addNightLog(new NightLog(SECOND_NIGHT, new FactArchive()));
 
         consulate.executeHearing();
 
@@ -66,7 +66,7 @@ class HearingReportQueryTest {
 
     @Test
     void givenPreviouslyReadNightLogs_whenExecutingAnotherHearing_thenReportContainsNoReadNights() {
-        consulate.addNightLog(new NightLog(FIRST_NIGHT, new Facts()));
+        consulate.addNightLog(new NightLog(FIRST_NIGHT, new FactArchive()));
         consulate.executeHearing();
 
         consulate.executeHearing();
@@ -95,10 +95,10 @@ class HearingReportQueryTest {
 
     @Test
     void givenReadyTravellerFromConfiguredDimension_whenExecutingHearing_thenIncludesTravellerInCrossing() {
-        Facts facts = new Facts();
-        facts.addFact(new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.SALARIA, 75, A_SPECIES));
-        facts.addFact(new DepartureFact(AN_EXISTENCE_NUMBER));
-        consulate.addNightLog(new NightLog(FIRST_NIGHT, facts));
+        FactArchive factArchive = new FactArchive();
+        factArchive.addFact(new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.SALARIA, 75, A_SPECIES));
+        factArchive.addFact(new DepartureFact(AN_EXISTENCE_NUMBER));
+        consulate.addNightLog(new NightLog(FIRST_NIGHT, factArchive));
         consulate.submitRules(
                 HomeDimension.SALARIA,
                 createLanes());
@@ -113,8 +113,8 @@ class HearingReportQueryTest {
                 () -> assertEquals(new Piece(new BigDecimal("100.00")), crossing.collected()));
     }
 
-    private Lanes createLanes() {
-        return new Lanes(List.of(
+    private LaneStation createLanes() {
+        return new LaneStation(List.of(
                 new Lane(
                         LaneEntryType.CONVOY,
                         new EntryRules(AN_ENTRY_QUOTA, A_CROSSING_FEE))));

@@ -10,7 +10,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.KitchenSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ServingsSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.nightLog.FactLog;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
@@ -18,8 +18,8 @@ import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
+import ca.ulaval.glo4002.inn.domain.rooms.LodgingOffice;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
-import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.staff.StaffMembers;
@@ -75,7 +75,7 @@ class InnTest {
     private static final int A_STOCK_AT_SERVICE_TIME = 40;
     private static final List<KitchenSummary> SOME_RESERVES = List.of(new KitchenSummary(A_FOOD_TYPE, A_DEMAND,
             List.of(A_COOK), A_COOKING_CAPACITY, NO_FRESHNESS_KEEPER, A_STOCK_AT_SERVICE_TIME));
-    private static final Servings THE_TRAVELLERS_SERVINGS = new Servings();
+    private static final ServingsSummary THE_TRAVELLERS_SERVINGS_SUMMARY = new ServingsSummary();
     private static final boolean SHARED_ROOM = false;
 
     private Inn inn;
@@ -86,9 +86,9 @@ class InnTest {
     @Mock
     private Pantry pantry;
     @Mock
-    private Dormitory dormitory;
+    private LodgingOffice lodgingOffice;
     @Mock
-    private Rooms rooms;
+    private Dormitory dormitory;
     @Mock
     private Room room;
     @Mock
@@ -108,7 +108,7 @@ class InnTest {
 
     @BeforeEach
     void setUp() {
-        inn = new Inn(A_NIGHT, pantry, dormitory, travellerRegistry, staffMembers, new FrontDesk(),
+        inn = new Inn(A_NIGHT, pantry, lodgingOffice, travellerRegistry, staffMembers, new FrontDesk(),
                 NO_LAST_NIGHT_SUMMARY);
         aTravellerInfo = new TravellerInfo(new ExistenceNumber("EX-4417-Q"), "Aliqua", species, 100,
                 HomeDimension.SALARIA);
@@ -123,7 +123,8 @@ class InnTest {
 
     @Test
     void whenExecuteNight_thenNightNumberIncrements() {
-        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, dormitory, travellerRegistry, staffMembers, new FrontDesk(),
+        Inn innFirstNight = new Inn(FIRST_NIGHT, pantry, lodgingOffice, travellerRegistry, staffMembers,
+                new FrontDesk(),
                 NO_LAST_NIGHT_SUMMARY);
         givenAnEstablishedShift();
 
@@ -190,20 +191,20 @@ class InnTest {
 
     @Test
     void whenExecuteNight_thenConsequencesAreProcessedInOrder() {
-        when(dormitory.getRooms()).thenReturn(rooms);
+        when(lodgingOffice.getDormitory()).thenReturn(dormitory);
         givenAnEstablishedShift();
 
         inn.executeNight(A_STAFFING_STRATEGY);
 
         InOrder inOrder = inOrder(travellerRegistry, staffMembers, pantry);
         inOrder.verify(travellerRegistry)
-                .checkinWaitingTravellers(eq(THE_NEXT_NIGHT), eq(rooms), any(FactLog.class));
+                .checkinWaitingTravellers(eq(THE_NEXT_NIGHT), eq(dormitory), any(FactLog.class));
         inOrder.verify(staffMembers)
-                .establishShift(A_STAFFING_STRATEGY, rooms, pantry, travellerRegistry, THE_NEXT_NIGHT);
+                .establishShift(A_STAFFING_STRATEGY, dormitory, pantry, travellerRegistry, THE_NEXT_NIGHT);
         inOrder.verify(pantry).stockDeliveries(THE_NEXT_NIGHT);
         inOrder.verify(pantry).discardExpired(THE_NEXT_NIGHT);
         inOrder.verify(travellerRegistry).serveOccupants(pantry, THE_NEXT_NIGHT);
-        inOrder.verify(travellerRegistry).checkoutOccupants(eq(THE_NEXT_NIGHT), eq(rooms), any(FactLog.class));
+        inOrder.verify(travellerRegistry).checkoutOccupants(eq(THE_NEXT_NIGHT), eq(dormitory), any(FactLog.class));
         inOrder.verify(travellerRegistry).billOccupants(THE_NEXT_NIGHT);
     }
 
@@ -239,11 +240,11 @@ class InnTest {
     @Test
     void whenExecuteNight_thenLastNightSummaryHoldsTheTravellersServings() {
         givenAnEstablishedShift();
-        when(travellerRegistry.getServings()).thenReturn(THE_TRAVELLERS_SERVINGS);
+        when(travellerRegistry.getServingsSummary()).thenReturn(THE_TRAVELLERS_SERVINGS_SUMMARY);
 
         inn.executeNight(A_STAFFING_STRATEGY);
 
-        assertSame(THE_TRAVELLERS_SERVINGS, inn.getLastNightSummary().servings());
+        assertSame(THE_TRAVELLERS_SERVINGS_SUMMARY, inn.getLastNightSummary().servingsSummary());
     }
 
     @Test
@@ -267,13 +268,13 @@ class InnTest {
 
     @Test
     void whenExecuteNight_thenLastNightLogHoldsFactsRecordedByTravellers() {
-        when(dormitory.getRooms()).thenReturn(rooms);
+        when(lodgingOffice.getDormitory()).thenReturn(dormitory);
         givenAnEstablishedShift();
 
         inn.executeNight(A_STAFFING_STRATEGY);
 
         ArgumentCaptor<FactLog> recordedFactLog = ArgumentCaptor.forClass(FactLog.class);
-        verify(travellerRegistry).checkoutOccupants(eq(THE_NEXT_NIGHT), eq(rooms), recordedFactLog.capture());
+        verify(travellerRegistry).checkoutOccupants(eq(THE_NEXT_NIGHT), eq(dormitory), recordedFactLog.capture());
         assertSame(recordedFactLog.getValue(), inn.getLastNightLog().factLog());
     }
 
@@ -332,21 +333,21 @@ class InnTest {
 
         inn.requestAStay(aTravellerInfo, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
-        verify(dormitory).requestAStay(A_NIGHT, knownTraveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS, SHARED_ROOM);
+        verify(lodgingOffice).requestAStay(A_NIGHT, knownTraveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS, SHARED_ROOM);
     }
 
     @Test
     void whenConfigureRoom_thenDormitorySetsItUpAtCurrentNight() {
         inn.configureRoom(room);
 
-        verify(dormitory).configureARoom(A_NIGHT, room);
+        verify(lodgingOffice).configureARoom(A_NIGHT, room);
     }
 
     @Test
     void whenReconfigureRoom_thenDormitoryReconfiguresItAtCurrentNight() {
         inn.reconfigureRoom(room);
 
-        verify(dormitory).reconfigureARoom(A_NIGHT, room);
+        verify(lodgingOffice).reconfigureARoom(A_NIGHT, room);
     }
 
     @Test

@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.files.FileStatus;
-import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
+import ca.ulaval.glo4002.consulate.domain.files.PassageFileArchive;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -16,14 +16,14 @@ class DepartureFactTest {
 
     @Test
     void givenTravellerInStay_whenApplyingDeparture_thenPassageFileIsReadyToBoard() {
-        PassageFiles passageFiles = new PassageFiles();
-        passageFiles.processTravellerArrival(
+        PassageFileArchive passageFileArchive = new PassageFileArchive();
+        passageFileArchive.processTravellerArrival(
                 new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.SALARIA, A_MASS_KG, Species.QUIDAM),
                 CURRENT_HEARING);
         DepartureFact departureFact = new DepartureFact(AN_EXISTENCE_NUMBER);
 
-        departureFact.applyTo(passageFiles, CURRENT_HEARING);
+        departureFact.applyTo(passageFileArchive, CURRENT_HEARING);
 
-        assertEquals(FileStatus.TO_BOARD, passageFiles.getCurrentPassageFile(AN_EXISTENCE_NUMBER).getStatus());
+        assertEquals(FileStatus.TO_BOARD, passageFileArchive.getCurrentPassageFile(AN_EXISTENCE_NUMBER).getStatus());
     }
 }

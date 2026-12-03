@@ -11,12 +11,12 @@ import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.DietFactory;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityFactory;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.amenities.SQLiteRejectedAmenitiesPersistence;
-import ca.ulaval.glo4002.inn.infrastructure.sqlite.dormitory.SQLiteDormitoryPersistence;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.frontDesk.SQLiteFrontDeskPersistence;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.lastNightSummary.SQLiteLastNightSummaryPersistence;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.pantry.SQLitePantryPersistence;
-import ca.ulaval.glo4002.inn.infrastructure.sqlite.staff.SQLiteStaffPersistence;
-import ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers.SQLiteTravellersPersistence;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.rooms.SQLiteLodgingOfficePersistence;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.staff.SQLiteStaffMembersPersistence;
+import ca.ulaval.glo4002.inn.infrastructure.sqlite.travellers.SQLiteTravellerRegistryPersistence;
 
 public class SQLiteInnRepository implements InnRepository {
 
@@ -26,9 +26,9 @@ public class SQLiteInnRepository implements InnRepository {
 
     private final SQLiteDatabase database;
     private final SQLitePantryPersistence pantryPersistence;
-    private final SQLiteDormitoryPersistence dormitoryPersistence;
-    private final SQLiteTravellersPersistence travellersPersistence;
-    private final SQLiteStaffPersistence staffPersistence;
+    private final SQLiteLodgingOfficePersistence lodgingOfficePersistence;
+    private final SQLiteTravellerRegistryPersistence travellerRegistryPersistence;
+    private final SQLiteStaffMembersPersistence staffMembersPersistence;
     private final SQLiteFrontDeskPersistence frontDeskPersistence;
     private final SQLiteLastNightSummaryPersistence lastNightSummaryPersistence;
     private final SQLiteRejectedAmenitiesPersistence rejectedAmenitiesPersistence;
@@ -42,9 +42,9 @@ public class SQLiteInnRepository implements InnRepository {
         SpeciesFactory speciesFactory = new SpeciesFactory();
         AmenityFactory amenityFactory = new AmenityFactory(dietFactory);
         pantryPersistence = new SQLitePantryPersistence(database);
-        dormitoryPersistence = new SQLiteDormitoryPersistence(database);
-        travellersPersistence = new SQLiteTravellersPersistence(database, speciesFactory, amenityFactory);
-        staffPersistence = new SQLiteStaffPersistence(database, speciesFactory);
+        lodgingOfficePersistence = new SQLiteLodgingOfficePersistence(database);
+        travellerRegistryPersistence = new SQLiteTravellerRegistryPersistence(database, speciesFactory, amenityFactory);
+        staffMembersPersistence = new SQLiteStaffMembersPersistence(database, speciesFactory);
         frontDeskPersistence = new SQLiteFrontDeskPersistence(database, speciesFactory, amenityFactory);
         lastNightSummaryPersistence = new SQLiteLastNightSummaryPersistence(database);
         rejectedAmenitiesPersistence = new SQLiteRejectedAmenitiesPersistence(database);
@@ -60,9 +60,9 @@ public class SQLiteInnRepository implements InnRepository {
     public void save(Inn inn) {
         database.inTransaction(() -> {
             pantryPersistence.save(inn.getPantry());
-            dormitoryPersistence.save(inn.getDormitory());
-            travellersPersistence.save(inn.getTravellers());
-            staffPersistence.save(inn.getStaff());
+            lodgingOfficePersistence.save(inn.getLodgingOffice());
+            travellerRegistryPersistence.save(inn.getTravellerRegistry());
+            staffMembersPersistence.save(inn.getStaffMembers());
             frontDeskPersistence.save(inn.getFrontDesk());
             lastNightSummaryPersistence.save(inn.getLastNightSummary());
             rejectedAmenitiesPersistence.save(inn.getRejectedAmenities());
@@ -79,8 +79,8 @@ public class SQLiteInnRepository implements InnRepository {
             save(newInn);
             return newInn;
         }
-        return new Inn(currentNights.getFirst(), pantryPersistence.load(), dormitoryPersistence.load(),
-                travellersPersistence.load(), staffPersistence.load(), frontDeskPersistence.load(),
+        return new Inn(currentNights.getFirst(), pantryPersistence.load(), lodgingOfficePersistence.load(),
+                travellerRegistryPersistence.load(), staffMembersPersistence.load(), frontDeskPersistence.load(),
                 lastNightSummaryPersistence.load(), rejectedAmenitiesPersistence.load());
     }
 

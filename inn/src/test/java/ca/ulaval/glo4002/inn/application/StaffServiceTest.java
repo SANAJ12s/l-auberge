@@ -18,7 +18,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class StaffMembersServiceTest {
+class StaffServiceTest {
 
     @Mock
     private InnRepository repository;
@@ -51,11 +51,11 @@ class StaffMembersServiceTest {
     }
 
     @Test
-    void whenGetStaff_thenStaffOfTheInnIsReturned() {
+    void whenGetStaffMembers_thenStaffMembersOfTheInnAreReturned() {
         StaffMembers staffMembers = new StaffMembers();
-        when(inn.getStaff()).thenReturn(staffMembers);
+        when(inn.getStaffMembers()).thenReturn(staffMembers);
 
-        StaffMembers returnedStaffMembers = service.getStaff();
+        StaffMembers returnedStaffMembers = service.getStaffMembers();
 
         assertSame(staffMembers, returnedStaffMembers);
     }

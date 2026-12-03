@@ -1,17 +1,17 @@
 <script setup>
-import { ref, onMounted } from 'vue'
-import { useHeartbeat } from './composables/useHeartbeat.js'
-import { useInnState } from './composables/useInnState.js'
-import { useOrders } from './composables/useOrders.js'
-import { useNight } from './composables/useNight.js'
-import { usePantry } from './composables/usePantry.js'
-import { useRooms } from './composables/useRooms.js'
-import { useRejectedRooms } from './composables/useRejectedRooms.js'
-import { useSubscriptions } from './composables/useSubscriptions.js'
-import { useLastNight } from './composables/useLastNight.js'
-import { useStays } from './composables/useStays.js'
-import { useStaff } from './composables/useStaff.js'
-import { useAmenities } from './composables/useAmenities.js'
+import {ref, onMounted} from 'vue'
+import {useHeartbeat} from './composables/useHeartbeat.js'
+import {useInnState} from './composables/useInnState.js'
+import {useOrders} from './composables/useOrders.js'
+import {useNight} from './composables/useNight.js'
+import {usePantry} from './composables/usePantry.js'
+import {useRooms} from './composables/useRooms.js'
+import {useRejectedRooms} from './composables/useRejectedRooms.js'
+import {useSubscriptions} from './composables/useSubscriptions.js'
+import {useLastNight} from './composables/useLastNight.js'
+import {useStays} from './composables/useStays.js'
+import {useStaff} from './composables/useStaff.js'
+import {useAmenities} from './composables/useAmenities.js'
 import EnteringPlace from './components/EnteringPlace.vue'
 import HeartbeatPanel from './components/HeartbeatPanel.vue'
 import InnGame from './components/InnGame.vue'
@@ -19,8 +19,8 @@ import ConsulateScreen from './components/ConsulateScreen.vue'
 import NightTransition from './components/NightTransition.vue'
 import nightBg from '../assets/night_bg.gif'
 
-const { statuses, isLoading: isCheckingHeartbeat, check: checkHeartbeat } = useHeartbeat()
-const { currentNight, error: innStateError, refresh: refreshInnState } = useInnState()
+const {statuses, isLoading: isCheckingHeartbeat, check: checkHeartbeat} = useHeartbeat()
+const {currentNight, error: innStateError, refresh: refreshInnState} = useInnState()
 const {
   orders,
   error: ordersError,
@@ -28,10 +28,10 @@ const {
   refresh: refreshOrders,
   submit: submitOrder,
 } = useOrders()
-const { error: nightError, isExecuting, executeNight } = useNight()
-const { items: pantryItems, error: pantryError, isLoading: isPantryLoading, refresh: refreshPantry } = usePantry()
+const {error: nightError, isExecuting, executeNight} = useNight()
+const {items: pantryItems, error: pantryError, isLoading: isPantryLoading, refresh: refreshPantry} = usePantry()
 const {
-  rooms,
+  dormitory,
   error: roomsError,
   isLoading: isRoomsLoading,
   isSubmitting: isRoomSubmitting,
@@ -55,7 +55,12 @@ const {
   subscribe,
   cancel: cancelSubscription,
 } = useSubscriptions()
-const { summary: lastNight, error: lastNightError, isLoading: isLastNightLoading, refresh: refreshLastNight } = useLastNight()
+const {
+  summary: lastNight,
+  error: lastNightError,
+  isLoading: isLastNightLoading,
+  refresh: refreshLastNight
+} = useLastNight()
 const {
   presentTravellers,
   isPresentLoading,
@@ -109,7 +114,7 @@ function wait(ms) {
 }
 
 async function enterInn() {
-  placeCard.value = { verb: 'Entering', place: 'Inn' }
+  placeCard.value = {verb: 'Entering', place: 'Inn'}
   await Promise.all([refreshInnState(), refreshInInn(), wait(ENTER_MIN_DURATION_MS)])
   screen.value = 'inn-menu'
   placeCard.value = null
@@ -118,7 +123,7 @@ async function enterInn() {
 // Like the inn: the card fades in over the landing, and only then does the screen change. The consulate loads its own
 // data once it is shown, behind the card.
 async function enterConsulate() {
-  placeCard.value = { verb: 'Entering', place: 'Consulate' }
+  placeCard.value = {verb: 'Entering', place: 'Consulate'}
   await wait(ENTER_FADE_IN_MS)
   screen.value = 'consulate'
   await wait(ENTER_MIN_DURATION_MS - ENTER_FADE_IN_MS)
@@ -129,7 +134,7 @@ async function enterConsulate() {
 // it, and the card fades away.
 async function leave(place) {
   if (placeCard.value) return // already moving
-  placeCard.value = { verb: 'Leaving', place }
+  placeCard.value = {verb: 'Leaving', place}
   await wait(ENTER_FADE_IN_MS)
   screen.value = 'landing'
   await wait(LEAVE_MIN_DURATION_MS - ENTER_FADE_IN_MS)
@@ -181,16 +186,16 @@ onMounted(checkHeartbeat)
 </script>
 
 <template>
-  <HeartbeatPanel class="status-corner" :statuses="statuses" :is-loading="isCheckingHeartbeat" />
+  <HeartbeatPanel class="status-corner" :statuses="statuses" :is-loading="isCheckingHeartbeat"/>
 
   <Transition name="fade">
-    <EnteringPlace v-if="placeCard" :place="placeCard.place" :verb="placeCard.verb" />
+    <EnteringPlace v-if="placeCard" :place="placeCard.place" :verb="placeCard.verb"/>
   </Transition>
 
   <section v-if="screen === 'landing'" class="landing">
     <!-- The stage covers the screen like the picture does, so the hotspots stay on their buildings at any window shape. -->
     <div class="landing-stage">
-      <img :src="nightBg" alt="Floating islands at night" class="landing-bg" />
+      <img :src="nightBg" alt="Floating islands at night" class="landing-bg"/>
       <button class="hotspot inn-hotspot" aria-label="Enter the inn" @click="enterInn">
         <span class="sparkle sparkle-1"></span>
         <span class="sparkle sparkle-2"></span>
@@ -207,79 +212,79 @@ onMounted(checkHeartbeat)
   <main v-else class="screen">
     <template v-if="screen === 'inn-menu'">
       <InnGame
-        :current-night="currentNight"
-        :inn-state-error="innStateError"
-        :is-executing="isExecuting"
-        :night-error="nightError"
-        :orders="orders"
-        :is-ordering="isSubmitting"
-        :order-error="ordersError"
-        @view-orders="refreshOrders"
-        @place-order="onPlaceOrder"
-        @next-night="onExecuteNight"
-        @pantry="refreshPantry"
-        :pantry-items="pantryItems"
-        :is-pantry-loading="isPantryLoading"
-        :pantry-error="pantryError"
-        :rooms="rooms"
-        :is-rooms-loading="isRoomsLoading"
-        :is-room-submitting="isRoomSubmitting"
-        :rooms-error="roomsError"
-        :rejected-rooms="rejectedRooms"
-        :is-rejected-rooms-loading="isRejectedRoomsLoading"
-        :rejected-rooms-error="rejectedRoomsError"
-        :subscriptions="subscriptions"
-        :is-subscriptions-loading="isSubscriptionsLoading"
-        :is-subscription-submitting="isSubscriptionSubmitting"
-        :subscriptions-error="subscriptionsError"
-        :subscription-submit-error="subscriptionSubmitError"
-        :last-night="lastNight"
-        :is-last-night-loading="isLastNightLoading"
-        :last-night-error="lastNightError"
-        :travellers-in-inn="travellersInInn"
-        :present-travellers="presentTravellers"
-        :is-present-loading="isPresentLoading"
-        :present-error="presentError"
-        :traveller="traveller"
-        :breakdown="breakdown"
-        :has-looked-up="hasLookedUp"
-        :is-traveller-loading="isTravellerLoading"
-        :traveller-error="travellerError"
-        :is-booking="isBooking"
-        :book-error="bookError"
-        :staffMembers="staffMembers"
-        :is-staffMembers-loading="isStaffLoading"
-        :staffMembers-error="staffError"
-        :is-hiring="isHiring"
-        :hire-error="hireError"
-        @staffMembers="refreshStaff"
-        :rejected-amenities="rejectedAmenities"
-        :is-rejected-amenities-loading="isRejectedAmenitiesLoading"
-        :rejected-amenities-error="rejectedAmenitiesError"
-        :is-amenity-submitting="isAmenitySubmitting"
-        :amenity-error="amenityError"
-        @rejected-amenities="refreshRejectedAmenities"
-        @subscribe-amenity="subscribeAmenity"
-        @staff="refreshStaff"
-        @leave="leave('Inn')"
-        @hire="hireEmployee"
-        @stays="refreshPresent"
-        @look-up="lookUp"
-        @book-stay="bookStay"
-        @last-night="refreshLastNight"
-        @subscriptions="refreshSubscriptions"
-        @subscribe="subscribe"
-        @cancel-subscription="cancelSubscription"
-        @room-plan="refreshRooms(); refreshPresent()"
-        @rejected-rooms="refreshRejectedRooms"
-        @configure-room="onConfigureRoom"
-        @reconfigure-room="onReconfigureRoom"
+          :current-night="currentNight"
+          :inn-state-error="innStateError"
+          :is-executing="isExecuting"
+          :night-error="nightError"
+          :orders="orders"
+          :is-ordering="isSubmitting"
+          :order-error="ordersError"
+          @view-orders="refreshOrders"
+          @place-order="onPlaceOrder"
+          @next-night="onExecuteNight"
+          @pantry="refreshPantry"
+          :pantry-items="pantryItems"
+          :is-pantry-loading="isPantryLoading"
+          :pantry-error="pantryError"
+          :dormitory="dormitory"
+          :is-dormitory-loading="isRoomsLoading"
+          :is-room-submitting="isRoomSubmitting"
+          :dormitory-error="roomsError"
+          :rejected-dormitory="rejectedRooms"
+          :is-rejected-dormitory-loading="isRejectedRoomsLoading"
+          :rejected-dormitory-error="rejectedRoomsError"
+          :subscriptions="subscriptions"
+          :is-subscriptions-loading="isSubscriptionsLoading"
+          :is-subscription-submitting="isSubscriptionSubmitting"
+          :subscriptions-error="subscriptionsError"
+          :subscription-submit-error="subscriptionSubmitError"
+          :last-night="lastNight"
+          :is-last-night-loading="isLastNightLoading"
+          :last-night-error="lastNightError"
+          :travellers-in-inn="travellersInInn"
+          :present-travellers="presentTravellers"
+          :is-present-loading="isPresentLoading"
+          :present-error="presentError"
+          :traveller="traveller"
+          :breakdown="breakdown"
+          :has-looked-up="hasLookedUp"
+          :is-traveller-loading="isTravellerLoading"
+          :traveller-error="travellerError"
+          :is-booking="isBooking"
+          :book-error="bookError"
+          :staffMembers="staffMembers"
+          :is-staffMembers-loading="isStaffLoading"
+          :staffMembers-error="staffError"
+          :is-hiring="isHiring"
+          :hire-error="hireError"
+          @staffMembers="refreshStaff"
+          :rejected-amenities="rejectedAmenities"
+          :is-rejected-amenities-loading="isRejectedAmenitiesLoading"
+          :rejected-amenities-error="rejectedAmenitiesError"
+          :is-amenity-submitting="isAmenitySubmitting"
+          :amenity-error="amenityError"
+          @rejected-amenities="refreshRejectedAmenities"
+          @subscribe-amenity="subscribeAmenity"
+          @staff="refreshStaff"
+          @leave="leave('Inn')"
+          @hire="hireEmployee"
+          @stays="refreshPresent"
+          @look-up="lookUp"
+          @book-stay="bookStay"
+          @last-night="refreshLastNight"
+          @subscriptions="refreshSubscriptions"
+          @subscribe="subscribe"
+          @cancel-subscription="cancelSubscription"
+          @room-plan="refreshRooms(); refreshPresent()"
+          @rejected-dormitory="refreshRejectedRooms"
+          @configure-room="onConfigureRoom"
+          @reconfigure-room="onReconfigureRoom"
       />
     </template>
 
-    <ConsulateScreen v-if="screen === 'consulate'" @leave="leave('Consulate')" />
+    <ConsulateScreen v-if="screen === 'consulate'" @leave="leave('Consulate')"/>
 
-    <NightTransition v-if="isTransitioningNight && transitionNightNumber !== null" :night="transitionNightNumber" />
+    <NightTransition v-if="isTransitioningNight && transitionNightNumber !== null" :night="transitionNightNumber"/>
     <div v-else-if="isTransitioningNight" class="loading-screen">
       <p>Transitioning to next night...</p>
     </div>
@@ -291,10 +296,12 @@ onMounted(checkHeartbeat)
 .fade-leave-active {
   transition: opacity 0.4s ease;
 }
+
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
 }
+
 .status-corner {
   position: fixed;
   top: 0.5rem;
@@ -303,11 +310,13 @@ onMounted(checkHeartbeat)
   opacity: 0.6;
   z-index: 20;
 }
+
 .landing {
   position: relative;
   height: 100vh;
   overflow: hidden;
 }
+
 .landing-stage {
   position: absolute;
   top: 50%;
@@ -316,6 +325,7 @@ onMounted(checkHeartbeat)
   aspect-ratio: 16 / 9;
   transform: translate(-50%, -50%);
 }
+
 .landing-bg {
   display: block;
   width: 100%;
@@ -324,6 +334,7 @@ onMounted(checkHeartbeat)
   image-rendering: -moz-crisp-edges;
   image-rendering: crisp-edges;
 }
+
 .landing-prompt {
   position: absolute;
   bottom: 8%;
@@ -337,12 +348,14 @@ onMounted(checkHeartbeat)
   text-align: center;
   pointer-events: none;
 }
+
 .hotspot {
   all: unset;
   position: absolute;
   cursor: pointer;
   outline: none;
 }
+
 /* Percentages of the 960 x 540 picture: the house in the middle, the columned building to its right. */
 .inn-hotspot {
   left: 45.3%;
@@ -350,12 +363,14 @@ onMounted(checkHeartbeat)
   width: 9.4%;
   height: 28%;
 }
+
 .consulate-hotspot {
   left: 59.4%;
   top: 25.6%;
   width: 12.7%;
   height: 31%;
 }
+
 .sparkle {
   position: absolute;
   width: 10px;
@@ -366,11 +381,13 @@ onMounted(checkHeartbeat)
   pointer-events: none;
   animation: sparkle-twinkle 1.8s steps(2, end) infinite;
 }
+
 .sparkle-1 {
   top: 8%;
   left: 15%;
   animation-delay: 0s;
 }
+
 .sparkle-2 {
   top: 55%;
   left: 75%;
@@ -378,6 +395,7 @@ onMounted(checkHeartbeat)
   height: 7px;
   animation-delay: 0.6s;
 }
+
 .sparkle-3 {
   top: 78%;
   left: 10%;
@@ -385,9 +403,11 @@ onMounted(checkHeartbeat)
   height: 6px;
   animation-delay: 1.2s;
 }
+
 .hotspot:hover .sparkle {
   animation-duration: 0.9s;
 }
+
 @keyframes sparkle-twinkle {
   0%,
   100% {
@@ -397,10 +417,12 @@ onMounted(checkHeartbeat)
     opacity: 1;
   }
 }
+
 .screen {
   min-height: 90vh;
   padding: 1rem;
 }
+
 .loading-screen {
   display: flex;
   align-items: center;

@@ -7,17 +7,17 @@ import java.util.Map;
 
 import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
-import ca.ulaval.glo4002.consulate.domain.files.PassageFiles;
+import ca.ulaval.glo4002.consulate.domain.files.PassageFileArchive;
 
-public class Lanes {
+public class LaneStation {
 
     private final Map<LaneEntryType, Lane> lanes = new EnumMap<>(LaneEntryType.class);
 
-    public Lanes() {
+    public LaneStation() {
         setupDefaultLanes();
     }
 
-    public Lanes(List<Lane> lanes) {
+    public LaneStation(List<Lane> lanes) {
         for (Lane lane : lanes) {
             this.lanes.put(lane.getLaneEntryType(), lane);
         }
@@ -35,8 +35,8 @@ public class Lanes {
         }
     }
 
-    public Lanes copy() {
-        return new Lanes(lanes.values().stream().map(Lane::copy).toList());
+    public LaneStation copy() {
+        return new LaneStation(lanes.values().stream().map(Lane::copy).toList());
     }
 
     public List<Lane> getLanes() {
@@ -72,7 +72,7 @@ public class Lanes {
                 .forEach(entry -> entry.getValue().closeLane());
     }
 
-    public void updateWaitingTravellers(HomeDimension dimension, PassageFiles passageFiles) {
-        lanes.values().forEach(lane -> lane.updateWaitingTravellers(dimension, passageFiles));
+    public void updateWaitingTravellers(HomeDimension dimension, PassageFileArchive passageFileArchive) {
+        lanes.values().forEach(lane -> lane.updateWaitingTravellers(dimension, passageFileArchive));
     }
 }
