@@ -24,10 +24,14 @@ import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.staff.HouseKeeper;
 import ca.ulaval.glo4002.inn.domain.staff.policy.kitchen.KitchenPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.Transformation;
+import ca.ulaval.glo4002.inn.domain.travellers.TransformationOutcome;
 import ca.ulaval.glo4002.inn.domain.travellers.TransformationSummary;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.HousekeepingResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.ReserveResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.ShiftResponse;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.TransformationResponse;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
@@ -58,7 +62,14 @@ class LastNightSummaryMapperTest {
             A_CAPACITY, A_FRESHNESS_KEEPER, A_STOCK_AT_SERVICE_TIME);
     private static final ShiftSummary A_SHIFT_SUMMARY = new ShiftSummary(A_STAFFING_POLICY, A_FRESHNESS_POLICY,
             List.of(A_HOUSEKEEPING_ENTRY), List.of(A_RESTING_EMPLOYEE), List.of(AN_EXHAUSTED_EMPLOYEE));
-    private static final TransformationSummary A_TRANSFORMATION_SUMMARY = new TransformationSummary();
+    private static final String A_METAMORPH_EXISTENCE_NUMBER = "EX-30";
+    private static final String A_COPIED_EXISTENCE_NUMBER = "EX-12";
+    private static final Transformation A_TRANSFORMATION = new Transformation(
+            new ExistenceNumber(A_METAMORPH_EXISTENCE_NUMBER), SpeciesType.METAMORPH, A_REQUIRED_SPECIES,
+            new ExistenceNumber(A_COPIED_EXISTENCE_NUMBER), new RoomNumber(1), new RoomNumber(A_ROOM_NUMBER),
+            TransformationOutcome.MOVED, A_REQUIRED_SPECIES, new ExistenceNumber(A_COPIED_EXISTENCE_NUMBER));
+    private static final TransformationSummary A_TRANSFORMATION_SUMMARY = new TransformationSummary(
+            List.of(A_TRANSFORMATION));
     private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, new ServingsSummary(),
             new DeparturesSummary(), A_SHIFT_SUMMARY, List.of(A_RESERVE), A_TRANSFORMATION_SUMMARY);
 
@@ -112,6 +123,14 @@ class LastNightSummaryMapperTest {
         ShiftResponse response = toShiftResponse();
 
         assertEquals(List.of(AN_EXHAUSTED_EMPLOYEE), response.exhausted);
+    }
+
+    @Test
+    void whenToResponse_thenTransformationsAreMapped() {
+        TransformationResponse transformation = mapper.toResponse(A_SUMMARY).transformations.getFirst();
+
+        assertEquals(new TransformationResponse(A_METAMORPH_EXISTENCE_NUMBER, "METAMORPH", A_REQUIRED_SPECIES.name(),
+                A_COPIED_EXISTENCE_NUMBER, 1, A_ROOM_NUMBER, "MOVED"), transformation);
     }
 
     private ShiftResponse toShiftResponse() {
