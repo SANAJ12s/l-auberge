@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS travellerRegistery (
+CREATE TABLE IF NOT EXISTS travellerRegistry (
     existence_number TEXT PRIMARY KEY,
     traveller_name TEXT NOT NULL,
     species TEXT NOT NULL,
@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS stays (
     total_billed_amount REAL NOT NULL,
     last_meal_satisfied INTEGER,
     private_room INTEGER NOT NULL DEFAULT 0,
-    FOREIGN KEY (traveller_existence_number) REFERENCES travellerRegistery (existence_number)
+    FOREIGN KEY (traveller_existence_number) REFERENCES travellerRegistry (existence_number)
 );
 
 CREATE TABLE IF NOT EXISTS stay_amenities (

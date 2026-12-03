@@ -19,9 +19,9 @@ public class NightlyMetamorphosis {
     private final MetamorphFinder metamorphFinder = new MetamorphFinder();
     private TransformationSummary summary = new TransformationSummary();
 
-    public void perform(TravellerRegistery travellerRegistery, Rooms rooms) {
+    public void perform(TravellerRegistry travellerRegistry, Rooms rooms) {
         summary = new TransformationSummary();
-        List<Traveller> present = travellerRegistery.presentInOrder();
+        List<Traveller> present = travellerRegistry.presentInOrder();
         Traveller model = selectModel(present);
 
         metamorphFinder.findMetamorphs(present)

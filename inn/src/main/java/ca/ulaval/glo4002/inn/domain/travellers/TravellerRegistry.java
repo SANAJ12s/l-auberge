@@ -17,7 +17,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.AmenityRefusal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 
-public class TravellerRegistery {
+public class TravellerRegistry {
 
     private static final Comparator<Traveller> BY_NAME_AND_EXISTENCE_NUMBER = Comparator
             .comparing(Traveller::getTravellerName)
@@ -27,10 +27,10 @@ public class TravellerRegistery {
     private Departures departures = new Departures();
     private Servings servings = new Servings();
 
-    public TravellerRegistery() {
+    public TravellerRegistry() {
     }
 
-    public TravellerRegistery(List<Traveller> knownTravellers) {
+    public TravellerRegistry(List<Traveller> knownTravellers) {
         knownTravellers.forEach(this::createTraveller);
     }
 
