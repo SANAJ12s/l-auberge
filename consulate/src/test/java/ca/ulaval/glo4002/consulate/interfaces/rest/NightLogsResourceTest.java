@@ -20,7 +20,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class NightLogArchiveResourceTest {
+class NightLogsResourceTest {
 
     private static final int ANY_NIGHT = 333;
     private static final NightLogsRequest A_NIGHT_LOG_REQUEST = new NightLogsRequest(ANY_NIGHT, List.of());
