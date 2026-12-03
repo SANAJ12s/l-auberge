@@ -1,5 +1,6 @@
 package ca.ulaval.glo4002.inn.domain.travellers.stays.amenities;
 
+import java.math.BigDecimal;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -25,13 +26,13 @@ public class Amenities {
     }
 
     public Piece applyPricing(int night, Piece initialPrice) {
-        Piece newPrice = initialPrice;
+        BigDecimal newPrice = initialPrice.getAmount();
 
         for (Amenity amenity : amenities) {
             newPrice = amenity.calculateAmenityPricing(night, newPrice);
         }
 
-        return newPrice;
+        return new Piece(newPrice);
     }
 
     public void subscribe(Amenity amenity) {
