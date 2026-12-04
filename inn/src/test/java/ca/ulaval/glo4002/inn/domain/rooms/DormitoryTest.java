@@ -288,6 +288,15 @@ class DormitoryTest {
         assertNull(newRoomNumber);
     }
 
+    @Test
+    void givenACopy_whenConfiguringARoomInTheCopy_thenTheOriginalDoesNotHaveIt() {
+        Dormitory copy = dormitory.copy();
+
+        copy.configure(room);
+
+        assertFalse(dormitory.exists(room));
+    }
+
     private void givenAnotherRoomSuitedToTarget() {
         when(anotherRoom.getRoomNumber()).thenReturn(A_SMALLER_ROOM_NUMBER);
         when(anotherRoom.isSuitableFor(species)).thenReturn(true);

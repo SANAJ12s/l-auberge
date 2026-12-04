@@ -471,6 +471,15 @@ class InnTest {
         assertSame(lastNightTransformations, metamorphoses);
     }
 
+    @Test
+    void givenACopy_whenAddingAnActionToTheCopy_thenTheOriginalHasNoPendingAction() {
+        Inn copy = inn.copy();
+
+        copy.addFoodAction(anAction);
+
+        assertTrue(inn.getFrontDesk().getFoodActions().isEmpty());
+    }
+
     private void givenAnEstablishedShift() {
         when(staffMembers.establishShift(any(), any(), any(), any(), anyInt())).thenReturn(A_SHIFT_SUMMARY);
     }

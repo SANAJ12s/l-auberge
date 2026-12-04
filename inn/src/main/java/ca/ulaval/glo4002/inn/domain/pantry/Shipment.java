@@ -18,6 +18,10 @@ public class Shipment {
         this.discardedAtNight = discardedAtNight;
     }
 
+    public Shipment copy() {
+        return new Shipment(quantity, stockedAtNight, discardedAtNight);
+    }
+
     public boolean isInStock() {
         return discardedAtNight == null;
     }

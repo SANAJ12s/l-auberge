@@ -369,4 +369,13 @@ class StayTest {
 
         assertEquals(new Piece(BigDecimal.valueOf(600)), breakdown.baseRate());
     }
+
+    @Test
+    void givenACopy_whenActivatingTheCopy_thenTheOriginalIsNotActive() {
+        Stay copy = stay.copy();
+
+        copy.activate();
+
+        assertFalse(stay.isActive());
+    }
 }

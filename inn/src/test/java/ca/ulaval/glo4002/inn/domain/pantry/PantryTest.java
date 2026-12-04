@@ -415,6 +415,16 @@ class PantryTest {
         verify(kitchen).startNewShift(A_QUANTITY, List.of(cook), null);
     }
 
+    @Test
+    void givenACopy_whenCancellingInTheCopy_thenTheOriginalSubscriptionStaysActive() {
+        pantry.addSubscription(subscription);
+        Pantry copy = pantry.copy();
+
+        copy.cancelSubscription(A_SUBSCRIPTION_NAME);
+
+        assertTrue(pantry.hasActiveSubscription(A_SUBSCRIPTION_NAME));
+    }
+
     private void givenKitchen(Kitchen kitchen, int stockedQuantity, int expiringQuantity) {
         when(kitchen.getStockedQuantity()).thenReturn(stockedQuantity);
         when(kitchen.expiringQuantityAt(TONIGHT)).thenReturn(expiringQuantity);

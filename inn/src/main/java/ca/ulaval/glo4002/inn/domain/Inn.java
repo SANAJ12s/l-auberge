@@ -63,6 +63,11 @@ public class Inn {
         this.rejectedAmenities = rejectedAmenities;
     }
 
+    public Inn copy() {
+        return new Inn(currentNight, pantry.copy(), lodgingOffice.copy(), travellerRegistry.copy(),
+                staffMembers.copy(), frontDesk.copy(), lastNightSummary, rejectedAmenities.copy());
+    }
+
     public int getCurrentNight() {
         return currentNight;
     }

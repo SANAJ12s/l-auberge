@@ -51,6 +51,7 @@ import ca.ulaval.glo4002.inn.domain.staff.Post;
 import ca.ulaval.glo4002.inn.domain.staff.StaffMembers;
 import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
 import ca.ulaval.glo4002.inn.domain.staff.policy.kitchen.KitchenPolicyTypes;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.KitchenFirstStrategy;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
@@ -133,6 +134,16 @@ public abstract class InnRepositoryTest {
         assertThat(restoredInn).usingRecursiveComparison()
                 .withStrictTypeChecking()
                 .isEqualTo(savedInn);
+    }
+
+    @Test
+    void givenASavedInn_whenModifyingTheObtainedInnWithoutSaving_thenTheModificationIsNotVisible() {
+        repository.save(aLoadedInn());
+        Inn obtainedInn = repository.getInn();
+
+        obtainedInn.executeNight(new KitchenFirstStrategy());
+
+        assertThat(repository.getInn().getCurrentNight()).isEqualTo(CURRENT_NIGHT);
     }
 
     private Inn aLoadedInn() {

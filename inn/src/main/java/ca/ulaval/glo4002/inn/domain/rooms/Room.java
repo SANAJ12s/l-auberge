@@ -32,6 +32,11 @@ public class Room {
         this.cleanedLastNight = cleanedLastNight;
     }
 
+    public Room copy() {
+        return new Room(roomNumber, requirements, roomCapacity, occupants.stream().map(Occupant::copy).toList(),
+                cleanedLastNight);
+    }
+
     public RoomNumber getRoomNumber() {
         return roomNumber;
     }

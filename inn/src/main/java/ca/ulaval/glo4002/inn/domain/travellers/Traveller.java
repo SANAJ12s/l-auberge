@@ -64,6 +64,11 @@ public class Traveller {
         this.departure = departure;
     }
 
+    public Traveller copy() {
+        return new Traveller(existenceNumber, travellerName, species.copy(), travellerMassKg, homeDimension,
+                stayHistory.copy(), departure);
+    }
+
     public void addStay(Stay stay) {
         stayHistory.addStay(stay);
     }

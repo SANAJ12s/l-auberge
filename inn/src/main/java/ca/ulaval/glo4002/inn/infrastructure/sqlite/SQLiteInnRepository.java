@@ -32,7 +32,6 @@ public class SQLiteInnRepository implements InnRepository {
     private final SQLiteFrontDeskPersistence frontDeskPersistence;
     private final SQLiteLastNightSummaryPersistence lastNightSummaryPersistence;
     private final SQLiteRejectedAmenitiesPersistence rejectedAmenitiesPersistence;
-    private Inn inn;
 
     public SQLiteInnRepository(Path databasePath) {
         SQLiteConnectionFactory connectionFactory = new SQLiteConnectionFactory(databasePath);
@@ -48,12 +47,11 @@ public class SQLiteInnRepository implements InnRepository {
         frontDeskPersistence = new SQLiteFrontDeskPersistence(database, speciesFactory, amenityFactory);
         lastNightSummaryPersistence = new SQLiteLastNightSummaryPersistence(database);
         rejectedAmenitiesPersistence = new SQLiteRejectedAmenitiesPersistence(database);
-        database.inTransaction(() -> inn = loadInn());
     }
 
     @Override
     public Inn getInn() {
-        return inn;
+        return database.inTransaction(this::loadInn);
     }
 
     @Override
@@ -69,15 +67,12 @@ public class SQLiteInnRepository implements InnRepository {
             database.update(DELETE_INN_SQL);
             database.update(INSERT_INN_SQL, inn.getCurrentNight());
         });
-        this.inn = inn;
     }
 
     private Inn loadInn() {
         List<Integer> currentNights = database.query(SELECT_CURRENT_NIGHT_SQL, this::readCurrentNight);
         if (currentNights.isEmpty()) {
-            Inn newInn = new Inn();
-            save(newInn);
-            return newInn;
+            return new Inn();
         }
         return new Inn(currentNights.getFirst(), pantryPersistence.load(), lodgingOfficePersistence.load(),
                 travellerRegistryPersistence.load(), staffMembersPersistence.load(), frontDeskPersistence.load(),

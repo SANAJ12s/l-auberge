@@ -414,6 +414,15 @@ class TravellerRegistryTest {
                 AmenityRefusal.STAY_NOT_ONGOING)), rejectedAmenities.getAll());
     }
 
+    @Test
+    void givenACopy_whenCreatingATravellerInTheCopy_thenTheOriginalDoesNotKnowIt() {
+        TravellerRegistry copy = travellerRegistry.copy();
+
+        copy.createTraveller(traveller);
+
+        assertTrue(travellerRegistry.getAll().isEmpty());
+    }
+
     private Stay aBookedStay() {
         return Stay.booked(aReservation(), A_ROOM_NUMBER);
     }

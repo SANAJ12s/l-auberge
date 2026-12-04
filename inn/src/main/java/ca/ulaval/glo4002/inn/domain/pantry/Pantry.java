@@ -34,6 +34,12 @@ public class Pantry implements KitchenSupply {
                 FoodType.MINERAL, new Kitchen(FoodType.MINERAL)));
     }
 
+    public Pantry copy() {
+        Map<FoodType, Kitchen> kitchenCopies = new EnumMap<>(FoodType.class);
+        kitchens.forEach((foodType, kitchen) -> kitchenCopies.put(foodType, kitchen.copy()));
+        return new Pantry(orders, subscriptions.stream().map(Subscription::copy).toList(), kitchenCopies);
+    }
+
     public void addOrder(ProcessedOrder processedOrder) {
         if (!processedOrder.isValid()) {
             return;

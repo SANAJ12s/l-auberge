@@ -51,4 +51,13 @@ class RejectedAmenitiesTest {
         assertEquals(AN_UNKNOWN_EXISTENCE_NUMBER, rejections.get(0).existenceNumber());
         assertEquals(AN_EXISTENCE_NUMBER, rejections.get(1).existenceNumber());
     }
+
+    @Test
+    void givenACopy_whenRejectingInTheCopy_thenTheOriginalHasNoRejection() {
+        RejectedAmenities copy = rejectedAmenities.copy();
+
+        copy.reject(AN_EXISTENCE_NUMBER, AN_AMENITY, A_NIGHT, AmenityRefusal.STAY_NOT_ONGOING);
+
+        assertTrue(rejectedAmenities.getAll().isEmpty());
+    }
 }

@@ -69,4 +69,14 @@ class FoodReserveShiftTest {
 
         assertEquals(A_SERVED_QUANTITY, shift.getServedQuantity());
     }
+
+    @Test
+    void givenACopy_whenAddingACookToTheCopy_thenTheOriginalHasNoCook() {
+        when(cook.cookingYield(A_FOOD_TYPE)).thenReturn(A_COOK_YIELD);
+        FoodReserveShift copy = shift.copy();
+
+        copy.addCook(cook, A_FOOD_TYPE);
+
+        assertTrue(shift.getCooks().isEmpty());
+    }
 }

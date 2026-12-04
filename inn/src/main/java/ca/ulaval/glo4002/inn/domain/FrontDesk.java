@@ -27,6 +27,10 @@ public class FrontDesk {
         this.amenityActions = new ArrayList<>(amenityActions);
     }
 
+    public FrontDesk copy() {
+        return new FrontDesk(foodActions, roomActions, employmentActions, amenityActions);
+    }
+
     public List<Action> getFoodActions() {
         return List.copyOf(foodActions);
     }

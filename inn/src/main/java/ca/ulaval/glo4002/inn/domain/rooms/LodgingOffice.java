@@ -25,6 +25,10 @@ public class LodgingOffice {
         this.rejectedRooms = rejectedRooms;
     }
 
+    public LodgingOffice copy() {
+        return new LodgingOffice(dormitory.copy(), rejectedRooms.copy());
+    }
+
     public Dormitory getDormitory() {
         return dormitory;
     }

@@ -27,6 +27,10 @@ public class StaffMembers {
         this.employees = new ArrayList<>(employees);
     }
 
+    public StaffMembers copy() {
+        return new StaffMembers(employees.stream().map(Employee::copy).toList());
+    }
+
     public void hire(String staffName, StaffSpecies species) {
         if (!employeeAlreadyExists(staffName)) {
             employees.add(new Employee(staffName, species));

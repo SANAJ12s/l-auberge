@@ -47,6 +47,11 @@ public class Stay {
         return new Stay(reservation, new RefusedState(refusalReason), NO_ROOM);
     }
 
+    public Stay copy() {
+        return new Stay(reservation, state, roomNumber, totalBilledAmount, lastMealSatisfied,
+                amenities.getAmenities());
+    }
+
     public void activate() {
         state = state.activate();
     }

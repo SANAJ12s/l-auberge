@@ -193,6 +193,15 @@ class LodgingOfficeTest {
         assertEquals(A_CAPACITY - 1, room.getRoomFreeSpaces());
     }
 
+    @Test
+    void givenACopy_whenConfiguringARoomInTheCopy_thenTheOriginalHasNoRoom() {
+        LodgingOffice copy = lodgingOffice.copy();
+
+        copy.configureARoom(A_NIGHT, room);
+
+        assertTrue(lodgingOffice.getDormitory().getAll().isEmpty());
+    }
+
     private Stay theStay() {
         return traveller.getStayHistory().getAll().getFirst();
     }

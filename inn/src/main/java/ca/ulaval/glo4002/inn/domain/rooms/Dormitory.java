@@ -26,6 +26,10 @@ public class Dormitory implements HousekeepingSite {
         rooms.forEach(this::configure);
     }
 
+    public Dormitory copy() {
+        return new Dormitory(rooms.values().stream().map(Room::copy).toList());
+    }
+
     public void configure(Room room) {
         rooms.put(room.getRoomNumber(), room);
     }

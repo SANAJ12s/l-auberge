@@ -42,6 +42,10 @@ public class Subscription {
         this.nextDeliveryNight = nextDeliveryNight;
     }
 
+    public Subscription copy() {
+        return new Subscription(name, foodType, quantity, period, status, refusalReason, nextDeliveryNight);
+    }
+
     public Integer getNextDeliveryNight() {
         return nextDeliveryNight;
     }

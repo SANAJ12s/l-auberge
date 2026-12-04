@@ -358,6 +358,15 @@ class TravellerTest {
         assertThrows(StayNotFoundException.class, () -> traveller.breakdownStay(A_NIGHT));
     }
 
+    @Test
+    void givenACopy_whenAddingAStayToTheCopy_thenTheOriginalHasNoStay() {
+        Traveller copy = traveller.copy();
+
+        copy.addStay(stay);
+
+        assertTrue(traveller.getStayHistory().getAll().isEmpty());
+    }
+
     private void givenAnOccupantServed(ServedMeal servedMeal) {
         givenAStayWhoseAmenitiesTurnTheMealInto(THE_MEAL);
         when(stay.isActive()).thenReturn(true);

@@ -31,6 +31,7 @@ import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerRegistry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -179,6 +180,15 @@ class StaffMembersTest {
         establishShift(KITCHEN_FIRST);
 
         verify(exhaustedEmployee, never()).assignPost(any(), any());
+    }
+
+    @Test
+    void givenACopy_whenHiringInTheCopy_thenTheOriginalHasNoEmployee() {
+        StaffMembers copy = staffMembers.copy();
+
+        copy.hire(A_NAME, A_SPECIES);
+
+        assertTrue(staffMembers.getEmployees().isEmpty());
     }
 
     private ShiftSummary establishShift(StaffingStrategy strategy) {

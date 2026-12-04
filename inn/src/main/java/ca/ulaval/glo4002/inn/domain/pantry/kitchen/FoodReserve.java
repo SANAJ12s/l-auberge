@@ -37,6 +37,11 @@ public class FoodReserve {
         this.totalOverflowed = 0;
     }
 
+    public FoodReserve copy() {
+        return new FoodReserve(maxFoodCapacity, shipments.stream().map(Shipment::copy).toList(), stockedQuantity,
+                totalDiscarded, totalOverflowed);
+    }
+
     // pourrait retourner sommaire
     public void stock(int quantity, int night) {
         int quantityThatFits = Math.min(quantity, availableSpace());

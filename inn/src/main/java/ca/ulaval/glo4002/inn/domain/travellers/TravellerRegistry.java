@@ -32,6 +32,10 @@ public class TravellerRegistry {
         knownTravellers.forEach(this::createTraveller);
     }
 
+    public TravellerRegistry copy() {
+        return new TravellerRegistry(travellers.values().stream().map(Traveller::copy).toList());
+    }
+
     public Traveller findTraveller(ExistenceNumber existenceNumber) {
         Traveller traveller = travellers.get(existenceNumber);
 

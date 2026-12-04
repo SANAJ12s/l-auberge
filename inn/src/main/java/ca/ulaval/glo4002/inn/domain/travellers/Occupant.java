@@ -22,6 +22,10 @@ public class Occupant {
         this.privateRoom = privateRoom;
     }
 
+    public Occupant copy() {
+        return new Occupant(existenceNumber, travellerName, present, privateRoom);
+    }
+
     public ExistenceNumber existenceNumber() {
         return existenceNumber;
     }

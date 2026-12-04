@@ -114,6 +114,15 @@ class KitchenTest {
         assertEquals(A_QUANTITY, summary.stockAtServiceTime());
     }
 
+    @Test
+    void givenACopy_whenStockingTheCopy_thenTheOriginalStaysEmpty() {
+        Kitchen copy = kitchen.copy();
+
+        copy.stock(A_QUANTITY, A_STOCKED_NIGHT);
+
+        assertEquals(0, kitchen.getStockedQuantity());
+    }
+
     private void givenAShiftWithACook() {
         when(cook.cookingYield(A_FOOD_TYPE)).thenReturn(A_COOK_YIELD);
         when(cook.getName()).thenReturn(A_COOK_NAME);
