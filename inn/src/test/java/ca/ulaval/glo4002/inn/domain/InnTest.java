@@ -205,6 +205,7 @@ class InnTest {
                 .establishShift(A_STAFFING_STRATEGY, dormitory, pantry, travellerRegistry, THE_NEXT_NIGHT);
         inOrder.verify(pantry).stockDeliveries(THE_NEXT_NIGHT);
         inOrder.verify(pantry).discardExpired(THE_NEXT_NIGHT);
+        inOrder.verify(travellerRegistry).presentInOrder();
         inOrder.verify(travellerRegistry).serveOccupants(pantry, THE_NEXT_NIGHT);
         inOrder.verify(travellerRegistry).checkoutOccupants(eq(THE_NEXT_NIGHT), eq(dormitory), any(FactLog.class));
         inOrder.verify(travellerRegistry).billOccupants(THE_NEXT_NIGHT);

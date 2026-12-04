@@ -23,6 +23,7 @@ import static org.mockito.Mockito.when;
 class RoomTest {
 
     private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(1);
+    private static final RoomNumber ANOTHER_ROOM_NUMBER = new RoomNumber(2);
     private static final RoomNumber AN_INVALID_ROOM_NUMBER = new RoomNumber(0);
     private static final Requirements STANDARD_REQUIREMENTS = new Requirements(Atmosphere.STANDARD, Gravity.NORMAL,
             Temperature.TEMPERATE);
@@ -142,5 +143,25 @@ class RoomTest {
         boolean suitable = room.isSuitableFor(species);
 
         assertFalse(suitable);
+    }
+
+    @Test
+    void whenMovingOccupant_thenOccupantLeavesTheRoom() {
+        Room destination = new Room(ANOTHER_ROOM_NUMBER, STANDARD_REQUIREMENTS, A_ROOM_CAPACITY);
+        room.addOccupant(AN_OCCUPANT);
+
+        room.moveOccupantTo(AN_EXISTENCE_NUMBER, destination);
+
+        assertTrue(room.isEmpty());
+    }
+
+    @Test
+    void givenOccupantHoldingRoomPrivately_whenMovingOccupant_thenDestinationIsPrivatelyHeld() {
+        Room destination = new Room(ANOTHER_ROOM_NUMBER, STANDARD_REQUIREMENTS, A_ROOM_CAPACITY);
+        room.addOccupant(new Occupant(AN_EXISTENCE_NUMBER, A_TRAVELLER_NAME, true, true));
+
+        room.moveOccupantTo(AN_EXISTENCE_NUMBER, destination);
+
+        assertTrue(destination.isPrivatelyHeldBy(AN_EXISTENCE_NUMBER));
     }
 }

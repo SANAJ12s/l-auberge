@@ -1,4 +1,4 @@
-package ca.ulaval.glo4002.inn.domain.staff;
+package ca.ulaval.glo4002.inn.domain.staff.dispatch;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -11,9 +11,8 @@ import org.junit.jupiter.api.Test;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
-import ca.ulaval.glo4002.inn.domain.staff.dispatch.FreshnessDispatch;
-import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenAssignment;
-import ca.ulaval.glo4002.inn.domain.staff.dispatch.PantryStatus;
+import ca.ulaval.glo4002.inn.domain.staff.Employee;
+import ca.ulaval.glo4002.inn.domain.staff.Post;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;

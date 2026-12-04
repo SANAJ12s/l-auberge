@@ -1,4 +1,4 @@
-package ca.ulaval.glo4002.inn.domain.staff;
+package ca.ulaval.glo4002.inn.domain.staff.dispatch;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,12 +17,8 @@ import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
-import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingAssignment;
-import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingDispatch;
-import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingSite;
-import ca.ulaval.glo4002.inn.domain.staff.dispatch.HousekeepingStatus;
-import ca.ulaval.glo4002.inn.domain.staff.dispatch.OccupiedAmbiance;
-import ca.ulaval.glo4002.inn.domain.staff.dispatch.ShiftReport;
+import ca.ulaval.glo4002.inn.domain.staff.Employee;
+import ca.ulaval.glo4002.inn.domain.staff.Post;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.lenient;
