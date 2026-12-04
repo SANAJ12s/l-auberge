@@ -4,7 +4,6 @@ import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.InnRepository;
-import ca.ulaval.glo4002.inn.domain.NoNightExecutedException;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
 import ca.ulaval.glo4002.inn.domain.nightLog.ConsulateGateway;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
@@ -101,9 +100,6 @@ public class InnService {
 
     public LastNightSummary getLastNight() {
         Inn inn = repository.getInn();
-        if (inn.getCurrentNight() == 0) {
-            throw new NoNightExecutedException();
-        }
         return inn.getLastNightSummary();
     }
 }

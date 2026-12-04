@@ -3,10 +3,10 @@ package ca.ulaval.glo4002.inn.domain.rooms;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.Operation;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Reservation;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
 
@@ -38,7 +38,7 @@ public class LodgingOffice {
             return;
         }
 
-        if (dormitory.configIsRejectable(room)) {
+        if (dormitory.exists(room)) {
             rejectedRooms.reject(
                     room,
                     currentNight,
@@ -54,12 +54,13 @@ public class LodgingOffice {
             return;
         }
 
-        if (dormitory.reconfigIsRejectable(room)) {
+        RoomRefusal refusal = dormitory.rejectionReason(room);
+        if (refusal != null) {
             rejectedRooms.reject(
                     room,
                     currentNight,
                     Operation.RECONFIGURE,
-                    dormitory.rejectionReason(room));
+                    refusal);
         } else {
             dormitory.reconfigure(room);
         }

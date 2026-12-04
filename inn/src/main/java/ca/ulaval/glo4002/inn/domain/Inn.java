@@ -13,11 +13,11 @@ import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
 import ca.ulaval.glo4002.inn.domain.rooms.LodgingOffice;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
 import ca.ulaval.glo4002.inn.domain.staff.StaffMembers;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayBreakdown;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
@@ -171,7 +171,14 @@ public class Inn {
         return lastNightSummary.transformations();
     }
 
+    public boolean hasExecutedANight() {
+        return currentNight > 0;
+    }
+
     public LastNightSummary getLastNightSummary() {
+        if (!hasExecutedANight()) {
+            throw new NoNightExecutedException();
+        }
         return lastNightSummary;
     }
 

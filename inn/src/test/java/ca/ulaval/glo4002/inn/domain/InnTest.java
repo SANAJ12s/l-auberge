@@ -21,18 +21,20 @@ import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
 import ca.ulaval.glo4002.inn.domain.rooms.LodgingOffice;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.staff.StaffMembers;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.KitchenFirstStrategy;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayBreakdown;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -121,6 +123,25 @@ class InnTest {
         Inn newInn = new Inn();
 
         assertEquals(FIRST_NIGHT, newInn.getCurrentNight());
+    }
+
+    @Test
+    void givenNewInn_whenCheckingForAnExecutedNight_thenHasNone() {
+        Inn newInn = new Inn();
+
+        assertFalse(newInn.hasExecutedANight());
+    }
+
+    @Test
+    void givenAnExecutedNight_whenCheckingForAnExecutedNight_thenHasOne() {
+        assertTrue(inn.hasExecutedANight());
+    }
+
+    @Test
+    void givenNoNightExecuted_whenGetLastNightSummary_thenThrowNoNightExecutedException() {
+        Inn newInn = new Inn();
+
+        assertThrows(NoNightExecutedException.class, newInn::getLastNightSummary);
     }
 
     @Test

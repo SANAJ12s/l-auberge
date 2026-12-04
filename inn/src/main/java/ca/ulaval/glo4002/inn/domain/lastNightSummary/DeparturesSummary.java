@@ -14,10 +14,6 @@ public class DeparturesSummary {
         departures.addAll(other.departures);
     }
 
-    public void clearDepartures() {
-        departures.clear();
-    }
-
     public ArrayList<Departure> getAllDepartures() {
         return departures;
     }

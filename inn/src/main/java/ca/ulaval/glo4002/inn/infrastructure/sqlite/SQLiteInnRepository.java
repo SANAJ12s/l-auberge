@@ -64,7 +64,7 @@ public class SQLiteInnRepository implements InnRepository {
             travellerRegistryPersistence.save(inn.getTravellerRegistry());
             staffMembersPersistence.save(inn.getStaffMembers());
             frontDeskPersistence.save(inn.getFrontDesk());
-            lastNightSummaryPersistence.save(inn.getLastNightSummary());
+            lastNightSummaryPersistence.save(inn.hasExecutedANight() ? inn.getLastNightSummary() : null);
             rejectedAmenitiesPersistence.save(inn.getRejectedAmenities());
             database.update(DELETE_INN_SQL);
             database.update(INSERT_INN_SQL, inn.getCurrentNight());

@@ -48,14 +48,6 @@ public class Dormitory implements HousekeepingSite {
         return null;
     }
 
-    public boolean configIsRejectable(Room room) {
-        return exists(room);
-    }
-
-    public boolean reconfigIsRejectable(Room room) {
-        return !exists(room) || !existingRoom(room).isEmpty();
-    }
-
     public Room findSuitableRoom(Species species) {
         return findSuitableRoom(species, Room::hasFreePlace);
     }

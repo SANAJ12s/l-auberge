@@ -88,46 +88,19 @@ class DormitoryTest {
     }
 
     @Test
-    void givenEmptyExistingRoom_whenCheckingReconfigurationWithNewSettings_thenIsNotRejectable() {
-        when(room.isEmpty()).thenReturn(true);
+    void givenUnusedRoomNumber_whenCheckingExistence_thenDoesNotExist() {
+        boolean exists = dormitory.exists(room);
+
+        assertFalse(exists);
+    }
+
+    @Test
+    void givenConfiguredRoomNumber_whenCheckingExistence_thenExists() {
         dormitory.configure(room);
 
-        boolean isRejectable = dormitory.reconfigIsRejectable(aRoomNumbered(roomNumber));
+        boolean exists = dormitory.exists(room);
 
-        assertFalse(isRejectable);
-    }
-
-    @Test
-    void givenOccupiedRoom_whenCheckingReconfiguration_thenIsRejectable() {
-        when(room.isEmpty()).thenReturn(false);
-        dormitory.configure(room);
-
-        boolean isRejectable = dormitory.reconfigIsRejectable(aRoomNumbered(roomNumber));
-
-        assertTrue(isRejectable);
-    }
-
-    @Test
-    void givenNonExistingRoom_whenCheckingReconfiguration_thenIsRejectable() {
-        boolean isRejectable = dormitory.reconfigIsRejectable(room);
-
-        assertTrue(isRejectable);
-    }
-
-    @Test
-    void givenUnusedRoomNumber_whenCheckingConfiguration_thenIsNotRejectable() {
-        boolean isRejectable = dormitory.configIsRejectable(room);
-
-        assertFalse(isRejectable);
-    }
-
-    @Test
-    void givenExistingRoomNumber_whenCheckingConfiguration_thenIsRejectable() {
-        dormitory.configure(room);
-
-        boolean isRejectable = dormitory.configIsRejectable(room);
-
-        assertTrue(isRejectable);
+        assertTrue(exists);
     }
 
     @Test

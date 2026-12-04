@@ -2,8 +2,8 @@ package ca.ulaval.glo4002.inn.domain.travellers.actions;
 
 import ca.ulaval.glo4002.inn.domain.Action;
 import ca.ulaval.glo4002.inn.domain.Inn;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.RoomPackage;
 
 public record RequestStayAction(
         TravellerInfo travellerInfo,

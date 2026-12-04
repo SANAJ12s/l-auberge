@@ -21,10 +21,6 @@ public class ServingsSummary {
         }
     }
 
-    public void clearServings() {
-        servings.clear();
-    }
-
     public void addAllFrom(ServingsSummary other) {
         servings.addAll(other.servings);
     }

@@ -110,28 +110,28 @@ public class RoomResourceTest {
 
     @Test
     void whenShowRooms_thenDelegateToRoomService() {
-        resource.showRooms();
+        resource.getRooms();
 
         verify(service).getDormitory();
     }
 
     @Test
     void whenShowRooms_thenReturnOKStatus() {
-        Response response = resource.showRooms();
+        Response response = resource.getRooms();
 
         assertEquals(Response.Status.OK.getStatusCode(), response.getStatus());
     }
 
     @Test
     void whenShowRejectedRooms_thenDelegateToRoomService() {
-        resource.showRejectedRooms();
+        resource.getRejectedRooms();
 
         verify(service).getRejectedRooms();
     }
 
     @Test
     void whenShowRejectedRooms_thenReturnOKStatus() {
-        Response response = resource.showRejectedRooms();
+        Response response = resource.getRejectedRooms();
 
         assertEquals(Response.Status.OK.getStatusCode(), response.getStatus());
     }
