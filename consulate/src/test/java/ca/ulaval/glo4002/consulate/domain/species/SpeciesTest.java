@@ -1,17 +1,18 @@
 package ca.ulaval.glo4002.consulate.domain.species;
 
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 import org.junit.jupiter.api.Test;
+
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class SpeciesTest {
 
-    private final Species A_MERFOLK = new Merfolk();
-    private final LaneEntryType MERFOLK_LANE_TYPE = LaneEntryType.CURRENT;
-    private final SpeciesType MERFOLK_TYPE = SpeciesType.MERFOLK;
-    private final LaneEntryType QUIDAM_LANE_TYPE = LaneEntryType.PORTAL;
-    private final SpeciesType QUIDAM_TYPE = SpeciesType.QUIDAM;
+    private static final Species A_MERFOLK = new Merfolk();
+    private static final LaneEntryType MERFOLK_LANE_TYPE = LaneEntryType.CURRENT;
+    private static final SpeciesType MERFOLK_TYPE = SpeciesType.MERFOLK;
+    private static final LaneEntryType QUIDAM_LANE_TYPE = LaneEntryType.PORTAL;
+    private static final SpeciesType QUIDAM_TYPE = SpeciesType.QUIDAM;
 
     @Test
     void whenGettingLaneEntryType_thenReturnsCorrespondingToSpecies() {
