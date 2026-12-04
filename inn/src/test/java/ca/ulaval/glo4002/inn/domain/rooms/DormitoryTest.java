@@ -273,6 +273,55 @@ class DormitoryTest {
         verify(room, never()).markCleaned();
     }
 
+    @Test
+    void givenCurrentRoomSuitedToTarget_whenRehouse_thenOccupantKeepsItsRoom() {
+        when(room.isSuitableFor(species)).thenReturn(true);
+        dormitory.configure(room);
+
+        RoomNumber newRoomNumber = dormitory.rehouse(AN_EXISTENCE_NUMBER, roomNumber, species);
+
+        assertSame(roomNumber, newRoomNumber);
+    }
+
+    @Test
+    void givenAnotherSuitableRoom_whenRehouse_thenOccupantMovesToThatRoom() {
+        dormitory.configure(room);
+        givenAnotherRoomSuitedToTarget();
+
+        dormitory.rehouse(AN_EXISTENCE_NUMBER, roomNumber, species);
+
+        verify(room).moveOccupantTo(AN_EXISTENCE_NUMBER, anotherRoom);
+    }
+
+    @Test
+    void givenNoOtherSuitableRoom_whenRehouse_thenNoRoomIsFound() {
+        dormitory.configure(room);
+
+        RoomNumber newRoomNumber = dormitory.rehouse(AN_EXISTENCE_NUMBER, roomNumber, species);
+
+        assertNull(newRoomNumber);
+    }
+
+    @Test
+    void givenPrivatelyHeldRoom_whenRehouse_thenOccupiedRoomIsNotChosen() {
+        when(room.isPrivatelyHeldBy(AN_EXISTENCE_NUMBER)).thenReturn(true);
+        dormitory.configure(room);
+        when(anotherRoom.getRoomNumber()).thenReturn(A_SMALLER_ROOM_NUMBER);
+        when(anotherRoom.isSuitableFor(species)).thenReturn(true);
+        dormitory.configure(anotherRoom);
+
+        RoomNumber newRoomNumber = dormitory.rehouse(AN_EXISTENCE_NUMBER, roomNumber, species);
+
+        assertNull(newRoomNumber);
+    }
+
+    private void givenAnotherRoomSuitedToTarget() {
+        when(anotherRoom.getRoomNumber()).thenReturn(A_SMALLER_ROOM_NUMBER);
+        when(anotherRoom.isSuitableFor(species)).thenReturn(true);
+        when(anotherRoom.hasFreePlace()).thenReturn(true);
+        dormitory.configure(anotherRoom);
+    }
+
     private void givenRoomNumberedAfterAnotherRoom() {
         when(roomNumber.roomNumber()).thenReturn(A_BIGGER_NUMBER);
         when(anotherRoom.getRoomNumber()).thenReturn(A_SMALLER_ROOM_NUMBER);

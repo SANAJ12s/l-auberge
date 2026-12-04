@@ -356,6 +356,22 @@ class TravellerRegistryTest {
     }
 
     @Test
+    void givenTravellersWithSameName_whenPresentInOrder_thenTheyAreOrderedByExistenceNumber() {
+        when(traveller.occupiesARoom()).thenReturn(true);
+        when(traveller.getTravellerName()).thenReturn(A_TRAVELLER_NAME);
+        when(existenceNumber.value()).thenReturn("EX-9999-Z");
+        when(anotherTraveller.getExistenceNumber()).thenReturn(ANOTHER_EXISTENCE_NUMBER);
+        when(anotherTraveller.occupiesARoom()).thenReturn(true);
+        when(anotherTraveller.getTravellerName()).thenReturn(A_TRAVELLER_NAME);
+        travellerRegistry.createTraveller(traveller);
+        travellerRegistry.createTraveller(anotherTraveller);
+
+        List<Traveller> presentTravellers = travellerRegistry.presentInOrder();
+
+        assertEquals(List.of(anotherTraveller, traveller), presentTravellers);
+    }
+
+    @Test
     void givenAbsentTraveller_whenDemandFor_thenHisNeedIsNotCounted() {
         when(traveller.occupiesARoom()).thenReturn(false);
         travellerRegistry.createTraveller(traveller);

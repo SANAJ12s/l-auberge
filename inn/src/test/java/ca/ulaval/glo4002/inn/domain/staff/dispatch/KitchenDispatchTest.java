@@ -1,4 +1,4 @@
-package ca.ulaval.glo4002.inn.domain.staff;
+package ca.ulaval.glo4002.inn.domain.staff.dispatch;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -16,11 +16,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
-import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenAssignment;
-import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenDispatch;
-import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenSupply;
-import ca.ulaval.glo4002.inn.domain.staff.dispatch.PantryStatus;
-import ca.ulaval.glo4002.inn.domain.staff.dispatch.ShiftReport;
+import ca.ulaval.glo4002.inn.domain.staff.Employee;
+import ca.ulaval.glo4002.inn.domain.staff.Post;
 import ca.ulaval.glo4002.inn.domain.staff.policy.kitchen.KitchenPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerRegistry;
 
