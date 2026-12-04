@@ -222,6 +222,10 @@ public class Inn {
     }
 
     public void hireEmployee(String staffName, StaffSpecies species) {
+        if (species == null) {
+            return;
+        }
+
         staffMembers.hire(staffName, species);
     }
 

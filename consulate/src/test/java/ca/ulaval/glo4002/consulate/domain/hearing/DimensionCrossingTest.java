@@ -6,7 +6,6 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.consulate.domain.Piece;
-import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.FeeUnit;
@@ -14,6 +13,10 @@ import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 import ca.ulaval.glo4002.consulate.domain.files.FileStatus;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
+import ca.ulaval.glo4002.consulate.domain.species.Menhir;
+import ca.ulaval.glo4002.consulate.domain.species.Merfolk;
+import ca.ulaval.glo4002.consulate.domain.species.Quidam;
+import ca.ulaval.glo4002.consulate.domain.species.Species;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -24,9 +27,9 @@ class DimensionCrossingTest {
     private static final int A_HEARING_NUMBER = 4;
     private static final int AN_ENTRY_QUOTA = 4;
     private static final Piece A_CROSSING_FEE = new Piece(new BigDecimal("100.00"));
-    private static final Species A_SPECIES = Species.QUIDAM;
+    private static final Species A_SPECIES = new Quidam();
     private static final LaneEntryType CURRENT_LANE = LaneEntryType.CURRENT;
-    private static final Species CURRENT_SPECIES = Species.MERFOLK;
+    private static final Species CURRENT_SPECIES = new Merfolk();
     private static final int CONVOY_CAPACITY = 4;
     private static final int AN_ODD_CONVOY_CAPACITY = 5;
     private static final int A_TRAVELLER_MASS_KG = 75;
@@ -272,7 +275,7 @@ class DimensionCrossingTest {
     }
 
     private PassageFile createConvoyReadyFile(String existenceNumber) {
-        PassageFile file = new PassageFile(existenceNumber, 1, A_DIMENSION, A_TRAVELLER_MASS_KG, Species.MENHIR, 1);
+        PassageFile file = new PassageFile(existenceNumber, 1, A_DIMENSION, A_TRAVELLER_MASS_KG, new Menhir(), 1);
         file.markReadyToBoard();
 
         return file;

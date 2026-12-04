@@ -9,12 +9,15 @@ import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.staff.HouseKeeper;
+import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
+import ca.ulaval.glo4002.inn.domain.travellers.Transformation;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.DepartureResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.HousekeepingResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.LastNightResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.ReserveResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.ServingResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.ShiftResponse;
+import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.TransformationResponse;
 import jakarta.inject.Inject;
 
 public class LastNightSummaryMapper {
@@ -31,7 +34,8 @@ public class LastNightSummaryMapper {
                 nightSummary.night(),
                 nightSummary.servingsSummary().getAllServings().stream().map(this::toServingResponse).toList(),
                 nightSummary.departuresSummary().getAllDepartures().stream().map(this::toDepartureResponse).toList(),
-                toShiftResponse(nightSummary.shiftSummary(), nightSummary.reserves()));
+                toShiftResponse(nightSummary.shiftSummary(), nightSummary.reserves()),
+                nightSummary.transformations().getAll().stream().map(this::toTransformationResponse).toList());
     }
 
     private ServingResponse toServingResponse(Serving serving) {
@@ -74,7 +78,22 @@ public class LastNightSummaryMapper {
                 reserve.stockAtServiceTime());
     }
 
+    private TransformationResponse toTransformationResponse(Transformation transformation) {
+        return new TransformationResponse(
+                transformation.existenceNumber().value(),
+                transformation.previousForm().name(),
+                transformation.targetForm().name(),
+                valueOrNull(transformation.copiedFrom()),
+                transformation.previousRoom().roomNumber(),
+                transformation.newRoom().roomNumber(),
+                transformation.outcome().name());
+    }
+
     private String nameOrNull(Enum<?> value) {
         return value == null ? null : value.name();
+    }
+
+    private String valueOrNull(ExistenceNumber existenceNumber) {
+        return existenceNumber == null ? null : existenceNumber.value();
     }
 }

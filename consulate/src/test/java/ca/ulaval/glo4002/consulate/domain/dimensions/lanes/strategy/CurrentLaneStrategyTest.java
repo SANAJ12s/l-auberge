@@ -6,11 +6,12 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.consulate.domain.Piece;
-import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.FeeUnit;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
+import ca.ulaval.glo4002.consulate.domain.species.SpeciesFactory;
+import ca.ulaval.glo4002.consulate.domain.species.SpeciesType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -25,6 +26,7 @@ class CurrentLaneStrategyTest {
     private static final int TOO_HEAVY_MASS_KG = 90;
     private static final int LIGHT_MASS_KG = 60;
 
+    private final SpeciesFactory speciesFactory = new SpeciesFactory();
     private final CurrentLaneStrategy strategy = new CurrentLaneStrategy();
     private final PassageFile firstFile = createFile("EX-01", A_MASS_KG);
 
@@ -70,6 +72,12 @@ class CurrentLaneStrategyTest {
     }
 
     private PassageFile createFile(String existenceNumber, int massKg) {
-        return new PassageFile(existenceNumber, 1, HomeDimension.SALARIA, massKg, Species.QUIDAM, 1);
+        return new PassageFile(
+                existenceNumber,
+                1,
+                HomeDimension.SALARIA,
+                massKg,
+                new SpeciesFactory().createSpecies(SpeciesType.QUIDAM),
+                1);
     }
 }

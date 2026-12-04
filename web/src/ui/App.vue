@@ -80,7 +80,7 @@ const {
 } = useStays()
 
 const {
-  staffMembers,
+  staff,
   error: staffError,
   hireError,
   isLoading: isStaffLoading,
@@ -172,7 +172,7 @@ async function onExecuteNight(staffingPolicy) {
         refreshStaff(),
         // Amenities only take effect (or are refused) when the night runs: the bill and the refusals change with it.
         refreshRejectedAmenities(),
-        traveller.value ? lookUp(traveller.value.existenceNumber) : null,
+        traveller.value ? lookUp(traveller.value.existenceNumber) : refreshPresent(),
         wait(NIGHT_TRANSITION_MIN_DURATION_MS),
       ])
     }
@@ -252,12 +252,11 @@ onMounted(checkHeartbeat)
           :traveller-error="travellerError"
           :is-booking="isBooking"
           :book-error="bookError"
-          :staffMembers="staffMembers"
-          :is-staffMembers-loading="isStaffLoading"
-          :staffMembers-error="staffError"
+          :staff="staff"
+          :is-staff-loading="isStaffLoading"
+          :staff-error="staffError"
           :is-hiring="isHiring"
           :hire-error="hireError"
-          @staffMembers="refreshStaff"
           :rejected-amenities="rejectedAmenities"
           :is-rejected-amenities-loading="isRejectedAmenitiesLoading"
           :rejected-amenities-error="rejectedAmenitiesError"

@@ -5,9 +5,9 @@ import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.consulate.domain.Piece;
-import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
+import ca.ulaval.glo4002.consulate.domain.species.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -17,7 +17,7 @@ class PassageFileTest {
     private static final int A_VISIT = 1;
     private static final int A_MASS_KG = 75;
     private static final int AN_OPENING_HEARING = 1;
-    private static final Species A_SPECIES = Species.QUIDAM;
+    private static final Species A_SPECIES = new Quidam();
     private static final PassageFile SMALLER_VISIT_FILE = new PassageFile("test", 2, HomeDimension.BOUCANIA, 100,
             A_SPECIES, 45);
     private static final PassageFile BIGGER_VISIT_FILE = new PassageFile("test", 5, HomeDimension.BOUCANIA, 100,
@@ -53,11 +53,16 @@ class PassageFileTest {
     @Test
     void whenGettingLaneEntryType_thenDerivesItFromSpecies() {
         assertAll(
-                () -> assertEquals(LaneEntryType.PORTAL, createPassageFile(Species.QUIDAM).getLaneEntryType()),
-                () -> assertEquals(LaneEntryType.PORTAL, createPassageFile(Species.PYROPHORE).getLaneEntryType()),
-                () -> assertEquals(LaneEntryType.CURRENT, createPassageFile(Species.PLANTAGENET).getLaneEntryType()),
-                () -> assertEquals(LaneEntryType.CURRENT, createPassageFile(Species.MERFOLK).getLaneEntryType()),
-                () -> assertEquals(LaneEntryType.CONVOY, createPassageFile(Species.MENHIR).getLaneEntryType()));
+                () -> assertEquals(LaneEntryType.PORTAL,
+                        new Quidam().getLaneEntryType()),
+                () -> assertEquals(LaneEntryType.PORTAL,
+                        new Pyrophore().getLaneEntryType()),
+                () -> assertEquals(LaneEntryType.CURRENT,
+                        new Plantagenet().getLaneEntryType()),
+                () -> assertEquals(LaneEntryType.CURRENT,
+                        new Merfolk().getLaneEntryType()),
+                () -> assertEquals(LaneEntryType.CONVOY,
+                        new Menhir().getLaneEntryType()));
     }
 
     @Test
@@ -137,12 +142,14 @@ class PassageFileTest {
 
     @Test
     void givenOpenFile_whenUpdatingSpecies_thenLaneFollowsTheNewSpecies() {
-        PassageFile file = createPassageFile(Species.QUIDAM);
+        Species menhir = new Menhir();
 
-        file.updateTravellerInformation(HomeDimension.SALARIA, A_MASS_KG, Species.MENHIR);
+        PassageFile file = createPassageFile(A_SPECIES);
+
+        file.updateTravellerInformation(HomeDimension.SALARIA, A_MASS_KG, menhir);
 
         assertAll(
-                () -> assertEquals(Species.MENHIR, file.getSpecies()),
+                () -> assertEquals(SpeciesType.MENHIR, file.getSpecies().type()),
                 () -> assertEquals(LaneEntryType.CONVOY, file.getLaneEntryType()));
     }
 
