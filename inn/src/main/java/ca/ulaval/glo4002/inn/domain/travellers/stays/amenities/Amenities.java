@@ -25,13 +25,13 @@ public class Amenities {
     }
 
     public Piece applyPricing(int night, Piece initialPrice) {
-        Piece newPrice = initialPrice;
+        NightlyRate newPrice = new NightlyRate(initialPrice);
 
         for (Amenity amenity : amenities) {
             newPrice = amenity.calculateAmenityPricing(night, newPrice);
         }
 
-        return newPrice;
+        return newPrice.toPiece();
     }
 
     public void subscribe(Amenity amenity) {

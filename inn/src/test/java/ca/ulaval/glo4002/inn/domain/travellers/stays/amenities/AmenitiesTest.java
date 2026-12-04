@@ -24,6 +24,7 @@ class AmenitiesTest {
     private static final Amenity ANOTHER_CHOSEN_DIET_AMENITY = new ChosenDietAmenity(ANOTHER_CHOSEN_DIET);
     private static final int A_NIGHT = 6;
     private static final Piece AN_AMOUNT = new Piece(BigDecimal.valueOf(100.00));
+    private static final Piece A_COMFORT_RATE = new Piece(BigDecimal.valueOf(150));
     private static final int A_NUMBER_OF_PORTIONS = 20;
     private static final Meal A_MEAL = new Meal(A_NUMBER_OF_PORTIONS, new HerbivoreDiet());
     private static final Meal A_THREE_PORTION_MEAL = new Meal(3, new HerbivoreDiet());
@@ -129,6 +130,24 @@ class AmenitiesTest {
 
         Piece expectedAmount = AN_AMOUNT.multiply(BigDecimal.valueOf(1.25)).multiply(BigDecimal.valueOf(1.25));
         assertEquals(expectedAmount, price);
+    }
+
+    @Test
+    void givenThreeChosenDiets_whenApplyingPricing_thenRateIsRoundedOnlyOnceAtTheEnd() {
+        amenities = new Amenities(List.of(A_CHOSEN_DIET_AMENITY, A_CHOSEN_DIET_AMENITY, ANOTHER_CHOSEN_DIET_AMENITY));
+
+        Piece price = amenities.applyPricing(A_NIGHT, A_COMFORT_RATE);
+
+        assertEquals(new Piece(new BigDecimal("292.97")), price);
+    }
+
+    @Test
+    void givenHalfBoardThenSetMenu_whenApplyingPricing_thenFeeIsAddedAfterTheDiscount() {
+        amenities = new Amenities(List.of(A_HALF_BOARD_AMENITY, A_SET_MENU_AMENITY));
+
+        Piece price = amenities.applyPricing(A_NIGHT, A_COMFORT_RATE);
+
+        assertEquals(new Piece(BigDecimal.valueOf(160)), price);
     }
 
     @Test
