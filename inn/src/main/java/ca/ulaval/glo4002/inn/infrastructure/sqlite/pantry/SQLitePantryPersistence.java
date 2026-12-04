@@ -26,8 +26,7 @@ public class SQLitePantryPersistence {
             """;
 
     private static final String SELECT_FOOD_RESERVE_SQL = """
-            SELECT max_capacity, stocked_quantity, total_discarded, total_overflowed,
-                   stock_at_service_time
+            SELECT max_capacity, stocked_quantity, total_discarded, total_overflowed
             FROM food_reserves
             WHERE food_type = ?
             """;
@@ -78,9 +77,9 @@ public class SQLitePantryPersistence {
     private static final String INSERT_FOOD_RESERVE_SQL = """
             INSERT INTO food_reserves (
                 food_type, max_capacity, stocked_quantity, total_discarded,
-                total_overflowed, stock_at_service_time
+                total_overflowed
             )
-            VALUES (?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?)
             """;
 
     private static final String INSERT_FOOD_RESERVE_SHIFT_SQL = """
@@ -170,8 +169,7 @@ public class SQLitePantryPersistence {
                 shipments,
                 resultSet.getInt("stocked_quantity"),
                 resultSet.getInt("total_discarded"),
-                resultSet.getInt("total_overflowed"),
-                resultSet.getInt("stock_at_service_time"));
+                resultSet.getInt("total_overflowed"));
     }
 
     private FoodReserveShift readFoodReserveShift(ResultSet resultSet, FoodType foodType)
@@ -227,8 +225,7 @@ public class SQLitePantryPersistence {
                 foodReserve.getMaxFoodCapacity(),
                 foodReserve.getStockedQuantity(),
                 foodReserve.getTotalDiscarded(),
-                foodReserve.getTotalOverflowed(),
-                foodReserve.getStockAtServiceTime());
+                foodReserve.getTotalOverflowed());
 
         for (Shipment shipment : foodReserve.getShipments()) {
             database.update(

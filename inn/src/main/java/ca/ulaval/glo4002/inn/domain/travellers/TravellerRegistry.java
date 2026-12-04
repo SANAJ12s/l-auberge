@@ -129,7 +129,6 @@ public class TravellerRegistry {
     public void serveOccupants(Pantry pantry, int night) {
         List<Traveller> orderedTravellers = presentOrderByRoomPackage();
         servingsSummary = new ServingsSummary();
-        pantry.recordStockAtServiceTime();
         for (Traveller traveller : orderedTravellers) {
             traveller.serveTraveller(pantry, night, servingsSummary);
         }

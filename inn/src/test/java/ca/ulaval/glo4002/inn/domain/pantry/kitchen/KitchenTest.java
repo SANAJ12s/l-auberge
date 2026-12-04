@@ -24,6 +24,7 @@ class KitchenTest {
     private static final int A_COOK_YIELD = 4;
     private static final int EXPIRATION_NIGHT = A_STOCKED_NIGHT + A_FOOD_TYPE.getShelfLifeInNights();
     private static final String A_KEEPER_NAME = "Ortie";
+    private static final String A_COOK_NAME = "Brann";
 
     private FoodReserve reserve;
     private FoodReserveShift shift;
@@ -94,11 +95,28 @@ class KitchenTest {
     @Test
     void givenNewShiftWithACook_whenSummarize_thenCapacityIsTheCookingCapacity() {
         when(cook.cookingYield(A_FOOD_TYPE)).thenReturn(A_COOK_YIELD);
-        when(cook.getName()).thenReturn("Brann");
+        when(cook.getName()).thenReturn(A_COOK_NAME);
         kitchen.startNewShift(A_QUANTITY, List.of(cook), null);
 
         KitchenSummary summary = kitchen.summarize();
 
         assertEquals(A_COOK_YIELD, summary.capacity());
+    }
+
+    @Test
+    void givenFoodServed_whenSummarize_thenStockAtServiceTimeIsTheStockBeforeTheMeal() {
+        reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
+        givenAShiftWithACook();
+        kitchen.sendFoodToOccupant(A_QUANTITY);
+
+        KitchenSummary summary = kitchen.summarize();
+
+        assertEquals(A_QUANTITY, summary.stockAtServiceTime());
+    }
+
+    private void givenAShiftWithACook() {
+        when(cook.cookingYield(A_FOOD_TYPE)).thenReturn(A_COOK_YIELD);
+        when(cook.getName()).thenReturn(A_COOK_NAME);
+        kitchen.startNewShift(A_QUANTITY, List.of(cook), null);
     }
 }

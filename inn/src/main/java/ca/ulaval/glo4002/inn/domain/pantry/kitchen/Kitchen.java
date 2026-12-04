@@ -51,11 +51,7 @@ public class Kitchen {
                 foodReserveShift.getCooks(),
                 foodReserveShift.getTotalCookingCapacity(),
                 foodReserveShift.getFreshnessKeeper(),
-                foodReserve.getStockAtServiceTime());
-    }
-
-    public void recordStockAtServiceTime() {
-        foodReserve.recordStockAtServiceTime();
+                foodReserve.getStockedQuantity() + foodReserveShift.getServedQuantity());
     }
 
     public boolean hasExpiringAt(int night) {

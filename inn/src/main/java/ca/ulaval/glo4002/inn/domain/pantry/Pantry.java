@@ -161,10 +161,6 @@ public class Pantry implements KitchenSupply {
         }
     }
 
-    public void recordStockAtServiceTime() {
-        kitchens.values().forEach(Kitchen::recordStockAtServiceTime);
-    }
-
     public List<KitchenSummary> summarizeKitchens() {
         return kitchens.values()
                 .stream()

@@ -71,6 +71,10 @@ public class FoodReserveShift {
         return totalCookingCapacity;
     }
 
+    public int getServedQuantity() {
+        return totalCookingCapacity - cookingCapacity;
+    }
+
     public void assignFreshnessKeeper(String employeeName) {
         freshnessKeeper = employeeName;
     }

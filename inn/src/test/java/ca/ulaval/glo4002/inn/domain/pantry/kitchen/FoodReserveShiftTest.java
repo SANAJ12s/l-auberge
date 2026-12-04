@@ -18,6 +18,7 @@ class FoodReserveShiftTest {
 
     private static final FoodType A_FOOD_TYPE = FoodType.PLANT;
     private static final int A_COOK_YIELD = 4;
+    private static final int A_SERVED_QUANTITY = 3;
     private static final String A_KEEPER_NAME = "Ortie";
 
     private FoodReserveShift shift;
@@ -57,5 +58,15 @@ class FoodReserveShiftTest {
 
         assertTrue(shift.isFoodKeptFresh());
         assertEquals(A_KEEPER_NAME, shift.getFreshnessKeeper());
+    }
+
+    @Test
+    void givenACook_whenConsumingCapacity_thenServedQuantityIsWhatWasConsumed() {
+        when(cook.cookingYield(A_FOOD_TYPE)).thenReturn(A_COOK_YIELD);
+        shift.addCook(cook, A_FOOD_TYPE);
+
+        shift.consumeCapacity(A_SERVED_QUANTITY);
+
+        assertEquals(A_SERVED_QUANTITY, shift.getServedQuantity());
     }
 }

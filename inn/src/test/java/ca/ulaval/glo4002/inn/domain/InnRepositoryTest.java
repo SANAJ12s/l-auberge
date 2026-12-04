@@ -153,11 +153,11 @@ public abstract class InnRepositoryTest {
                 Map.of(
                         FoodType.PLANT, new Kitchen(FoodType.PLANT,
                                 new FoodReserve(40, List.of(new Shipment(A_QUANTITY, 1, CURRENT_NIGHT),
-                                        new Shipment(30, 3)), 30, A_QUANTITY, 10, 30),
+                                        new Shipment(30, 3)), 30, A_QUANTITY, 10),
                                 new FoodReserveShift(8, List.of(A_FRESHNESS_KEEPER), 6, 6, A_HOUSEKEEPER)),
                         FoodType.MEAT, new Kitchen(FoodType.MEAT,
                                 new FoodReserve(30, List.of(new Shipment(A_QUANTITY, CURRENT_NIGHT)), A_QUANTITY, 0,
-                                        0, A_QUANTITY),
+                                        0),
                                 new FoodReserveShift(3, List.of(A_COOK), 4, 4, null)),
                         FoodType.MINERAL, new Kitchen(FoodType.MINERAL)));
     }
