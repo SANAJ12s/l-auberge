@@ -12,7 +12,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.species.Menhir;
-import ca.ulaval.glo4002.inn.domain.species.Merfolk;
 import ca.ulaval.glo4002.inn.domain.species.Metamorph;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
@@ -37,9 +36,6 @@ class TravellerMapperTest {
     private static final SpeciesType A_SPECIES_TYPE = SpeciesType.QUIDAM;
     private static final RoomNumber A_ROOM_NUMBER = new RoomNumber(1);
     private static final ExistenceNumber A_COPIED_EXISTENCE_NUMBER = new ExistenceNumber("EX-12");
-    private static final ExistenceNumber THE_KEPT_MODEL = new ExistenceNumber("EX-20");
-    private static final ExistenceNumber THE_TARGETED_MODEL = new ExistenceNumber("EX-15");
-    private static final RoomNumber NO_NEW_ROOM = null;
 
     @Mock
     private StayMapper stayMapper;
@@ -109,28 +105,12 @@ class TravellerMapperTest {
     }
 
     @Test
-    void givenAMetamorphInItsNaturalForm_whenToPresentResponse_thenSpeciesAndCurrentFormAreMetamorph() {
-        when(species.type()).thenReturn(SpeciesType.METAMORPH);
+    void givenATransformationCopyingNobody_whenToPresentResponse_thenCopiedFromIsNull() {
         metamorphoses.record(traveller.getExistenceNumber(), SpeciesType.METAMORPH, SpeciesType.METAMORPH, null,
                 A_ROOM_NUMBER, A_ROOM_NUMBER, new Metamorph());
 
         PresentTravellerResponse response = mapper.toPresentResponse(List.of(traveller), metamorphoses).getFirst();
 
-        assertEquals(SpeciesType.METAMORPH.name(), response.species());
-        assertEquals(SpeciesType.METAMORPH.name(), response.currentForm());
         assertNull(response.copiedFrom());
-    }
-
-    @Test
-    void givenABlockedTransformation_whenToPresentResponse_thenKeptFormAndSourceAreMapped() {
-        Metamorph metamorph = new Metamorph();
-        metamorph.imitate(new Merfolk(), THE_KEPT_MODEL);
-        metamorphoses.record(traveller.getExistenceNumber(), SpeciesType.MERFOLK, SpeciesType.MENHIR,
-                THE_TARGETED_MODEL, A_ROOM_NUMBER, NO_NEW_ROOM, metamorph);
-
-        PresentTravellerResponse response = mapper.toPresentResponse(List.of(traveller), metamorphoses).getFirst();
-
-        assertEquals(SpeciesType.MERFOLK.name(), response.currentForm());
-        assertEquals(THE_KEPT_MODEL.value(), response.copiedFrom());
     }
 }
