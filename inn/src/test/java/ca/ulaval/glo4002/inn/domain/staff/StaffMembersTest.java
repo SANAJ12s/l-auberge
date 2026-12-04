@@ -157,9 +157,8 @@ class StaffMembersTest {
         hire(ANOTHER_EMPLOYEE_NAME, PLANTAGENET);
         hire(AN_EMPLOYEE_NAME, MENHIR);
 
-        establishShift(KITCHEN_FIRST);
+        ShiftSummary shiftSummary = establishShift(KITCHEN_FIRST);
 
-        ShiftSummary shiftSummary = staffMembers.getCurrentShift();
         assertEquals(List.of(AN_EMPLOYEE_NAME, ANOTHER_EMPLOYEE_NAME), shiftSummary.resting());
     }
 
@@ -167,9 +166,8 @@ class StaffMembersTest {
     void givenAnExhaustedEmployee_whenEstablishShift_thenIsListedExhausted() {
         hireExhausted();
 
-        establishShift(KITCHEN_FIRST);
+        ShiftSummary shiftSummary = establishShift(KITCHEN_FIRST);
 
-        ShiftSummary shiftSummary = staffMembers.getCurrentShift();
         assertEquals(List.of(AN_EXHAUSTED_EMPLOYEE), shiftSummary.exhausted());
     }
 
@@ -183,12 +181,12 @@ class StaffMembersTest {
         verify(exhaustedEmployee, never()).assignPost(any(), any());
     }
 
-    private void establishShift(StaffingStrategy strategy) {
+    private ShiftSummary establishShift(StaffingStrategy strategy) {
         when(dormitory.statusAt(A_NIGHT)).thenReturn(new HousekeepingStatus(occupiedAmbiances));
         when(pantry.statusAt(A_NIGHT)).thenReturn(NOTHING_EXPIRES);
         when(travellerRegistry.demandFor(any(), eq(A_NIGHT)))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
-        staffMembers.establishShift(strategy, dormitory, pantry, travellerRegistry, A_NIGHT);
+        return staffMembers.establishShift(strategy, dormitory, pantry, travellerRegistry, A_NIGHT);
     }
 
     private void givenStaff(StaffMembers newStaffMembers) {

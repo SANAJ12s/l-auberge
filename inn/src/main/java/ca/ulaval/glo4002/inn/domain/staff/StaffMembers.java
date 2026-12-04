@@ -18,7 +18,6 @@ import ca.ulaval.glo4002.inn.domain.travellers.TravellerRegistry;
 public class StaffMembers {
 
     private final List<Employee> employees;
-    private ShiftSummary currentShift;
 
     public StaffMembers() {
         this.employees = new ArrayList<>();
@@ -34,7 +33,7 @@ public class StaffMembers {
         }
     }
 
-    public void establishShift(StaffingStrategy staffingStrategy, HousekeepingSite housekeepingSite,
+    public ShiftSummary establishShift(StaffingStrategy staffingStrategy, HousekeepingSite housekeepingSite,
             KitchenSupply kitchenSupply, TravellerRegistry travellerRegistry, int night) {
         List<String> exhausted = startNight();
         List<Employee> available = availableByName();
@@ -46,7 +45,7 @@ public class StaffMembers {
         ShiftReport report = collectReports(housekeepingDispatch, kitchenDispatch);
         List<String> resting = namesOf(available);
         employees.forEach(Employee::endNight);
-        currentShift = summarize(staffingStrategy, report, resting, exhausted);
+        return summarize(staffingStrategy, report, resting, exhausted);
     }
 
     private List<String> startNight() {
@@ -65,10 +64,6 @@ public class StaffMembers {
             List<String> exhausted) {
         return new ShiftSummary(staffingStrategy.getStaffingPolicy(), report.kitchenPolicy(),
                 report.houseKeepers(), resting, exhausted);
-    }
-
-    public ShiftSummary getCurrentShift() {
-        return currentShift;
     }
 
     public List<Employee> getEmployees() {

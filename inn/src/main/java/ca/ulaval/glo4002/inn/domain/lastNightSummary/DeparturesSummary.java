@@ -10,10 +10,6 @@ public class DeparturesSummary {
         departures.add(departure);
     }
 
-    public void addAllFrom(DeparturesSummary other) {
-        departures.addAll(other.departures);
-    }
-
     public ArrayList<Departure> getAllDepartures() {
         return departures;
     }

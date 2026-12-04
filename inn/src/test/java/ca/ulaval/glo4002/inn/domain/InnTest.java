@@ -264,7 +264,7 @@ class InnTest {
     @Test
     void whenExecuteNight_thenLastNightSummaryHoldsTheTravellersServings() {
         givenAnEstablishedShift();
-        when(travellerRegistry.getServingsSummary()).thenReturn(THE_TRAVELLERS_SERVINGS_SUMMARY);
+        when(travellerRegistry.serveOccupants(pantry, THE_NEXT_NIGHT)).thenReturn(THE_TRAVELLERS_SERVINGS_SUMMARY);
 
         inn.executeNight(A_STAFFING_STRATEGY);
 
@@ -472,6 +472,6 @@ class InnTest {
     }
 
     private void givenAnEstablishedShift() {
-        when(staffMembers.getCurrentShift()).thenReturn(A_SHIFT_SUMMARY);
+        when(staffMembers.establishShift(any(), any(), any(), any(), anyInt())).thenReturn(A_SHIFT_SUMMARY);
     }
 }

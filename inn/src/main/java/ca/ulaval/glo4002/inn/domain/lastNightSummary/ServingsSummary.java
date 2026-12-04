@@ -21,10 +21,6 @@ public class ServingsSummary {
         }
     }
 
-    public void addAllFrom(ServingsSummary other) {
-        servings.addAll(other.servings);
-    }
-
     public ArrayList<Serving> getAllServings() {
         return servings;
     }

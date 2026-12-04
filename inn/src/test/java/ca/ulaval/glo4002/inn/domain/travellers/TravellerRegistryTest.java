@@ -303,22 +303,22 @@ class TravellerRegistryTest {
     }
 
     @Test
-    void givenAServedTraveller_whenGetServingsSummary_thenHoldsHisServing() {
+    void givenAServedTraveller_whenServeOccupants_thenSummaryHoldsHisServing() {
         givenAServedTraveller();
 
-        travellerRegistry.serveOccupants(pantry, A_NIGHT);
+        ServingsSummary servingsSummary = travellerRegistry.serveOccupants(pantry, A_NIGHT);
 
-        assertEquals(List.of(A_SERVING), travellerRegistry.getServingsSummary().getAllServings());
+        assertEquals(List.of(A_SERVING), servingsSummary.getAllServings());
     }
 
     @Test
     void whenServeOccupants_thenPreviousServingsAreCleared() {
         givenAServedTraveller();
-
-        travellerRegistry.serveOccupants(pantry, A_NIGHT);
         travellerRegistry.serveOccupants(pantry, A_NIGHT);
 
-        assertEquals(List.of(A_SERVING), travellerRegistry.getServingsSummary().getAllServings());
+        ServingsSummary servingsSummary = travellerRegistry.serveOccupants(pantry, A_NIGHT);
+
+        assertEquals(List.of(A_SERVING), servingsSummary.getAllServings());
     }
 
     @Test

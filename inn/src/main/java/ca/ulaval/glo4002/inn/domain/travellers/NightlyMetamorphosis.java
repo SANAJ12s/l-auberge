@@ -17,18 +17,14 @@ public class NightlyMetamorphosis {
             .thenComparing(traveller -> traveller.getExistenceNumber().value());
 
     private final MetamorphFinder metamorphFinder = new MetamorphFinder();
-    private TransformationSummary summary = new TransformationSummary();
 
-    public void perform(TravellerRegistry travellerRegistry, Dormitory dormitory) {
-        summary = new TransformationSummary();
+    public TransformationSummary perform(TravellerRegistry travellerRegistry, Dormitory dormitory) {
+        TransformationSummary summary = new TransformationSummary();
         List<Traveller> present = travellerRegistry.presentInOrder();
         Traveller model = selectModel(present);
 
         metamorphFinder.findMetamorphs(present)
-                .forEach((traveller, metamorph) -> transform(traveller, metamorph, model, dormitory));
-    }
-
-    public TransformationSummary summarizeMetamorphoses() {
+                .forEach((traveller, metamorph) -> transform(traveller, metamorph, model, dormitory, summary));
         return summary;
     }
 
@@ -39,15 +35,17 @@ public class NightlyMetamorphosis {
                 .orElse(null);
     }
 
-    private void transform(Traveller traveller, Metamorph metamorph, Traveller model, Dormitory dormitory) {
+    private void transform(Traveller traveller, Metamorph metamorph, Traveller model, Dormitory dormitory,
+            TransformationSummary summary) {
         if (model == null) {
-            revertToNaturalForm(traveller, metamorph, dormitory);
+            revertToNaturalForm(traveller, metamorph, dormitory, summary);
         } else {
-            imitate(traveller, metamorph, model, dormitory);
+            imitate(traveller, metamorph, model, dormitory, summary);
         }
     }
 
-    private void imitate(Traveller traveller, Metamorph metamorph, Traveller model, Dormitory dormitory) {
+    private void imitate(Traveller traveller, Metamorph metamorph, Traveller model, Dormitory dormitory,
+            TransformationSummary summary) {
         SpeciesType previousForm = metamorph.currentForm();
         RoomNumber previousRoom = traveller.getCurrentRoomNumber();
 
@@ -60,7 +58,8 @@ public class NightlyMetamorphosis {
                 model.getExistenceNumber(), previousRoom, newRoom, metamorph);
     }
 
-    private void revertToNaturalForm(Traveller traveller, Metamorph metamorph, Dormitory dormitory) {
+    private void revertToNaturalForm(Traveller traveller, Metamorph metamorph, Dormitory dormitory,
+            TransformationSummary summary) {
         SpeciesType previousForm = metamorph.currentForm();
         RoomNumber previousRoom = traveller.getCurrentRoomNumber();
 

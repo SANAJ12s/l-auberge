@@ -2,7 +2,10 @@ package ca.ulaval.glo4002.inn.domain;
 
 import java.util.List;
 
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.DeparturesSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ServingsSummary;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.nightLog.FactLog;
 import ca.ulaval.glo4002.inn.domain.nightLog.NightLog;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
@@ -86,22 +89,19 @@ public class Inn {
     private LastNightSummary processConsequences(StaffingStrategy staffingStrategy) {
         FactLog factLog = new FactLog();
         travellerRegistry.checkinWaitingTravellers(currentNight, lodgingOffice.getDormitory(), factLog);
-        staffMembers.establishShift(staffingStrategy, lodgingOffice.getDormitory(), pantry, travellerRegistry,
-                currentNight);
+        ShiftSummary shiftSummary = staffMembers.establishShift(staffingStrategy, lodgingOffice.getDormitory(),
+                pantry, travellerRegistry, currentNight);
         pantry.stockDeliveries(currentNight);
         pantry.discardExpired(currentNight);
-        nightlyMetamorphosis.perform(travellerRegistry, lodgingOffice.getDormitory());
-        travellerRegistry.serveOccupants(pantry, currentNight);
-        travellerRegistry.checkoutOccupants(currentNight, lodgingOffice.getDormitory(), factLog);
+        TransformationSummary transformations = nightlyMetamorphosis.perform(travellerRegistry,
+                lodgingOffice.getDormitory());
+        ServingsSummary servingsSummary = travellerRegistry.serveOccupants(pantry, currentNight);
+        DeparturesSummary departuresSummary = travellerRegistry.checkoutOccupants(currentNight,
+                lodgingOffice.getDormitory(), factLog);
         travellerRegistry.billOccupants(currentNight);
         lastNightLog = new NightLog(currentNight, factLog);
-        return snapshotLastNightSummary();
-    }
-
-    private LastNightSummary snapshotLastNightSummary() {
-        return new LastNightSummary(currentNight, travellerRegistry.getServingsSummary(),
-                travellerRegistry.getDeparturesSummary(), staffMembers.getCurrentShift(), pantry.summarizeKitchens(),
-                nightlyMetamorphosis.summarizeMetamorphoses());
+        return new LastNightSummary(currentNight, servingsSummary, departuresSummary, shiftSummary,
+                pantry.summarizeKitchens(), transformations);
     }
 
     public void addFoodAction(Action action) {

@@ -24,8 +24,6 @@ public class TravellerRegistry {
             .thenComparing(traveller -> traveller.getExistenceNumber().value());
 
     private final Map<ExistenceNumber, Traveller> travellers = new HashMap<>();
-    private DeparturesSummary departuresSummary = new DeparturesSummary();
-    private ServingsSummary servingsSummary = new ServingsSummary();
 
     public TravellerRegistry() {
     }
@@ -78,18 +76,6 @@ public class TravellerRegistry {
         return List.copyOf(travellers.values());
     }
 
-    public DeparturesSummary getDeparturesSummary() {
-        DeparturesSummary snapshot = new DeparturesSummary();
-        snapshot.addAllFrom(departuresSummary);
-        return snapshot;
-    }
-
-    public ServingsSummary getServingsSummary() {
-        ServingsSummary snapshot = new ServingsSummary();
-        snapshot.addAllFrom(servingsSummary);
-        return snapshot;
-    }
-
     public void checkinWaitingTravellers(int night, Dormitory dormitory, FactLog factLog) {
         for (Traveller traveller : travellers.values()) {
             traveller.resetDeparture();
@@ -103,8 +89,8 @@ public class TravellerRegistry {
         }
     }
 
-    public void checkoutOccupants(int night, Dormitory dormitory, FactLog factLog) {
-        departuresSummary = new DeparturesSummary();
+    public DeparturesSummary checkoutOccupants(int night, Dormitory dormitory, FactLog factLog) {
+        DeparturesSummary departuresSummary = new DeparturesSummary();
         disgustOccupantsOfDirtyRooms(dormitory, night);
         for (Traveller traveller : travellers.values()) {
             Stay stay = traveller.findStayEndingAt(night);
@@ -115,6 +101,7 @@ public class TravellerRegistry {
                 factLog.addFact(new DepartureFact(traveller.getExistenceNumber()));
             }
         }
+        return departuresSummary;
     }
 
     public void billOccupants(int night) {
@@ -126,12 +113,13 @@ public class TravellerRegistry {
         }
     }
 
-    public void serveOccupants(Pantry pantry, int night) {
+    public ServingsSummary serveOccupants(Pantry pantry, int night) {
         List<Traveller> orderedTravellers = presentOrderByRoomPackage();
-        servingsSummary = new ServingsSummary();
+        ServingsSummary servingsSummary = new ServingsSummary();
         for (Traveller traveller : orderedTravellers) {
             traveller.serveTraveller(pantry, night, servingsSummary);
         }
+        return servingsSummary;
     }
 
     public List<Traveller> presentOrderByRoomPackage() {
