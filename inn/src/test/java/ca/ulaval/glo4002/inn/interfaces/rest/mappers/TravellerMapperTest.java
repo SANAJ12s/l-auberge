@@ -103,4 +103,14 @@ class TravellerMapperTest {
         assertEquals(SpeciesType.MENHIR.name(), response.currentForm());
         assertEquals(A_COPIED_EXISTENCE_NUMBER.value(), response.copiedFrom());
     }
+
+    @Test
+    void givenATransformationCopyingNobody_whenToPresentResponse_thenCopiedFromIsNull() {
+        metamorphoses.record(traveller.getExistenceNumber(), SpeciesType.METAMORPH, SpeciesType.METAMORPH, null,
+                A_ROOM_NUMBER, A_ROOM_NUMBER, new Metamorph());
+
+        PresentTravellerResponse response = mapper.toPresentResponse(List.of(traveller), metamorphoses).getFirst();
+
+        assertNull(response.copiedFrom());
+    }
 }
