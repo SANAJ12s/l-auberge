@@ -194,7 +194,16 @@ export class HttpInnGateway extends InnGateway {
     }
     const body = await response.json()
     return body.map(
-      (t) => new PresentTraveller(t.existenceNumber, t.travellerName, t.species, t.roomNumber, t.lastMealSatisfied),
+      (t) =>
+        new PresentTraveller(
+          t.existenceNumber,
+          t.travellerName,
+          t.species,
+          t.roomNumber,
+          t.lastMealSatisfied,
+          t.currentForm ?? null,
+          t.copiedFrom ?? null,
+        ),
     )
   }
 
@@ -253,7 +262,7 @@ export class HttpInnGateway extends InnGateway {
       throw new Error('Failed to fetch last night')
     }
     const body = await response.json()
-    return new LastNightSummary(body.night, body.servings, body.departures, body.shift)
+    return new LastNightSummary(body.night, body.servings, body.departures, body.shift, body.transformations ?? [])
   }
 
   async getStaff() {
