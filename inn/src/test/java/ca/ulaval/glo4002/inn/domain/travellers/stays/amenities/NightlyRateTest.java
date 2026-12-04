@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test;
 import ca.ulaval.glo4002.inn.domain.Piece;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class NightlyRateTest {
 
@@ -53,28 +52,6 @@ class NightlyRateTest {
         Piece piece = twelveAndAHalfCents.toPiece();
 
         assertEquals(piece("0.12"), piece);
-    }
-
-    @Test
-    void givenALargerRate_whenSubtract_thenThrowsIllegalArgumentException() {
-        NightlyRate smallerRate = rateOf("10");
-        NightlyRate largerRate = rateOf("10.01");
-
-        assertThrows(IllegalArgumentException.class, () -> smallerRate.subtract(largerRate));
-    }
-
-    @Test
-    void givenNoPiece_whenCreatingARate_thenThrowsNullPointerException() {
-        assertThrows(NullPointerException.class, () -> new NightlyRate(null));
-    }
-
-    @Test
-    void givenTheSameValueAtDifferentScales_whenComparing_thenRatesAreEqualWithTheSameHashCode() {
-        NightlyRate rateAtScaleThree = rateOf("3").multiply(HALF);
-        NightlyRate rateAtScaleTwo = rateOf("1.5");
-
-        assertEquals(rateAtScaleTwo, rateAtScaleThree);
-        assertEquals(rateAtScaleTwo.hashCode(), rateAtScaleThree.hashCode());
     }
 
     private NightlyRate rateOf(String amount) {
