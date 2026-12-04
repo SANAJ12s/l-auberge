@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.consulate.domain;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFileArchive;
+import ca.ulaval.glo4002.consulate.domain.species.Species;
 
 public final class ArrivalFact extends Fact {
 

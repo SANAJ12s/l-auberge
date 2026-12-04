@@ -1,9 +1,9 @@
 package ca.ulaval.glo4002.consulate.domain.files;
 
 import ca.ulaval.glo4002.consulate.domain.Piece;
-import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
+import ca.ulaval.glo4002.consulate.domain.species.Species;
 
 public class PassageFile implements Comparable<PassageFile> {
 

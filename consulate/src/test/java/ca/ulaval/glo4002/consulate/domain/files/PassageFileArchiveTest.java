@@ -10,9 +10,12 @@ import org.junit.jupiter.api.function.Executable;
 import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
 import ca.ulaval.glo4002.consulate.domain.DepartureFact;
 import ca.ulaval.glo4002.consulate.domain.Piece;
-import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
+import ca.ulaval.glo4002.consulate.domain.species.Menhir;
+import ca.ulaval.glo4002.consulate.domain.species.Plantagenet;
+import ca.ulaval.glo4002.consulate.domain.species.Quidam;
+import ca.ulaval.glo4002.consulate.domain.species.Species;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -30,7 +33,9 @@ class PassageFileArchiveTest {
     private static final int A_MASS_KG = 75;
     private static final int ANOTHER_MASS_KG = 90;
     private static final Piece A_FEE = new Piece(BigDecimal.ZERO);
-    private static final Species A_SPECIES = Species.QUIDAM;
+    private static final Species A_SPECIES = new Quidam();
+    private static final Species ANOTHER_SPECIES = new Menhir();
+    private static final Species A_CURRENT_SPECIES = new Plantagenet();
     private static final LaneEntryType A_LANE = LaneEntryType.PORTAL;
     private static final PassageFile CORRESPONDING_VISIT_PASSAGE_FILE = new PassageFile(AN_EXISTENCE_NUMBER, A_VISIT,
             HomeDimension.BOUCANIA, 100, A_SPECIES, 45);
@@ -119,9 +124,9 @@ class PassageFileArchiveTest {
     @Test
     void givenClosedVisit_whenProcessingNewArrival_thenPreservesSpeciesAndLaneOfClosedVisit() {
         ArrivalFact firstArrival = new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.BOUCANIA, A_MASS_KG,
-                Species.QUIDAM);
+                A_SPECIES);
         ArrivalFact secondArrival = new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.BOUCANIA, A_MASS_KG,
-                Species.MENHIR);
+                ANOTHER_SPECIES);
         passageFileArchive.processTravellerArrival(firstArrival, FIRST_HEARING);
         passageFileArchive.getCurrentPassageFile(AN_EXISTENCE_NUMBER)
                 .markAsBoarded(FIRST_HEARING, new Piece(BigDecimal.ZERO));
@@ -131,21 +136,21 @@ class PassageFileArchiveTest {
         PassageFile closedVisit = passageFileArchive.getVisitPassageFile(AN_EXISTENCE_NUMBER, FIRST_VISIT);
         PassageFile currentVisit = passageFileArchive.getCurrentPassageFile(AN_EXISTENCE_NUMBER);
         assertAll(
-                () -> assertEquals(Species.QUIDAM, closedVisit.getSpecies()),
+                () -> assertEquals(A_SPECIES, closedVisit.getSpecies()),
                 () -> assertEquals(LaneEntryType.PORTAL, closedVisit.getLaneEntryType()),
-                () -> assertEquals(Species.MENHIR, currentVisit.getSpecies()),
+                () -> assertEquals(ANOTHER_SPECIES, currentVisit.getSpecies()),
                 () -> assertEquals(LaneEntryType.CONVOY, currentVisit.getLaneEntryType()));
     }
 
     @Test
     void givenFileToBoard_whenArrivalChangesSpecies_thenFileWaitsInTheLaneOfTheNewSpecies() {
         passageFileArchive.processTravellerArrival(
-                new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.BOUCANIA, A_MASS_KG, Species.QUIDAM),
+                new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.BOUCANIA, A_MASS_KG, A_SPECIES),
                 FIRST_HEARING);
         passageFileArchive.getCurrentPassageFile(AN_EXISTENCE_NUMBER).markReadyToBoard();
 
         passageFileArchive.processTravellerArrival(
-                new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.BOUCANIA, A_MASS_KG, Species.PLANTAGENET),
+                new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.BOUCANIA, A_MASS_KG, A_CURRENT_SPECIES),
                 SECOND_HEARING);
 
         PassageFile currentFile = passageFileArchive.getCurrentPassageFile(AN_EXISTENCE_NUMBER);

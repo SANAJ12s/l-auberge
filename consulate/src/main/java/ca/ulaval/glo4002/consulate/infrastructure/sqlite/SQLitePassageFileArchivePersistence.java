@@ -8,11 +8,11 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.files.FileStatus;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFileArchive;
+import ca.ulaval.glo4002.consulate.domain.species.SpeciesFactory;
 
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.getMoney;
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.getNullableInteger;
@@ -25,6 +25,7 @@ class SQLitePassageFileArchivePersistence {
     private static final String DIMENSION = "dimension";
     private static final String MASS_KG = "mass_kg";
     private static final String SPECIES = "species";
+    private static final SpeciesFactory speciesFactory = new SpeciesFactory();
 
     private static final String SELECT_PASSAGE_FILES_SQL = """
             SELECT existence_number, visit, dimension, mass_kg, species, opened_at_hearing, status,
@@ -54,7 +55,7 @@ class SQLitePassageFileArchivePersistence {
                         resultSet.getInt("visit"),
                         HomeDimension.valueOf(resultSet.getString(DIMENSION)),
                         resultSet.getInt(MASS_KG),
-                        Species.valueOf(resultSet.getString(SPECIES)),
+                        speciesFactory.createSpecies(resultSet.getString(SPECIES)),
                         resultSet.getInt("opened_at_hearing"),
                         FileStatus.valueOf(resultSet.getString("status")),
                         getNullableInteger(resultSet, "boarded_at_hearing"),
@@ -72,7 +73,7 @@ class SQLitePassageFileArchivePersistence {
                 statement.setInt(2, file.getVisit());
                 statement.setString(3, file.getDimension().name());
                 statement.setInt(4, file.getMassKg());
-                statement.setString(5, file.getSpecies().name());
+                statement.setString(5, file.getSpecies().type().name());
                 statement.setInt(6, file.getOpenedAtHearing());
                 statement.setString(7, file.getStatus().name());
                 setNullableInteger(statement, 8, file.getBoardedAtHearing());
