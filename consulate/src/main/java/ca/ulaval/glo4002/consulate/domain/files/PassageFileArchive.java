@@ -101,9 +101,10 @@ public class PassageFileArchive {
     }
 
     public void markTravellerAsReadyToBoard(DepartureFact departureFact) {
-        PassageFile currentFile = getCurrentPassageFile(departureFact.getExistenceNumber());
-
-        currentFile.markReadyToBoard();
+        filesByExistenceNumber.getOrDefault(departureFact.getExistenceNumber(), List.of())
+                .stream()
+                .max(PassageFile::compareTo)
+                .ifPresent(PassageFile::markReadyToBoard);
     }
 
     public List<PassageFile> getPassageFilesReadyToBoard(

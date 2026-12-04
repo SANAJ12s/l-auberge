@@ -19,6 +19,9 @@ public final class ArrivalFact extends Fact {
 
     @Override
     public void applyTo(PassageFileArchive passageFileArchive, int currentHearing) {
+        if (species == null || homeDimension == null) {
+            return;
+        }
         passageFileArchive.processTravellerArrival(this, currentHearing);
     }
 

@@ -255,6 +255,13 @@ class PassageFileArchiveTest {
         assertEquals(FileStatus.IN_STAY, passageFileArchive.getCurrentPassageFile(AN_EXISTENCE_NUMBER).getStatus());
     }
 
+    @Test
+    void givenNoFileForTraveller_whenMarkingReadyToBoard_thenDoesNothing() {
+        passageFileArchive.markTravellerAsReadyToBoard(new DepartureFact(EXISTENCE_NUMBER_WITH_NO_FILE));
+
+        assertTrue(passageFileArchive.getAllPassageFiles().isEmpty());
+    }
+
     private ArrivalFact anArrival(int massKg) {
         return new ArrivalFact(AN_EXISTENCE_NUMBER, HomeDimension.BOUCANIA, massKg, A_SPECIES);
     }
