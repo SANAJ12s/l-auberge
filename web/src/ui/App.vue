@@ -31,7 +31,7 @@ const {
 const {error: nightError, isExecuting, executeNight} = useNight()
 const {items: pantryItems, error: pantryError, isLoading: isPantryLoading, refresh: refreshPantry} = usePantry()
 const {
-  dormitory,
+  rooms,
   error: roomsError,
   isLoading: isRoomsLoading,
   isSubmitting: isRoomSubmitting,
@@ -170,6 +170,9 @@ async function onExecuteNight(staffingPolicy) {
         refreshLastNight(),
         refreshInInn(),
         refreshStaff(),
+        // Room set-ups and reconfigurations are queued: they are applied (or rejected) only when the night runs.
+        refreshRooms(),
+        refreshRejectedRooms(),
         // Amenities only take effect (or are refused) when the night runs: the bill and the refusals change with it.
         refreshRejectedAmenities(),
         traveller.value ? lookUp(traveller.value.existenceNumber) : refreshPresent(),
@@ -226,13 +229,13 @@ onMounted(checkHeartbeat)
           :pantry-items="pantryItems"
           :is-pantry-loading="isPantryLoading"
           :pantry-error="pantryError"
-          :dormitory="dormitory"
-          :is-dormitory-loading="isRoomsLoading"
+          :rooms="rooms"
+          :is-rooms-loading="isRoomsLoading"
           :is-room-submitting="isRoomSubmitting"
-          :dormitory-error="roomsError"
-          :rejected-dormitory="rejectedRooms"
-          :is-rejected-dormitory-loading="isRejectedRoomsLoading"
-          :rejected-dormitory-error="rejectedRoomsError"
+          :rooms-error="roomsError"
+          :rejected-rooms="rejectedRooms"
+          :is-rejected-rooms-loading="isRejectedRoomsLoading"
+          :rejected-rooms-error="rejectedRoomsError"
           :subscriptions="subscriptions"
           :is-subscriptions-loading="isSubscriptionsLoading"
           :is-subscription-submitting="isSubscriptionSubmitting"
@@ -275,7 +278,7 @@ onMounted(checkHeartbeat)
           @subscribe="subscribe"
           @cancel-subscription="cancelSubscription"
           @room-plan="refreshRooms(); refreshPresent()"
-          @rejected-dormitory="refreshRejectedRooms"
+          @rejected-rooms="refreshRejectedRooms"
           @configure-room="onConfigureRoom"
           @reconfigure-room="onReconfigureRoom"
       />

@@ -1,6 +1,7 @@
 package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,7 +17,6 @@ import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
-import ca.ulaval.glo4002.inn.domain.travellers.TransformationSummary;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Reservation;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.RoomPackage;
@@ -45,7 +45,7 @@ class TravellerMapperTest {
     private TravellerMapper mapper;
     private Traveller traveller;
     private Stay currentStay;
-    private TransformationSummary metamorphoses;
+    private Map<Traveller, Metamorph> metamorphs;
 
     @BeforeEach
     void setUp() {
@@ -54,12 +54,12 @@ class TravellerMapperTest {
                 HomeDimension.SALARIA);
         currentStay = Stay.booked(new Reservation(1, RoomPackage.COMFORT, 3, false), A_ROOM_NUMBER);
         traveller.addStay(currentStay);
-        metamorphoses = new TransformationSummary();
+        metamorphs = Map.of();
     }
 
     @Test
     void whenToPresentResponse_thenResponseDescribesTheTraveller() {
-        PresentTravellerResponse response = mapper.toPresentResponse(List.of(traveller), metamorphoses).getFirst();
+        PresentTravellerResponse response = mapper.toPresentResponse(List.of(traveller), metamorphs).getFirst();
 
         assertEquals(AN_EXISTENCE_NUMBER, response.existenceNumber());
         assertEquals(A_TRAVELLER_NAME, response.travellerName());
@@ -69,7 +69,7 @@ class TravellerMapperTest {
 
     @Test
     void givenNoMealRecorded_whenToPresentResponse_thenLastMealSatisfiedIsNull() {
-        PresentTravellerResponse response = mapper.toPresentResponse(List.of(traveller), metamorphoses).getFirst();
+        PresentTravellerResponse response = mapper.toPresentResponse(List.of(traveller), metamorphs).getFirst();
 
         assertNull(response.lastMealSatisfied());
     }
@@ -78,39 +78,58 @@ class TravellerMapperTest {
     void givenMealRecorded_whenToPresentResponse_thenLastMealSatisfiedIsMapped() {
         currentStay.recordMeal(false);
 
-        PresentTravellerResponse response = mapper.toPresentResponse(List.of(traveller), metamorphoses).getFirst();
+        PresentTravellerResponse response = mapper.toPresentResponse(List.of(traveller), metamorphs).getFirst();
 
         assertFalse(response.lastMealSatisfied());
     }
 
     @Test
-    void givenNoMetamorphosisRecorded_whenToPresentResponse_thenCurrentFormAndCopiedFromAreNull() {
-        PresentTravellerResponse response = mapper.toPresentResponse(List.of(traveller), metamorphoses).getFirst();
+    void givenNotAMetamorph_whenToPresentResponse_thenCurrentFormAndCopiedFromAreNull() {
+        PresentTravellerResponse response = mapper.toPresentResponse(List.of(traveller), metamorphs).getFirst();
 
         assertNull(response.currentForm());
         assertNull(response.copiedFrom());
     }
 
     @Test
-    void givenAMetamorphosisRecorded_whenToPresentResponse_thenResultingFormAndCopiedFromAreMapped() {
-        Metamorph metamorph = new Metamorph();
-        metamorph.imitate(new Menhir(), A_COPIED_EXISTENCE_NUMBER);
-        metamorphoses.record(traveller.getExistenceNumber(), SpeciesType.METAMORPH, SpeciesType.MENHIR,
-                A_COPIED_EXISTENCE_NUMBER, A_ROOM_NUMBER, A_ROOM_NUMBER, metamorph);
+    void givenAMetamorphInItsNaturalForm_whenToPresentResponse_thenCurrentFormIsMetamorph() {
+        metamorphs = Map.of(traveller, new Metamorph());
 
-        PresentTravellerResponse response = mapper.toPresentResponse(List.of(traveller), metamorphoses).getFirst();
+        PresentTravellerResponse response = mapper.toPresentResponse(List.of(traveller), metamorphs).getFirst();
 
-        assertEquals(SpeciesType.MENHIR.name(), response.currentForm());
-        assertEquals(A_COPIED_EXISTENCE_NUMBER.value(), response.copiedFrom());
+        assertEquals(SpeciesType.METAMORPH.name(), response.currentForm());
     }
 
     @Test
-    void givenATransformationCopyingNobody_whenToPresentResponse_thenCopiedFromIsNull() {
-        metamorphoses.record(traveller.getExistenceNumber(), SpeciesType.METAMORPH, SpeciesType.METAMORPH, null,
-                A_ROOM_NUMBER, A_ROOM_NUMBER, new Metamorph());
+    void givenAMetamorphInItsNaturalForm_whenToPresentResponse_thenCopiedFromIsNull() {
+        metamorphs = Map.of(traveller, new Metamorph());
 
-        PresentTravellerResponse response = mapper.toPresentResponse(List.of(traveller), metamorphoses).getFirst();
+        PresentTravellerResponse response = mapper.toPresentResponse(List.of(traveller), metamorphs).getFirst();
 
         assertNull(response.copiedFrom());
+    }
+
+    @Test
+    void givenAnImitatingMetamorph_whenToPresentResponse_thenCurrentFormIsTheCopiedForm() {
+        metamorphs = Map.of(traveller, aMetamorphImitatingAMenhir());
+
+        PresentTravellerResponse response = mapper.toPresentResponse(List.of(traveller), metamorphs).getFirst();
+
+        assertEquals(SpeciesType.MENHIR.name(), response.currentForm());
+    }
+
+    @Test
+    void givenAnImitatingMetamorph_whenToPresentResponse_thenCopiedFromIsTheModel() {
+        metamorphs = Map.of(traveller, aMetamorphImitatingAMenhir());
+
+        PresentTravellerResponse response = mapper.toPresentResponse(List.of(traveller), metamorphs).getFirst();
+
+        assertEquals(A_COPIED_EXISTENCE_NUMBER.value(), response.copiedFrom());
+    }
+
+    private Metamorph aMetamorphImitatingAMenhir() {
+        Metamorph metamorph = new Metamorph();
+        metamorph.imitate(new Menhir(), A_COPIED_EXISTENCE_NUMBER);
+        return metamorph;
     }
 }

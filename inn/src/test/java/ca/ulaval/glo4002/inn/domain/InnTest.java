@@ -1,6 +1,7 @@
 package ca.ulaval.glo4002.inn.domain;
 
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,6 +22,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
 import ca.ulaval.glo4002.inn.domain.rooms.LodgingOffice;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
+import ca.ulaval.glo4002.inn.domain.species.Metamorph;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.staff.StaffMembers;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.KitchenFirstStrategy;
@@ -453,22 +455,24 @@ class InnTest {
     }
 
     @Test
-    void givenNoNightExecuted_whenSummarizeMetamorphoses_thenThereIsNoTransformation() {
-        TransformationSummary metamorphoses = inn.summarizeMetamorphoses();
+    void givenAPresentMetamorph_whenFindPresentMetamorphs_thenItsMetamorphIsFound() {
+        Metamorph metamorph = new Metamorph();
+        Traveller metamorphTraveller = new Traveller(new ExistenceNumber("EX-300"), "Fac", metamorph, 70,
+                HomeDimension.NIMBE);
+        when(travellerRegistry.presentOrderByRoomPackage()).thenReturn(List.of(metamorphTraveller));
 
-        assertTrue(metamorphoses.getAll().isEmpty());
+        Map<Traveller, Metamorph> metamorphs = inn.findPresentMetamorphs();
+
+        assertSame(metamorph, metamorphs.get(metamorphTraveller));
     }
 
     @Test
-    void whenSummarizeMetamorphoses_thenReturnsTheTransformationsOfTheLastNight() {
-        TransformationSummary lastNightTransformations = new TransformationSummary();
-        Inn innAfterANight = new Inn(A_NIGHT, pantry, lodgingOffice, travellerRegistry, staffMembers,
-                new FrontDesk(), new LastNightSummary(A_NIGHT, new ServingsSummary(), new DeparturesSummary(),
-                        A_SHIFT_SUMMARY, List.of(), lastNightTransformations));
+    void givenAPresentTravellerWhoIsNotAMetamorph_whenFindPresentMetamorphs_thenNoMetamorphIsFound() {
+        when(travellerRegistry.presentOrderByRoomPackage()).thenReturn(List.of(knownTraveller));
 
-        TransformationSummary metamorphoses = innAfterANight.summarizeMetamorphoses();
+        Map<Traveller, Metamorph> metamorphs = inn.findPresentMetamorphs();
 
-        assertSame(lastNightTransformations, metamorphoses);
+        assertTrue(metamorphs.isEmpty());
     }
 
     @Test

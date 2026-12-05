@@ -1,6 +1,7 @@
 package ca.ulaval.glo4002.inn.interfaces.rest;
 
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -10,10 +11,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.application.InnService;
+import ca.ulaval.glo4002.inn.domain.species.Metamorph;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
-import ca.ulaval.glo4002.inn.domain.travellers.TransformationSummary;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.InnStateResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.travellers.PresentTravellerResponse;
@@ -31,7 +32,7 @@ class InnResourceTest {
     private static final String A_TRAVELLER_NAME = "Aliqua";
     private static final List<PresentTravellerResponse> PRESENT_TRAVELLER_RESPONSES = List.of(
             new PresentTravellerResponse(AN_EXISTENCE_NUMBER, A_TRAVELLER_NAME, "QUIDAM", 1, true, null, null));
-    private static final TransformationSummary METAMORPHOSES = new TransformationSummary();
+    private static final Map<Traveller, Metamorph> PRESENT_METAMORPHS = Map.of();
 
     @Mock
     private InnService service;
@@ -68,8 +69,8 @@ class InnResourceTest {
     @Test
     void whenGetPresentTravellers_thenReturnsMappedPresentTravellers() {
         when(service.getPresentTravellers()).thenReturn(presentTravellers);
-        when(service.getMetamorphoses()).thenReturn(METAMORPHOSES);
-        when(travellerMapper.toPresentResponse(presentTravellers, METAMORPHOSES))
+        when(service.getPresentMetamorphs()).thenReturn(PRESENT_METAMORPHS);
+        when(travellerMapper.toPresentResponse(presentTravellers, PRESENT_METAMORPHS))
                 .thenReturn(PRESENT_TRAVELLER_RESPONSES);
 
         Response response = resource.getPresentTravellers();
