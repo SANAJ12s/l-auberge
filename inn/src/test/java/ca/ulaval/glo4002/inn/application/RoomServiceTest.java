@@ -16,13 +16,13 @@ import ca.ulaval.glo4002.inn.domain.rooms.actions.ReconfigureRoomAction;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerInfo;
 import ca.ulaval.glo4002.inn.domain.travellers.actions.RequestStayAction;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.RoomPackage;
 
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;

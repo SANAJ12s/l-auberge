@@ -5,8 +5,6 @@ import java.util.List;
 
 import ca.ulaval.glo4002.inn.domain.Piece;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenities;
@@ -47,6 +45,11 @@ public class Stay {
 
     public static Stay refused(Reservation reservation, StayRefusal refusalReason) {
         return new Stay(reservation, new RefusedState(refusalReason), NO_ROOM);
+    }
+
+    public Stay copy() {
+        return new Stay(reservation, state, roomNumber, totalBilledAmount, lastMealSatisfied,
+                amenities.getAmenities());
     }
 
     public void activate() {

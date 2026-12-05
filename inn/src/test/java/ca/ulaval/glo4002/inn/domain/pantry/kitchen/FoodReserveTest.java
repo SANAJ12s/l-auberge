@@ -52,4 +52,14 @@ class FoodReserveTest {
 
         assertEquals(A_QUANTITY, reserve.expiringQuantityAt(EXPIRATION_NIGHT, A_FOOD_TYPE));
     }
+
+    @Test
+    void givenACopy_whenTakingFromTheCopy_thenTheOriginalShipmentIsIntact() {
+        reserve.stock(A_QUANTITY, A_STOCKED_NIGHT);
+        FoodReserve copy = reserve.copy();
+
+        copy.takeFromShipments(A_QUANTITY);
+
+        assertEquals(A_QUANTITY, reserve.getShipments().getFirst().getQuantity());
+    }
 }

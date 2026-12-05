@@ -17,14 +17,14 @@ public class HttpConsulateGateway implements ConsulateGateway {
     private final WebTarget nightLogsTarget;
     private final NightLogsMapper nightLogsMapper;
 
-    public HttpConsulateGateway(String consulateUrl) {
+    public HttpConsulateGateway(String consulateUrl, NightLogsMapper nightLogsMapper) {
         this.nightLogsTarget = ClientBuilder.newBuilder()
                 .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
                 .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
                 .build()
                 .target(consulateUrl)
                 .path(NIGHT_LOGS_PATH);
-        this.nightLogsMapper = new NightLogsMapper(new FactMapper());
+        this.nightLogsMapper = nightLogsMapper;
     }
 
     @Override

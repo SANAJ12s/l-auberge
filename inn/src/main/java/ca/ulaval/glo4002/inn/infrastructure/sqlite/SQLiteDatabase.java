@@ -6,6 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 public class SQLiteDatabase {
 
@@ -32,17 +33,24 @@ public class SQLiteDatabase {
         return name == null ? null : Enum.valueOf(type, name);
     }
 
-    public synchronized void inTransaction(Runnable work) {
-        if (transactionConnection != null) {
+    public void inTransaction(Runnable work) {
+        inTransaction(() -> {
             work.run();
-            return;
+            return null;
+        });
+    }
+
+    public synchronized <T> T inTransaction(Supplier<T> work) {
+        if (transactionConnection != null) {
+            return work.get();
         }
         try (Connection connection = connectionFactory.openConnection()) {
             connection.setAutoCommit(false);
             transactionConnection = connection;
             try {
-                work.run();
+                T result = work.get();
                 connection.commit();
+                return result;
             } catch (RuntimeException exception) {
                 connection.rollback();
                 throw exception;

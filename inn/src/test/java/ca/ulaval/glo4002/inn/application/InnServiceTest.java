@@ -227,20 +227,12 @@ class InnServiceTest {
     }
 
     @Test
-    void givenCurrentNightNotZero_whenGetLastNight_thenReturnsLastNightSummary() {
-        when(inn.getCurrentNight()).thenReturn(A_NON_ZERO_NIGHT);
+    void whenGetLastNight_thenReturnsTheInnLastNightSummary() {
         when(inn.getLastNightSummary()).thenReturn(A_SUMMARY);
 
         LastNightSummary summary = service.getLastNight();
 
         assertEquals(A_SUMMARY, summary);
-    }
-
-    @Test
-    void givenCurrentNightZero_whenGetLastNight_thenThrowNoNightExecutedException() {
-        when(inn.getCurrentNight()).thenReturn(A_ZERO_NIGHT);
-
-        assertThrows(NoNightExecutedException.class, () -> service.getLastNight());
     }
 
     private void givenAStaffingStrategy() {

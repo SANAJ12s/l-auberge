@@ -10,8 +10,6 @@ import ca.ulaval.glo4002.inn.domain.Piece;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Portion;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.HerbivoreDiet;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
@@ -370,5 +368,14 @@ class StayTest {
         StayBreakdown breakdown = privateStay.breakdown(AN_EXISTENCE_NUMBER, A_MEAL, A_RESERVED_AT_NIGHT);
 
         assertEquals(new Piece(BigDecimal.valueOf(600)), breakdown.baseRate());
+    }
+
+    @Test
+    void givenACopy_whenActivatingTheCopy_thenTheOriginalIsNotActive() {
+        Stay copy = stay.copy();
+
+        copy.activate();
+
+        assertFalse(stay.isActive());
     }
 }

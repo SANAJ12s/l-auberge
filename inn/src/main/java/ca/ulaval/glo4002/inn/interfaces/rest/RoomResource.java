@@ -47,14 +47,14 @@ public class RoomResource {
     }
 
     @GET
-    public Response showRooms() {
+    public Response getRooms() {
         Dormitory dormitory = innService.getDormitory();
         return Response.ok(mapper.toResponse(dormitory)).build();
     }
 
     @GET
     @Path("/rejections")
-    public Response showRejectedRooms() {
+    public Response getRejectedRooms() {
         RejectedRooms rejectedRooms = innService.getRejectedRooms();
         return Response.ok(mapper.toResponse(rejectedRooms)).build();
     }

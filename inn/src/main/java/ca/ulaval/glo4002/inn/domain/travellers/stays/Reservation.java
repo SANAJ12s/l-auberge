@@ -3,7 +3,6 @@ package ca.ulaval.glo4002.inn.domain.travellers.stays;
 import java.math.BigDecimal;
 
 import ca.ulaval.glo4002.inn.domain.Piece;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 
 public record Reservation(int reservedAtNight, RoomPackage roomPackage, int stayDuration, boolean privateRoom) {
 

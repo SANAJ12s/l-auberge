@@ -8,7 +8,6 @@ CREATE TABLE IF NOT EXISTS food_reserves (
     stocked_quantity INTEGER NOT NULL,
     total_discarded INTEGER NOT NULL,
     total_overflowed INTEGER NOT NULL,
-    stock_at_service_time INTEGER NOT NULL,
     FOREIGN KEY (food_type) REFERENCES kitchens (food_type)
 );
 

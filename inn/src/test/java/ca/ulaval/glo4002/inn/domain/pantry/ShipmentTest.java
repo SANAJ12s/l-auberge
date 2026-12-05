@@ -58,4 +58,13 @@ class ShipmentTest {
 
         assertEquals(NO_QUANTITY, expiringQuantity);
     }
+
+    @Test
+    void givenACopy_whenTakingFromTheCopy_thenTheOriginalKeepsItsQuantity() {
+        Shipment copy = shipment.copy();
+
+        copy.take(A_QUANTITY);
+
+        assertEquals(A_QUANTITY, shipment.getQuantity());
+    }
 }

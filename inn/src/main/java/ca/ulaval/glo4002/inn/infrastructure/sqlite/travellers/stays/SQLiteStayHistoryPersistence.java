@@ -8,9 +8,9 @@ import java.util.function.BiFunction;
 
 import ca.ulaval.glo4002.inn.domain.Piece;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Reservation;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.RoomPackage;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.Status;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayHistory;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayPeriod;

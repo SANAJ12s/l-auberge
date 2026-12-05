@@ -7,10 +7,10 @@ import java.util.stream.Stream;
 
 public class FrontDesk {
 
-    private List<Action> foodActions;
-    private List<Action> roomActions;
-    private List<Action> employmentActions;
-    private List<Action> amenityActions;
+    private final List<Action> foodActions;
+    private final List<Action> roomActions;
+    private final List<Action> employmentActions;
+    private final List<Action> amenityActions;
 
     public FrontDesk() {
         foodActions = new ArrayList<>();
@@ -25,6 +25,10 @@ public class FrontDesk {
         this.roomActions = new ArrayList<>(roomActions);
         this.employmentActions = new ArrayList<>(employmentActions);
         this.amenityActions = new ArrayList<>(amenityActions);
+    }
+
+    public FrontDesk copy() {
+        return new FrontDesk(foodActions, roomActions, employmentActions, amenityActions);
     }
 
     public List<Action> getFoodActions() {

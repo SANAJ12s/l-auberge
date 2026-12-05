@@ -1,6 +1,6 @@
 package ca.ulaval.glo4002.inn.domain.travellers.stays.states;
 
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.Status;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
 
 public interface StayState {

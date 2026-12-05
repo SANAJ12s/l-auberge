@@ -11,8 +11,6 @@ import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
@@ -20,6 +18,8 @@ import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.RoomPackage;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.Status;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayRefusal;
 
@@ -191,6 +191,15 @@ class LodgingOfficeTest {
         lodgingOffice.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
 
         assertEquals(A_CAPACITY - 1, room.getRoomFreeSpaces());
+    }
+
+    @Test
+    void givenACopy_whenConfiguringARoomInTheCopy_thenTheOriginalHasNoRoom() {
+        LodgingOffice copy = lodgingOffice.copy();
+
+        copy.configureARoom(A_NIGHT, room);
+
+        assertTrue(lodgingOffice.getDormitory().getAll().isEmpty());
     }
 
     private Stay theStay() {

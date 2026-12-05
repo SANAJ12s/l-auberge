@@ -108,4 +108,14 @@ class FrontDeskTest {
 
         assertTrue(frontDesk.actionsToExecute().isEmpty());
     }
+
+    @Test
+    void givenACopy_whenAddingAnActionToTheCopy_thenTheOriginalHasNoAction() {
+        FrontDesk frontDesk = new FrontDesk();
+        FrontDesk copy = frontDesk.copy();
+
+        copy.addFoodAction(A_FOOD_ACTION);
+
+        assertTrue(frontDesk.getFoodActions().isEmpty());
+    }
 }

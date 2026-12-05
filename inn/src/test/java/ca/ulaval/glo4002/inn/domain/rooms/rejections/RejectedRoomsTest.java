@@ -69,4 +69,13 @@ class RejectedRoomsTest {
         assertEquals(Operation.SETUP, rejectedRooms.getAll().get(0).operation());
         assertEquals(Operation.RECONFIGURE, rejectedRooms.getAll().get(1).operation());
     }
+
+    @Test
+    void givenACopy_whenRejectingInTheCopy_thenTheOriginalHasNoRejection() {
+        RejectedRooms copy = rejectedRooms.copy();
+
+        copy.reject(room, A_NIGHT, Operation.SETUP, RoomRefusal.ROOM_NUMBER_ALREADY_USED);
+
+        assertTrue(rejectedRooms.getAll().isEmpty());
+    }
 }

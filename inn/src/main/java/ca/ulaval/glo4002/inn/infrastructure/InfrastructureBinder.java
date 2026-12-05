@@ -6,7 +6,9 @@ import org.glassfish.hk2.utilities.binding.AbstractBinder;
 
 import ca.ulaval.glo4002.inn.domain.InnRepository;
 import ca.ulaval.glo4002.inn.domain.nightLog.ConsulateGateway;
+import ca.ulaval.glo4002.inn.infrastructure.consulate.FactMapper;
 import ca.ulaval.glo4002.inn.infrastructure.consulate.HttpConsulateGateway;
+import ca.ulaval.glo4002.inn.infrastructure.consulate.NightLogsMapper;
 import ca.ulaval.glo4002.inn.infrastructure.sqlite.SQLiteInnRepository;
 
 public class InfrastructureBinder extends AbstractBinder {
@@ -21,7 +23,8 @@ public class InfrastructureBinder extends AbstractBinder {
     @Override
     protected void configure() {
         bind(createInnRepository()).to(InnRepository.class);
-        bind(new HttpConsulateGateway(System.getProperty(CONSULATE_URL_PROPERTY, DEFAULT_CONSULATE_URL)))
+        bind(new HttpConsulateGateway(System.getProperty(CONSULATE_URL_PROPERTY, DEFAULT_CONSULATE_URL),
+                new NightLogsMapper(new FactMapper())))
                 .to(ConsulateGateway.class);
     }
 

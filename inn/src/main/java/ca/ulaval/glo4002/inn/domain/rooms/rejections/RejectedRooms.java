@@ -17,6 +17,10 @@ public class RejectedRooms {
         this.rejectedRooms = new ArrayList<>(rejectedRooms);
     }
 
+    public RejectedRooms copy() {
+        return new RejectedRooms(rejectedRooms);
+    }
+
     public void reject(Room room, int night, Operation operation, RoomRefusal reason) {
         rejectedRooms.add(new RejectedRoom(room.getRoomNumber(), operation, reason, night));
     }

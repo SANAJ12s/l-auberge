@@ -15,21 +15,18 @@ public class FoodReserve {
     private int stockedQuantity;
     private int totalDiscarded;
     private int totalOverflowed;
-    private int stockAtServiceTime;
 
     public FoodReserve(
             int maxCapacity,
             List<Shipment> shipments,
             int stockedQuantity,
             int totalDiscarded,
-            int totalOverflowed,
-            int stockAtServiceTime) {
+            int totalOverflowed) {
         this.maxFoodCapacity = maxCapacity;
         this.shipments = new ArrayList<>(shipments);
         this.stockedQuantity = stockedQuantity;
         this.totalDiscarded = totalDiscarded;
         this.totalOverflowed = totalOverflowed;
-        this.stockAtServiceTime = stockAtServiceTime;
     }
 
     public FoodReserve(FoodType foodType) {
@@ -38,6 +35,11 @@ public class FoodReserve {
         this.stockedQuantity = 0;
         this.totalDiscarded = 0;
         this.totalOverflowed = 0;
+    }
+
+    public FoodReserve copy() {
+        return new FoodReserve(maxFoodCapacity, shipments.stream().map(Shipment::copy).toList(), stockedQuantity,
+                totalDiscarded, totalOverflowed);
     }
 
     // pourrait retourner sommaire
@@ -115,13 +117,5 @@ public class FoodReserve {
 
     public int getTotalOverflowed() {
         return totalOverflowed;
-    }
-
-    public int getStockAtServiceTime() {
-        return stockAtServiceTime;
-    }
-
-    public void recordStockAtServiceTime() {
-        this.stockAtServiceTime = stockedQuantity;
     }
 }

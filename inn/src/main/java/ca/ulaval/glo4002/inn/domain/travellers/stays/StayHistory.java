@@ -8,6 +8,12 @@ public class StayHistory {
 
     private final List<Stay> stays = new ArrayList<>();
 
+    public StayHistory copy() {
+        StayHistory copy = new StayHistory();
+        stays.forEach(stay -> copy.addStay(stay.copy()));
+        return copy;
+    }
+
     public void addStay(Stay stay) {
         stays.add(stay);
     }

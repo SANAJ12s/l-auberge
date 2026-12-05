@@ -3,7 +3,10 @@ package ca.ulaval.glo4002.inn.domain;
 import java.util.List;
 import java.util.Map;
 
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.DeparturesSummary;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ServingsSummary;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ShiftSummary;
 import ca.ulaval.glo4002.inn.domain.nightLog.FactLog;
 import ca.ulaval.glo4002.inn.domain.nightLog.NightLog;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
@@ -14,12 +17,12 @@ import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
 import ca.ulaval.glo4002.inn.domain.rooms.LodgingOffice;
 import ca.ulaval.glo4002.inn.domain.rooms.Room;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.species.Metamorph;
 import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
 import ca.ulaval.glo4002.inn.domain.staff.StaffMembers;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayBreakdown;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
@@ -62,6 +65,11 @@ public class Inn {
         this.rejectedAmenities = rejectedAmenities;
     }
 
+    public Inn copy() {
+        return new Inn(currentNight, pantry.copy(), lodgingOffice.copy(), travellerRegistry.copy(),
+                staffMembers.copy(), frontDesk.copy(), lastNightSummary, rejectedAmenities.copy());
+    }
+
     public int getCurrentNight() {
         return currentNight;
     }
@@ -88,22 +96,19 @@ public class Inn {
     private LastNightSummary processConsequences(StaffingStrategy staffingStrategy) {
         FactLog factLog = new FactLog();
         travellerRegistry.checkinWaitingTravellers(currentNight, lodgingOffice.getDormitory(), factLog);
-        staffMembers.establishShift(staffingStrategy, lodgingOffice.getDormitory(), pantry, travellerRegistry,
-                currentNight);
+        ShiftSummary shiftSummary = staffMembers.establishShift(staffingStrategy, lodgingOffice.getDormitory(),
+                pantry, travellerRegistry, currentNight);
         pantry.stockDeliveries(currentNight);
         pantry.discardExpired(currentNight);
-        nightlyMetamorphosis.perform(travellerRegistry, lodgingOffice.getDormitory());
-        travellerRegistry.serveOccupants(pantry, currentNight);
-        travellerRegistry.checkoutOccupants(currentNight, lodgingOffice.getDormitory(), factLog);
+        TransformationSummary transformations = nightlyMetamorphosis.perform(travellerRegistry,
+                lodgingOffice.getDormitory());
+        ServingsSummary servingsSummary = travellerRegistry.serveOccupants(pantry, currentNight);
+        DeparturesSummary departuresSummary = travellerRegistry.checkoutOccupants(currentNight,
+                lodgingOffice.getDormitory(), factLog);
         travellerRegistry.billOccupants(currentNight);
         lastNightLog = new NightLog(currentNight, factLog);
-        return snapshotLastNightSummary();
-    }
-
-    private LastNightSummary snapshotLastNightSummary() {
-        return new LastNightSummary(currentNight, travellerRegistry.getServingsSummary(),
-                travellerRegistry.getDeparturesSummary(), staffMembers.getCurrentShift(), pantry.summarizeKitchens(),
-                nightlyMetamorphosis.summarizeMetamorphoses());
+        return new LastNightSummary(currentNight, servingsSummary, departuresSummary, shiftSummary,
+                pantry.summarizeKitchens(), transformations);
     }
 
     public void addFoodAction(Action action) {
@@ -170,7 +175,14 @@ public class Inn {
         return new MetamorphFinder().findMetamorphs(getPresentTravellers());
     }
 
+    public boolean hasExecutedANight() {
+        return currentNight > 0;
+    }
+
     public LastNightSummary getLastNightSummary() {
+        if (!hasExecutedANight()) {
+            throw new NoNightExecutedException();
+        }
         return lastNightSummary;
     }
 

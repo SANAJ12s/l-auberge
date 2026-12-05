@@ -33,6 +33,10 @@ public class Employee {
         this.currentFoodType = currentFoodType;
     }
 
+    public Employee copy() {
+        return new Employee(staffName, species, consecutiveNights, exhausted, currentPost, currentFoodType);
+    }
+
     public String getName() {
         return staffName;
     }
