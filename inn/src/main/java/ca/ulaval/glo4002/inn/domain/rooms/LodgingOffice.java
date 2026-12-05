@@ -82,10 +82,10 @@ public class LodgingOffice {
 
         Reservation reservation = new Reservation(currentNight, roomPackage, stayDuration, privateRoom);
 
-        if (room == null) {
-            traveller.addStay(Stay.refused(reservation, StayRefusal.NO_COMPATIBLE_ROOM));
-        } else if (traveller.hasAlreadyBookedAStay()) {
+        if (traveller.hasAlreadyBookedAStay()) {
             traveller.addStay(Stay.refused(reservation, StayRefusal.ALREADY_STAYING));
+        } else if (room == null) {
+            traveller.addStay(Stay.refused(reservation, StayRefusal.NO_COMPATIBLE_ROOM));
         } else {
             room.addOccupant(new Occupant(traveller.getExistenceNumber(), traveller.getTravellerName(), false,
                     privateRoom));

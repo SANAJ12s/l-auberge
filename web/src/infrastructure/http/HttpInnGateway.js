@@ -113,7 +113,7 @@ export class HttpInnGateway extends InnGateway {
     const body = await response.json()
     return body.map(
       (rejection) =>
-        new RejectedRoom(rejection.roomNumber, rejection.operation, rejection.reason, rejection.rejectedNight),
+        new RejectedRoom(rejection.roomNumber, rejection.operation, rejection.reason, rejection.rejectedAtNight),
     )
   }
 

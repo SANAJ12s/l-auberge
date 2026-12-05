@@ -13,7 +13,6 @@ import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
-import ca.ulaval.glo4002.inn.domain.travellers.exceptions.StayNotFoundException;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.*;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.AmenityRefusal;
@@ -161,9 +160,7 @@ public class Traveller {
     }
 
     public StayBreakdown breakdownStay(int currentNight) {
-        return findCurrentStay()
-                .map(stay -> stay.breakdown(existenceNumber, baseMeal(), currentNight))
-                .orElseThrow(() -> new StayNotFoundException(existenceNumber.value()));
+        return stayHistory.findCurrentOrLatest().breakdown(existenceNumber, baseMeal(), currentNight);
     }
 
     public int demandFor(FoodType foodType, int night) {

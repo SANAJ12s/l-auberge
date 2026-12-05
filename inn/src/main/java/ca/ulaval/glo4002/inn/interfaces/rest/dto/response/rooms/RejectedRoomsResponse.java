@@ -11,17 +11,17 @@ public class RejectedRoomsResponse {
     public int roomNumber;
     public Operation operation;
     public RoomRefusal reason;
-    public int rejectedNight;
+    public int rejectedAtNight;
 
     @JsonCreator
     public RejectedRoomsResponse(
             @JsonProperty(value = "roomNumber", required = true) int roomNumber,
             @JsonProperty(value = "operation", required = true) String operation,
-            @JsonProperty(value = "rejectedNight", required = true) int rejectedNight,
+            @JsonProperty(value = "rejectedAtNight", required = true) int rejectedAtNight,
             @JsonProperty(value = "reason", required = true) String reason) {
         this.roomNumber = roomNumber;
         this.operation = Operation.valueOf(operation);
-        this.rejectedNight = rejectedNight;
+        this.rejectedAtNight = rejectedAtNight;
         this.reason = RoomRefusal.valueOf(reason);
     }
 }
