@@ -13,9 +13,9 @@ import ca.ulaval.glo4002.consulate.domain.ArrivalFact;
 import ca.ulaval.glo4002.consulate.domain.Consulate;
 import ca.ulaval.glo4002.consulate.domain.ConsulateRepository;
 import ca.ulaval.glo4002.consulate.domain.ConsulateRepositoryTest;
-import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
+import ca.ulaval.glo4002.consulate.domain.species.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
@@ -48,15 +48,15 @@ class SQLiteConsulateRepositoryTest extends ConsulateRepositoryTest {
         assertThat(consulate.getPassageFiles())
                 .extracting(PassageFile::getSpecies, PassageFile::getLaneEntryType)
                 .containsExactlyInAnyOrder(
-                        tuple(Species.QUIDAM, LaneEntryType.PORTAL),
-                        tuple(Species.PYROPHORE, LaneEntryType.PORTAL),
-                        tuple(Species.PLANTAGENET, LaneEntryType.CURRENT),
-                        tuple(Species.MERFOLK, LaneEntryType.CURRENT),
-                        tuple(Species.MENHIR, LaneEntryType.CONVOY));
+                        tuple(new Quidam(), LaneEntryType.PORTAL),
+                        tuple(new Pyrophore(), LaneEntryType.PORTAL),
+                        tuple(new Plantagenet(), LaneEntryType.CURRENT),
+                        tuple(new Merfolk(), LaneEntryType.CURRENT),
+                        tuple(new Menhir(), LaneEntryType.CONVOY));
         assertThat(arrivalFactsOf(consulate))
                 .extracting(ArrivalFact::getSpecies)
-                .containsExactly(Species.QUIDAM, Species.PYROPHORE, Species.PLANTAGENET, Species.MERFOLK,
-                        Species.MENHIR);
+                .containsExactly(new Quidam(), new Pyrophore(), new Plantagenet(), new Merfolk(),
+                        new Menhir());
     }
 
     private void insertRowsWithEveryStoredSpecies() throws SQLException {

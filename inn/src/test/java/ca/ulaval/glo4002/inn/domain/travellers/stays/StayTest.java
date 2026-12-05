@@ -16,6 +16,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.HerbivoreDiet;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityType;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.ChosenDietAmenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.HalfBoardAmenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.SetMenuAmenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.states.BookedState;
@@ -343,6 +344,23 @@ class StayTest {
         assertEquals(new StayBreakdown(AN_EXISTENCE_NUMBER, SHARED_ROOM, A_MEAL.appetite(),
                 RoomPackage.ROYAL.getPiecesPerNight(), List.of(AmenityType.SET_MENU), theMealWithSetMenu.appetite(),
                 new Piece(BigDecimal.valueOf(340)), theMealWithSetMenu.portions()), breakdown);
+    }
+
+    @Test
+    void givenThreeChosenDiets_whenBillingNightAndBreakdown_thenBothUseTheSameRoundedFinalRate() {
+        Stay comfortStay = Stay.booked(
+                new Reservation(A_RESERVED_AT_NIGHT, RoomPackage.COMFORT, A_STAY_DURATION, SHARED_ROOM),
+                A_ROOM_NUMBER);
+        comfortStay.subscribeAmenity(new ChosenDietAmenity(new HerbivoreDiet()), A_RESERVED_AT_NIGHT);
+        comfortStay.subscribeAmenity(new ChosenDietAmenity(new HerbivoreDiet()), A_RESERVED_AT_NIGHT);
+        comfortStay.subscribeAmenity(new ChosenDietAmenity(new HerbivoreDiet()), A_RESERVED_AT_NIGHT);
+
+        comfortStay.addNightlyFeeToBilledAmount(THE_FIRST_NIGHT);
+        StayBreakdown breakdown = comfortStay.breakdown(AN_EXISTENCE_NUMBER, A_MEAL, A_RESERVED_AT_NIGHT);
+
+        Piece theRoundedFinalRate = new Piece(new BigDecimal("292.97"));
+        assertEquals(theRoundedFinalRate, comfortStay.getTotalBilledAmount());
+        assertEquals(theRoundedFinalRate, breakdown.finalRate());
     }
 
     @Test

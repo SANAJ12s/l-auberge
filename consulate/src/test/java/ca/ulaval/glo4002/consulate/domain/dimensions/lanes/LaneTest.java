@@ -7,10 +7,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.consulate.domain.Piece;
-import ca.ulaval.glo4002.consulate.domain.Species;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFileArchive;
+import ca.ulaval.glo4002.consulate.domain.species.Menhir;
+import ca.ulaval.glo4002.consulate.domain.species.Merfolk;
+import ca.ulaval.glo4002.consulate.domain.species.Quidam;
+import ca.ulaval.glo4002.consulate.domain.species.Species;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -25,6 +28,7 @@ class LaneTest {
     private static final Piece A_CROSSING_FEE = new Piece(BigDecimal.valueOf(1000));
     private static final EntryRules SOME_RULES = new EntryRules(A_QUOTA, A_CROSSING_FEE);
     private static final EntryRules OTHER_RULES = new EntryRules(ANOTHER_QUOTA, A_CROSSING_FEE);
+    private static final Species A_SPECIES = new Menhir();
     private static final int A_MASS_KG = 75;
 
     private Lane lane;
@@ -128,7 +132,7 @@ class LaneTest {
     void whenCopyingLane_thenCopyHasSameStateButIsIndependent() {
         Lane convoyLane = new Lane(LaneEntryType.CONVOY, SOME_RULES);
         convoyLane.updateWaitingTravellers(A_DIMENSION,
-                passageFilesOf(readyFile("EX-01", A_DIMENSION, Species.MENHIR)));
+                passageFilesOf(readyFile("EX-01", A_DIMENSION, A_SPECIES)));
 
         Lane copy = convoyLane.copy();
         convoyLane.closeLane();
@@ -160,9 +164,9 @@ class LaneTest {
     @Test
     void givenFilesOfSeveralDimensionsAndLanes_whenUpdatingWaitingTravellers_thenCountsOnlyItsOwnReadyFiles() {
         PassageFileArchive passageFileArchive = passageFilesOf(
-                readyFile("EX-01", A_DIMENSION, Species.QUIDAM),
-                readyFile("EX-02", ANOTHER_DIMENSION, Species.QUIDAM),
-                readyFile("EX-03", A_DIMENSION, Species.MERFOLK));
+                readyFile("EX-01", A_DIMENSION, new Quidam()),
+                readyFile("EX-02", ANOTHER_DIMENSION, new Quidam()),
+                readyFile("EX-03", A_DIMENSION, new Merfolk()));
 
         lane.updateWaitingTravellers(A_DIMENSION, passageFileArchive);
 
@@ -175,7 +179,7 @@ class LaneTest {
         closedConvoyLane.closeLane();
 
         closedConvoyLane.updateWaitingTravellers(A_DIMENSION,
-                passageFilesOf(readyFile("EX-01", A_DIMENSION, Species.MENHIR)));
+                passageFilesOf(readyFile("EX-01", A_DIMENSION, A_SPECIES)));
 
         assertEquals(1, closedConvoyLane.getWaitingTravellers());
     }

@@ -230,6 +230,15 @@ class NightlyMetamorphosisTest {
     }
 
     @Test
+    void givenImitatingMetamorphAndNoSuitableRoom_whenPerform_thenKeepsItsForm() {
+        metamorph.imitate(new Menhir(), OTHER_EXISTENCE_NUMBER);
+
+        nightlyMetamorphosis.perform(new TravellerRegistry(List.of(metamorphTraveller)), dormitory);
+
+        assertEquals(SpeciesType.MENHIR, metamorph.currentForm());
+    }
+
+    @Test
     void givenAPreviousNight_whenPerform_thenOnlyTonightIsSummarized() {
         nightlyMetamorphosis.perform(new TravellerRegistry(List.of(metamorphTraveller)), dormitory);
 
