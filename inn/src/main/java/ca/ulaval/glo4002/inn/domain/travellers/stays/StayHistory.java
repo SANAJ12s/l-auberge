@@ -36,6 +36,10 @@ public class StayHistory {
                 .findFirst();
     }
 
+    public Stay findCurrentOrLatest() {
+        return findCurrent().orElseGet(stays::getLast);
+    }
+
     public Stay findStartingAt(int night) {
         return stays.stream()
                 .filter(stay -> stay.startsAt(night))

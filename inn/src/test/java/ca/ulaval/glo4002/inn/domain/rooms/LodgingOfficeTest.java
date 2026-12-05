@@ -184,6 +184,17 @@ class LodgingOfficeTest {
     }
 
     @Test
+    void givenTravellerAlreadyStayingInTheOnlyRoomNowFull_whenRequestingAStay_thenStayIsRefusedForAlreadyStaying() {
+        lodgingOffice.configureARoom(A_NIGHT, new Room(A_ROOM_NUMBER, AN_REQUIREMENTS_FOR_THE_SPECIES, 1));
+        lodgingOffice.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+
+        lodgingOffice.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
+
+        assertEquals(StayRefusal.ALREADY_STAYING,
+                traveller.getStayHistory().getAll().getLast().getRefusalReason());
+    }
+
+    @Test
     void givenTravellerAlreadyStaying_whenRequestingAStay_thenNoOtherPlaceIsRetained() {
         lodgingOffice.configureARoom(A_NIGHT, room);
         lodgingOffice.requestAStay(A_NIGHT, traveller, A_ROOM_PACKAGE, A_NUMBER_OF_NIGHTS);
