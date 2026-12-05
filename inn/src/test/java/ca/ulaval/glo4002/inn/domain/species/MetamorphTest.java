@@ -119,4 +119,22 @@ class MetamorphTest {
 
         assertSame(naturalForm, metamorph.naturalForm());
     }
+
+    @Test
+    void givenAnImitatingMetamorph_whenCopying_thenTheCopyImitatesTheSameModel() {
+        metamorph.imitate(model, A_MODEL_EXISTENCE_NUMBER);
+
+        Metamorph copy = metamorph.copy();
+
+        assertEquals(A_MODEL_EXISTENCE_NUMBER, copy.copiedFrom());
+    }
+
+    @Test
+    void givenACopy_whenTheCopyImitates_thenTheOriginalCopiesNobody() {
+        Metamorph copy = metamorph.copy();
+
+        copy.imitate(model, A_MODEL_EXISTENCE_NUMBER);
+
+        assertNull(metamorph.copiedFrom());
+    }
 }

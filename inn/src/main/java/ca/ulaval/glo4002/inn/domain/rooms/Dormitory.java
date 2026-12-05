@@ -26,6 +26,10 @@ public class Dormitory implements HousekeepingSite {
         rooms.forEach(this::configure);
     }
 
+    public Dormitory copy() {
+        return new Dormitory(rooms.values().stream().map(Room::copy).toList());
+    }
+
     public void configure(Room room) {
         rooms.put(room.getRoomNumber(), room);
     }
@@ -46,14 +50,6 @@ public class Dormitory implements HousekeepingSite {
             return RoomRefusal.ROOM_NOT_EMPTY;
         }
         return null;
-    }
-
-    public boolean configIsRejectable(Room room) {
-        return exists(room);
-    }
-
-    public boolean reconfigIsRejectable(Room room) {
-        return !exists(room) || !existingRoom(room).isEmpty();
     }
 
     public Room findSuitableRoom(Species species) {

@@ -41,7 +41,6 @@ import ca.ulaval.glo4002.inn.domain.rooms.rejections.RoomRefusal;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 import ca.ulaval.glo4002.inn.domain.species.Metamorph;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
@@ -52,6 +51,7 @@ import ca.ulaval.glo4002.inn.domain.staff.Post;
 import ca.ulaval.glo4002.inn.domain.staff.StaffMembers;
 import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
 import ca.ulaval.glo4002.inn.domain.staff.policy.kitchen.KitchenPolicyTypes;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.KitchenFirstStrategy;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
@@ -67,6 +67,7 @@ import ca.ulaval.glo4002.inn.domain.travellers.actions.SubscribeAmenityAction;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.CarnivoreDiet;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.OmnivoreDiet;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Reservation;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayHistory;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayPeriod;
@@ -135,6 +136,16 @@ public abstract class InnRepositoryTest {
                 .isEqualTo(savedInn);
     }
 
+    @Test
+    void givenASavedInn_whenModifyingTheObtainedInnWithoutSaving_thenTheModificationIsNotVisible() {
+        repository.save(aLoadedInn());
+        Inn obtainedInn = repository.getInn();
+
+        obtainedInn.executeNight(new KitchenFirstStrategy());
+
+        assertThat(repository.getInn().getCurrentNight()).isEqualTo(CURRENT_NIGHT);
+    }
+
     private Inn aLoadedInn() {
         return new Inn(CURRENT_NIGHT, aPantry(), aLodgingOffice(), aTravellerRegistry(), someStaffMembers(),
                 aFrontDesk(), aLastNightSummary(), someRejectedAmenities());
@@ -153,11 +164,11 @@ public abstract class InnRepositoryTest {
                 Map.of(
                         FoodType.PLANT, new Kitchen(FoodType.PLANT,
                                 new FoodReserve(40, List.of(new Shipment(A_QUANTITY, 1, CURRENT_NIGHT),
-                                        new Shipment(30, 3)), 30, A_QUANTITY, 10, 30),
+                                        new Shipment(30, 3)), 30, A_QUANTITY, 10),
                                 new FoodReserveShift(8, List.of(A_FRESHNESS_KEEPER), 6, 6, A_HOUSEKEEPER)),
                         FoodType.MEAT, new Kitchen(FoodType.MEAT,
                                 new FoodReserve(30, List.of(new Shipment(A_QUANTITY, CURRENT_NIGHT)), A_QUANTITY, 0,
-                                        0, A_QUANTITY),
+                                        0),
                                 new FoodReserveShift(3, List.of(A_COOK), 4, 4, null)),
                         FoodType.MINERAL, new Kitchen(FoodType.MINERAL)));
     }

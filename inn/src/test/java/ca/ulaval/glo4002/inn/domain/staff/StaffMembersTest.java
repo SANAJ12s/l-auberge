@@ -31,6 +31,7 @@ import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.TravellerRegistry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -157,9 +158,8 @@ class StaffMembersTest {
         hire(ANOTHER_EMPLOYEE_NAME, PLANTAGENET);
         hire(AN_EMPLOYEE_NAME, MENHIR);
 
-        establishShift(KITCHEN_FIRST);
+        ShiftSummary shiftSummary = establishShift(KITCHEN_FIRST);
 
-        ShiftSummary shiftSummary = staffMembers.getCurrentShift();
         assertEquals(List.of(AN_EMPLOYEE_NAME, ANOTHER_EMPLOYEE_NAME), shiftSummary.resting());
     }
 
@@ -167,9 +167,8 @@ class StaffMembersTest {
     void givenAnExhaustedEmployee_whenEstablishShift_thenIsListedExhausted() {
         hireExhausted();
 
-        establishShift(KITCHEN_FIRST);
+        ShiftSummary shiftSummary = establishShift(KITCHEN_FIRST);
 
-        ShiftSummary shiftSummary = staffMembers.getCurrentShift();
         assertEquals(List.of(AN_EXHAUSTED_EMPLOYEE), shiftSummary.exhausted());
     }
 
@@ -183,12 +182,21 @@ class StaffMembersTest {
         verify(exhaustedEmployee, never()).assignPost(any(), any());
     }
 
-    private void establishShift(StaffingStrategy strategy) {
+    @Test
+    void givenACopy_whenHiringInTheCopy_thenTheOriginalHasNoEmployee() {
+        StaffMembers copy = staffMembers.copy();
+
+        copy.hire(A_NAME, A_SPECIES);
+
+        assertTrue(staffMembers.getEmployees().isEmpty());
+    }
+
+    private ShiftSummary establishShift(StaffingStrategy strategy) {
         when(dormitory.statusAt(A_NIGHT)).thenReturn(new HousekeepingStatus(occupiedAmbiances));
         when(pantry.statusAt(A_NIGHT)).thenReturn(NOTHING_EXPIRES);
         when(travellerRegistry.demandFor(any(), eq(A_NIGHT)))
                 .thenAnswer(invocation -> demands.getOrDefault(invocation.getArgument(0), NO_DEMAND));
-        staffMembers.establishShift(strategy, dormitory, pantry, travellerRegistry, A_NIGHT);
+        return staffMembers.establishShift(strategy, dormitory, pantry, travellerRegistry, A_NIGHT);
     }
 
     private void givenStaff(StaffMembers newStaffMembers) {

@@ -105,6 +105,15 @@ class SubscriptionTest {
         assertFalse(invalidSubscription.isValid());
     }
 
+    @Test
+    void givenACopy_whenCancellingTheCopy_thenTheOriginalStaysActive() {
+        Subscription copy = subscription.copy();
+
+        copy.cancel();
+
+        assertTrue(subscription.isActive());
+    }
+
     private Subscription aSubscription(FoodType foodType, int quantity, int period) {
         return new Subscription(A_SUBSCRIPTION_NAME, foodType, quantity, period, AN_EXECUTION_NIGHT);
     }

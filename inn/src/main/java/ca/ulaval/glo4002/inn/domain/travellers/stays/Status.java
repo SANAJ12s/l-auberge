@@ -1,4 +1,4 @@
-package ca.ulaval.glo4002.inn.domain.rooms.settings;
+package ca.ulaval.glo4002.inn.domain.travellers.stays;
 
 public enum Status {
 

@@ -16,13 +16,13 @@ import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ServedMeal;
 import ca.ulaval.glo4002.inn.domain.pantry.ServedPortion;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.CarnivoreDiet;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 import ca.ulaval.glo4002.inn.domain.travellers.exceptions.StayNotFoundException;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Reservation;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayBreakdown;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
@@ -356,6 +356,15 @@ class TravellerTest {
         traveller.addStay(stay);
 
         assertThrows(StayNotFoundException.class, () -> traveller.breakdownStay(A_NIGHT));
+    }
+
+    @Test
+    void givenACopy_whenAddingAStayToTheCopy_thenTheOriginalHasNoStay() {
+        Traveller copy = traveller.copy();
+
+        copy.addStay(stay);
+
+        assertTrue(traveller.getStayHistory().getAll().isEmpty());
     }
 
     private void givenAnOccupantServed(ServedMeal servedMeal) {

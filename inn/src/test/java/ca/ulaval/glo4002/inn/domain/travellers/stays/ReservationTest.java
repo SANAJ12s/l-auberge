@@ -5,7 +5,6 @@ import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 
 import ca.ulaval.glo4002.inn.domain.Piece;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

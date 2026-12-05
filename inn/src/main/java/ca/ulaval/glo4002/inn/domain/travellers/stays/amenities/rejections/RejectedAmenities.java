@@ -18,6 +18,10 @@ public class RejectedAmenities {
         this.rejectedAmenities = new ArrayList<>(rejectedAmenities);
     }
 
+    public RejectedAmenities copy() {
+        return new RejectedAmenities(rejectedAmenities);
+    }
+
     public void reject(ExistenceNumber existenceNumber, AmenityType amenity, int night, AmenityRefusal reason) {
         rejectedAmenities.add(new RejectedAmenity(existenceNumber, amenity, night, reason));
     }

@@ -20,6 +20,10 @@ public abstract class Species {
 
     public abstract SpeciesType type();
 
+    public Species copy() {
+        return this;
+    }
+
     public boolean isSuitedTo(Requirements roomRequirements) {
         return requirements.equals(roomRequirements);
     }

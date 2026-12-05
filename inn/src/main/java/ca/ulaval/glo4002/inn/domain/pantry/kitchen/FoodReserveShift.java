@@ -38,6 +38,10 @@ public class FoodReserveShift {
         this.cooks = new ArrayList<>();
     }
 
+    public FoodReserveShift copy() {
+        return new FoodReserveShift(demand, cooks, cookingCapacity, totalCookingCapacity, freshnessKeeper);
+    }
+
     public void addCook(Employee cook, FoodType foodType) {
         int yield = cook.cookingYield(foodType);
 
@@ -69,6 +73,10 @@ public class FoodReserveShift {
 
     public int getTotalCookingCapacity() {
         return totalCookingCapacity;
+    }
+
+    public int getServedQuantity() {
+        return totalCookingCapacity - cookingCapacity;
     }
 
     public void assignFreshnessKeeper(String employeeName) {

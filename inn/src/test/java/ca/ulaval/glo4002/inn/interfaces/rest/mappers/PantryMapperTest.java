@@ -26,7 +26,6 @@ class PantryMapperTest {
     private static final int A_STOCKED_QUANTITY = 10;
     private static final int A_TOTAL_DISCARDED = 5;
     private static final int A_TOTAL_OVERFLOWED = 3;
-    private static final int A_STOCK_AT_SERVICE_TIME = 0;
     private static final int A_SHIPMENT_QUANTITY = 10;
     private static final int A_STOCKED_AT_NIGHT = 2;
     private static final int A_DISCARDED_AT_NIGHT = 4;
@@ -123,8 +122,7 @@ class PantryMapperTest {
                 shipments,
                 stockedQuantity,
                 totalDiscarded,
-                totalOverflowed,
-                A_STOCK_AT_SERVICE_TIME);
+                totalOverflowed);
     }
 
     private Pantry createPantry(FoodReserve reserve) {

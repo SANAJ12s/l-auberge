@@ -24,6 +24,10 @@ public class Kitchen {
         this.foodReserveShift = new FoodReserveShift();
     }
 
+    public Kitchen copy() {
+        return new Kitchen(foodType, foodReserve.copy(), foodReserveShift.copy());
+    }
+
     public void discardExpiredIfNotFresh(int night) {
         if (!foodReserveShift.isFoodKeptFresh()) {
             foodReserve.discardExpiredFood(night, foodType);
@@ -51,11 +55,7 @@ public class Kitchen {
                 foodReserveShift.getCooks(),
                 foodReserveShift.getTotalCookingCapacity(),
                 foodReserveShift.getFreshnessKeeper(),
-                foodReserve.getStockAtServiceTime());
-    }
-
-    public void recordStockAtServiceTime() {
-        foodReserve.recordStockAtServiceTime();
+                foodReserve.getStockedQuantity() + foodReserveShift.getServedQuantity());
     }
 
     public boolean hasExpiringAt(int night) {

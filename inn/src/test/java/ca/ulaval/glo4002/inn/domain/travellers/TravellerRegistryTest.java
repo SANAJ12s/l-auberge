@@ -23,13 +23,13 @@ import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Atmosphere;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Gravity;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Status;
 import ca.ulaval.glo4002.inn.domain.rooms.settings.Temperature;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundException;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Reservation;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.RoomPackage;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.Status;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.Stay;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.AmenityType;
@@ -303,22 +303,22 @@ class TravellerRegistryTest {
     }
 
     @Test
-    void givenAServedTraveller_whenGetServingsSummary_thenHoldsHisServing() {
+    void givenAServedTraveller_whenServeOccupants_thenSummaryHoldsHisServing() {
         givenAServedTraveller();
 
-        travellerRegistry.serveOccupants(pantry, A_NIGHT);
+        ServingsSummary servingsSummary = travellerRegistry.serveOccupants(pantry, A_NIGHT);
 
-        assertEquals(List.of(A_SERVING), travellerRegistry.getServingsSummary().getAllServings());
+        assertEquals(List.of(A_SERVING), servingsSummary.getAllServings());
     }
 
     @Test
     void whenServeOccupants_thenPreviousServingsAreCleared() {
         givenAServedTraveller();
-
-        travellerRegistry.serveOccupants(pantry, A_NIGHT);
         travellerRegistry.serveOccupants(pantry, A_NIGHT);
 
-        assertEquals(List.of(A_SERVING), travellerRegistry.getServingsSummary().getAllServings());
+        ServingsSummary servingsSummary = travellerRegistry.serveOccupants(pantry, A_NIGHT);
+
+        assertEquals(List.of(A_SERVING), servingsSummary.getAllServings());
     }
 
     @Test
@@ -412,6 +412,15 @@ class TravellerRegistryTest {
 
         assertEquals(List.of(new RejectedAmenity(UNUSED_EXISTENCE_NUMBER, AN_AMENITY_TYPE, A_NIGHT,
                 AmenityRefusal.STAY_NOT_ONGOING)), rejectedAmenities.getAll());
+    }
+
+    @Test
+    void givenACopy_whenCreatingATravellerInTheCopy_thenTheOriginalDoesNotKnowIt() {
+        TravellerRegistry copy = travellerRegistry.copy();
+
+        copy.createTraveller(traveller);
+
+        assertTrue(travellerRegistry.getAll().isEmpty());
     }
 
     private Stay aBookedStay() {

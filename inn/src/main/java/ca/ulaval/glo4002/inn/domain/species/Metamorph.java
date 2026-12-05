@@ -27,6 +27,15 @@ public class Metamorph extends Species {
     }
 
     @Override
+    public Metamorph copy() {
+        Metamorph copy = new Metamorph(naturalForm);
+        copy.currentForm = currentForm;
+        copy.currentFormType = currentFormType;
+        copy.copiedFrom = copiedFrom;
+        return copy;
+    }
+
+    @Override
     public boolean isSuitedTo(Requirements roomRequirements) {
         return currentForm.isSuitedTo(roomRequirements);
     }

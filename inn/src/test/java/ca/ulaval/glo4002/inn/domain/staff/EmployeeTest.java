@@ -105,6 +105,15 @@ class EmployeeTest {
         assertNull(employee.getCurrentPost());
     }
 
+    @Test
+    void givenACopy_whenAssigningAPostToTheCopy_thenTheOriginalHasNoPost() {
+        Employee copy = employee.copy();
+
+        copy.assignPost(A_POST, A_FOOD_TYPE);
+
+        assertNull(employee.getCurrentPost());
+    }
+
     private void givenNightsOnAPost(int nights) {
         for (int night = 0; night < nights; night++) {
             employee.assignPost(A_POST, A_FOOD_TYPE);

@@ -164,4 +164,14 @@ class RoomTest {
 
         assertTrue(destination.isPrivatelyHeldBy(AN_EXISTENCE_NUMBER));
     }
+
+    @Test
+    void givenACopy_whenCheckingInTheCopy_thenTheOriginalOccupantIsNotPresent() {
+        room.addOccupant(new Occupant(AN_EXISTENCE_NUMBER, A_TRAVELLER_NAME));
+        Room copy = room.copy();
+
+        copy.checkIn(AN_EXISTENCE_NUMBER);
+
+        assertFalse(room.hasPresentOccupant());
+    }
 }
