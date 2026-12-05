@@ -7,7 +7,9 @@ import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 public class Metamorph extends Species {
 
     private final Species naturalForm;
-    private Form form;
+    private Species currentForm;
+    private SpeciesType currentFormType;
+    private ExistenceNumber copiedFrom;
 
     public Metamorph() {
         this(new Quidam());
@@ -26,24 +28,24 @@ public class Metamorph extends Species {
 
     @Override
     public boolean isSuitedTo(Requirements roomRequirements) {
-        return form.species().isSuitedTo(roomRequirements);
+        return currentForm.isSuitedTo(roomRequirements);
     }
 
     @Override
     public Meal mealFor(int appetite) {
-        return form.species().mealFor(appetite);
+        return currentForm.mealFor(appetite);
     }
 
     public void imitate(Species model, ExistenceNumber modelExistenceNumber) {
-        form = Form.copyOf(model, modelExistenceNumber);
+        currentForm = model;
+        currentFormType = model.type();
+        copiedFrom = modelExistenceNumber;
     }
 
     public void revertToNaturalForm() {
-        form = Form.natural(naturalForm);
-    }
-
-    public boolean isImitating() {
-        return form.isCopy();
+        currentForm = naturalForm;
+        currentFormType = type();
+        copiedFrom = null;
     }
 
     public Species naturalForm() {
@@ -51,10 +53,10 @@ public class Metamorph extends Species {
     }
 
     public SpeciesType currentForm() {
-        return form.type();
+        return currentFormType;
     }
 
     public ExistenceNumber copiedFrom() {
-        return form.copiedFrom();
+        return copiedFrom;
     }
 }

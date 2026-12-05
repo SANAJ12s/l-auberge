@@ -82,7 +82,7 @@ public class SQLiteTravellerRegistryPersistence {
     }
 
     private Metamorph imitatingMetamorphOf(Traveller traveller) {
-        if (traveller.getSpecies() instanceof Metamorph metamorph && metamorph.isImitating()) {
+        if (traveller.getSpecies() instanceof Metamorph metamorph && metamorph.copiedFrom() != null) {
             return metamorph;
         }
         return null;
