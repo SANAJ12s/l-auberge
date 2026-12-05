@@ -1,6 +1,7 @@
 package ca.ulaval.glo4002.inn.application;
 
 import java.util.List;
+import java.util.Map;
 
 import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.InnRepository;
@@ -12,11 +13,11 @@ import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
 import ca.ulaval.glo4002.inn.domain.rooms.rejections.RejectedRooms;
+import ca.ulaval.glo4002.inn.domain.species.Metamorph;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyFactory;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
-import ca.ulaval.glo4002.inn.domain.travellers.TransformationSummary;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.StayBreakdown;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
@@ -94,9 +95,9 @@ public class InnService {
         return inn.getPresentTravellers();
     }
 
-    public TransformationSummary getMetamorphoses() {
+    public Map<Traveller, Metamorph> getPresentMetamorphs() {
         Inn inn = repository.getInn();
-        return inn.summarizeMetamorphoses();
+        return inn.findPresentMetamorphs();
     }
 
     public LastNightSummary getLastNight() {

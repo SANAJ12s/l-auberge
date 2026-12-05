@@ -1,11 +1,10 @@
 package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 
 import java.util.List;
+import java.util.Map;
 
-import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
+import ca.ulaval.glo4002.inn.domain.species.Metamorph;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
-import ca.ulaval.glo4002.inn.domain.travellers.Transformation;
-import ca.ulaval.glo4002.inn.domain.travellers.TransformationSummary;
 import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.travellers.PresentTravellerResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.travellers.TravellerResponse;
@@ -35,26 +34,21 @@ public class TravellerMapper {
     }
 
     public List<PresentTravellerResponse> toPresentResponse(List<Traveller> travellers,
-            TransformationSummary metamorphoses) {
+            Map<Traveller, Metamorph> metamorphs) {
         return travellers.stream()
-                .map(traveller -> toPresentResponse(traveller,
-                        metamorphoses.findFor(traveller.getExistenceNumber())))
+                .map(traveller -> toPresentResponse(traveller, metamorphs.get(traveller)))
                 .toList();
     }
 
-    private PresentTravellerResponse toPresentResponse(Traveller traveller, Transformation metamorphosis) {
+    private PresentTravellerResponse toPresentResponse(Traveller traveller, Metamorph metamorph) {
         return new PresentTravellerResponse(
                 traveller.getExistenceNumber().value(),
                 traveller.getTravellerName(),
                 traveller.getSpeciesType().name(),
                 traveller.getCurrentRoomNumber().roomNumber(),
                 traveller.getLastMealSatisfied(),
-                metamorphosis == null ? null : nameOf(metamorphosis.resultingForm()),
-                metamorphosis == null ? null : valueOf(metamorphosis.resultingCopiedFrom()));
-    }
-
-    private String nameOf(SpeciesType speciesType) {
-        return speciesType == null ? null : speciesType.name();
+                metamorph == null ? null : metamorph.currentForm().name(),
+                metamorph == null ? null : valueOf(metamorph.copiedFrom()));
     }
 
     private String valueOf(ExistenceNumber existenceNumber) {
