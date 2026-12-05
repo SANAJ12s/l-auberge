@@ -2,6 +2,7 @@ package ca.ulaval.glo4002.inn.application;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,7 @@ import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
 import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
+import ca.ulaval.glo4002.inn.domain.species.Metamorph;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyFactory;
 import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
@@ -218,12 +220,29 @@ class InnServiceTest {
     }
 
     @Test
-    void whenGetPresentTravellers_thenReturnsPresentTravellers() {
+    void whenGetPresentTravellers_thenReturnsTheInnPresentTravellers() {
         when(inn.getPresentTravellers()).thenReturn(aTravellerList);
 
-        List<Traveller> presentTravellers = service.getPresentTravellers();
+        PresentTravellers presentTravellers = service.getPresentTravellers();
 
-        assertEquals(aTravellerList, presentTravellers);
+        assertEquals(aTravellerList, presentTravellers.travellers());
+    }
+
+    @Test
+    void whenGetPresentTravellers_thenReturnsTheInnPresentMetamorphs() {
+        Map<Traveller, Metamorph> presentMetamorphs = Map.of(aTraveller, new Metamorph());
+        when(inn.findPresentMetamorphs()).thenReturn(presentMetamorphs);
+
+        PresentTravellers presentTravellers = service.getPresentTravellers();
+
+        assertEquals(presentMetamorphs, presentTravellers.metamorphs());
+    }
+
+    @Test
+    void whenGetPresentTravellers_thenTheInnIsLoadedOnlyOnce() {
+        service.getPresentTravellers();
+
+        verify(repository, times(1)).getInn();
     }
 
     @Test

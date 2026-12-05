@@ -11,6 +11,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.application.InnService;
+import ca.ulaval.glo4002.inn.application.PresentTravellers;
 import ca.ulaval.glo4002.inn.domain.species.Metamorph;
 import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
@@ -42,11 +43,11 @@ class InnResourceTest {
     private Species species;
     @InjectMocks
     private InnResource resource;
-    private List<Traveller> presentTravellers;
+    private List<Traveller> travellers;
 
     @BeforeEach
     void setUp() {
-        presentTravellers = List.of(new Traveller(
+        travellers = List.of(new Traveller(
                 new ExistenceNumber(AN_EXISTENCE_NUMBER), A_TRAVELLER_NAME, species, 100, HomeDimension.SALARIA));
     }
 
@@ -68,9 +69,8 @@ class InnResourceTest {
 
     @Test
     void whenGetPresentTravellers_thenReturnsMappedPresentTravellers() {
-        when(service.getPresentTravellers()).thenReturn(presentTravellers);
-        when(service.getPresentMetamorphs()).thenReturn(PRESENT_METAMORPHS);
-        when(travellerMapper.toPresentResponse(presentTravellers, PRESENT_METAMORPHS))
+        when(service.getPresentTravellers()).thenReturn(new PresentTravellers(travellers, PRESENT_METAMORPHS));
+        when(travellerMapper.toPresentResponse(travellers, PRESENT_METAMORPHS))
                 .thenReturn(PRESENT_TRAVELLER_RESPONSES);
 
         Response response = resource.getPresentTravellers();
@@ -80,6 +80,8 @@ class InnResourceTest {
 
     @Test
     void whenGetPresentTravellers_thenReturnsOkStatus() {
+        when(service.getPresentTravellers()).thenReturn(new PresentTravellers(travellers, PRESENT_METAMORPHS));
+
         Response response = resource.getPresentTravellers();
 
         assertEquals(Response.Status.OK.getStatusCode(), response.getStatus());

@@ -1,11 +1,7 @@
 package ca.ulaval.glo4002.inn.interfaces.rest;
 
-import java.util.List;
-import java.util.Map;
-
 import ca.ulaval.glo4002.inn.application.InnService;
-import ca.ulaval.glo4002.inn.domain.species.Metamorph;
-import ca.ulaval.glo4002.inn.domain.travellers.Traveller;
+import ca.ulaval.glo4002.inn.application.PresentTravellers;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.InnStateResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.TravellerMapper;
 import jakarta.inject.Inject;
@@ -37,8 +33,8 @@ public class InnResource {
     @GET
     @Path("/travellers")
     public Response getPresentTravellers() {
-        List<Traveller> presentTravellers = innService.getPresentTravellers();
-        Map<Traveller, Metamorph> metamorphs = innService.getPresentMetamorphs();
-        return Response.ok(travellerMapper.toPresentResponse(presentTravellers, metamorphs)).build();
+        PresentTravellers presentTravellers = innService.getPresentTravellers();
+        return Response.ok(travellerMapper.toPresentResponse(presentTravellers.travellers(),
+                presentTravellers.metamorphs())).build();
     }
 }
