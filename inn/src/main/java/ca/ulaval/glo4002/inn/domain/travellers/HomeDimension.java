@@ -7,8 +7,7 @@ public enum HomeDimension {
     HYLEE,
     NIMBE,
     NOCTAMBULIE,
-    TESSELLE,
-    INVALID;
+    TESSELLE;
 
     public static HomeDimension fromString(String value) {
         for (HomeDimension homeDimension : HomeDimension.values()) {
@@ -16,6 +15,6 @@ public enum HomeDimension {
                 return homeDimension;
             }
         }
-        return HomeDimension.INVALID;
+        return null;
     }
 }

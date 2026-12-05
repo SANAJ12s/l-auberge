@@ -12,11 +12,11 @@ public class ConsulateRepositoryInMemory implements ConsulateRepository {
 
     @Override
     public Consulate getConsulate() {
-        return consulate;
+        return consulate.copy();
     }
 
     @Override
     public void save(Consulate consulate) {
-        this.consulate = consulate;
+        this.consulate = consulate.copy();
     }
 }

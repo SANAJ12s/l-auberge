@@ -6,6 +6,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
 
+import ca.ulaval.glo4002.consulate.domain.Piece;
+
 final class SQLiteColumns {
 
     private SQLiteColumns() {
@@ -19,11 +21,11 @@ final class SQLiteColumns {
         }
     }
 
-    static void setMoney(PreparedStatement statement, int index, BigDecimal amount) throws SQLException {
-        if (amount == null) {
+    static void setMoney(PreparedStatement statement, int index, Piece piece) throws SQLException {
+        if (piece == null) {
             statement.setNull(index, Types.VARCHAR);
         } else {
-            statement.setString(index, amount.toString());
+            statement.setString(index, piece.getAmount().toString());
         }
     }
 
@@ -32,8 +34,8 @@ final class SQLiteColumns {
         return resultSet.wasNull() ? null : value;
     }
 
-    static BigDecimal getMoney(ResultSet resultSet, String column) throws SQLException {
+    static Piece getMoney(ResultSet resultSet, String column) throws SQLException {
         String amount = resultSet.getString(column);
-        return amount == null ? null : new BigDecimal(amount);
+        return amount == null ? null : new Piece(new BigDecimal(amount));
     }
 }

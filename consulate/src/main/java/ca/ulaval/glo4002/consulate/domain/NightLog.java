@@ -1,20 +1,22 @@
 package ca.ulaval.glo4002.consulate.domain;
 
+import java.util.List;
+
 public class NightLog {
 
-    private int night;
-    private Facts facts;
+    private final int night;
+    private final List<Fact> facts;
 
-    public NightLog(int night, Facts facts) {
+    public NightLog(int night, FactArchive factArchive) {
         this.night = night;
-        this.facts = facts;
+        this.facts = factArchive.toList();
     }
 
     public int getNight() {
         return night;
     }
 
-    public Facts getFacts() {
+    public List<Fact> getFacts() {
         return facts;
     }
 }

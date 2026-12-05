@@ -19,7 +19,6 @@ class SubscriptionMapperTest {
 
     private static final String A_SUBSCRIPTION_NAME = "Boucherie";
     private static final FoodType A_FOOD_TYPE = FoodType.MEAT;
-    private static final String AN_UNKNOWN_FOOD_TYPE = "CHOCOLATE";
     private static final int A_QUANTITY = 10;
     private static final int A_PERIOD = 4;
     private static final int AN_EXECUTION_NIGHT = 1;
@@ -72,16 +71,6 @@ class SubscriptionMapperTest {
         SubscribeAction action = mapper.toAction(A_SUBSCRIPTION_REQUEST);
 
         assertEquals(A_SUBSCRIPTION_ACTION, action);
-    }
-
-    @Test
-    void givenUnknownFoodType_whenRequestIsMapped_thenFoodTypeIsInvalid() {
-        SubscriptionRequest request = new SubscriptionRequest(A_SUBSCRIPTION_NAME, AN_UNKNOWN_FOOD_TYPE, A_QUANTITY,
-                A_PERIOD);
-
-        SubscribeAction action = mapper.toAction(request);
-
-        assertEquals(FoodType.INVALID, action.foodType());
     }
 
     @Test

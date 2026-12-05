@@ -8,14 +8,15 @@ import ca.ulaval.glo4002.inn.infrastructure.consulate.dto.NightLogsRequest;
 
 public class NightLogsMapper {
 
-    private FactMapper factMapper;
+    private final FactMapper factMapper;
 
     public NightLogsMapper(FactMapper factMapper) {
         this.factMapper = factMapper;
     }
 
     public NightLogsRequest toRequest(NightLog nightLog) {
-        List<FactItemRequest> factRequests = nightLog.facts()
+        List<FactItemRequest> factRequests = nightLog.factLog()
+                .getAll()
                 .stream()
                 .map(factMapper::toRequest)
                 .toList();

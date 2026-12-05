@@ -2,23 +2,32 @@ package ca.ulaval.glo4002.inn.interfaces.rest.mappers;
 
 import java.util.List;
 
+import ca.ulaval.glo4002.inn.domain.species.SpeciesFactory;
 import ca.ulaval.glo4002.inn.domain.staff.Employee;
-import ca.ulaval.glo4002.inn.domain.staff.Staff;
+import ca.ulaval.glo4002.inn.domain.staff.StaffMembers;
 import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StaffRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.StaffResponse;
+import jakarta.inject.Inject;
 
 public class StaffMapper {
 
-    public HireEmployeeAction toAction(StaffRequest request) {
-        return new HireEmployeeAction(
-                request.staffName,
-                Species.fromString(request.species));
+    private final SpeciesFactory speciesFactory;
+
+    @Inject
+    public StaffMapper(SpeciesFactory speciesFactory) {
+        this.speciesFactory = speciesFactory;
     }
 
-    public List<StaffResponse> toResponse(Staff staff) {
-        return staff.stream()
+    public HireEmployeeAction toAction(StaffRequest request) {
+        return new HireEmployeeAction(
+                request.staffName(),
+                speciesFactory.createStaffSpecies(request.species()));
+    }
+
+    public List<StaffResponse> toResponse(StaffMembers staffMembers) {
+        return staffMembers.getEmployees()
+                .stream()
                 .map(this::toResponse)
                 .toList();
     }
@@ -26,7 +35,7 @@ public class StaffMapper {
     private StaffResponse toResponse(Employee employee) {
         return new StaffResponse(
                 employee.getName(),
-                employee.getSpecies().toString(),
+                employee.getSpeciesType().name(),
                 employee.getConsecutiveNights(),
                 employee.isExhausted(),
                 employee.getCurrentPost() != null
@@ -36,5 +45,4 @@ public class StaffMapper {
                         ? employee.getCurrentFoodType().toString()
                         : null);
     }
-
 }

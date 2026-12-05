@@ -1,15 +1,15 @@
 package ca.ulaval.glo4002.consulate.domain;
 
-public class DepartureFact extends Fact {
+import ca.ulaval.glo4002.consulate.domain.files.PassageFileArchive;
 
-    private String existenceNumber;
+public final class DepartureFact extends Fact {
 
     public DepartureFact(String existenceNumber) {
-        super(FactType.TRAVELLER_LEFT);
-        this.existenceNumber = existenceNumber;
+        super(FactType.TRAVELLER_LEFT, existenceNumber);
     }
 
-    public String getExistenceNumber() {
-        return existenceNumber;
+    @Override
+    public void applyTo(PassageFileArchive passageFileArchive, int currentHearing) {
+        passageFileArchive.markTravellerAsReadyToBoard(this);
     }
 }

@@ -7,7 +7,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.application.InnService;
-import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.request.StaffingPolicyRequest;
 import ca.ulaval.glo4002.inn.interfaces.rest.dto.response.LastNightResponse;
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.LastNightSummaryMapper;
@@ -21,7 +22,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class NightResourceTest {
 
-    private static final StaffingPolicy A_STAFFING_POLICY = StaffingPolicy.KITCHEN_FIRST;
+    private static final StaffingPolicyTypes A_STAFFING_POLICY = StaffingPolicyTypes.KITCHEN_FIRST;
     private static final StaffingPolicyRequest A_STAFFING_POLICY_REQUEST = new StaffingPolicyRequest(
             A_STAFFING_POLICY.toString());
 
@@ -69,5 +70,4 @@ class NightResourceTest {
 
         assertSame(lastNightResponse, response.getEntity());
     }
-
 }

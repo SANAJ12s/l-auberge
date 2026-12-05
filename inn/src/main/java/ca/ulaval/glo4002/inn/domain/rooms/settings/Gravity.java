@@ -4,8 +4,7 @@ public enum Gravity {
 
     LIGHT,
     NORMAL,
-    HEAVY,
-    INVALID;
+    HEAVY;
 
     public static Gravity fromString(String value) {
         for (Gravity gravity : Gravity.values()) {
@@ -13,6 +12,6 @@ public enum Gravity {
                 return gravity;
             }
         }
-        return Gravity.INVALID;
+        return null;
     }
 }

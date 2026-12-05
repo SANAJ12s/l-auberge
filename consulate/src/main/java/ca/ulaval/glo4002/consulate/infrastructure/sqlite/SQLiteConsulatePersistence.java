@@ -22,16 +22,16 @@ class SQLiteConsulatePersistence {
             """;
 
     private final Connection connection;
-    private final SQLiteNightLogsPersistence nightLogsPersistence;
-    private final SQLitePassageFilesPersistence passageFilesPersistence;
-    private final SQLiteEntryRulesPersistence entryRulesPersistence;
+    private final SQLiteNightLogArchivePersistence nightLogArchivePersistence;
+    private final SQLitePassageFileArchivePersistence passageFileArchivePersistence;
+    private final SQLiteDimensionEntryRulesPersistence dimensionEntryRulesPersistence;
     private final SQLiteHearingReportPersistence hearingReportPersistence;
 
     SQLiteConsulatePersistence(Connection connection) {
         this.connection = connection;
-        this.nightLogsPersistence = new SQLiteNightLogsPersistence(connection);
-        this.passageFilesPersistence = new SQLitePassageFilesPersistence(connection);
-        this.entryRulesPersistence = new SQLiteEntryRulesPersistence(connection);
+        this.nightLogArchivePersistence = new SQLiteNightLogArchivePersistence(connection);
+        this.passageFileArchivePersistence = new SQLitePassageFileArchivePersistence(connection);
+        this.dimensionEntryRulesPersistence = new SQLiteDimensionEntryRulesPersistence(connection);
         this.hearingReportPersistence = new SQLiteHearingReportPersistence(connection);
     }
 
@@ -47,9 +47,9 @@ class SQLiteConsulatePersistence {
                     resultSet.getInt("last_read_night"));
 
             return new Consulate(
-                    nightLogsPersistence.load(),
-                    passageFilesPersistence.load(),
-                    entryRulesPersistence.load(),
+                    nightLogArchivePersistence.load(),
+                    passageFileArchivePersistence.load(),
+                    dimensionEntryRulesPersistence.load(),
                     status,
                     hearingReportPersistence.load());
         }
@@ -58,9 +58,9 @@ class SQLiteConsulatePersistence {
     void save(Consulate consulate) throws SQLException {
         deleteAll();
         saveStatus(consulate.getStatus());
-        nightLogsPersistence.save(consulate.getNightLogs());
-        passageFilesPersistence.save(consulate.getPassageFiles());
-        entryRulesPersistence.save(consulate.getEffectiveRules(), consulate.getPendingRules());
+        nightLogArchivePersistence.save(consulate.getNightLogs());
+        passageFileArchivePersistence.save(consulate.getPassageFiles());
+        dimensionEntryRulesPersistence.save(consulate.getEffectiveRules(), consulate.getPendingRules());
         if (consulate.findLastHearingReport().isPresent()) {
             hearingReportPersistence.save(consulate.findLastHearingReport().get());
         }
@@ -68,9 +68,9 @@ class SQLiteConsulatePersistence {
 
     private void deleteAll() throws SQLException {
         hearingReportPersistence.deleteAll();
-        entryRulesPersistence.deleteAll();
-        passageFilesPersistence.deleteAll();
-        nightLogsPersistence.deleteAll();
+        dimensionEntryRulesPersistence.deleteAll();
+        passageFileArchivePersistence.deleteAll();
+        nightLogArchivePersistence.deleteAll();
         try (Statement statement = connection.createStatement()) {
             statement.executeUpdate(DELETE_CONSULATE_SQL);
         }

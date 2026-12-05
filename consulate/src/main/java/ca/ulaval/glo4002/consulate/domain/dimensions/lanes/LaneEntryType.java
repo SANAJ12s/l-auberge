@@ -4,15 +4,14 @@ public enum LaneEntryType {
 
     PORTAL,
     CURRENT,
-    CONVOY,
-    INVALID;
+    CONVOY;
 
-    public static LaneEntryType fromString(String string) {
+    public static LaneEntryType fromString(String value) {
         for (LaneEntryType laneEntryType : LaneEntryType.values()) {
-            if (laneEntryType.name().equalsIgnoreCase(string)) {
+            if (laneEntryType.toString().equalsIgnoreCase(value)) {
                 return laneEntryType;
             }
         }
-        return INVALID;
+        return null;
     }
 }

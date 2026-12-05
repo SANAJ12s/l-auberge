@@ -5,5 +5,7 @@ public record PresentTravellerResponse(
         String travellerName,
         String species,
         int roomNumber,
-        Boolean lastMealSatisfied) {
+        Boolean lastMealSatisfied,
+        String currentForm,
+        String copiedFrom) {
 }

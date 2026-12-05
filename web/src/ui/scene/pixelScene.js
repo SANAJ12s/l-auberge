@@ -6,7 +6,7 @@ export const GRID = 4 // px per pathfinding cell; a cell's centre is where the f
 const FEET_MIN_Y = 106
 const FEET_MAX_Y = 212
 const OBSTACLE_PAD = 3
-export const SPEEDS = { quidam: 26, pyrophore: 24, plantagenet: 18, ondin: 22, menhir: 13 } // px/s
+export const SPEEDS = { quidam: 26, pyrophore: 24, plantagenet: 18, merfolk: 22, menhir: 13 } // px/s
 const IDLE_SECONDS = [2, 5]
 
 export function loadImage(url) {

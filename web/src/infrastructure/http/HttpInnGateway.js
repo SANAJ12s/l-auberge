@@ -11,6 +11,8 @@ import { PresentTraveller } from '../../domain/models/PresentTraveller.js'
 import { Traveller } from '../../domain/models/Traveller.js'
 import { Stay } from '../../domain/models/Stay.js'
 import { Employee } from '../../domain/models/Employee.js'
+import { RejectedAmenity } from '../../domain/models/RejectedAmenity.js'
+import { StayBreakdown } from '../../domain/models/StayBreakdown.js'
 
 export class HttpInnGateway extends InnGateway {
   constructor(baseUrl) {
@@ -111,7 +113,7 @@ export class HttpInnGateway extends InnGateway {
     const body = await response.json()
     return body.map(
       (rejection) =>
-        new RejectedRoom(rejection.roomNumber, rejection.operation, rejection.reason, rejection.rejectedNight),
+        new RejectedRoom(rejection.roomNumber, rejection.operation, rejection.reason, rejection.rejectedAtNight),
     )
   }
 
@@ -192,7 +194,16 @@ export class HttpInnGateway extends InnGateway {
     }
     const body = await response.json()
     return body.map(
-      (t) => new PresentTraveller(t.existenceNumber, t.travellerName, t.species, t.roomNumber, t.lastMealSatisfied),
+      (t) =>
+        new PresentTraveller(
+          t.existenceNumber,
+          t.travellerName,
+          t.species,
+          t.roomNumber,
+          t.lastMealSatisfied,
+          t.currentForm ?? null,
+          t.copiedFrom ?? null,
+        ),
     )
   }
 
@@ -234,6 +245,7 @@ export class HttpInnGateway extends InnGateway {
         homeDimension: stay.homeDimension,
         package: stay.roomPackage,
         nights: stay.nights,
+        privateRoom: stay.privateRoom,
       }),
     })
     if (!response.ok) {
@@ -250,7 +262,7 @@ export class HttpInnGateway extends InnGateway {
       throw new Error('Failed to fetch last night')
     }
     const body = await response.json()
-    return new LastNightSummary(body.night, body.servings, body.departures, body.shift)
+    return new LastNightSummary(body.night, body.servings, body.departures, body.shift, body.transformations ?? [])
   }
 
   async getStaff() {
@@ -286,5 +298,46 @@ export class HttpInnGateway extends InnGateway {
     }
     const body = await response.json()
     return body.number
+  }
+
+  async subscribeAmenity(existenceNumber, { amenity, diet }) {
+    const response = await fetch(`${this.baseUrl}/stays/${encodeURIComponent(existenceNumber)}/amenities`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amenity, diet }),
+    })
+    if (!response.ok) {
+      throw new Error('Failed to subscribe amenity')
+    }
+  }
+
+  async getRejectedAmenities() {
+    const response = await fetch(`${this.baseUrl}/amenities/rejections`)
+    if (!response.ok) {
+      throw new Error('Failed to fetch rejected amenities')
+    }
+    const body = await response.json()
+    return body.map((r) => new RejectedAmenity(r.existenceNumber, r.amenity, r.rejectedAtNight, r.reason))
+  }
+
+  async getStayBreakdown(existenceNumber) {
+    const response = await fetch(`${this.baseUrl}/stays/${encodeURIComponent(existenceNumber)}/breakdown`)
+    if (response.status === 404) {
+      return null // unknown traveller or no ongoing stay
+    }
+    if (!response.ok) {
+      throw new Error('Failed to fetch stay breakdown')
+    }
+    const b = await response.json()
+    return new StayBreakdown(
+      b.existenceNumber,
+      b.privateRoom,
+      b.baseAppetite,
+      b.baseRate,
+      b.amenities,
+      b.finalAppetite,
+      b.finalRate,
+      b.servings.map((s) => ({ foodType: s.foodType, portions: s.portions })),
+    )
   }
 }

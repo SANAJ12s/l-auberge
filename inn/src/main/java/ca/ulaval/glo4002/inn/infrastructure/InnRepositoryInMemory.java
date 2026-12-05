@@ -12,11 +12,11 @@ public class InnRepositoryInMemory implements InnRepository {
 
     @Override
     public Inn getInn() {
-        return inn;
+        return inn.copy();
     }
 
     @Override
     public void save(Inn inn) {
-        this.inn = inn;
+        this.inn = inn.copy();
     }
 }

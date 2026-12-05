@@ -1,10 +1,9 @@
-
 package ca.ulaval.glo4002.consulate.interfaces.rest.mappers;
 
 import java.util.List;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStation;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.request.EntryRulesRequest;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.response.LaneResponse;
 import jakarta.inject.Inject;
@@ -18,16 +17,17 @@ public class EntryRulesMapper {
         this.laneMapper = laneMapper;
     }
 
-    public Lanes toDomain(EntryRulesRequest request) {
-        List<Lane> lanes = request.lanes.stream()
+    public LaneStation toDomain(EntryRulesRequest request) {
+        List<Lane> lanes = request.lanes()
+                .stream()
                 .map(laneMapper::toDomain)
                 .toList();
 
-        return new Lanes(lanes);
+        return new LaneStation(lanes);
     }
 
-    public List<LaneResponse> toResponse(Lanes lanes) {
-        return lanes.values()
+    public List<LaneResponse> toResponse(LaneStation laneStation) {
+        return laneStation.getLanes()
                 .stream()
                 .map(laneMapper::toResponse)
                 .toList();

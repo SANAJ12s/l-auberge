@@ -4,8 +4,7 @@ public enum Temperature {
 
     COLD,
     TEMPERATE,
-    HOT,
-    INVALID;
+    HOT;
 
     public static Temperature fromString(String value) {
         for (Temperature temperature : Temperature.values()) {
@@ -13,6 +12,6 @@ public enum Temperature {
                 return temperature;
             }
         }
-        return Temperature.INVALID;
+        return null;
     }
 }

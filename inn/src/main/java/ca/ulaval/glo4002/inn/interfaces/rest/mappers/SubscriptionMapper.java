@@ -22,16 +22,18 @@ public class SubscriptionMapper {
                 subscription.getQuantity(),
                 subscription.getPeriod(),
                 subscription.getStatus().toString(),
-                subscription.getRefusalReason(),
+                subscription.getRefusalReason() != null
+                        ? subscription.getRefusalReason().toString()
+                        : null,
                 subscription.getNextDeliveryNight());
     }
 
     public SubscribeAction toAction(SubscriptionRequest request) {
         return new SubscribeAction(
-                request.subscriptionName,
-                FoodType.fromString(request.foodType),
-                request.quantity,
-                request.period);
+                request.subscriptionName(),
+                FoodType.fromString(request.foodType()),
+                request.quantity(),
+                request.period());
     }
 
     public CancelSubscriptionAction toAction(String subscriptionName) {

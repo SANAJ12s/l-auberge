@@ -38,7 +38,6 @@ class OrderResourceTest {
     private static final OrderResponse AN_ORDER_RESPONSE = new OrderResponse(A_FOOD_TYPE, A_QUANTITY,
             A_ORDERED_AT_NIGHT, A_DELIVERY_NIGHT);
     private static final List<OrderResponse> A_ORDER_RESPONSE_LIST = List.of(AN_ORDER_RESPONSE, AN_ORDER_RESPONSE);
-    private static final Response OK_RESPONSE = Response.ok(A_ORDER_RESPONSE_LIST).build();
 
     @Mock
     private InnService service;
@@ -82,7 +81,6 @@ class OrderResourceTest {
     void whenGetOrders_thenReturnsOkStatus() {
         Response response = resource.getOrders();
 
-        assertEquals(OK_RESPONSE.getStatus(), response.getStatus());
+        assertEquals(Response.Status.OK.getStatusCode(), response.getStatus());
     }
-
 }

@@ -30,5 +30,4 @@ public class NightLogsResource {
         consulateService.addNightLog(newNightLog);
         return Response.accepted().build();
     }
-
 }

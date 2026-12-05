@@ -3,9 +3,9 @@ package ca.ulaval.glo4002.inn.domain.nightLog;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.HomeDimension;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
@@ -33,9 +33,9 @@ public abstract class ConsulateGatewayTest {
     }
 
     private NightLog aLoadedNightLog() {
-        Facts facts = new Facts();
-        facts.addFact(new ArrivalFact(AN_ARRIVING_TRAVELLER, HomeDimension.SALARIA, A_MASS_KG, Species.QUIDAM));
-        facts.addFact(new DepartureFact(A_LEAVING_TRAVELLER));
-        return new NightLog(A_NIGHT, facts);
+        FactLog factLog = new FactLog();
+        factLog.addFact(new ArrivalFact(AN_ARRIVING_TRAVELLER, HomeDimension.SALARIA, A_MASS_KG, SpeciesType.QUIDAM));
+        factLog.addFact(new DepartureFact(A_LEAVING_TRAVELLER));
+        return new NightLog(A_NIGHT, factLog);
     }
 }

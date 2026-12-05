@@ -3,41 +3,46 @@ package ca.ulaval.glo4002.inn.domain.rooms;
 import java.util.ArrayList;
 import java.util.List;
 
-import ca.ulaval.glo4002.inn.domain.rooms.settings.Ambiance;
+import ca.ulaval.glo4002.inn.domain.rooms.settings.Requirements;
+import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.ExistenceNumber;
 import ca.ulaval.glo4002.inn.domain.travellers.Occupant;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
 public class Room {
 
     private RoomNumber roomNumber;
-    private Ambiance ambiance;
+    private Requirements requirements;
     private int roomCapacity;
     private final List<Occupant> occupants;
     private Boolean cleanedLastNight;
 
-    public Room(RoomNumber roomNumber, Ambiance ambiance, int roomCapacity) {
+    public Room(RoomNumber roomNumber, Requirements requirements, int roomCapacity) {
         this.roomNumber = roomNumber;
-        this.ambiance = ambiance;
+        this.requirements = requirements;
         this.roomCapacity = roomCapacity;
         this.occupants = new ArrayList<>();
     }
 
-    public Room(RoomNumber roomNumber, Ambiance ambiance, int roomCapacity, List<Occupant> occupants,
+    public Room(RoomNumber roomNumber, Requirements requirements, int roomCapacity, List<Occupant> occupants,
             Boolean cleanedLastNight) {
         this.roomNumber = roomNumber;
-        this.ambiance = ambiance;
+        this.requirements = requirements;
         this.roomCapacity = roomCapacity;
         this.occupants = new ArrayList<>(occupants);
         this.cleanedLastNight = cleanedLastNight;
+    }
+
+    public Room copy() {
+        return new Room(roomNumber, requirements, roomCapacity, occupants.stream().map(Occupant::copy).toList(),
+                cleanedLastNight);
     }
 
     public RoomNumber getRoomNumber() {
         return roomNumber;
     }
 
-    public Ambiance getAmbiance() {
-        return ambiance;
+    public Requirements getAmbiance() {
+        return requirements;
     }
 
     public int getRoomCapacity() {
@@ -45,10 +50,13 @@ public class Room {
     }
 
     public boolean isValidRoom() {
-        return roomNumber.isValid() && ambiance.isValid() && roomCapacity > 0;
+        return roomNumber.isValid() && roomCapacity > 0;
     }
 
     public int getRoomFreeSpaces() {
+        if (occupants.stream().anyMatch(Occupant::hasPrivateRoom)) {
+            return 0;
+        }
         return roomCapacity - occupants.size();
     }
 
@@ -73,7 +81,21 @@ public class Room {
     }
 
     public boolean isSuitableFor(Species species) {
-        return ambiance.equals(species.getSuitableAmbiance());
+        return species.isSuitedTo(requirements);
+    }
+
+    public boolean isPrivatelyHeldBy(ExistenceNumber existenceNumber) {
+        return occupants.stream()
+                .anyMatch(occupant -> occupant.existenceNumber().equals(existenceNumber)
+                        && occupant.hasPrivateRoom());
+    }
+
+    public void moveOccupantTo(ExistenceNumber existenceNumber, Room destination) {
+        List<Occupant> moving = occupants.stream()
+                .filter(occupant -> occupant.existenceNumber().equals(existenceNumber))
+                .toList();
+        occupants.removeAll(moving);
+        moving.forEach(destination::addOccupant);
     }
 
     public void checkIn(ExistenceNumber existenceNumber) {

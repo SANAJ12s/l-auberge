@@ -2,14 +2,14 @@ package ca.ulaval.glo4002.consulate.interfaces.rest.mappers;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStation;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneStatus;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lanes;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.request.EntryRulesRequest;
 import ca.ulaval.glo4002.consulate.interfaces.rest.dto.request.LaneItemRequest;
 
@@ -26,14 +26,15 @@ class EntryRulesMapperTest {
 
     @Test
     void whenMappingRequest_thenDomainHasCorrectLanes() {
-        Lanes lanes = mapper.toDomain(CONVOY_ONLY_REQUEST);
+        LaneStation laneStation = mapper.toDomain(CONVOY_ONLY_REQUEST);
 
-        Lane convoy = lanes.get(LaneEntryType.CONVOY);
+        Lane convoy = laneStation.getLanes().getFirst();
         assertAll(
-                () -> assertEquals(Set.of(LaneEntryType.CONVOY), lanes.keySet()),
+                () -> assertEquals(List.of(LaneEntryType.CONVOY),
+                        laneStation.getLanes().stream().map(Lane::getLaneEntryType).toList()),
                 () -> assertEquals(LaneStatus.SERVED, convoy.getLaneStatus()),
-                () -> assertEquals(5, convoy.getEntryRules().getEntryQuota()),
-                () -> assertEquals(new BigDecimal("80.00"), convoy.getEntryRules().getCrossingFee()),
+                () -> assertEquals(5, convoy.getEntryRules().entryQuota()),
+                () -> assertEquals(new Piece(new BigDecimal("80.00")), convoy.getEntryRules().crossingFee()),
                 () -> assertEquals(3, convoy.getDepartureThreshold()),
                 () -> assertEquals(0, convoy.getWaitingTravellers()));
     }

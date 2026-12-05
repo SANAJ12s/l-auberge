@@ -26,11 +26,9 @@ public class SQLiteDatabaseInitializer {
     public void initialize() {
         try (Connection connection = connectionFactory.openConnection();
                 Statement statement = connection.createStatement()) {
-
             for (String schemaResource : SCHEMA_RESOURCES) {
                 executeQueries(statement, loadSchema(schemaResource));
             }
-
         } catch (SQLException exception) {
             throw new IllegalStateException(
                     "Unable to initialize SQLite database",
@@ -49,7 +47,6 @@ public class SQLiteDatabaseInitializer {
 
     private String loadSchema(String schemaResource) {
         try (InputStream schema = SQLiteDatabaseInitializer.class.getResourceAsStream(schemaResource)) {
-
             if (schema == null) {
                 throw new IllegalStateException(
                         "SQLite schema resource not found: " + schemaResource);
@@ -58,7 +55,6 @@ public class SQLiteDatabaseInitializer {
             return new String(
                     schema.readAllBytes(),
                     StandardCharsets.UTF_8);
-
         } catch (IOException exception) {
             throw new IllegalStateException(
                     "Unable to read SQLite schema",

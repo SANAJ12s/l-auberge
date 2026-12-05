@@ -6,7 +6,9 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.FeeUnit;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -19,10 +21,10 @@ class HearingReportTest {
     private static final int AN_ENTRY_QUOTA = 2;
     private static final int A_QUOTA_USED = 1;
     private static final int A_QUOTA_LOST = 1;
-    private static final BigDecimal A_FEE = new BigDecimal("500.00");
-    private static final BigDecimal ANOTHER_COLLECTED_AMOUNT = new BigDecimal("250.01");
-    private static final BigDecimal TOTAL_COLLECTED = new BigDecimal("750.01");
-    private static final BigDecimal NOTHING_COLLECTED = null;
+    private static final Piece A_FEE = new Piece(new BigDecimal("500.00"));
+    private static final Piece ANOTHER_COLLECTED_AMOUNT = new Piece(new BigDecimal("250.01"));
+    private static final Piece TOTAL_COLLECTED = new Piece(new BigDecimal("750.01"));
+    private static final Piece NOTHING_COLLECTED = null;
 
     @Test
     void givenMutableLists_whenCreatingReport_thenKeepsSnapshotOfHearing() {
@@ -77,10 +79,10 @@ class HearingReportTest {
                 createCrossing(HomeDimension.SALARIA, NOTHING_COLLECTED),
                 createCrossing(HomeDimension.BOUCANIA, NOTHING_COLLECTED)));
 
-        assertEquals(BigDecimal.ZERO, report.totalCollected());
+        assertEquals(new Piece(BigDecimal.ZERO), report.totalCollected());
     }
 
-    private CrossingReport createCrossing(HomeDimension dimension, BigDecimal collected) {
+    private CrossingReport createCrossing(HomeDimension dimension, Piece collected) {
         return new CrossingReport(
                 dimension,
                 LaneEntryType.PORTAL,
