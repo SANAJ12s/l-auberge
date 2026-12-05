@@ -1410,7 +1410,7 @@ function showTravellerPage() {
   const stayPages = stays.length
     ? stays.map((stay, i) => ({ title: `Stay ${i + 1}/${stays.length}`, boxes: [[...stayLines(stay), homeDimension]] }))
     : [{ title: 'Stays', boxes: [['No stays yet']] }]
-  const form = formPage(species, present)
+  const form = formPage(present)
   const pages = [form, ...(props.breakdown ? billPages(props.breakdown) : []), ...stayPages]
   // The first spread is the look-up and the traveller's card on the left, the first record on the right; after
   // that, records fill both pages, like the last-night book. A null slot stands for the look-up page.
@@ -1579,23 +1579,14 @@ function travellerCardLines(t) {
   ]
 }
 
-// A metamorph's form since last night and whose form it is: what staff need to explain why it changed rooms.
-// The inn only knows a form for a traveller who is present and has spent a night there: a metamorph that is booked
-// but has not lived a night yet is still in its natural form, and someone who has left has no form in the inn.
-function formLabelOf(species, present) {
-  if (!present) return 'Not in the inn'
-  if (present.currentForm === METAMORPH) return 'Natural form'
-  if (present.currentForm) return present.currentForm
-  return species === METAMORPH ? 'Natural form' : 'None'
-}
-
-function formPage(species, present) {
-  const formLabel = formLabelOf(species, present)
+// A metamorph's current form and whose form it is, as the inn reports them.
+function formPage(present) {
+  const currentForm = present?.currentForm ?? null
   const copiedFrom = present?.copiedFrom ?? null
   return {
     title: 'Form',
     boxes: [
-      ['Current form', ` ${formLabel}`],
+      ['Current form', currentForm ? ` ${currentForm}` : ' None'],
       ['Copied from', copiedFrom ? ` #${copiedFrom}` : ' Nobody'],
     ],
   }
