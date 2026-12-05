@@ -2,19 +2,24 @@ package ca.ulaval.glo4002.inn.domain.staff;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
+import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 class EmployeeTest {
 
     private static final String A_NAME = "Ortie";
-    private static final Species A_SPECIES = Species.PLANTAGENET;
     private static final Post A_POST = Post.KITCHEN;
     private static final FoodType A_FOOD_TYPE = FoodType.PLANT;
     private static final int NO_CONSECUTIVE_NIGHTS = 0;
@@ -22,11 +27,22 @@ class EmployeeTest {
     private static final int TWO_NIGHTS = 2;
     private static final int THREE_NIGHTS = 3;
 
+    @Mock
+    private StaffSpecies species;
     private Employee employee;
 
     @BeforeEach
     void setUp() {
-        employee = new Employee(A_NAME, A_SPECIES);
+        employee = new Employee(A_NAME, species);
+    }
+
+    @Test
+    void whenGetSpeciesType_thenTheTypeOfItsSpecies() {
+        when(species.type()).thenReturn(SpeciesType.PLANTAGENET);
+
+        SpeciesType speciesType = employee.getSpeciesType();
+
+        assertEquals(SpeciesType.PLANTAGENET, speciesType);
     }
 
     @Test
@@ -85,6 +101,15 @@ class EmployeeTest {
         employee.assignPost(A_POST, A_FOOD_TYPE);
 
         employee.startNight();
+
+        assertNull(employee.getCurrentPost());
+    }
+
+    @Test
+    void givenACopy_whenAssigningAPostToTheCopy_thenTheOriginalHasNoPost() {
+        Employee copy = employee.copy();
+
+        copy.assignPost(A_POST, A_FOOD_TYPE);
 
         assertNull(employee.getCurrentPost());
     }

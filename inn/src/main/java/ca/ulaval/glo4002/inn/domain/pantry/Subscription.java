@@ -2,14 +2,12 @@ package ca.ulaval.glo4002.inn.domain.pantry;
 
 public class Subscription {
 
-    public static final String NAME_ALREADY_USED = "SUBSCRIPTION_NAME_ALREADY_USED";
-
     private final String name;
     private final FoodType foodType;
     private final int quantity;
     private final int period;
     private SubscriptionStatus status;
-    private String refusalReason;
+    private SubscriptionRefusal refusalReason;
     private Integer nextDeliveryNight;
 
     public Subscription(
@@ -33,9 +31,8 @@ public class Subscription {
             int quantity,
             int period,
             SubscriptionStatus status,
-            String refusalReason,
+            SubscriptionRefusal refusalReason,
             Integer nextDeliveryNight) {
-
         this.name = name;
         this.foodType = foodType;
         this.quantity = quantity;
@@ -43,6 +40,10 @@ public class Subscription {
         this.status = status;
         this.refusalReason = refusalReason;
         this.nextDeliveryNight = nextDeliveryNight;
+    }
+
+    public Subscription copy() {
+        return new Subscription(name, foodType, quantity, period, status, refusalReason, nextDeliveryNight);
     }
 
     public Integer getNextDeliveryNight() {
@@ -69,8 +70,12 @@ public class Subscription {
         return period;
     }
 
-    public String getRefusalReason() {
+    public SubscriptionRefusal getRefusalReason() {
         return refusalReason;
+    }
+
+    public boolean isValid() {
+        return quantity > 0 && period > 0;
     }
 
     public boolean isActive() {
@@ -86,10 +91,15 @@ public class Subscription {
         nextDeliveryNight = null;
     }
 
-    public void refuse(String reason) {
+    public void refuse(SubscriptionRefusal reason) {
         status = SubscriptionStatus.REFUSED;
         refusalReason = reason;
         nextDeliveryNight = null;
+    }
+
+    public void deliverTo(Pantry pantry, int night) {
+        pantry.stock(foodType, quantity, night);
+        processDelivery();
     }
 
     public void processDelivery() {

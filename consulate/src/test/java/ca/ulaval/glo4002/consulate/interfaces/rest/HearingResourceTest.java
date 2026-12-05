@@ -17,7 +17,6 @@ import ca.ulaval.glo4002.consulate.interfaces.rest.mappers.HearingReportMapper;
 import jakarta.ws.rs.core.Response;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -37,7 +36,7 @@ class HearingResourceTest {
     private HearingResource hearingResource;
 
     @Test
-    void whenExecutingHearing_thenReturnsNormalStatus() {
+    void whenExecutingHearing_thenReturnsOkStatus() {
         when(consulateService.executeHearing()).thenReturn(A_HEARING_NUMBER);
 
         Response response = hearingResource.executeHearing();
@@ -57,33 +56,22 @@ class HearingResourceTest {
     }
 
     @Test
-    void whenExecutingHearing_thenDelegatesToService() {
-        when(consulateService.executeHearing()).thenReturn(A_HEARING_NUMBER);
-
-        hearingResource.executeHearing();
-
-        verify(consulateService).executeHearing();
-    }
-
-    @Test
-    void whenGettingLastHearingReport_thenReturnsOkWithMappedReport() {
+    void whenGettingLastHearingReport_thenReturnsOkStatus() {
         when(consulateService.getLastHearingReport()).thenReturn(A_HEARING_REPORT);
         when(hearingReportMapper.toResponse(A_HEARING_REPORT)).thenReturn(A_LAST_HEARING_RESPONSE);
 
         Response response = hearingResource.getLastHearingReport();
 
         assertEquals(Response.Status.OK.getStatusCode(), response.getStatus());
-        assertEquals(A_LAST_HEARING_RESPONSE, response.getEntity());
     }
 
     @Test
-    void whenGettingLastHearingReport_thenDelegatesToServiceAndMapper() {
+    void whenGettingLastHearingReport_thenReturnsMappedReport() {
         when(consulateService.getLastHearingReport()).thenReturn(A_HEARING_REPORT);
         when(hearingReportMapper.toResponse(A_HEARING_REPORT)).thenReturn(A_LAST_HEARING_RESPONSE);
 
-        hearingResource.getLastHearingReport();
+        Response response = hearingResource.getLastHearingReport();
 
-        verify(consulateService).getLastHearingReport();
-        verify(hearingReportMapper).toResponse(A_HEARING_REPORT);
+        assertEquals(A_LAST_HEARING_RESPONSE, response.getEntity());
     }
 }

@@ -2,7 +2,7 @@ package ca.ulaval.glo4002.inn.domain.pantry;
 
 public class Shipment {
 
-    private final int quantity;
+    private int quantity;
     private final int stockedAtNight;
     private Integer discardedAtNight;
 
@@ -18,16 +18,37 @@ public class Shipment {
         this.discardedAtNight = discardedAtNight;
     }
 
+    public Shipment copy() {
+        return new Shipment(quantity, stockedAtNight, discardedAtNight);
+    }
+
     public boolean isInStock() {
         return discardedAtNight == null;
     }
 
-    public boolean isExpiredAt(int night, FoodType foodType) {
-        return isInStock() && night >= stockedAtNight + foodType.getShelfLifeInNights();
+    public int discardIfExpiredAt(int night, FoodType foodType) {
+        if (!isExpiredAt(night, foodType)) {
+            return 0;
+        }
+        discardedAtNight = night;
+        return quantity;
     }
 
-    public void discard(int night) {
-        this.discardedAtNight = night;
+    public int expiringQuantityAt(int night, FoodType foodType) {
+        return isExpiredAt(night, foodType) ? quantity : 0;
+    }
+
+    public int take(int requestedQuantity) {
+        if (!isInStock()) {
+            return 0;
+        }
+        int takenQuantity = Math.min(quantity, requestedQuantity);
+        quantity -= takenQuantity;
+        return takenQuantity;
+    }
+
+    private boolean isExpiredAt(int night, FoodType foodType) {
+        return isInStock() && night >= stockedAtNight + foodType.getShelfLifeInNights();
     }
 
     public int getQuantity() {

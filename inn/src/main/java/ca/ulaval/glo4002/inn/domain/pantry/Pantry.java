@@ -1,47 +1,47 @@
 package ca.ulaval.glo4002.inn.domain.pantry;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.ReserveSummary;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.KitchenSummary;
+import ca.ulaval.glo4002.inn.domain.pantry.kitchen.FoodReserve;
+import ca.ulaval.glo4002.inn.domain.pantry.kitchen.Kitchen;
 import ca.ulaval.glo4002.inn.domain.staff.Employee;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenAssignment;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenSupply;
+import ca.ulaval.glo4002.inn.domain.staff.dispatch.PantryStatus;
 
-public class Pantry {
-
-    private static final int PLANT_MAX_CAPACITY = 40;
-    private static final int MEAT_MAX_CAPACITY = 30;
-    private static final int MINERAL_MAX_CAPACITY = 100;
+public class Pantry implements KitchenSupply {
 
     private final List<ProcessedOrder> orders;
     private final List<Subscription> subscriptions;
-    private final Map<FoodType, FoodReserve> foodReserves;
-    private final Servings servings = new Servings();
+    private final Map<FoodType, Kitchen> kitchens;
 
-    public Pantry(Map<FoodType, FoodReserve> foodReserves, List<ProcessedOrder> orders,
-            List<Subscription> subscriptions) {
+    public Pantry(List<ProcessedOrder> orders,
+            List<Subscription> subscriptions,
+            Map<FoodType, Kitchen> kitchens) {
         this.orders = new ArrayList<>(orders);
         this.subscriptions = new ArrayList<>(subscriptions);
-        this.foodReserves = new EnumMap<>(foodReserves);
+        this.kitchens = new EnumMap<>(kitchens);
     }
 
     public Pantry() {
         this.orders = new ArrayList<>();
         this.subscriptions = new ArrayList<>();
-        this.foodReserves = new EnumMap<>(Map.of(
-                FoodType.PLANT, new FoodReserve(FoodType.PLANT, PLANT_MAX_CAPACITY),
-                FoodType.MEAT, new FoodReserve(FoodType.MEAT, MEAT_MAX_CAPACITY),
-                FoodType.MINERAL, new FoodReserve(FoodType.MINERAL, MINERAL_MAX_CAPACITY)));
+        this.kitchens = new EnumMap<>(Map.of(
+                FoodType.PLANT, new Kitchen(FoodType.PLANT),
+                FoodType.MEAT, new Kitchen(FoodType.MEAT),
+                FoodType.MINERAL, new Kitchen(FoodType.MINERAL)));
+    }
+
+    public Pantry copy() {
+        Map<FoodType, Kitchen> kitchenCopies = new EnumMap<>(FoodType.class);
+        kitchens.forEach((foodType, kitchen) -> kitchenCopies.put(foodType, kitchen.copy()));
+        return new Pantry(orders, subscriptions.stream().map(Subscription::copy).toList(), kitchenCopies);
     }
 
     public void addOrder(ProcessedOrder processedOrder) {
-        if (processedOrder.foodType() == FoodType.INVALID || processedOrder.quantity() <= 0
-                || processedOrder.deliveryNight() - processedOrder.orderedAtNight() < 0) {
+        if (!processedOrder.isValid()) {
             return;
         }
 
@@ -50,22 +50,25 @@ public class Pantry {
 
     public void stockDeliveries(int night) {
         for (ProcessedOrder order : orders) {
-            if (order.deliveryNight() == night) {
-                foodReserves.get(order.foodType()).stock(order.quantity(), night);
+            if (order.isDueAt(night)) {
+                order.deliverTo(this, night);
             }
         }
         for (Subscription subscription : subscriptions) {
             if (subscription.isDueAt(night)) {
-                foodReserves.get(subscription.getFoodType()).stock(subscription.getQuantity(), night);
-                subscription.processDelivery();
+                subscription.deliverTo(this, night);
             }
         }
-        orders.removeIf(order -> order.deliveryNight() == night);
+        orders.removeIf(order -> order.isDueAt(night));
+    }
+
+    public void stock(FoodType foodType, int quantity, int night) {
+        kitchens.get(foodType).stock(quantity, night);
     }
 
     public void discardExpired(int night) {
-        for (FoodReserve reserve : foodReserves.values()) {
-            reserve.discardExpired(night);
+        for (Kitchen kitchen : kitchens.values()) {
+            kitchen.discardExpiredIfNotFresh(night);
         }
     }
 
@@ -76,15 +79,17 @@ public class Pantry {
     }
 
     public Map<FoodType, FoodReserve> getFoodReserves() {
+        Map<FoodType, FoodReserve> foodReserves = new EnumMap<>(FoodType.class);
+
+        kitchens.forEach((foodType, kitchen) -> foodReserves.put(foodType, kitchen.getFoodReserve()));
+
         return Collections.unmodifiableMap(foodReserves);
     }
 
     public void cancelSubscription(String subscriptionName) {
-        for (Subscription subscription : subscriptions) {
-            if (subscription.isActive() && subscription.getName().equals(subscriptionName)) {
-                subscription.cancel();
-                return;
-            }
+        Subscription subscription = findActiveSubscription(subscriptionName);
+        if (subscription != null) {
+            subscription.cancel();
         }
     }
 
@@ -93,51 +98,46 @@ public class Pantry {
     }
 
     public void addSubscription(Subscription subscription) {
-        if (subscription.getFoodType() == FoodType.INVALID || subscription.getQuantity() <= 0
-                || subscription.getPeriod() <= 0) {
+        if (!subscription.isValid()) {
             return;
         }
 
         if (hasActiveSubscription(subscription.getName())) {
-            subscription.refuse(Subscription.NAME_ALREADY_USED);
+            subscription.refuse(SubscriptionRefusal.SUBSCRIPTION_NAME_ALREADY_USED);
         }
 
         subscriptions.add(subscription);
     }
 
     public boolean hasActiveSubscription(String subscriptionName) {
-        for (Subscription subscription : subscriptions) {
-            if (subscription.isActive() && subscription.getName().equals(subscriptionName)) {
-                return true;
-            }
-        }
-        return false;
+        return findActiveSubscription(subscriptionName) != null;
     }
 
-    public int sendFoodToOccupant(FoodType foodType, int quantity) {
-        return foodReserves.get(foodType).sendFoodToOccupant(quantity);
+    private Subscription findActiveSubscription(String subscriptionName) {
+        return subscriptions.stream()
+                .filter(subscription -> subscription.isActive() && subscription.getName().equals(subscriptionName))
+                .findFirst()
+                .orElse(null);
     }
 
-    public void addServings(Serving serving) {
-        servings.add(serving);
+    public ServedPortion serve(Portion portion) {
+        int received = kitchens.get(portion.foodType()).sendFoodToOccupant(portion.quantity());
+        return portion.served(received);
     }
 
-    public void clearServings() {
-        servings.clear();
-    }
-
-    public void addServingSnapshot(Servings servingsSnapshot) {
-        if (servings != null) {
-            servingsSnapshot.addAll(servings);
-        }
+    public ServedMeal serveMeal(List<Portion> portions) {
+        return new ServedMeal(portions.stream().map(this::serve).toList());
     }
 
     public boolean halfOrMoreExpires(int night) {
         int totalStock = 0;
         int totalExpiring = 0;
-        for (FoodReserve reserve : foodReserves.values()) {
-            totalStock += reserve.getStockedQuantity();
-            totalExpiring += reserve.expiringQuantityAt(night);
+
+        for (FoodType foodType : FoodType.values()) {
+            Kitchen kitchen = kitchens.get(foodType);
+
+            totalStock += kitchen.getStockedQuantity();
+            totalExpiring += kitchen.expiringQuantityAt(night);
         }
         if (totalStock == 0) {
             return false;
@@ -145,40 +145,36 @@ public class Pantry {
         return totalExpiring * 2 >= totalStock;
     }
 
-    public boolean hasExpiringReserveAt(FoodType foodType, int currentNight) {
-        FoodReserve reserve = foodReserves.get(foodType);
-        return reserve.hasExpiringAt(currentNight);
+    @Override
+    public PantryStatus statusAt(int night) {
+        Set<FoodType> expiringFoodTypes = Arrays.stream(FoodType.values())
+                .filter(foodType -> kitchens.get(foodType).hasExpiringAt(night))
+                .collect(Collectors.toSet());
+
+        return new PantryStatus(halfOrMoreExpires(night), expiringFoodTypes);
     }
 
-    public void resetCooks() {
-        foodReserves.values().forEach(FoodReserve::resetCooks);
+    @Override
+    public void prepare(KitchenAssignment kitchenAssignment) {
+        for (FoodType foodType : FoodType.values()) {
+            Kitchen kitchen = kitchens.get(foodType);
+
+            int foodDemand = kitchenAssignment.demandFor(foodType);
+            String keeper = kitchenAssignment.freshnessKeeperFor(foodType);
+            List<Employee> cooks = kitchenAssignment.cooksFor(foodType);
+
+            kitchen.startNewShift(foodDemand, cooks, keeper);
+        }
     }
 
-    public void addCook(FoodType foodType, Employee bestCook) {
-        foodReserves.get(foodType).addCook(bestCook);
-    }
-
-    public void resetFreshness() {
-        foodReserves.values().forEach(FoodReserve::resetFreshness);
-    }
-
-    public void keepFresh(FoodType foodType, String employeeName) {
-        foodReserves.get(foodType).keepFresh(employeeName);
-    }
-
-    public void setDemand(FoodType foodType, int demand) {
-        foodReserves.get(foodType).setDemand(demand);
-    }
-
-    public void recordStockAtServiceTime() {
-        foodReserves.values().forEach(FoodReserve::recordStockAtServiceTime);
-    }
-
-    public List<ReserveSummary> summarizeReserves() {
-        return foodReserves.values()
+    public List<KitchenSummary> summarizeKitchens() {
+        return kitchens.values()
                 .stream()
-                .map(FoodReserve::summarize)
+                .map(Kitchen::summarize)
                 .toList();
     }
 
+    public Map<FoodType, Kitchen> getKitchens() {
+        return Collections.unmodifiableMap(kitchens);
+    }
 }

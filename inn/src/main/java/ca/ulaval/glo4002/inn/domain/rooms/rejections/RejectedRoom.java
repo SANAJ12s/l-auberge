@@ -5,6 +5,6 @@ import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
 public record RejectedRoom(
         RoomNumber roomNumber,
         Operation operation,
-        Reason reason,
+        RoomRefusal reason,
         int rejectedNight) {
 }

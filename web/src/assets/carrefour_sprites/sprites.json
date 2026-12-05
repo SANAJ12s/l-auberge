@@ -41,8 +41,8 @@
         "ms": 130
       }
     },
-    "ondin": {
-      "name": "Ondin",
+    "merfolk": {
+      "name": "Merfolk",
       "idle": {
         "frames": 4,
         "ms": 200

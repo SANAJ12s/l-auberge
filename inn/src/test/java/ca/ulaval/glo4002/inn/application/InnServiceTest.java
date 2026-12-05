@@ -1,6 +1,8 @@
 package ca.ulaval.glo4002.inn.application;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,20 +13,25 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.*;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departures;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Servings;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.DeparturesSummary;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.LastNightSummary;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ServingsSummary;
 import ca.ulaval.glo4002.inn.domain.nightLog.ConsulateGateway;
-import ca.ulaval.glo4002.inn.domain.nightLog.Facts;
+import ca.ulaval.glo4002.inn.domain.nightLog.FactLog;
 import ca.ulaval.glo4002.inn.domain.nightLog.NightLog;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
 import ca.ulaval.glo4002.inn.domain.pantry.ProcessedOrder;
 import ca.ulaval.glo4002.inn.domain.pantry.Subscription;
-import ca.ulaval.glo4002.inn.domain.rooms.Rooms;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.*;
-import ca.ulaval.glo4002.inn.domain.staff.StaffingPolicy;
+import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
+import ca.ulaval.glo4002.inn.domain.species.Metamorph;
+import ca.ulaval.glo4002.inn.domain.species.Species;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyFactory;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingPolicyTypes;
+import ca.ulaval.glo4002.inn.domain.staff.policy.staffing.StaffingStrategy;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
-import ca.ulaval.glo4002.inn.interfaces.rest.LastNightSummary;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.StayBreakdown;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -53,23 +60,24 @@ class InnServiceTest {
     private static final List<Subscription> A_SUBSCRIPTION_LIST = List.of(A_SUBSCRIPTION);
 
     private static final Pantry A_PANTRY = new Pantry();
-    private static final Rooms ROOMS = new Rooms();
+    private static final Dormitory DORMITORY = new Dormitory();
+    private static final RejectedAmenities REJECTED_AMENITIES = new RejectedAmenities();
 
     private static final String AN_EXISTANCE_STRING_NUMBER = "EX-4417-Q";
     private static final ExistenceNumber AN_EXISTANCE_NUMBER = new ExistenceNumber(AN_EXISTANCE_STRING_NUMBER);
     private static final String A_TRAVELLER_NAME = "Aliqua";
-    private static final Species A_SPECIES = Species.ONDIN;
     private static final int A_MASS = A_NUMBER;
     private static final HomeDimension A_HOME_DIMENSION = HomeDimension.BOUCANIA;
-    private static final Traveller A_TRAVELLER = new Traveller(AN_EXISTANCE_NUMBER, A_TRAVELLER_NAME, A_SPECIES, A_MASS,
-            A_HOME_DIMENSION);
-    private static final List<Traveller> A_TRAVELLER_LIST = List.of(A_TRAVELLER);
+    private static final boolean SHARED_ROOM = false;
 
-    private static final Departures ANY_DEPARTURES = new Departures();
-    private static final Servings ANY_SERVINGS = new Servings();
-    private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, ANY_SERVINGS, ANY_DEPARTURES, null);
-    private static final StaffingPolicy A_POLICY = StaffingPolicy.KITCHEN_FIRST;
-    private static final NightLog A_NIGHT_LOG = new NightLog(A_NIGHT, new Facts());
+    private static final DeparturesSummary ANY_DEPARTURES_SUMMARY = new DeparturesSummary();
+    private static final ServingsSummary ANY_SERVINGS_SUMMARY = new ServingsSummary();
+    private static final TransformationSummary ANY_TRANSFORMATIONS = new TransformationSummary();
+    private static final LastNightSummary A_SUMMARY = new LastNightSummary(A_NIGHT, ANY_SERVINGS_SUMMARY,
+            ANY_DEPARTURES_SUMMARY, null,
+            List.of(), ANY_TRANSFORMATIONS);
+    private static final StaffingPolicyTypes A_POLICY = StaffingPolicyTypes.KITCHEN_FIRST;
+    private static final NightLog A_NIGHT_LOG = new NightLog(A_NIGHT, new FactLog());
 
     @Mock
     private InnRepository repository;
@@ -77,24 +85,28 @@ class InnServiceTest {
     private ConsulateGateway consulateGateway;
     @Mock
     private Inn inn;
+    @Mock
+    private StaffingPolicyFactory staffingPolicyFactory;
+    @Mock
+    private StaffingStrategy staffingStrategy;
+    @Mock
+    private Species species;
     @InjectMocks
     private InnService service;
+    private Traveller aTraveller;
+    private List<Traveller> aTravellerList;
 
     @BeforeEach
     void setUp() {
         when(repository.getInn()).thenReturn(inn);
-    }
-
-    @Test
-    void whenExecuteNight_thenDelegatesToInn() {
-        service.executeNight(A_POLICY);
-
-        verify(inn).executeNight(A_POLICY);
+        aTraveller = new Traveller(AN_EXISTANCE_NUMBER, A_TRAVELLER_NAME, species, A_MASS, A_HOME_DIMENSION);
+        aTravellerList = List.of(aTraveller);
     }
 
     @Test
     void whenExecuteNight_thenReturnsCurrentNight() {
-        when(inn.executeNight(A_POLICY)).thenReturn(A_NIGHT);
+        givenAStaffingStrategy();
+        when(inn.executeNight(staffingStrategy)).thenReturn(A_NIGHT);
 
         int currentNight = service.executeNight(A_POLICY);
 
@@ -103,6 +115,8 @@ class InnServiceTest {
 
     @Test
     void whenExecuteNight_thenSavesInn() {
+        givenAStaffingStrategy();
+
         service.executeNight(A_POLICY);
 
         verify(repository).save(inn);
@@ -110,6 +124,7 @@ class InnServiceTest {
 
     @Test
     void whenExecuteNight_thenTransmitsLastNightLogThroughGateway() {
+        givenAStaffingStrategy();
         when(inn.getLastNightLog()).thenReturn(A_NIGHT_LOG);
 
         service.executeNight(A_POLICY);
@@ -119,10 +134,12 @@ class InnServiceTest {
 
     @Test
     void whenExecuteNight_thenTransmitsNightLogAfterNightIsExecuted() {
+        givenAStaffingStrategy();
+
         service.executeNight(A_POLICY);
 
         InOrder inOrder = inOrder(inn, consulateGateway);
-        inOrder.verify(inn).executeNight(A_POLICY);
+        inOrder.verify(inn).executeNight(staffingStrategy);
         inOrder.verify(consulateGateway).transmitNightLog(any());
     }
 
@@ -136,26 +153,12 @@ class InnServiceTest {
     }
 
     @Test
-    void whenGetOrders_thenDelegateToInn() {
-        service.getOrders();
-
-        verify(inn).getOrders();
-    }
-
-    @Test
     void whenGetOrders_thenReturnsProcessedOrderList() {
         when(inn.getOrders()).thenReturn(A_PROCESSED_ORDER_LIST);
 
         List<ProcessedOrder> orders = service.getOrders();
 
         assertEquals(A_PROCESSED_ORDER_LIST, orders);
-    }
-
-    @Test
-    void whenGetSubscriptions_thenDelegateToInn() {
-        service.getSubscriptions();
-
-        verify(inn).getSubscriptions();
     }
 
     @Test
@@ -168,14 +171,7 @@ class InnServiceTest {
     }
 
     @Test
-    void whengetPantry_thenDelegateToInn() {
-        service.getPantry();
-
-        verify(inn).getPantry();
-    }
-
-    @Test
-    void whengetPantry_thenReturnPantry() {
+    void whenGetPantry_thenReturnPantry() {
         when(inn.getPantry()).thenReturn(A_PANTRY);
 
         Pantry pantry = service.getPantry();
@@ -184,67 +180,73 @@ class InnServiceTest {
     }
 
     @Test
-    void whengetRooms_thenDelegateToInn() {
-        service.getRooms();
+    void whenGetDormitory_thenReturnDormitory() {
+        when(inn.getDormitory()).thenReturn(DORMITORY);
 
-        verify(inn).getRooms();
+        Dormitory dormitory = service.getDormitory();
+
+        assertEquals(DORMITORY, dormitory);
     }
 
     @Test
-    void whengetRooms_thenReturnRooms() {
-        when(inn.getRooms()).thenReturn(ROOMS);
+    void whenGetRejectedAmenities_thenReturnRejectedAmenities() {
+        when(inn.getRejectedAmenities()).thenReturn(REJECTED_AMENITIES);
 
-        Rooms rooms = service.getRooms();
+        RejectedAmenities rejectedAmenities = service.getRejectedAmenities();
 
-        assertEquals(ROOMS, rooms);
-    }
-
-    @Test
-    void whenGetTraveller_thenDelegateToInn() {
-        when(inn.getTraveller(AN_EXISTANCE_NUMBER)).thenReturn(A_TRAVELLER);
-
-        service.getTraveller(AN_EXISTANCE_STRING_NUMBER);
-
-        verify(inn).getTraveller(AN_EXISTANCE_NUMBER);
+        assertEquals(REJECTED_AMENITIES, rejectedAmenities);
     }
 
     @Test
     void whenGetTraveller_thenReturnTraveller() {
-        when(inn.getTraveller(AN_EXISTANCE_NUMBER)).thenReturn(A_TRAVELLER);
+        when(inn.getTraveller(AN_EXISTANCE_NUMBER)).thenReturn(aTraveller);
 
         Traveller traveller = service.getTraveller(AN_EXISTANCE_STRING_NUMBER);
 
-        assertEquals(A_TRAVELLER, traveller);
+        assertEquals(aTraveller, traveller);
     }
 
     @Test
-    void whenGetPresentTravellers_thenDelegateToInn() {
+    void whenGetStayBreakdown_thenReturnsTheInnsBreakdown() {
+        int anAppetite = 3;
+        Piece aRate = new Piece(BigDecimal.valueOf(150));
+        StayBreakdown theStayBreakdown = new StayBreakdown(AN_EXISTANCE_NUMBER, SHARED_ROOM, anAppetite, aRate,
+                List.of(), anAppetite, aRate, List.of());
+        when(inn.breakdownStay(AN_EXISTANCE_NUMBER)).thenReturn(theStayBreakdown);
+
+        StayBreakdown stayBreakdown = service.getStayBreakdown(AN_EXISTANCE_STRING_NUMBER);
+
+        assertSame(theStayBreakdown, stayBreakdown);
+    }
+
+    @Test
+    void whenGetPresentTravellers_thenReturnsTheInnPresentTravellers() {
+        when(inn.getPresentTravellers()).thenReturn(aTravellerList);
+
+        PresentTravellers presentTravellers = service.getPresentTravellers();
+
+        assertEquals(aTravellerList, presentTravellers.travellers());
+    }
+
+    @Test
+    void whenGetPresentTravellers_thenReturnsTheInnPresentMetamorphs() {
+        Map<Traveller, Metamorph> presentMetamorphs = Map.of(aTraveller, new Metamorph());
+        when(inn.findPresentMetamorphs()).thenReturn(presentMetamorphs);
+
+        PresentTravellers presentTravellers = service.getPresentTravellers();
+
+        assertEquals(presentMetamorphs, presentTravellers.metamorphs());
+    }
+
+    @Test
+    void whenGetPresentTravellers_thenTheInnIsLoadedOnlyOnce() {
         service.getPresentTravellers();
 
-        verify(inn).getPresentTravellers();
+        verify(repository, times(1)).getInn();
     }
 
     @Test
-    void whenGetPresentTravellers_thenReturnsPresentTravellers() {
-        when(inn.getPresentTravellers()).thenReturn(A_TRAVELLER_LIST);
-
-        List<Traveller> presentTravellers = service.getPresentTravellers();
-
-        assertEquals(A_TRAVELLER_LIST, presentTravellers);
-    }
-
-    @Test
-    void givenCurrentNightNotZero_whenGetLastNight_thenDelegateToInn() {
-        when(inn.getCurrentNight()).thenReturn(A_NON_ZERO_NIGHT);
-
-        service.getLastNight();
-
-        verify(inn).getCurrentNight();
-    }
-
-    @Test
-    void givenCurrentNightNotZero_whenGetLastNight_thenReturnsLastNightSummary() {
-        when(inn.getCurrentNight()).thenReturn(A_NON_ZERO_NIGHT);
+    void whenGetLastNight_thenReturnsTheInnLastNightSummary() {
         when(inn.getLastNightSummary()).thenReturn(A_SUMMARY);
 
         LastNightSummary summary = service.getLastNight();
@@ -252,11 +254,7 @@ class InnServiceTest {
         assertEquals(A_SUMMARY, summary);
     }
 
-    @Test
-    void givenCurrentNightZero_whenGetLastNight_thenThrowNoNightExecutedException() {
-        when(inn.getCurrentNight()).thenReturn(A_ZERO_NIGHT);
-
-        assertThrows(NoNightExecutedException.class, () -> service.getLastNight());
+    private void givenAStaffingStrategy() {
+        when(staffingPolicyFactory.createStaffingStrategy(A_POLICY)).thenReturn(staffingStrategy);
     }
-
 }

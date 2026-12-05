@@ -1,5 +1,7 @@
 package ca.ulaval.glo4002.inn.domain;
 
+import java.math.BigDecimal;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -7,11 +9,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class PieceTest {
 
-    private static final float AN_AMOUNT = 67;
-    private static final float ANOTHER_AMOUNT = 911;
-    private static final float A_VALID_AMOUNT = 50;
-    private static final float AN_INVALID_AMOUNT = -50;
-    private static final float NO_AMOUNT = 0;
+    private static final BigDecimal AN_AMOUNT = new BigDecimal(67);
+    private static final BigDecimal ANOTHER_AMOUNT = new BigDecimal(911);
+    private static final BigDecimal A_VALID_AMOUNT = new BigDecimal(50);
+    private static final BigDecimal AN_INVALID_AMOUNT = new BigDecimal(-50);
+    private static final BigDecimal NO_AMOUNT = new BigDecimal("0.00");
 
     private Piece piece;
 
@@ -41,16 +43,16 @@ class PieceTest {
 
         Piece result = piece.add(anotherPiece);
 
-        assertEquals(AN_AMOUNT + ANOTHER_AMOUNT, result.getAmount());
+        assertEquals(AN_AMOUNT.add(ANOTHER_AMOUNT).setScale(2), result.getAmount());
     }
 
     @Test
     void givenSmallerPiece_whenSubtracting_thenAmountIsTheDifference() {
-        Piece smallerPiece = new Piece(AN_AMOUNT - 1);
+        Piece smallerPiece = new Piece(AN_AMOUNT.subtract(BigDecimal.ONE));
 
         Piece result = piece.subtract(smallerPiece);
 
-        assertEquals(1, result.getAmount());
+        assertEquals(new BigDecimal("1.00"), result.getAmount());
     }
 
     @Test
@@ -64,9 +66,8 @@ class PieceTest {
 
     @Test
     void givenBiggerPiece_whenSubtracting_thenThrowsIllegalArgumentException() {
-        Piece biggerPiece = new Piece(AN_AMOUNT + 1);
+        Piece biggerPiece = new Piece(AN_AMOUNT.add(BigDecimal.ONE));
 
         assertThrows(IllegalArgumentException.class, () -> piece.subtract(biggerPiece));
     }
-
 }

@@ -181,7 +181,8 @@
                         <sourceDirectory>${project.build.sourceDirectory}</sourceDirectory>
                     </sourceDirectories>
                     <configLocation>${maven.multiModuleProjectDirectory}/config/checkstyle.xml</configLocation>
-                    <suppressionsLocation>${maven.multiModuleProjectDirectory}/config/checkstyle-suppressions.xml</suppressionsLocation>
+                    <suppressionsLocation>${maven.multiModuleProjectDirectory}/config/checkstyle-suppressions.xml
+                    </suppressionsLocation>
                     <propertyExpansion>config_loc=${maven.multiModuleProjectDirectory}/config</propertyExpansion>
                     <consoleOutput>true</consoleOutput>
                     <failsOnError>true</failsOnError>

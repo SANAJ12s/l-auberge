@@ -11,9 +11,9 @@ import java.util.List;
 import java.util.Map;
 
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.FeeUnit;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
 import ca.ulaval.glo4002.consulate.domain.hearing.CrossingReport;
-import ca.ulaval.glo4002.consulate.domain.hearing.FeeUnit;
 import ca.ulaval.glo4002.consulate.domain.hearing.HearingReport;
 
 import static ca.ulaval.glo4002.consulate.infrastructure.sqlite.SQLiteColumns.getMoney;

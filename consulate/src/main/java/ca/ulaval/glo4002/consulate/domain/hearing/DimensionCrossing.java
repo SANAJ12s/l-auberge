@@ -1,127 +1,74 @@
 package ca.ulaval.glo4002.consulate.domain.hearing;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.ArrayList;
 import java.util.List;
 
+import ca.ulaval.glo4002.consulate.domain.Piece;
 import ca.ulaval.glo4002.consulate.domain.dimensions.HomeDimension;
 import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.EntryRules;
-import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.LaneEntryType;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.Lane;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.strategy.LaneStrategy;
+import ca.ulaval.glo4002.consulate.domain.dimensions.lanes.strategy.LaneStrategyFactory;
 import ca.ulaval.glo4002.consulate.domain.files.PassageFile;
 
 public class DimensionCrossing {
 
-    private static final int MONETARY_SCALE = 2;
-
     private final HomeDimension dimension;
-    private final LaneEntryType lane;
+    private final Lane lane;
+    private final LaneStrategy laneStrategy;
     private final EntryRules entryRules;
 
-    public DimensionCrossing(HomeDimension dimension, LaneEntryType lane, EntryRules entryRules) {
+    public DimensionCrossing(HomeDimension dimension, Lane lane) {
         this.dimension = dimension;
         this.lane = lane;
-        this.entryRules = entryRules;
+        this.laneStrategy = new LaneStrategyFactory().createLaneStrategy(lane.getLaneEntryType());
+        this.entryRules = lane.getEntryRules();
     }
 
     public CrossingReport execute(List<PassageFile> readyToBoard, int hearingNumber) {
-        List<PassageFile> boardedFiles = selectBoardedFiles(readyToBoard);
+        List<PassageFile> boardedFiles = selectDepartingFiles(readyToBoard);
 
-        int quotaUsed = calculateQuotaUsed(boardedFiles);
+        int quotaUsed = laneStrategy.calculateQuotaUsed(boardedFiles);
 
-        BigDecimal feePerUnit = calculateFeePerUnit(quotaUsed);
-        BigDecimal collected = boardTravellers(boardedFiles, hearingNumber, feePerUnit);
-        FeeUnit feeUnit = getFeeUnit();
+        Piece feePerUnit = calculateFeePerUnit(quotaUsed);
+        Piece collected = boardTravellers(boardedFiles, hearingNumber, feePerUnit);
 
-        return new CrossingReport(dimension, lane, entryRules.getEntryQuota(), quotaUsed,
-                entryRules.getEntryQuota() - quotaUsed,
+        return new CrossingReport(dimension, lane.getLaneEntryType(), entryRules.entryQuota(), quotaUsed,
+                entryRules.entryQuota() - quotaUsed,
                 boardedFiles.stream()
                         .map(PassageFile::getExistenceNumber)
                         .toList(),
-                entryRules.getCrossingFee(), feeUnit, feePerUnit, collected);
+                entryRules.crossingFee(), laneStrategy.getFeeUnit(), feePerUnit, collected);
     }
 
-    private BigDecimal calculateFeePerUnit(int quotaUsed) {
+    private List<PassageFile> selectDepartingFiles(List<PassageFile> readyToBoard) {
+        List<PassageFile> selectedFiles = laneStrategy.selectBoardedFiles(readyToBoard, entryRules);
+
+        if (!lane.allowsDeparture(laneStrategy.calculateQuotaUsed(selectedFiles))) {
+            return List.of();
+        }
+        return selectedFiles;
+    }
+
+    private Piece calculateFeePerUnit(int quotaUsed) {
         if (quotaUsed == 0) {
             return null;
         }
 
-        return entryRules.getCrossingFee()
-                .divide(BigDecimal.valueOf(quotaUsed), MONETARY_SCALE, RoundingMode.HALF_EVEN);
+        return entryRules.crossingFee().divideBy(quotaUsed);
     }
 
-    private BigDecimal boardTravellers(List<PassageFile> boardedFiles, int hearingNumber, BigDecimal feePerUnit) {
+    private Piece boardTravellers(List<PassageFile> boardedFiles, int hearingNumber, Piece feePerUnit) {
         if (boardedFiles.isEmpty()) {
             return null;
         }
 
-        BigDecimal collected = BigDecimal.ZERO;
+        Piece collected = new Piece(BigDecimal.ZERO);
         for (PassageFile file : boardedFiles) {
-            BigDecimal payment = calculatePayment(file, feePerUnit);
+            Piece payment = laneStrategy.calculatePayment(file, feePerUnit);
             file.markAsBoarded(hearingNumber, payment);
             collected = collected.add(payment);
         }
         return collected;
-    }
-
-    private BigDecimal calculatePayment(PassageFile file, BigDecimal feePerUnit) {
-        if (lane == LaneEntryType.CURRENT) {
-            return feePerUnit.multiply(BigDecimal.valueOf(file.getMassKg()));
-        }
-        return feePerUnit;
-    }
-
-    private FeeUnit getFeeUnit() {
-        return switch (lane) {
-            case CURRENT -> FeeUnit.PER_KG;
-            case PORTAL, CONVOY -> FeeUnit.PER_TRAVELLER;
-            default -> throw new IllegalStateException("Invalid lane");
-        };
-    }
-
-    private List<PassageFile> selectBoardedFiles(List<PassageFile> readyToBoard) {
-
-        if (lane == LaneEntryType.PORTAL) {
-            return readyToBoard.stream()
-                    .limit(entryRules.getEntryQuota())
-                    .toList();
-        }
-
-        if (lane == LaneEntryType.CONVOY) {
-            int capacity = entryRules.getEntryQuota();
-            if (capacity == 0) {
-                return List.of();
-            }
-
-            List<PassageFile> selectedFiles = readyToBoard.stream().limit(capacity).toList();
-
-            int minimumTravellers = Math.max(1, (capacity + 1) / 2);
-
-            if (selectedFiles.size() < minimumTravellers) {
-                return List.of();
-            }
-            return selectedFiles;
-        }
-
-        List<PassageFile> boardedFiles = new ArrayList<>();
-
-        int quotaUsed = 0;
-        for (PassageFile file : readyToBoard) {
-            if (quotaUsed + file.getMassKg() <= entryRules.getEntryQuota()) {
-                boardedFiles.add(file);
-                quotaUsed += file.getMassKg();
-            }
-        }
-        return boardedFiles;
-    }
-
-    private int calculateQuotaUsed(List<PassageFile> boardedFiles) {
-        if (lane == LaneEntryType.CURRENT) {
-            return boardedFiles.stream()
-                    .mapToInt(PassageFile::getMassKg)
-                    .sum();
-        }
-
-        return boardedFiles.size();
     }
 }

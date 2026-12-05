@@ -1,5 +1,6 @@
 package ca.ulaval.glo4002.inn.interfaces.rest;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.function.Executable;
@@ -8,6 +9,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.application.InnService;
+import ca.ulaval.glo4002.inn.domain.species.Species;
 import ca.ulaval.glo4002.inn.domain.travellers.*;
 import ca.ulaval.glo4002.inn.domain.travellers.exceptions.TravellerNotFoundException;
 import ca.ulaval.glo4002.inn.interfaces.rest.mappers.TravellerMapper;
@@ -25,20 +27,24 @@ class TravellerResourceTest {
     private static final int A_NUMBER = 67;
     private static final ExistenceNumber AN_EXISTANCE_NUMBER = new ExistenceNumber(AN_EXISTANCE_STRING_NUMBER);
     private static final String A_TRAVELLER_NAME = "Aliqua";
-    private static final Species A_SPECIES = Species.ONDIN;
     private static final int A_MASS = A_NUMBER;
     private static final HomeDimension A_HOME_DIMENSION = HomeDimension.BOUCANIA;
-    private static final Traveller A_TRAVELLER = new Traveller(AN_EXISTANCE_NUMBER, A_TRAVELLER_NAME, A_SPECIES, A_MASS,
-            A_HOME_DIMENSION);
-    private static final Response OK_RESPONSE = Response.ok().build();
 
     @Mock
     private InnService innService;
     @Mock
     private TravellerMapper travellerMapper;
+    @Mock
+    private Species species;
 
     @InjectMocks
     private TravellerResource travellerResource;
+    private Traveller aTraveller;
+
+    @BeforeEach
+    void setUp() {
+        aTraveller = new Traveller(AN_EXISTANCE_NUMBER, A_TRAVELLER_NAME, species, A_MASS, A_HOME_DIMENSION);
+    }
 
     @Test
     void whenGetTravellerInformation_thenDelegateToInn() {
@@ -48,16 +54,16 @@ class TravellerResourceTest {
     }
 
     @Test
-    void GivenExistingTraveller_whenGetTravellerInformation_thenReturnOKStatusResponse() {
-        when(innService.getTraveller(AN_EXISTANCE_STRING_NUMBER)).thenReturn(A_TRAVELLER);
+    void givenExistingTraveller_whenGetTravellerInformation_thenReturnOKStatusResponse() {
+        when(innService.getTraveller(AN_EXISTANCE_STRING_NUMBER)).thenReturn(aTraveller);
 
         Response response = travellerResource.getTravellerInformations(AN_EXISTANCE_STRING_NUMBER);
 
-        assertEquals(OK_RESPONSE.getStatus(), response.getStatus());
+        assertEquals(Response.Status.OK.getStatusCode(), response.getStatus());
     }
 
     @Test
-    void GivenNonexistingTraveller_whenGetTravellerInformation_thenThrowsException() {
+    void givenNonexistingTraveller_whenGetTravellerInformation_thenThrowsException() {
         when(innService.getTraveller(AN_EXISTANCE_STRING_NUMBER)).thenThrow(TravellerNotFoundException.class);
 
         Executable getTravellerInformation = () -> travellerResource

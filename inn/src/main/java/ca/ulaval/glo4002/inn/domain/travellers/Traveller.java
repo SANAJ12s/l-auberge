@@ -1,25 +1,35 @@
 package ca.ulaval.glo4002.inn.domain.travellers;
 
-import java.util.List;
 import java.util.Optional;
 
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Cause;
 import ca.ulaval.glo4002.inn.domain.lastNightSummary.Departure;
-import ca.ulaval.glo4002.inn.domain.lastNightSummary.Serving;
+import ca.ulaval.glo4002.inn.domain.lastNightSummary.ServingsSummary;
 import ca.ulaval.glo4002.inn.domain.pantry.FoodType;
 import ca.ulaval.glo4002.inn.domain.pantry.Pantry;
+import ca.ulaval.glo4002.inn.domain.pantry.ServedMeal;
+import ca.ulaval.glo4002.inn.domain.rooms.Dormitory;
 import ca.ulaval.glo4002.inn.domain.rooms.RoomNumber;
-import ca.ulaval.glo4002.inn.domain.rooms.settings.RoomPackage;
+import ca.ulaval.glo4002.inn.domain.species.Species;
+import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
+import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
+import ca.ulaval.glo4002.inn.domain.travellers.exceptions.StayNotFoundException;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.*;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.RoomPackage;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.AmenityRefusal;
+import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;
 
 public class Traveller {
+
+    private static final double KG_PER_PORTION = 40;
 
     private ExistenceNumber existenceNumber;
     private String travellerName;
     private Species species;
     private int travellerMassKg;
     private HomeDimension homeDimension;
-    private Stays stays;
+    private StayHistory stayHistory;
     private Departure departure;
 
     public Traveller(
@@ -33,7 +43,7 @@ public class Traveller {
         this.species = species;
         this.travellerMassKg = travellerMassKg;
         this.homeDimension = homeDimension;
-        this.stays = new Stays();
+        this.stayHistory = new StayHistory();
         this.departure = new Departure(existenceNumber, Cause.STAY_COMPLETED);
     }
 
@@ -43,19 +53,24 @@ public class Traveller {
             Species species,
             int travellerMassKg,
             HomeDimension homeDimension,
-            Stays stays,
+            StayHistory stayHistory,
             Departure departure) {
         this.existenceNumber = existenceNumber;
         this.travellerName = travellerName;
         this.species = species;
         this.travellerMassKg = travellerMassKg;
         this.homeDimension = homeDimension;
-        this.stays = stays;
+        this.stayHistory = stayHistory;
         this.departure = departure;
     }
 
+    public Traveller copy() {
+        return new Traveller(existenceNumber, travellerName, species.copy(), travellerMassKg, homeDimension,
+                stayHistory.copy(), departure);
+    }
+
     public void addStay(Stay stay) {
-        stays.addStay(stay);
+        stayHistory.addStay(stay);
     }
 
     public ExistenceNumber getExistenceNumber() {
@@ -70,6 +85,18 @@ public class Traveller {
         return species;
     }
 
+    public SpeciesType getSpeciesType() {
+        return species.type();
+    }
+
+    public RoomNumber moveToRoomSuitedTo(Species form, Dormitory dormitory) {
+        RoomNumber newRoom = dormitory.rehouse(existenceNumber, getCurrentRoomNumber(), form);
+        if (newRoom != null) {
+            findCurrentStay().ifPresent(stay -> stay.moveTo(newRoom));
+        }
+        return newRoom;
+    }
+
     public int getTravellerMassKg() {
         return travellerMassKg;
     }
@@ -78,16 +105,16 @@ public class Traveller {
         return homeDimension;
     }
 
-    public Stays getStays() {
-        return stays;
+    public StayHistory getStayHistory() {
+        return stayHistory;
     }
 
     public boolean hasAlreadyBookedAStay() {
-        return stays.stream().anyMatch(Stay::isActiveOrBooked);
+        return stayHistory.hasActiveOrBooked();
     }
 
     public boolean occupiesARoom() {
-        return stays.stream().anyMatch(Stay::isActive);
+        return stayHistory.hasActive();
     }
 
     public RoomPackage getCurrentRoomPackage() {
@@ -109,65 +136,65 @@ public class Traveller {
     }
 
     private Optional<Stay> findCurrentStay() {
-        return stays.stream()
-                .filter(Stay::isActiveOrBooked)
-                .findFirst();
+        return stayHistory.findCurrent();
     }
 
     public Stay findStayStartingAt(int night) {
-        return stays.stream()
-                .filter(stay -> stay.startsAt(night))
-                .findFirst()
-                .orElse(null);
+        return stayHistory.findStartingAt(night);
     }
 
     public Stay findStayEndingAt(int night) {
-        return stays.stream()
-                .filter(stay -> stay.endsAt(night))
-                .findFirst()
-                .orElse(null);
+        return stayHistory.findEndingAt(night);
     }
 
     public Stay findStaySpentAt(int night) {
-        return stays.stream()
-                .filter(stay -> stay.hasSpentNight(night))
-                .findFirst()
-                .orElse(null);
+        return stayHistory.findSpentAt(night);
     }
 
-    public List<FoodType> findSuitableFoodTypes() {
-        return species.getSuitableFoodTypes();
+    public void subscribeAmenity(Amenity amenity, int night, RejectedAmenities rejectedAmenities) {
+        Optional<Stay> currentStay = findCurrentStay();
+        if (currentStay.isEmpty()) {
+            rejectedAmenities.reject(existenceNumber, amenity.type(), night, AmenityRefusal.STAY_NOT_ONGOING);
+            return;
+        }
+
+        currentStay.get().subscribeAmenity(amenity, night);
     }
 
-    public int calculerPortion(int numberOfFoodTypes) {
-        return (int) Math.ceil(Math.ceil((double) travellerMassKg / 40) / numberOfFoodTypes);
+    public StayBreakdown breakdownStay(int currentNight) {
+        return findCurrentStay()
+                .map(stay -> stay.breakdown(existenceNumber, baseMeal(), currentNight))
+                .orElseThrow(() -> new StayNotFoundException(existenceNumber.value()));
     }
 
-    public void serveTraveller(Pantry pantry, int night) {
+    public int demandFor(FoodType foodType, int night) {
+        return mealAt(night).demandFor(foodType);
+    }
+
+    public void serveTraveller(Pantry pantry, int night, ServingsSummary servingsSummary) {
         if (!occupiesARoom()) {
             return;
         }
 
-        boolean mealSatisfied = takeMealFrom(pantry);
-        findStaySpentAt(night).recordMeal(mealSatisfied);
-        if (!mealSatisfied) {
+        ServedMeal servedMeal = pantry.serveMeal(mealAt(night).portions());
+        servingsSummary.record(existenceNumber, servedMeal);
+        findStaySpentAt(night).recordMeal(servedMeal.isSatisfied());
+
+        if (!servedMeal.isSatisfied()) {
             finishStayEarly(night);
         }
     }
 
-    private boolean takeMealFrom(Pantry pantry) {
-        List<FoodType> suitableFoodTypes = findSuitableFoodTypes();
-        int quantity = calculerPortion(suitableFoodTypes.size());
-        boolean mealSatisfied = true;
-        for (FoodType foodType : suitableFoodTypes) {
-            int receivedQuantity = pantry.sendFoodToOccupant(foodType, quantity);
-            Serving serving = new Serving(existenceNumber, foodType, quantity, receivedQuantity);
-            pantry.addServings(serving);
-            if (quantity > receivedQuantity) {
-                mealSatisfied = false;
-            }
-        }
-        return mealSatisfied;
+    private Meal mealAt(int night) {
+        return findStaySpentAt(night).applyAmenities(night, baseMeal());
+    }
+
+    private Meal baseMeal() {
+        return species.mealFor(baseAppetite());
+    }
+
+    private int baseAppetite() {
+        return (int) Math.ceil(travellerMassKg / KG_PER_PORTION);
     }
 
     public void resetDeparture() {
@@ -177,7 +204,7 @@ public class Traveller {
     public void finishStayEarly(int night) {
         Stay stay = findStaySpentAt(night);
         if (stay != null) {
-            boolean stayWasAlreadyCompletingTonight = stay.getLastNight() == night;
+            boolean stayWasAlreadyCompletingTonight = stay.isLastNight(night);
             stay.endStayEarly(night);
             if (!stayWasAlreadyCompletingTonight) {
                 departure = new Departure(existenceNumber, Cause.UNDERFED);
@@ -191,10 +218,11 @@ public class Traveller {
 
     public void leaveDisgusted(int night) {
         Stay stay = findStaySpentAt(night);
-        if (stay == null || stay.getLastNight() == night) {
+        if (stay == null || stay.isLastNight(night)) {
             return;
         }
         stay.endStayEarly(night);
         departure = new Departure(existenceNumber, Cause.DISGUSTED);
     }
+
 }

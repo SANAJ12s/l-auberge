@@ -4,12 +4,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
 
 public class SQLiteDatabaseInitializer {
 
+    private static final String PRIVATE_ROOM_COLUMN = "private_room";
     private static final List<String> SCHEMA_RESOURCES = List.of(
             "/sqlite/schema/inn.sql",
             "/sqlite/schema/pantry.sql",
@@ -17,7 +19,8 @@ public class SQLiteDatabaseInitializer {
             "/sqlite/schema/travellers.sql",
             "/sqlite/schema/staff.sql",
             "/sqlite/schema/front-desk.sql",
-            "/sqlite/schema/last-night-summary.sql");
+            "/sqlite/schema/last-night-summary.sql",
+            "/sqlite/schema/amenities.sql");
 
     private final SQLiteConnectionFactory connectionFactory;
 
@@ -32,12 +35,27 @@ public class SQLiteDatabaseInitializer {
             for (String schemaResource : SCHEMA_RESOURCES) {
                 executeQueries(statement, loadSchema(schemaResource));
             }
+            addPrivateRoomColumnIfMissing(statement, "occupants");
+            addPrivateRoomColumnIfMissing(statement, "pending_stay_requests");
+            addPrivateRoomColumnIfMissing(statement, "stays");
 
         } catch (SQLException exception) {
             throw new IllegalStateException(
                     "Unable to initialize SQLite database",
                     exception);
         }
+    }
+
+    private void addPrivateRoomColumnIfMissing(Statement statement, String table) throws SQLException {
+        try (ResultSet columns = statement.executeQuery("PRAGMA table_info(" + table + ")")) {
+            while (columns.next()) {
+                if (PRIVATE_ROOM_COLUMN.equals(columns.getString("name"))) {
+                    return;
+                }
+            }
+        }
+        statement
+                .execute("ALTER TABLE " + table + " ADD COLUMN " + PRIVATE_ROOM_COLUMN + " INTEGER NOT NULL DEFAULT 0");
     }
 
     private void executeQueries(Statement statement, String queries) throws SQLException {

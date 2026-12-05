@@ -9,9 +9,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ca.ulaval.glo4002.inn.domain.Inn;
 import ca.ulaval.glo4002.inn.domain.InnRepository;
-import ca.ulaval.glo4002.inn.domain.staff.Staff;
+import ca.ulaval.glo4002.inn.domain.species.StaffSpecies;
+import ca.ulaval.glo4002.inn.domain.staff.StaffMembers;
 import ca.ulaval.glo4002.inn.domain.staff.actions.HireEmployeeAction;
-import ca.ulaval.glo4002.inn.domain.travellers.Species;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.verify;
@@ -20,41 +20,43 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class StaffServiceTest {
 
-    private static final HireEmployeeAction A_HIRE_ACTION = new HireEmployeeAction("Ortie", Species.PLANTAGENET);
-
     @Mock
     private InnRepository repository;
     @Mock
     private Inn inn;
+    @Mock
+    private StaffSpecies species;
     @InjectMocks
     private StaffService service;
+    private HireEmployeeAction aHireAction;
 
     @BeforeEach
     void setUp() {
         when(repository.getInn()).thenReturn(inn);
+        aHireAction = new HireEmployeeAction("Ortie", species);
     }
 
     @Test
     void whenHire_thenActionIsAddedToTheInn() {
-        service.hire(A_HIRE_ACTION);
+        service.hire(aHireAction);
 
-        verify(inn).addEmployeeAction(A_HIRE_ACTION);
+        verify(inn).addEmployeeAction(aHireAction);
     }
 
     @Test
     void whenHire_thenInnIsSaved() {
-        service.hire(A_HIRE_ACTION);
+        service.hire(aHireAction);
 
         verify(repository).save(inn);
     }
 
     @Test
-    void whenGetStaff_thenStaffOfTheInnIsReturned() {
-        Staff staff = new Staff();
-        when(inn.getStaff()).thenReturn(staff);
+    void whenGetStaffMembers_thenStaffMembersOfTheInnAreReturned() {
+        StaffMembers staffMembers = new StaffMembers();
+        when(inn.getStaffMembers()).thenReturn(staffMembers);
 
-        Staff returnedStaff = service.getStaff();
+        StaffMembers returnedStaffMembers = service.getStaffMembers();
 
-        assertSame(staff, returnedStaff);
+        assertSame(staffMembers, returnedStaffMembers);
     }
 }
