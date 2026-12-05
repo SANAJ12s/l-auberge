@@ -41,8 +41,6 @@ class InnServiceTest {
 
     private static final int A_NIGHT = 67;
     private static final int A_NUMBER = 67;
-    private static final int A_NON_ZERO_NIGHT = 67;
-    private static final int A_ZERO_NIGHT = 0;
 
     private static final FoodType A_FOOD_TYPE = FoodType.PLANT;
     private static final int A_QUANTITY = 7;

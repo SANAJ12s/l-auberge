@@ -26,7 +26,6 @@ class CurrentLaneStrategyTest {
     private static final int TOO_HEAVY_MASS_KG = 90;
     private static final int LIGHT_MASS_KG = 60;
 
-    private final SpeciesFactory speciesFactory = new SpeciesFactory();
     private final CurrentLaneStrategy strategy = new CurrentLaneStrategy();
     private final PassageFile firstFile = createFile("EX-01", A_MASS_KG);
 

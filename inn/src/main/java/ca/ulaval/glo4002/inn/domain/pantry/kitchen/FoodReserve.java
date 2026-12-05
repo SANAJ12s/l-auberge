@@ -42,7 +42,6 @@ public class FoodReserve {
                 totalDiscarded, totalOverflowed);
     }
 
-    // pourrait retourner sommaire
     public void stock(int quantity, int night) {
         int quantityThatFits = Math.min(quantity, availableSpace());
         if (quantityThatFits > 0) {

@@ -15,7 +15,6 @@ import ca.ulaval.glo4002.inn.domain.species.SpeciesType;
 import ca.ulaval.glo4002.inn.domain.travellers.diet.Meal;
 import ca.ulaval.glo4002.inn.domain.travellers.exceptions.StayNotFoundException;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.*;
-import ca.ulaval.glo4002.inn.domain.travellers.stays.RoomPackage;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.Amenity;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.AmenityRefusal;
 import ca.ulaval.glo4002.inn.domain.travellers.stays.amenities.rejections.RejectedAmenities;

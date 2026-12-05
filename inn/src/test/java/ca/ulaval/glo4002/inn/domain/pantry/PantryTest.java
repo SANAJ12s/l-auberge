@@ -16,7 +16,6 @@ import ca.ulaval.glo4002.inn.domain.staff.Employee;
 import ca.ulaval.glo4002.inn.domain.staff.dispatch.KitchenAssignment;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)

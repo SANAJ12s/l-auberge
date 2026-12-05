@@ -11,7 +11,7 @@ public class MetamorphFinder {
     public Map<Traveller, Metamorph> findMetamorphs(List<Traveller> travellers) {
         Map<Traveller, Metamorph> metamorphs = new LinkedHashMap<>();
         for (Traveller traveller : travellers) {
-            if (traveller.getSpecies() instanceof Metamorph metamorph) { // 😭😭😭😭😭😭😭😭😭😭😭
+            if (traveller.getSpecies() instanceof Metamorph metamorph) {
                 metamorphs.put(traveller, metamorph);
             }
         }
