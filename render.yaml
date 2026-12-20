@@ -1,0 +1,64 @@
+# Render Blueprint: the two Java services of L'Auberge on Render's free plan.
+# See DEPLOYMENT.md. Both images are built from the root Dockerfile; Render passes each service's environment
+# variables to `docker build` as build arguments, so APP selects the module to build.
+#
+# If Render gives the consulate another address than https://l-auberge-consulate.onrender.com (the name is taken),
+# change consulate.url in the inn's JAVA_OPTS below, and the Vercel variables.
+
+services:
+  - type: web
+    name: l-auberge-consulate
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: deployment/web
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: commit
+    envVars:
+      - key: APP
+        value: consulate
+      - key: JAVA_OPTS
+        # 512 MB instance: bounded heap and metaspace, one cheap GC, C1 only (0.1 CPU makes C2 compilation costly).
+        value: >-
+          -Dpersistence=memory
+          -Xmx256m -Xss512k -XX:MaxMetaspaceSize=128m
+          -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError
+      - key: ORIGIN_SECRET
+        generateValue: true
+      - key: RATE_LIMIT_READS_PER_MINUTE
+        value: "600"
+      - key: RATE_LIMIT_WRITES_PER_MINUTE
+        value: "120"
+      - key: MAX_REQUEST_BODY_BYTES
+        value: "65536"
+
+  - type: web
+    name: l-auberge-inn
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: deployment/web
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: commit
+    envVars:
+      - key: APP
+        value: inn
+      - key: JAVA_OPTS
+        value: >-
+          -Dpersistence=memory
+          -Dconsulate.url=https://l-auberge-consulate.onrender.com
+          -Xmx256m -Xss512k -XX:MaxMetaspaceSize=128m
+          -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError
+      - key: ORIGIN_SECRET
+        fromService:
+          type: web
+          name: l-auberge-consulate
+          envVarKey: ORIGIN_SECRET
+      - key: RATE_LIMIT_READS_PER_MINUTE
+        value: "600"
+      - key: RATE_LIMIT_WRITES_PER_MINUTE
+        value: "120"
+      - key: MAX_REQUEST_BODY_BYTES
+        value: "65536"

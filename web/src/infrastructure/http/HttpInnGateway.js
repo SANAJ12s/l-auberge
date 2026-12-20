@@ -23,7 +23,12 @@ export class HttpInnGateway extends InnGateway {
   async checkHeartbeat() {
     try {
       const response = await fetch(`${this.baseUrl}/heartbeat?token=web`)
-      return response.ok
+      if (!response.ok) {
+        return false
+      }
+      // A sleeping host can answer with a "waking up" page of its own: only the service echoing the token counts.
+      const body = await response.json()
+      return body.token === 'web'
     } catch {
       return false
     }

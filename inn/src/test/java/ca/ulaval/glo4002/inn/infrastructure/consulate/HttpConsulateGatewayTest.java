@@ -20,6 +20,7 @@ import ca.ulaval.glo4002.inn.infrastructure.consulate.dto.FactItemRequest;
 import ca.ulaval.glo4002.inn.infrastructure.consulate.dto.NightLogsRequest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -27,6 +28,8 @@ class HttpConsulateGatewayTest extends ConsulateGatewayTest {
 
     private static final String UNREACHABLE_CONSULATE_URL = "http://localhost:1";
     private static final String NIGHT_LOGS_PATH = "/night-logs";
+    private static final String ORIGIN_SECRET_HEADER = "X-Origin-Secret";
+    private static final String AN_ORIGIN_SECRET = "an-origin-secret";
     private static final NightLog A_NIGHT_LOG = new NightLog(5, new FactLog());
     private static final NightLogsRequest A_NIGHT_LOG_REQUEST = new NightLogsRequest(5, List.of(
             new FactItemRequest("TRAVELLER_ADMITTED", "EX-4417-Q", "SALARIA", 70, "QUIDAM"),
@@ -44,6 +47,7 @@ class HttpConsulateGatewayTest extends ConsulateGatewayTest {
     private HttpServer fakeConsulate;
     private String receivedPath;
     private String receivedBody;
+    private String receivedOriginSecret;
     private HttpConsulateGateway gateway;
 
     @Override
@@ -79,8 +83,30 @@ class HttpConsulateGatewayTest extends ConsulateGatewayTest {
         assertEquals(json.readTree(A_NIGHT_LOG_JSON), json.readTree(receivedBody));
     }
 
+    @Test
+    void givenAnOriginSecret_whenTransmitNightLog_thenSendsTheOriginSecretHeader() {
+        HttpConsulateGateway protectedGateway = new HttpConsulateGateway(fakeConsulateUrl(), nightLogsMapper,
+                AN_ORIGIN_SECRET);
+
+        protectedGateway.transmitNightLog(A_NIGHT_LOG);
+
+        assertEquals(AN_ORIGIN_SECRET, receivedOriginSecret);
+    }
+
+    @Test
+    void givenNoOriginSecret_whenTransmitNightLog_thenSendsNoOriginSecretHeader() {
+        gateway.transmitNightLog(A_NIGHT_LOG);
+
+        assertNull(receivedOriginSecret);
+    }
+
+    private String fakeConsulateUrl() {
+        return "http://localhost:" + fakeConsulate.getAddress().getPort();
+    }
+
     private void recordRequest(HttpExchange exchange) throws IOException {
         receivedPath = exchange.getRequestMethod().equals("POST") ? exchange.getRequestURI().getPath() : null;
+        receivedOriginSecret = exchange.getRequestHeaders().getFirst(ORIGIN_SECRET_HEADER);
         receivedBody = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
         exchange.sendResponseHeaders(202, -1);
         exchange.close();

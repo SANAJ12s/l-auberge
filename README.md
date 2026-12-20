@@ -25,3 +25,21 @@ pour s'assurer de sa qualité et de son respect des standards du cours.
 - Brainstorming d'idées de design au début d'une itération
 - Revalidation des critères d'acceptation en comparant avec le code
 - Ércirture de certains fichiers sans logique comme des mappers ou dto
+
+### Pour le déploiement web:
+
+La préparation du déploiement public (après la fin du cours) a été faite avec l'aide de Claude (Anthropic), puis
+révisée et approuvée par un humain avant chaque commit.
+
+- Audit du dépôt et choix de l'architecture d'hébergement (Vercel + Render)
+- Configuration du déploiement (`render.yaml`, `web/vercel.json`, port fourni par la plateforme)
+- Protections des services exposés (secret d'origine, limites de requêtes et de taille, `Cache-Control: no-store`)
+  et leurs tests
+- Écran de réveil des services et avis de démo partagée dans le frontend
+- Compression sans perte des feuilles de sprites du grimoire
+- Intégration continue GitHub Actions et documentation (`DEPLOYMENT.md`)
+
+## Déploiement
+
+Démo publique : frontend sur Vercel, services Java sur Render (offres gratuites). Procédure, configuration et limites :
+voir [DEPLOYMENT.md](DEPLOYMENT.md).

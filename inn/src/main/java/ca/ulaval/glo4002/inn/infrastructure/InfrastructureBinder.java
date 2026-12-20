@@ -19,12 +19,13 @@ public class InfrastructureBinder extends AbstractBinder {
     private static final Path SQLITE_DATABASE_PATH = Path.of("inn.db");
     private static final String CONSULATE_URL_PROPERTY = "consulate.url";
     private static final String DEFAULT_CONSULATE_URL = "http://localhost:9092";
+    private static final String ORIGIN_SECRET_VARIABLE = "ORIGIN_SECRET";
 
     @Override
     protected void configure() {
         bind(createInnRepository()).to(InnRepository.class);
         bind(new HttpConsulateGateway(System.getProperty(CONSULATE_URL_PROPERTY, DEFAULT_CONSULATE_URL),
-                new NightLogsMapper(new FactMapper())))
+                new NightLogsMapper(new FactMapper()), System.getenv(ORIGIN_SECRET_VARIABLE)))
                 .to(ConsulateGateway.class);
     }
 

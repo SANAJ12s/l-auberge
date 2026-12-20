@@ -15,7 +15,9 @@ import ca.ulaval.glo4002.inn.interfaces.InterfacesBinder;
 
 public class ApplicationServer implements Runnable {
 
-    private static final int PORT = 9091;
+    private static final int DEFAULT_PORT = 9091;
+    // Hosting platforms (Render, ...) assign the port through this variable.
+    private static final String PORT_VARIABLE = "PORT";
 
     private final Logger logger = LoggerFactory.getLogger(ApplicationServer.class);
 
@@ -23,8 +25,16 @@ public class ApplicationServer implements Runnable {
         new ApplicationServer().run();
     }
 
+    static int resolvePort(String configuredPort) {
+        if (configuredPort == null || configuredPort.isBlank()) {
+            return DEFAULT_PORT;
+        }
+        return Integer.parseInt(configuredPort.trim());
+    }
+
     public void run() {
-        Server server = new Server(PORT);
+        int port = resolvePort(System.getenv(PORT_VARIABLE));
+        Server server = new Server(port);
         ServletContextHandler contextHandler = new ServletContextHandler("/");
         server.setHandler(contextHandler);
         ResourceConfig packageConfig = new ResourceConfig().packages("ca.ulaval.glo4002.inn")
@@ -40,7 +50,7 @@ public class ApplicationServer implements Runnable {
         try {
             server.start();
             String persistenceMode = System.getProperty("persistence");
-            logger.info("Inn server started on port {} with persistence mode = {}", PORT, persistenceMode);
+            logger.info("Inn server started on port {} with persistence mode = {}", port, persistenceMode);
             server.join();
         } catch (Exception e) {
             logger.error("Error starting server", e);

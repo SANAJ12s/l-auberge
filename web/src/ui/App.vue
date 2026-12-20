@@ -12,14 +12,19 @@ import {useLastNight} from './composables/useLastNight.js'
 import {useStays} from './composables/useStays.js'
 import {useStaff} from './composables/useStaff.js'
 import {useAmenities} from './composables/useAmenities.js'
+import {useWakeUp} from './composables/useWakeUp.js'
 import EnteringPlace from './components/EnteringPlace.vue'
 import HeartbeatPanel from './components/HeartbeatPanel.vue'
 import InnGame from './components/InnGame.vue'
 import ConsulateScreen from './components/ConsulateScreen.vue'
 import NightTransition from './components/NightTransition.vue'
+import WakeUpScreen from './components/WakeUpScreen.vue'
+import DemoNotice from './components/DemoNotice.vue'
 import nightBg from '../assets/night_bg.gif'
 
 const {statuses, isLoading: isCheckingHeartbeat, check: checkHeartbeat} = useHeartbeat()
+const {phase: wakePhase, statuses: wakeStatuses, wakeUp} = useWakeUp()
+const isEnteringAnyway = ref(false)
 const {currentNight, error: innStateError, refresh: refreshInnState} = useInnState()
 const {
   orders,
@@ -185,11 +190,30 @@ async function onExecuteNight(staffingPolicy) {
   }
 }
 
-onMounted(checkHeartbeat)
+// The hosted services may be asleep: they are woken (behind the waking screen) before the visitor plays.
+async function startWakeUp() {
+  isEnteringAnyway.value = false
+  await wakeUp()
+  await checkHeartbeat()
+}
+
+onMounted(startWakeUp)
 </script>
 
 <template>
   <HeartbeatPanel class="status-corner" :statuses="statuses" :is-loading="isCheckingHeartbeat"/>
+  <!-- Landing only: in the inn and the consulate that corner belongs to the books. -->
+  <DemoNotice v-if="screen === 'landing'"/>
+
+  <Transition name="fade">
+    <WakeUpScreen
+        v-if="(wakePhase === 'waking' || wakePhase === 'failed') && !isEnteringAnyway"
+        :phase="wakePhase"
+        :statuses="wakeStatuses"
+        @retry="startWakeUp"
+        @continue="isEnteringAnyway = true"
+    />
+  </Transition>
 
   <Transition name="fade">
     <EnteringPlace v-if="placeCard" :place="placeCard.place" :verb="placeCard.verb"/>
